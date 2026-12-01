@@ -34,7 +34,7 @@ python plot_wiederholung_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --ou
 **3. 人工标注（Workshop）的 Accuracy + Bootstrap 区间（新）：**
 
 ```
-$ws = "..\06_Stammdaten\<Workshop-Auswertung>.xlsx"
+$ws = "..\06_Stammdaten\Ergebnis_WS1-4_gesamt_16TN_final.xlsx"
 python evaluate_mensch.py --gt R3.md --mensch $ws --blatt "Klassifikation_Übersicht_Gesamt" --out "..\05_Ergebnisse_R3"
 ```
 
