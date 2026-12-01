@@ -15,7 +15,7 @@ anbei die Ergebnisse mit der finalen Referenz R3.
 Accuracy und Bootstrap:
 - Wiederhollaeufe_R3.xlsx: 10 runs je Modell, 185 und 115 BG, alle / eindeutig / mehrdeutig
 - Ergebnisse_unter_R3.xlsx: Übersicht P1–P4, pdf/Bild/text, eindeutig/mehrdeutig/Gesamt
-- Mensch_Accuracy_R3.xlsx: menschliche Annotation, ebenfalls mit Bootstrap. „Mensch“ = korrekte / alle Klassifikationen (jede Klassifikation gleich gewichtet); „Mensch je BG“ = Anteil korrekter Klassifikationen je Baugruppe, gemittelt über die Baugruppen (jede Baugruppe gleich gewichtet). Die LLM-Accuracy gewichtet ebenfalls jede Baugruppe gleich; für den direkten Vergleich passt daher „Mensch je BG“ besser.
+- Mensch_Accuracy_R3.xlsx: menschliche Annotation, ebenfalls mit Bootstrap. „Mensch“ = korrekte / alle Klassifikationen (jede Klassifikation gleich gewichtet); „Mensch je BG“ = Anteil korrekter Klassifikationen je Baugruppe, gemittelt über die Baugruppen (jede Baugruppe gleich gewichtet). Beispiel: BG A mit 10 Klassifikationen, alle korrekt, und BG B mit 2 Klassifikationen, beide falsch, ergeben „Mensch“ = 10/12 = 83 % und „Mensch je BG“ = (100 % + 0 %)/2 = 50 %. Die LLM-Accuracy gewichtet ebenfalls jede Baugruppe gleich; für den direkten Vergleich passt daher „Mensch je BG“ besser.
 
 Alle Intervalle beruhen auf denselben 2000 Ziehungen (Bootstrap_Ziehungen_R3.xlsx): Ziehung b enthält in jeder Rechnung dieselben Baugruppen. Die 2000 Accuracy-Werte stehen in den Dateien Bootstrap_Werte_…_R3.xlsx, je eine zur gleichnamigen Ergebnistabelle (Wiederhollaeufe, Ergebnisse, Mensch, Klassen), jeweils ab Zeile 8, eine Zeile je Ziehung; oben Punktschätzer und 95%-KI). Für Differenzen, z. B. Mensch − LLM, kann man zwei Spalten zeilenweise subtrahieren und daraus das Intervall bilden. Die Bootstrap-Dateien sind im Anhang Bootstrap_R3.zip zusammengefasst.
 
@@ -41,7 +41,7 @@ Duanni
 Accuracy 和 Bootstrap：
 - Wiederhollaeufe_R3.xlsx：每个模型 10 次运行，185 和 115 BG，全部 / 单义 / 多义
 - Ergebnisse_unter_R3.xlsx：总览，P1–P4、pdf/图片/文本、单义/多义/总体
-- Mensch_Accuracy_R3.xlsx：人工标注，同样带 Bootstrap。“Mensch” = 正确分类数 / 全部分类数（每条分类权重相同）；“Mensch je BG” = 每个 BG 的正确比例再对所有 BG 取平均（每个 BG 权重相同）。LLM 的 Accuracy 也是每个 BG 权重相同，所以直接比较时 “Mensch je BG” 更合适。
+- Mensch_Accuracy_R3.xlsx：人工标注，同样带 Bootstrap。“Mensch” = 正确分类数 / 全部分类数（每条分类权重相同）；“Mensch je BG” = 每个 BG 的正确比例再对所有 BG 取平均（每个 BG 权重相同）。例子：BG A 有 10 条分类全对，BG B 有 2 条分类全错，则 “Mensch” = 10/12 = 83 %，“Mensch je BG” = (100 % + 0 %)/2 = 50 %。LLM 的 Accuracy 也是每个 BG 权重相同，所以直接比较时 “Mensch je BG” 更合适。
 
 所有区间都基于同一组 2000 次抽样（Bootstrap_Ziehungen_R3.xlsx）：第 b 次抽样在每项计算里都是同一批 BG。2000 个 Accuracy 值在 Bootstrap_Werte_…_R3.xlsx 文件里，每个文件对应同名的结果表（Wiederhollaeufe、Ergebnisse、Mensch、Klassen），都是从第 8 行开始，每次抽样一行；上方是点估计和 95% 置信区间）。如果要算差值，比如人 − LLM，可以把两列逐行相减，再由此得出区间。所有 Bootstrap 文件都打包在附件 Bootstrap_R3.zip 里。
 
