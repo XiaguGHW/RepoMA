@@ -154,7 +154,10 @@ def write_excel(path, blocks, alphas, gt_name):
         ws.cell(r, 2, title).font = Font(bold=True, size=13)
         r += 1
         unit = "n Klassif." if kind == "mensch" else "n Vorh. (Σ Läufe)"
-        head = ["Referenz ↓ / Vorhersage →"] + [AB[c] for c in CL] + ["andere", "n BG", unit, "Accuracy", "95%-KI"]
+        # „nicht erkannt“ nur zeigen, wenn es in diesem Block nicht erkannte Labels gibt
+        has_other = any(k not in CL for x in rows + mehr for k in x["cnt"])
+        head = (["Referenz ↓ / Vorhersage →"] + [AB[c] for c in CL] + (["nicht erkannt"] if has_other else [])
+                + ["n BG", unit, "Accuracy", "95%-KI"])
         for j, h in enumerate(head):
             c = ws.cell(r, 2 + j, h)
             c.font = Font(bold=True)
@@ -175,7 +178,7 @@ def write_excel(path, blocks, alphas, gt_name):
                         cell.fill = blue
                         cell.font = Font(bold=True, color="FFFFFF")
                 other = sum(v for k, v in x["cnt"].items() if k not in CL)
-                vals = [other, x["n"], x["nkl"], f"{x['acc'] * 100:.1f} %"]
+                vals = ([other] if has_other else []) + [x["n"], x["nkl"], f"{x['acc'] * 100:.1f} %"]
                 if part == "eindeutig":
                     vals.append(f"[{x['lo'] * 100:.1f}; {x['hi'] * 100:.1f}]")
                 for j, v in enumerate(vals):
