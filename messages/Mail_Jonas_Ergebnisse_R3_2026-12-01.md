@@ -15,7 +15,7 @@ Accuracy und Bootstrap:
 - Ergebnisse_unter_R3.xlsx: Übersicht P1–P4, pdf/Bild/text, eindeutig/mehrdeutig/Gesamt
 - Mensch_Accuracy_R3.xlsx: menschliche Annotation, ebenfalls mit Bootstrap
 
-Alle Intervalle beruhen auf denselben 2000 Ziehungen (Bootstrap_Ziehungen_R3.xlsx): Ziehung b enthält in jeder Rechnung dieselben Baugruppen. Die 2000 Accuracy-Werte stehen in den Dateien Bootstrap_Werte_…_R3.xlsx (ab Zeile 8, eine Zeile je Ziehung; oben Punktschätzer und 95%-KI). Für Differenzen, z. B. Mensch − LLM, kann man zwei Spalten zeilenweise subtrahieren und daraus das Intervall bilden.
+Alle Intervalle beruhen auf denselben 2000 Ziehungen (Bootstrap_Ziehungen_R3.xlsx): Ziehung b enthält in jeder Rechnung dieselben Baugruppen. Die 2000 Accuracy-Werte stehen in den Dateien Bootstrap_Werte_…_R3.xlsx, je eine zur gleichnamigen Ergebnistabelle (Wiederhollaeufe, Ergebnisse, Mensch, Klassen), jeweils ab Zeile 8, eine Zeile je Ziehung; oben Punktschätzer und 95%-KI). Für Differenzen, z. B. Mensch − LLM, kann man zwei Spalten zeilenweise subtrahieren und daraus das Intervall bilden.
 
 Klassenweise Accuracy und Krippendorffs Alpha (Klassen_Alpha_R3.xlsx):
 - Klassenweise Accuracy nach Variante a) nur für eindeutige Baugruppen, mit Bootstrap; die mehrdeutigen Baugruppen als Liste darunter wie in deiner Schemaabbildung. Für Menschen und Gemini 2.5 Pro, zusätzlich für die anderen 10-run-Modelle.
@@ -41,7 +41,7 @@ Accuracy 和 Bootstrap：
 - Ergebnisse_unter_R3.xlsx：总览，P1–P4、pdf/图片/文本、单义/多义/总体
 - Mensch_Accuracy_R3.xlsx：人工标注，同样带 Bootstrap
 
-所有区间都基于同一组 2000 次抽样（Bootstrap_Ziehungen_R3.xlsx）：第 b 次抽样在每项计算里都是同一批 BG。2000 个 Accuracy 值在 Bootstrap_Werte_…_R3.xlsx 文件里（从第 8 行开始，每次抽样一行；上方是点估计和 95% 置信区间）。如果要算差值，比如人 − LLM，可以把两列逐行相减，再由此得出区间。
+所有区间都基于同一组 2000 次抽样（Bootstrap_Ziehungen_R3.xlsx）：第 b 次抽样在每项计算里都是同一批 BG。2000 个 Accuracy 值在 Bootstrap_Werte_…_R3.xlsx 文件里，每个文件对应同名的结果表（Wiederhollaeufe、Ergebnisse、Mensch、Klassen），都是从第 8 行开始，每次抽样一行；上方是点估计和 95% 置信区间）。如果要算差值，比如人 − LLM，可以把两列逐行相减，再由此得出区间。
 
 按类别的 Accuracy 和 Krippendorffs Alpha（Klassen_Alpha_R3.xlsx）：
 - 按类别的 Accuracy 按方案 a)，只算单义 BG，带 Bootstrap；多义 BG 作为清单列在下面，和你的示意图一样。对象是人工和 Gemini 2.5 Pro，另外也算了其他 10-run 模型。
