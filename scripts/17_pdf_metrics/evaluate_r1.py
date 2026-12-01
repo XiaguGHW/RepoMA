@@ -16,8 +16,8 @@ Modell aus dem Ordnernamen; Hauptdatensatz (115) oder Ergänzung (70) wird aus d
 daher dürfen Ordner beliebig heißen. Läufe werden je Datensatz nach Dateiname (Zeitstempel) sortiert;
 für 185 BG wird Lauf i (115) mit Lauf i (70) zusammengelegt.
 
-Bootstrap: 2000 Wiederholungen, Baugruppen mit Zurücklegen, jede mit allen ihren Läufen
-(Wert je BG = Anteil korrekter Läufe; bei 185 BG getrennt nach Datensatz gezogen).
+Bootstrap: gemeinsame Ziehungen aus bootstrap_common.py (2000, Baugruppen mit Zurücklegen, jede mit allen
+ihren Läufen; bei 185 BG getrennt nach Datensatz). Alle 2000 Werte -> Bootstrap_Werte_<…>_<GT>.xlsx.
 
 Benötigt im selben Ordner: evaluate_pdf_results.py, evaluate_70bg_results.py, evaluate_prompt_results.py,
 confusion_human_llm.py, evaluate_validation_regimes.py.
@@ -39,9 +39,10 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import evaluate_pdf_results as E  # noqa: E402
+import bootstrap_common as BC  # noqa: E402
 
 cm = E.cm
-B, SEED = 2000, 42
+B, SEED = BC.B, BC.SEED
 MODEL_ORDER = ["Gemini 2.5 Pro", "Gemini 2.5 Flash", "Claude Haiku 4.5", "GPT-5.5", "DeepSeek-V4-Flash"]
 SKIP_DIRS = {"backup_original", "__pycache__", "nachlauf"}
 
@@ -230,10 +231,9 @@ def build_runs(runs_main, runs_supp, scope):
     return [{**runs_main[i][1], **runs_supp[i][1]} for i in range(n)]
 
 
-def evaluate(gt, runs_main, runs_supp, scope, rng):
-    """scope: '115' oder '185'. Rückgabe: dict je Teilmenge."""
+def evaluate(gt, runs_main, runs_supp, scope, draws):
+    """scope: '115' oder '185'. draws: gemeinsame Bootstrap-Ziehungen (bootstrap_common). Rückgabe: dict je Teilmenge."""
     runs = build_runs(runs_main, runs_supp, scope)
-    strata = [set(cm.MAIN_115)]
     if not runs:
         return None
     allkeys = sorted(set().union(*runs))
@@ -253,26 +253,14 @@ def evaluate(gt, runs_main, runs_supp, scope, rng):
         # Matrix BG × Lauf (1 = korrekt, 0 = falsch, NaN = keine gültige Vorhersage)
         M = np.array([[float(correct(gt, k, run[k])) if k in run else np.nan for run in runs] for k in bgs]) \
             if bgs else np.empty((0, len(runs)))
-        # Bootstrap über Baugruppen (bei 185 je Datensatz getrennt gezogen); Statistik wie der Mittelwert:
+        # Bootstrap mit den gemeinsamen Ziehungen; Statistik wie der Mittelwert:
         # Accuracy je Lauf über die gezogenen BG, dann Mittel über die Läufe
-        if scope == "185":
-            idx_groups = [[i for i, k in enumerate(bgs) if k in strata[0]], [i for i, k in enumerate(bgs) if k not in strata[0]]]
-        else:
-            idx_groups = [list(range(len(bgs)))]
-        idx_groups = [np.array(g) for g in idx_groups if g]
-        if idx_groups:
-            boots = np.empty(B)
-            with np.errstate(all="ignore"):
-                for b in range(B):
-                    sel = np.concatenate([g[rng.integers(0, len(g), len(g))] for g in idx_groups])
-                    boots[b] = np.nanmean(np.nanmean(M[sel], axis=0))
-            ci_lo, ci_hi = float(np.nanpercentile(boots, 2.5)), float(np.nanpercentile(boots, 97.5))
-        else:
-            ci_lo = ci_hi = np.nan
+        boots = draws.boot_runs(scope, bgs, M) if bgs else np.full(BC.B, np.nan)
+        ci_lo, ci_hi = BC.ci(boots)
         row = dict(n=len(share), runs=len(runs), acc=float(np.mean(accs)) if accs else np.nan,
                    sd=float(np.std(accs, ddof=1) * 100) if len(accs) > 1 else np.nan,
                    ci_lo=ci_lo, ci_hi=ci_hi,
-                   acc_bg=float(np.mean(list(share.values()))) if share else np.nan)
+                   acc_bg=float(np.mean(list(share.values()))) if share else np.nan, boots=boots)
         if which == "eindeutig":
             prf = []
             for run in runs:
@@ -626,6 +614,7 @@ def main(argv=None):
         art = "Einzellauf (" + ", ".join(x for x in (a.p, a.input) if x) + ")"
         stem = f"Einzellauf_{tag}"
     data, info = collect(a.dir, a.sheet, gt, pe, issues, keep, single)
+    draws = BC.get_draws(gt, pe, set(cm.MAIN_115), a.out, a.gt_name)
     results = {}
     for m in [x for x in MODEL_ORDER if x in data] + [x for x in data if x not in MODEL_ORDER]:
         rm, rs = data[m]["main"], data[m]["supp"]
@@ -636,8 +625,8 @@ def main(argv=None):
                     print(f"  ! {name}: {f.name[-45:]} hat {len(run)} gewertete BG (erwartet {exp})")
         if rs and len(rs) != len(rm):
             print(f"  ! unterschiedliche Laufzahl (115: {len(rm)}, 70: {len(rs)}) – für 185 werden {min(len(rm), len(rs))} Paare genutzt")
-        results[m] = {"115": evaluate(gt, rm, rs, "115", np.random.default_rng(SEED)) if rm else None,
-                      "185": evaluate(gt, rm, rs, "185", np.random.default_rng(SEED)) if rm and rs else None}
+        results[m] = {"115": evaluate(gt, rm, rs, "115", draws) if rm else None,
+                      "185": evaluate(gt, rm, rs, "185", draws) if rm and rs else None}
         for scope in ("185", "115"):
             res = results[m][scope]
             if res:
@@ -649,6 +638,14 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     xlsx = out / f"{stem}_{a.gt_name}.xlsx"
     write_excel(xlsx, results, a.gt_name, art)
+    cols = {}
+    for m, rr in results.items():
+        for scope in ("185", "115"):
+            for which, x in (rr.get(scope) or {}).items():
+                cols[f"{m} | {scope} | {which}"] = (x["acc"], x["boots"])
+    vp = BC.write_values(out / f"Bootstrap_Werte_{stem}_{a.gt_name}.xlsx", cols,
+                         [f"Ground Truth {a.gt_name}; {art}; Spalte = Modell | Datensatz | Teilmenge."] + BC.INFO)
+    print(f"Bootstrap-Werte: {vp}")
     from openpyxl import load_workbook
     wb = load_workbook(xlsx)
     short = {"Gemini 2.5 Pro": "Pro", "Gemini 2.5 Flash": "Flash", "Claude Haiku 4.5": "Haiku",

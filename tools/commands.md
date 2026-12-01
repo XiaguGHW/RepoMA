@@ -10,8 +10,10 @@ R3 = R2 + 两个最终 Review 表（Finale_Referenz_M / Finale_Referenz_E1E2）�
 
 准备（`R1_Auswertung\00_Skripte`）：
 - 从 GitHub 下载 `thesis/R3.md` 放进 00_Skripte
-- 从 `scripts/17_pdf_metrics/` 下载新脚本 `evaluate_mensch.py`（其余脚本不变）
-- 新建文件夹 `05_Ergebnisse_R3`
+- 从 `scripts/17_pdf_metrics/` 下载（12-01 晚更新）：`bootstrap_common.py`（新）、`evaluate_mensch.py`（新）、`evaluate_r1.py`、`evaluate_r1_ergebnisse.py`、`validate_r1.py`
+- 新建文件夹 `05_Ergebnisse_R3`；所有命令的输出都放这个文件夹
+
+**Bootstrap（Jonas 12-01 要求）：** 所有区间用同一组 2000 次抽样（第 b 次抽样在所有计算里是同一批 BG）。第一个运行的脚本生成 `05_Ergebnisse_R3\Bootstrap_Ziehungen_R3.csv`，其余脚本读取它（固定 Seed 42，重新生成也完全相同）。每个脚本另存全部 2000 个 Accuracy 值：`Bootstrap_Werte_Wiederhollaeufe_R3.xlsx`、`Bootstrap_Werte_Ergebnisse_R3.xlsx`、`Bootstrap_Werte_Mensch_R3.xlsx`（行 = 抽样，列 = 模型/人 | 185/115 | 子集）。差值区间：两列逐行相减，取 2.5 % 和 97.5 % 分位数。
 
 **1. 重复运行（主结果）+ 独立验证：**
 
@@ -20,7 +22,7 @@ python evaluate_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_
 python validate_r1.py --zehn "..\03_Wiederholung_10runs" --gt R3.md --werte "..\05_Ergebnisse_R3\Wiederhollaeufe_R3.xlsx"
 ```
 
-期望最后：„OK – alle Werte unabhängig bestätigt“。
+期望最后：„OK – alle Werte unabhängig bestätigt“（现在 KI 也用同一组抽样精确核对，不再是容差范围）。
 
 **2. 结果总表（P1–P4、pdf/Bild/text、eindeutig/mehrdeutig/Gesamt）+ 图：**
 
@@ -46,7 +48,7 @@ python eval_prompt_p3_regime_r1.py --prompt "..\01_Prompt_P1-P4" --gt R3.md --ou
 python detail_bg_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx"
 ```
 
-发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`。
+发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`，以及 `Bootstrap_Ziehungen_R3.csv` 和三个 `Bootstrap_Werte_…_R3.xlsx`。
 
 （R3.md 由 `make_gt_final.py --basis R2.md --review Finale_Referenz_M.xlsx --review Finale_Referenz_E1E2.xlsx --out thesis` 生成，已在 repo 里，公司电脑上不用再跑。）
 

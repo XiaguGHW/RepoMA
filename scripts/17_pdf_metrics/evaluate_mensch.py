@@ -8,8 +8,8 @@ Klassifikation (wie fill_mehrdeutig_mensch.py). Nicht erkannte Klassennamen zäh
 Kennzahlen je Datensatz (185 / 115 BG) und Teilmenge (alle / eindeutig / mehrdeutig, dazu E1 / E2 / M):
 - Accuracy = korrekte Klassifikationen / alle Klassifikationen (jede Klassifikation gleich gewichtet)
 - Accuracy je BG = Mittel über die Baugruppen des Anteils korrekter Klassifikationen (jede BG gleich gewichtet)
-- 95%-KI: Bootstrap über Baugruppen (B = 2000, Seed 42; bei 185 je Datensatz 115/70 getrennt gezogen, wie
-  evaluate_r1.py); gezogen wird je BG mit allen ihren Klassifikationen
+- 95%-KI: gemeinsame Bootstrap-Ziehungen (bootstrap_common.py, dieselben wie bei den LLM-Auswertungen);
+  gezogen wird je BG mit allen ihren Klassifikationen; alle 2000 Werte -> Bootstrap_Werte_Mensch_<GT>.xlsx
 - Macro-P/R/F1 nur eindeutige BG, alle Klassifikationen gepoolt (wie evaluate_r1.macro_prf)
 Prompt-Engineering-/Label-Konfigurations-Baugruppen sind ausgeschlossen.
 
@@ -27,9 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evaluate_pdf_results as E  # noqa: E402
 import evaluate_r1 as R  # noqa: E402
 import fill_mehrdeutig_mensch as FM  # noqa: E402
+import bootstrap_common as BC  # noqa: E402
 
 cm = R.cm
-B, SEED = R.B, R.SEED
+B, SEED = BC.B, BC.SEED
 SUBSETS = ["alle", "eindeutig", "mehrdeutig", "E1", "E2", "M"]
 
 
@@ -52,7 +53,7 @@ def register_map(gt_path):
     return regs
 
 
-def evaluate(gt, regs, ann, keys, strata, rng):
+def evaluate(gt, regs, ann, keys, scope, draws):
     res = {}
     for which in SUBSETS:
         if which in ("alle", "eindeutig", "mehrdeutig"):
@@ -65,19 +66,13 @@ def evaluate(gt, regs, ann, keys, strata, rng):
             continue
         corr = np.array([sum(R.correct(gt, k, lab) for _, lab, _, _ in ann[k]) for k in ks], float)
         tot = np.array([len(ann[k]) for k in ks], float)
-        groups = [np.array([i for i, k in enumerate(ks) if (k in s)]) for s in strata]
-        groups = [g for g in groups if len(g)]
-        boot = np.empty(B)
-        boot_bg = np.empty(B)
         share = corr / tot
-        for b in range(B):
-            sel = np.concatenate([g[rng.integers(0, len(g), len(g))] for g in groups])
-            boot[b] = corr[sel].sum() / tot[sel].sum()
-            boot_bg[b] = share[sel].mean()
-        row = dict(n=len(ks), n_kl=int(tot.sum()), acc=corr.sum() / tot.sum(),
-                   lo=float(np.percentile(boot, 2.5)), hi=float(np.percentile(boot, 97.5)),
-                   acc_bg=float(share.mean()), lo_bg=float(np.percentile(boot_bg, 2.5)),
-                   hi_bg=float(np.percentile(boot_bg, 97.5)))
+        boot = draws.boot_ratio(scope, ks, corr, tot)
+        boot_bg = draws.boot_ratio(scope, ks, share, np.ones(len(ks)))
+        lo, hi = BC.ci(boot)
+        lo_bg, hi_bg = BC.ci(boot_bg)
+        row = dict(n=len(ks), n_kl=int(tot.sum()), acc=corr.sum() / tot.sum(), lo=lo, hi=hi, boots=boot,
+                   acc_bg=float(share.mean()), lo_bg=lo_bg, hi_bg=hi_bg, boots_bg=boot_bg)
         if which == "eindeutig":
             pairs = [(gt[k][0], lab) for k in ks for _, lab, _, _ in ann[k]]
             row["prec"], row["rec"], row["f1"] = R.macro_prf(pairs)
@@ -128,7 +123,7 @@ def write_excel(path, results, gt_name):
     notes = [f"Ground Truth: {gt_name}; Label-Konfigurations-Baugruppen ausgeschlossen. "
              "Jede Klassifikation einer Person (TN-Spalte) zählt einzeln; nicht erkannte Klassennamen zählen als falsch.",
              "Accuracy = korrekte / alle Klassifikationen; Accuracy je BG = Mittel der Anteile je Baugruppe.",
-             f"95%-KI: Bootstrap über Baugruppen (B = {B}, Seed {SEED}), bei 185 BG getrennt für 115 und 70 BG gezogen.",
+             f"95%-KI: gemeinsame Bootstrap-Ziehungen (B = {B}, Seed {SEED}; Bootstrap_Ziehungen_{gt_name}.csv), dieselben wie bei den LLM-Auswertungen.",
              "Macro-P/R/F1 nur eindeutige Baugruppen (gepoolt über alle Klassifikationen)."]
     for i, t in enumerate(notes):
         ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
@@ -171,9 +166,9 @@ def main(argv=None):
     ohne = [k for k in all_keys if not ann.get(k)]
     if ohne:
         print(f"  ! {len(ohne)} ausgewertete Baugruppen ohne menschliche Klassifikation: {ohne[:10]}")
-    rng = np.random.default_rng(SEED)
-    results = [("185", evaluate(gt, regs, ann, all_keys, [s115, set(all_keys) - s115], rng)),
-               ("115", evaluate(gt, regs, ann, k115, [s115], rng))]
+    draws = BC.get_draws(gt, pe, s115, a.out, a.gt_name)
+    results = [("185", evaluate(gt, regs, ann, all_keys, "185", draws)),
+               ("115", evaluate(gt, regs, ann, k115, "115", draws))]
     for scope, res in results:
         for which in SUBSETS:
             x = res.get(which)
@@ -184,6 +179,17 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     p = write_excel(out / f"Mensch_Accuracy_{a.gt_name}.xlsx", results, a.gt_name)
     print(f"-> {p}")
+    cols = {}
+    for scope, res in results:
+        for which in SUBSETS:
+            x = res.get(which)
+            if x:
+                cols[f"Mensch | {scope} | {which}"] = (x["acc"], x["boots"])
+                cols[f"Mensch je BG | {scope} | {which}"] = (x["acc_bg"], x["boots_bg"])
+    vp = BC.write_values(out / f"Bootstrap_Werte_Mensch_{a.gt_name}.xlsx", cols,
+                         [f"Ground Truth {a.gt_name}; „Mensch“ = korrekte / alle Klassifikationen, "
+                          "„Mensch je BG“ = Mittel der Anteile je Baugruppe."] + BC.INFO)
+    print(f"Bootstrap-Werte: {vp}")
 
 
 if __name__ == "__main__":

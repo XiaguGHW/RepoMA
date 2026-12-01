@@ -3,8 +3,8 @@
 Nutzt KEINEN Code aus evaluate_r1.py / evaluate_pdf_results.py / Skript 12/13: eigene Einlese-Logik für
 R1.md und die Ergebnisdateien, eigene Label-Erkennung, eigene Berechnung. Verglichen werden je Modell,
 Datensatz (115/185) und Teilmenge (alle/eindeutig/mehrdeutig): Anzahl BG, Läufe, Accuracy-Mittel, SD,
-Macro-P/R/F1 (eindeutig) – exakt (±0,01). Das Bootstrap-KI ist zufallsabhängig: Es wird 20-mal unabhängig
-(je 2000 Ziehungen) neu berechnet; die Grenze aus evaluate_r1 muss in der Spannweite dieser Wiederholungen liegen (±0,3 pp).
+Macro-P/R/F1 (eindeutig) und Bootstrap-KI – exakt (±0,01). Für das KI werden dieselben Ziehungen gelesen
+(Bootstrap_Ziehungen_<GT>.csv, von evaluate_r1.py erzeugt) und mit eigener Logik ausgewertet.
 
 Erwartete Ordnerstruktur wie besprochen: <zehn>\\115BG\\<Konfiguration>\\*.xlsx und <zehn>\\70BG\\<Konfiguration>\\*.xlsx
 (Datensatz aus dem Ordnernamen 115BG/70BG). Backups (_backup_vor_merge*), nachlauf_*-Dateien werden übersprungen.
@@ -120,6 +120,7 @@ def main():
     ap.add_argument("--zehn", required=True)
     ap.add_argument("--gt", required=True)
     ap.add_argument("--werte", required=True, help="Wiederhollaeufe_R1.xlsx von evaluate_r1.py")
+    ap.add_argument("--ziehungen", default=None, help="Bootstrap_Ziehungen_<GT>.csv (Standard: neben --werte)")
     a = ap.parse_args()
     gt = read_r1(a.gt)
     data = {}  # model -> ds -> [run]
@@ -132,7 +133,20 @@ def main():
         if m:
             data.setdefault(m, {}).setdefault(ds, []).append(read_run(f))
     ref = pd.read_excel(a.werte, sheet_name="Werte")
-    rng = np.random.default_rng(7)
+    zpath = Path(a.ziehungen) if a.ziehungen else Path(a.werte).parent / f"Bootstrap_Ziehungen_{Path(a.gt).stem.upper()}.csv"
+    if not zpath.exists():
+        raise SystemExit(f"Ziehungen nicht gefunden: {zpath} (wird von evaluate_r1.py erzeugt; sonst --ziehungen angeben)")
+    Z = pd.read_csv(zpath, dtype=str).drop(columns="Ziehung")
+    zkey = lambda v: ("T", norm(v[3:])) if str(v).upper().startswith("TC:") else bg_key(v, None)  # noqa: E731
+    Zk = {c: [zkey(v) for v in Z[c]] for c in Z.columns}
+    main_all = set().union(*[set().union(*d["115"]) for d in data.values() if d.get("115")])
+    n_main = 0
+    for c in Z.columns:
+        if all(k in main_all for k in Zk[c]):
+            n_main += 1
+        else:
+            break
+    print(f"Ziehungen: {zpath.name}, {len(Z)} × {len(Z.columns)} (davon {n_main} Hauptdatensatz)")
     ok = bad = 0
     for m, d in data.items():
         if not d.get("115"):
@@ -141,7 +155,6 @@ def main():
         for scope in ("115", "185"):
             if scope == "115":
                 runs = d.get("115", [])
-                strata = None
             else:
                 if not d.get("70"):
                     continue
@@ -162,21 +175,20 @@ def main():
                 # eigenes Bootstrap (je Datensatz getrennt bei 185); Statistik wie der Mittelwert:
                 # Accuracy je Lauf über die gezogenen BG, dann Mittel über die Läufe
                 M = np.array([[float(r[k] in gt[k][1]) if k in r else np.nan for r in runs] for k in keys])
-                main_keys = set().union(*d["115"])          # alle BG, die in einem 115-BG-Lauf vorkommen
-                idx = [np.array([i for i, k in enumerate(keys) if k in main_keys]),
-                       np.array([i for i, k in enumerate(keys) if k not in main_keys])] if scope == "185" \
-                    else [np.arange(len(keys))]
-                idx = [g for g in idx if len(g)]
-                # Bootstrap-Grenzen schwanken zufällig (Monte-Carlo-Fehler, bei kleinem n deutlich):
-                # 20 unabhängige Wiederholungen à 2000 Ziehungen -> Spannweite der Grenzen als Toleranzbereich
-                lo_hi = []
+                # Bootstrap mit denselben Ziehungen wie evaluate_r1 (Datei Bootstrap_Ziehungen_<GT>.csv), eigene Rechnung:
+                # Gewicht = Häufigkeit der BG in Ziehung b; Accuracy je Lauf über die gezogenen BG, dann Mittel
+                cols_used = Z.columns if scope == "185" else Z.columns[:n_main]
+                W = np.zeros((len(Z), len(keys)))
+                kpos = {k: j for j, k in enumerate(keys)}
+                for c in cols_used:
+                    for i, k in enumerate(Zk[c]):
+                        if k in kpos:
+                            W[i, kpos[k]] += 1
                 with np.errstate(all="ignore"):
-                    for _ in range(20):
-                        sel = np.concatenate([g[rng.integers(0, len(g), (2000, len(g)))] for g in idx], axis=1)
-                        boots = np.nanmean(np.nanmean(M[sel], axis=1), axis=1) * 100
-                        lo_hi.append((np.nanpercentile(boots, 2.5), np.nanpercentile(boots, 97.5)))
-                ci_range = {"KI unten (%)": (min(x[0] for x in lo_hi), max(x[0] for x in lo_hi)),
-                            "KI oben (%)": (min(x[1] for x in lo_hi), max(x[1] for x in lo_hi))}
+                    acc_b = (W @ np.nan_to_num(M)) / (W @ (~np.isnan(M)).astype(float))
+                    boots = np.nanmean(acc_b, axis=1) * 100
+                mine["KI unten (%)"] = np.nanpercentile(boots, 2.5)
+                mine["KI oben (%)"] = np.nanpercentile(boots, 97.5)
                 row = ref[(ref["Modell"] == m) & (ref["Datensatz"].astype(str) == scope) & (ref["Teilmenge"] == sub)]
                 if row.empty:
                     print(f"FEHLT in Werte: {m} {scope} {sub}")
@@ -191,14 +203,6 @@ def main():
                     else:
                         bad += 1
                         print(f"ABWEICHUNG {m} {scope} {sub} {col}: evaluate_r1 {row[col]} / Gegenrechnung {v:.3f}")
-                for col, (lo, hi) in ci_range.items():
-                    x = float(row[col])
-                    if lo - 0.3 <= x <= hi + 0.3:
-                        ok += 1
-                    else:
-                        bad += 1
-                        print(f"ABWEICHUNG {m} {scope} {sub} {col}: evaluate_r1 {x:.2f} außerhalb der Spannweite "
-                              f"unabhängiger Bootstraps [{lo:.2f}; {hi:.2f}]")
     for m in sorted(set(ref["Modell"]) - set(data)):
         print(f"HINWEIS: {m} steht in Werte, aber unter --zehn wurden keine Läufe gefunden")
         bad += 1

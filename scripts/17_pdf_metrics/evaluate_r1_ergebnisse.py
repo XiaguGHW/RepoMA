@@ -43,7 +43,8 @@ sys.path.insert(0, str(HERE))
 import evaluate_r1 as R  # noqa: E402
 
 E, cm = R.E, R.cm
-B, SEED = 2000, 42
+import bootstrap_common as BC  # noqa: E402
+B, SEED = BC.B, BC.SEED
 MODELS = ["Gemini 2.5 Pro", "Gemini 2.5 Flash", "Claude Haiku 4.5", "Claude Opus 4.8", "GPT-5.5", "DeepSeek-V4-Flash"]
 ROWNAME = {"Gemini 2.5 Pro": "Gemini Pro", "Gemini 2.5 Flash": "Gemini Flash", "Claude Haiku 4.5": "Claude Haiku",
            "Claude Opus 4.8": "Claude Opus", "GPT-5.5": "GPT 5.5", "DeepSeek-V4-Flash": "Deepseek"}
@@ -125,16 +126,16 @@ def load_runs(files, gt, pe, issues, kind):
 
 
 # ---------------------------------------------------------------- Kennzahlen
-def stats(gt, runs_by_ds, keys_filter=None, rng=None):
+def stats(gt, runs_by_ds, keys_filter=None, draws=None, scope="185"):
     """runs_by_ds: {"main": [Lauf...], "supp": [Lauf...]} (1 oder mehrere Läufe je Datensatz).
     Accuracy wie in evaluate_r1.py: je Lauf über die gültigen BG, dann Mittel über die Läufe
     (Lauf i des Hauptdatensatzes zusammen mit Lauf i der Ergänzung; ist dort nur 1 Lauf, wird er für alle verwendet).
-    KI: Bootstrap über Baugruppen, je Datensatz getrennt gezogen, mit derselben Statistik."""
+    KI: gemeinsame Bootstrap-Ziehungen (bootstrap_common), mit derselben Statistik."""
     main, supp = runs_by_ds.get("main", []), runs_by_ds.get("supp", [])
     nrun = max(len(main), len(supp))
     if nrun == 0:
         return None
-    blocks = []
+    blocks, allk = [], []
     for runs in (main, supp):
         if not runs:
             continue
@@ -145,19 +146,15 @@ def stats(gt, runs_by_ds, keys_filter=None, rng=None):
             continue
         cols = [runs[min(i, len(runs) - 1)] for i in range(nrun)]
         blocks.append(np.array([[float(R.correct(gt, k, r[k])) if k in r else np.nan for r in cols] for k in keys]))
+        allk += keys
     if not blocks:
         return None
     M = np.vstack(blocks)
     with np.errstate(all="ignore"):
         acc = float(np.nanmean(np.nanmean(M, axis=0)))
-        offs = np.cumsum([0] + [len(b_) for b_ in blocks])
-        idx = [np.arange(offs[i], offs[i + 1]) for i in range(len(blocks))]
-        boots = np.empty(B)
-        for b in range(B):
-            sel = np.concatenate([g[rng.integers(0, len(g), len(g))] for g in idx])
-            boots[b] = np.nanmean(np.nanmean(M[sel], axis=0))
-    return dict(acc=acc, lo=float(np.nanpercentile(boots, 2.5)), hi=float(np.nanpercentile(boots, 97.5)),
-                n=int(M.shape[0]))
+    boots = draws.boot_runs(scope, allk, M)
+    lo, hi = BC.ci(boots)
+    return dict(acc=acc, lo=lo, hi=hi, n=int(M.shape[0]), boots=boots)
 
 
 def prf(gt, runs_by_ds):
@@ -361,6 +358,7 @@ def main(argv=None):
     P, u1 = load_runs(files_in(a.prompt), gt, pe, issues, "prompt")
     I, u2 = load_runs(files_in(a.input), gt, pe, issues, "input")
     Z, u3 = load_runs(files_in(a.zehn), gt, pe, issues, "zehn")
+    draws = BC.get_draws(gt, pe, set(R.cm.MAIN_115), a.out, a.gt_name)
     for u in u1 + u2 + u3:
         print("  ! nicht zugeordnet: " + u)
     for name, G in (("Prompt", P), ("Input", I), ("Wiederholung", Z)):
@@ -382,12 +380,11 @@ def main(argv=None):
                 if data is None:
                     T[(m, c)] = {"missing": True, "src": src}
                     continue
-                rng = np.random.default_rng(SEED)
                 if kind == "regime" and c != "Gesamt":
                     amb = c == "mehrdeutig"
-                    st = stats(gt, data, lambda k: (len(gt[k][1]) > 1) == amb, rng)
+                    st = stats(gt, data, lambda k: (len(gt[k][1]) > 1) == amb, draws, scope)
                 else:
-                    st = stats(gt, data, None, rng)
+                    st = stats(gt, data, None, draws, scope)
                 d = dict(st or {}, src=src, fallback=fb)
                 if c != "mehrdeutig" and c != "Gesamt":
                     d["prf"] = prf(gt, data)
@@ -398,6 +395,16 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     xlsx = out / f"Ergebnisse_unter_{a.gt_name}.xlsx"
     write(xlsx, tables, a.gt_name)
+    cols = {}
+    for scope in ("185", "115"):
+        for m in MODELS:
+            for c, _ in COLS:
+                d = tables[scope].get((m, c))
+                if d and not d.get("missing") and "boots" in d:
+                    cols[f"{ROWNAME.get(m, m)} | {scope} | {HEAD.get(c, c)}"] = (d["acc"], d["boots"])
+    vp = BC.write_values(out / f"Bootstrap_Werte_Ergebnisse_{a.gt_name}.xlsx", cols,
+                         [f"Ground Truth {a.gt_name}; Spalte = Modell | Datensatz | Spalte der Ergebnistabelle."] + BC.INFO)
+    print(f"Bootstrap-Werte: {vp}")
 
     for scope in ("185", "115"):
         print(f"\n{scope} BG – Allowed-Label-Set Accuracy (%):")
