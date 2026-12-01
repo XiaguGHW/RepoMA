@@ -61,7 +61,19 @@ python evaluate_klassen_alpha.py --gt R3.md --zehn "..\03_Wiederholung_10runs" -
 - 第二张表：Krippendorffs Alpha（nominal）和每个类别的 Alpha（该类 vs 其余），只算单义 BG；人工的编码者是各位 TN，LLM 的编码者是 10 次运行。
 - 另存 `Bootstrap_Werte_Klassen_R3.xlsx`（每个类别的 2000 个值，抽样组和前面相同）。
 
-发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`，以及 `Klassen_Alpha_R3.xlsx`、`Bootstrap_Ziehungen_R3.csv` 和四个 `Bootstrap_Werte_…_R3.xlsx`。
+**6. Bootstrap 文件排版（12-01 22:50，不重新计算，数值不变）：**
+
+下载 `format_bootstrap_dateien.py` 和新的 `bootstrap_common.py`，然后：
+
+```
+python format_bootstrap_dateien.py --dir "..\05_Ergebnisse_R3"
+```
+
+- `Bootstrap_Werte_…_R3.xlsx`：表头拆成三行（Quelle / Datensatz / Teilmenge），点估计和 KI 高亮，百分比格式，冻结表头，不同来源之间有分隔线；每个文件末尾会核对“Werte gleich”。
+- 另生成 `Bootstrap_Ziehungen_R3.xlsx`（真正分列，标出主数据集/补充部分）；CSV 保留给脚本读取。发给 Jonas 时用 xlsx。
+- 以后新跑的脚本直接输出这种格式。
+
+发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`，以及 `Klassen_Alpha_R3.xlsx`、`Bootstrap_Ziehungen_R3.xlsx` 和四个 `Bootstrap_Werte_…_R3.xlsx`。
 
 （R3.md 由 `make_gt_final.py --basis R2.md --review Finale_Referenz_M.xlsx --review Finale_Referenz_E1E2.xlsx --out thesis` 生成，已在 repo 里，公司电脑上不用再跑。）
 
