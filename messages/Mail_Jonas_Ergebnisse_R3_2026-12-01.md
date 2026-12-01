@@ -2,7 +2,7 @@
 
 **Betreff:** Ergebnisse mit R3: Accuracy, Bootstrap, klassenweise Accuracy und Krippendorffs Alpha
 
-**Anhänge (aus 05_Ergebnisse_R3):** Wiederhollaeufe_R3.xlsx, Ergebnisse_unter_R3.xlsx, Input_P3_Teilmengen_R3.xlsx, Prompt_P3_Teilmengen_R3.xlsx, Mensch_Accuracy_R3.xlsx, Klassen_Alpha_R3.xlsx, Bootstrap_Ziehungen_R3.xlsx, Bootstrap_Werte_Wiederhollaeufe_R3.xlsx, Bootstrap_Werte_Ergebnisse_R3.xlsx, Bootstrap_Werte_Mensch_R3.xlsx, Bootstrap_Werte_Klassen_R3.xlsx
+**Anhänge (aus 05_Ergebnisse_R3):** Wiederhollaeufe_R3.xlsx, Ergebnisse_unter_R3.xlsx, Mensch_Accuracy_R3.xlsx, Klassen_Alpha_R3.xlsx, Bootstrap_Ziehungen_R3.xlsx, Bootstrap_Werte_Wiederhollaeufe_R3.xlsx, Bootstrap_Werte_Ergebnisse_R3.xlsx, Bootstrap_Werte_Mensch_R3.xlsx, Bootstrap_Werte_Klassen_R3.xlsx
 
 ---
 
@@ -13,7 +13,6 @@ anbei die Ergebnisse mit der finalen Referenz R3.
 Accuracy und Bootstrap:
 - Wiederhollaeufe_R3.xlsx: 10 runs je Modell, 185 und 115 BG, alle / eindeutig / mehrdeutig
 - Ergebnisse_unter_R3.xlsx: Übersicht P1–P4, pdf/Bild/text, eindeutig/mehrdeutig/Gesamt
-- Input_P3_Teilmengen_R3.xlsx und Prompt_P3_Teilmengen_R3.xlsx: Einzelläufe nach E1/E2/M
 - Mensch_Accuracy_R3.xlsx: menschliche Annotation, ebenfalls mit Bootstrap
 
 Alle Intervalle beruhen auf denselben 2000 Ziehungen (Bootstrap_Ziehungen_R3.xlsx): Ziehung b enthält in jeder Rechnung dieselben Baugruppen. Die 2000 Accuracy-Werte stehen in den Dateien Bootstrap_Werte_…_R3.xlsx (ab Zeile 8, eine Zeile je Ziehung; oben Punktschätzer und 95%-KI). Für Differenzen, z. B. Mensch − LLM, kann man zwei Spalten zeilenweise subtrahieren und daraus das Intervall bilden.
@@ -40,7 +39,6 @@ Duanni
 Accuracy 和 Bootstrap：
 - Wiederhollaeufe_R3.xlsx：每个模型 10 次运行，185 和 115 BG，全部 / 单义 / 多义
 - Ergebnisse_unter_R3.xlsx：总览，P1–P4、pdf/图片/文本、单义/多义/总体
-- Input_P3_Teilmengen_R3.xlsx 和 Prompt_P3_Teilmengen_R3.xlsx：单次运行按 E1/E2/M 拆分
 - Mensch_Accuracy_R3.xlsx：人工标注，同样带 Bootstrap
 
 所有区间都基于同一组 2000 次抽样（Bootstrap_Ziehungen_R3.xlsx）：第 b 次抽样在每项计算里都是同一批 BG。2000 个 Accuracy 值在 Bootstrap_Werte_…_R3.xlsx 文件里（从第 8 行开始，每次抽样一行；上方是点估计和 95% 置信区间）。如果要算差值，比如人 − LLM，可以把两列逐行相减，再由此得出区间。
