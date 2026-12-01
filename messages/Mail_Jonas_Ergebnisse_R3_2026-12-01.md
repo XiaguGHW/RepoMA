@@ -28,3 +28,30 @@ Precision, Recall und F1 stehen noch in einigen Tabellen, können aber vorerst i
 
 Viele Grüße
 Duanni
+
+---
+
+## 中文翻译（仅供自己理解，不发送）
+
+你好 Jonas，
+
+附件是用最终参考 R3 得出的结果。
+
+Accuracy 和 Bootstrap：
+- Wiederhollaeufe_R3.xlsx：每个模型 10 次运行，185 和 115 BG，全部 / 单义 / 多义
+- Ergebnisse_unter_R3.xlsx：总览，P1–P4、pdf/图片/文本、单义/多义/总体
+- Input_P3_Teilmengen_R3.xlsx 和 Prompt_P3_Teilmengen_R3.xlsx：单次运行按 E1/E2/M 拆分
+- Mensch_Accuracy_R3.xlsx：人工标注，同样带 Bootstrap
+
+所有区间都基于同一组 2000 次抽样（Bootstrap_Ziehungen_R3.xlsx）：第 b 次抽样在每项计算里都是同一批 BG。2000 个 Accuracy 值在 Bootstrap_Werte_…_R3.xlsx 文件里（从第 8 行开始，每次抽样一行；上方是点估计和 95% 置信区间）。如果要算差值，比如人 − LLM，可以把两列逐行相减，再由此得出区间。
+
+按类别的 Accuracy 和 Krippendorffs Alpha（Klassen_Alpha_R3.xlsx）：
+- 按类别的 Accuracy 按方案 a)，只算单义 BG，带 Bootstrap；多义 BG 作为清单列在下面，和你的示意图一样。对象是人工和 Gemini 2.5 Pro，另外也算了其他 10-run 模型。
+- Krippendorffs Alpha（nominal）在单义 BG 上，对象是人工和所有 10-run 模型。编码者分别是各位参与者和 10 次运行。按类别的 Alpha 是每个类别做二值计算（该类 vs 其余）。
+
+关于人工标注的一点说明：E1 按定义就是人工标注一致的 BG，所以人工在 E1 上的 Accuracy 是 100 %，单义 BG 上的 Alpha 也因此被抬高。比较人和 LLM 时，E2 和 M 更有说服力。
+
+Precision、Recall 和 F1 还留在部分表格里，暂时可以忽略。
+
+祝好
+Duanni
