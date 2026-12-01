@@ -48,7 +48,20 @@ python eval_prompt_p3_regime_r1.py --prompt "..\01_Prompt_P1-P4" --gt R3.md --ou
 python detail_bg_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx"
 ```
 
-发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`，以及 `Bootstrap_Ziehungen_R3.csv` 和三个 `Bootstrap_Werte_…_R3.xlsx`。
+**5. 按类别的 Accuracy + Krippendorffs Alpha（Jonas 12-01 晚）：**
+
+下载新脚本 `evaluate_klassen_alpha.py`，并重新下载 `bootstrap_common.py`（小改动）。
+
+```
+python evaluate_klassen_alpha.py --gt R3.md --zehn "..\03_Wiederholung_10runs" --mensch $ws --blatt "Klassifikation_Übersicht_Gesamt" --out "..\05_Ergebnisse_R3"
+```
+
+输出 `Klassen_Alpha_R3.xlsx`：
+- 第一张表：每个类别的 Accuracy（只算单义 BG，按参考类别分组，附 95%-KI），下面列出多义标签集合的预测分布，最后是 Acc strict / Acc LS。对象是人工和所有 10-run 模型（只要 Gemini Pro 就加 `--klassen-modell Pro`）。
+- 第二张表：Krippendorffs Alpha（nominal）和每个类别的 Alpha（该类 vs 其余），只算单义 BG；人工的编码者是各位 TN，LLM 的编码者是 10 次运行。
+- 另存 `Bootstrap_Werte_Klassen_R3.xlsx`（每个类别的 2000 个值，抽样组和前面相同）。
+
+发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`，以及 `Klassen_Alpha_R3.xlsx`、`Bootstrap_Ziehungen_R3.csv` 和四个 `Bootstrap_Werte_…_R3.xlsx`。
 
 （R3.md 由 `make_gt_final.py --basis R2.md --review Finale_Referenz_M.xlsx --review Finale_Referenz_E1E2.xlsx --out thesis` 生成，已在 repo 里，公司电脑上不用再跑。）
 

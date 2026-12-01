@@ -44,7 +44,9 @@ class Draws:
         Punktschätzer: Accuracy je Lauf über die gezogenen BG, dann Mittel über die Läufe."""
         W = self.counts(scope, keys)
         valid = ~np.isnan(M)
-        with np.errstate(all="ignore"):
+        import warnings
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
             acc = (W @ np.nan_to_num(M)) / (W @ valid.astype(float))
             return np.nanmean(acc, axis=1)
 
@@ -120,4 +122,5 @@ INFO = [
     "185 BG: je Datensatz getrennt gezogen (115 + 70); 115 BG: nur der 115er-Teil derselben Ziehung.",
     "Teilmengen: Baugruppen der Teilmenge aus der gezogenen Menge (mit Häufigkeit); Größe schwankt je Ziehung.",
     "Accuracy in %-Anteilen als Dezimalzahl (0,85 = 85 %).",
+    "Leere Zelle: Ziehung enthält keine Baugruppe dieser Teilmenge (kleine Klassen); beim KI ignoriert.",
 ]
