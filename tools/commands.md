@@ -4,6 +4,52 @@
 
 ---
 
+## 2026-12-01 · ★ R3（最终参考，Jonas/Duanni/David）：全部 Accuracy 和 Bootstrap 区间重算
+
+R3 = R2 + 两个最终 Review 表（Finale_Referenz_M / Finale_Referenz_E1E2）的 „Referenz final“。共改了 18 个 BG（185 个里 16 个），见 `thesis/R3_Aenderungen_gegenueber_R2.md`。185 BG：E1 105 / E2 53 / M 27。
+
+准备（`R1_Auswertung\00_Skripte`）：
+- 从 GitHub 下载 `thesis/R3.md` 放进 00_Skripte
+- 从 `scripts/17_pdf_metrics/` 下载新脚本 `evaluate_mensch.py`（其余脚本不变）
+- 新建文件夹 `05_Ergebnisse_R3`
+
+**1. 重复运行（主结果）+ 独立验证：**
+
+```
+python evaluate_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_Ergebnisse_R3"
+python validate_r1.py --zehn "..\03_Wiederholung_10runs" --gt R3.md --werte "..\05_Ergebnisse_R3\Wiederhollaeufe_R3.xlsx"
+```
+
+期望最后：„OK – alle Werte unabhängig bestätigt“。
+
+**2. 结果总表（P1–P4、pdf/Bild/text、eindeutig/mehrdeutig/Gesamt）+ 图：**
+
+```
+python evaluate_r1_ergebnisse.py --gt R3.md --prompt "..\01_Prompt_P1-P4" --input "..\02_Input_P3" --zehn "..\03_Wiederholung_10runs" --out "..\05_Ergebnisse_R3"
+python plot_wiederholung_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_Ergebnisse_R3\Diagramme"
+```
+
+**3. 人工标注（Workshop）的 Accuracy + Bootstrap 区间（新）：**
+
+```
+$ws = "..\06_Stammdaten\<Workshop-Auswertung>.xlsx"
+python evaluate_mensch.py --gt R3.md --mensch $ws --blatt "Klassifikation_Übersicht_Gesamt" --out "..\05_Ergebnisse_R3"
+```
+
+输出 `Mensch_Accuracy_R3.xlsx`：185 / 115 BG，alle / eindeutig / mehrdeutig / E1 / E2 / M；Accuracy（每次分类等权）和 Accuracy je BG（每个 BG 等权），都带 95%-Bootstrap-KI（按 BG 抽样，B = 2000，Seed 42，和 LLM 一样）。终端会列出没识别的类名、重复分类、没有人工分类的 BG。
+
+**4. 按 Teilmengen（可选，和 R1 时一样）：**
+
+```
+python eval_input_regime_r1.py --input "..\02_Input_P3" --gt R3.md --out "..\05_Ergebnisse_R3\Input_P3_Teilmengen_R3.xlsx"
+python eval_prompt_p3_regime_r1.py --prompt "..\01_Prompt_P1-P4" --gt R3.md --out "..\05_Ergebnisse_R3\Prompt_P3_Teilmengen_R3.xlsx"
+python detail_bg_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx"
+```
+
+发给 Jonas：`Wiederhollaeufe_R3.xlsx`（不带 KM_ 表）、`Ergebnisse_unter_R3.xlsx`、`Mensch_Accuracy_R3.xlsx`、`Diagramme\Diagramme_Wiederholung_R3.xlsx`。
+
+（R3.md 由 `make_gt_final.py --basis R2.md --review Finale_Referenz_M.xlsx --review Finale_Referenz_E1E2.xlsx --out thesis` 生成，已在 repo 里，公司电脑上不用再跑。）
+
 ## 2026-11-16 · Anaconda 被移除后，直接用 thesis 环境
 
 在 VS Code 的 PowerShell 终端里"手动激活" thesis（之后直接输入 `python` 即可，只对当前终端有效）：
