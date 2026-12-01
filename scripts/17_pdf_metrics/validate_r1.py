@@ -142,7 +142,7 @@ def main():
     main_all = set().union(*[set().union(*d["115"]) for d in data.values() if d.get("115")])
     n_main = 0
     for c in Z.columns:
-        if all(k in main_all for k in Zk[c]):
+        if any(k in main_all for k in Zk[c]):
             n_main += 1
         else:
             break
