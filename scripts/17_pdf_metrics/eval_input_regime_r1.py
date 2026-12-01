@@ -124,7 +124,7 @@ def main(argv=None, kind="input", default_out="Input_P3_Teilmengen_R1.xlsx", onl
     pd.set_option("display.width", 220, "display.max_columns", 40)
     for metric in ("Allowed", "Strict"):
         cols = ["Modell", "Eingabe", "Datensatz"] + [f"{metric} {s}" for s in subsets if f"{metric} {s}" in df]
-        print(f"\n{metric} Accuracy (%), R1:")
+        print(f"\n{metric} Accuracy (%), {Path(a.gt).stem}:")
         print(df[cols].to_string(index=False))
     out = Path(a.out) if a.out else Path(default_out.replace("P3", a.p))
     out.parent.mkdir(parents=True, exist_ok=True)
