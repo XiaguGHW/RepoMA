@@ -284,7 +284,7 @@ def write_excel(path, blocks, alphas, gt_name):
     wa.sheet_view.showGridLines = False
     wa.column_dimensions["A"].width = 2
     wa.column_dimensions["B"].width = 30
-    head = ["Quelle", "Datensatz", "Kodierer", "BG (≥ 2 Werte)", "Werte", "α gesamt"] + [f"α {AB[c]}" for c in CL]
+    head = ["Quelle", "Datensatz", "Rater", "eindeutige BG", "Urteile", "α gesamt"] + [f"α {AB[c]}" for c in CL]
     for j, w in enumerate([30, 10, 10, 14, 9, 10] + [9] * len(CL)):
         wa.column_dimensions[get_column_letter(2 + j)].width = w
     wa.cell(2, 2, f"Krippendorffs Alpha (nominal) auf eindeutigen Baugruppen – Ground Truth {gt_name}").font = \
@@ -306,11 +306,12 @@ def write_excel(path, blocks, alphas, gt_name):
         r += 1
     r += 1
     for i, t in enumerate([
-            "Einheiten = eindeutige Baugruppen; Kodierer = Workshop-Teilnehmende (Mensch) bzw. Läufe 1–10 (LLM). "
-            "Fehlende Werte zulässig; BG mit < 2 Werten fallen heraus.",
+            "Einheiten = eindeutige Baugruppen; Rater = Workshop-Teilnehmende (Mensch) bzw. Läufe 1–10 (LLM). "
+            "Fehlende Werte zulässig. „eindeutige BG“ = Baugruppen mit mindestens 2 Urteilen (nur diese gehen in Alpha "
+            "ein; hier sind es alle eindeutigen Baugruppen).",
             "α gesamt: nominal über alle Klassen. α je Klasse: binär (Klasse vs. Rest) auf denselben Daten.",
-            "Nicht erkannte Labels zählen als eigener Wert. „Werte“ = paarbare Werte n (Krippendorff).",
-            "Kein Bezug zur Referenz: Alpha misst die Übereinstimmung der Kodierer untereinander.", R.LEGEND]):
+            "Nicht erkannte Labels zählen als eigener Wert. „Urteile“ = Anzahl der berücksichtigten Urteile.",
+            "Kein Bezug zur Referenz: Alpha misst die Übereinstimmung der Rater untereinander.", R.LEGEND]):
         wa.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
     try:
         wb.save(path)
@@ -375,7 +376,7 @@ def main(argv=None):
                         bcols[f"{m} | {scope} | {n}"] = v
     for (name, scope, ncod), res in alphas:
         g = res["gesamt"]
-        print(f"  α {name:32} {scope}: {g[0]:.3f} (BG {g[2]}, Kodierer {ncod}) | "
+        print(f"  α {name:32} {scope}: {g[0]:.3f} (BG {g[2]}, Rater {ncod}) | "
               + " ".join(f"{AB[c]} {res[c][0]:.2f}" for c in CL if not np.isnan(res[c][0])))
     for title, rows, mehr, summ, *_ in blocks:
         print(f"  {title}: " + ", ".join(f"{x['label']} {x['acc'] * 100:.1f}%" for x in rows))
