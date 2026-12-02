@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-02 · E1-Baugruppen ohne Review als Excel（Jonas 12-02）
+
+下载 `scripts/17_pdf_metrics/build_e1_rest_tabelle.py` 放进 00_Skripte。把 Jonas 发的 `Finale_Referenz_E1_E2_M - v2.xlsx` 也放进 00_Skripte（用来核对：Review + 这张表 = 185）。
+
+```
+$ws = "..\06_Stammdaten\Ergebnis_WS1-4_gesamt_16TN_final.xlsx"
+python build_e1_rest_tabelle.py --gt R3.md --dir "..\01_Prompt_P1-P4" --dir "..\02_Input_P3" --dir "..\03_Wiederholung_10runs" --mensch $ws --review "Finale_Referenz_E1_E2_M - v2.xlsx" --out "..\05_Ergebnisse_R3\E1_ohne_Review_R3.xlsx"
+python add_screenshots.py --quelle $ws --blatt "R1_Ground_Truth_Abb" --ziel "..\05_Ergebnisse_R3\E1_ohne_Review_R3.xlsx" --out "..\05_Ergebnisse_R3\E1_ohne_Review_R3_Bilder.xlsx"
+```
+
+期望终端：„Ausgewählt: 56 E1-Baugruppen ohne Review; Review: 129 BG; zusammen 185 von 185“，并且没有 „!“ 提示（有的话发我看）。发给 Jonas 的是 `E1_ohne_Review_R3_Bilder.xlsx`。
+
 ## 2026-12-01 · ★ R3（最终参考，Jonas/Duanni/David）：全部 Accuracy 和 Bootstrap 区间重算
 
 R3 = R2 + 两个最终 Review 表（Finale_Referenz_M / Finale_Referenz_E1E2）的 „Referenz final“。共改了 18 个 BG（185 个里 16 个），见 `thesis/R3_Aenderungen_gegenueber_R2.md`。185 BG：E1 105 / E2 53 / M 27。
