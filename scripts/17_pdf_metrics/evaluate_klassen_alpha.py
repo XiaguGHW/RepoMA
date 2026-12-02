@@ -134,74 +134,151 @@ def class_table(gt, src, keys, scope, draws, kind, nruns=None):
 
 
 # ------------------------------------------------------------------ Excel
+SHORT = {"Gemini 2.5 Pro": "Pro", "Gemini 2.5 Flash": "Flash", "Claude Haiku 4.5": "Haiku",
+         "GPT-5.5": "GPT", "DeepSeek-V4-Flash": "DeepSeek", "Claude Opus 4.8": "Opus"}
+
+
+def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
+    """Konfusionsmatrix im Stil der KM_-Blätter aus evaluate_r1.py, ergänzt um 95%-KI je Klasse; ohne Prec/Rec/F1."""
+    from openpyxl.styles import Alignment
+    from openpyxl.utils import get_column_letter
+    Font = St["Font"]
+    ws = wb.create_sheet(sheet_name[:31])
+    ws.sheet_view.showGridLines = False
+    llm = kind == "llm"
+    div = nruns if llm else 1
+    fmt = "0.0" if llm and nruns > 1 else "0"
+    has_inv = any(k not in CL for x in rows + mehr for k in x["cnt"])
+    pred_cols = [AB[c] for c in CL] + (["ungültig"] if has_inv else [])
+    tail = (["n", "korrekt", "Accuracy", "95%-KI"] if llm else ["n BG", "n Urteile", "korrekt", "Accuracy", "95%-KI"])
+    head = ["Referenz ↓ / Vorhersage →"] + pred_cols + tail
+    wrap = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.column_dimensions["A"].width = 2
+    ws.column_dimensions["B"].width = 36
+    for j in range(1, len(head)):
+        ws.column_dimensions[get_column_letter(2 + j)].width = 15 if head[j] == "95%-KI" else 9
+    gap = 2 + len(head)
+    ws.column_dimensions[get_column_letter(gap)].width = 3
+    for j in range(len(CL)):
+        ws.column_dimensions[get_column_letter(gap + 1 + j)].width = 6
+
+    def hdr(r, c, v, width=1):
+        if width > 1:
+            ws.merge_cells(start_row=r, start_column=c, end_row=r, end_column=c + width - 1)
+        cell = ws.cell(r, c, v)
+        cell.font = Font(bold=True, color="000000")
+        cell.alignment = wrap
+        for j in range(width):
+            ws.cell(r, c + j).fill = St["fill"]("#D9D9D9")
+            ws.cell(r, c + j).border = St["border"]
+
+    ws.merge_cells(start_row=2, start_column=2, end_row=2, end_column=1 + len(head))
+    ws.cell(2, 2, title).font = Font(bold=True, color="000000", size=13)
+    hdr(3, gap + 1, "Zulässige Klassen je Zeile (1 = zulässig)", len(CL))
+    for j, h in enumerate(head):
+        hdr(4, 2 + j, h)
+    for j, c in enumerate(CL):
+        hdr(4, gap + 1 + j, AB[c])
+    r = 5
+    for section, items in (("Eindeutig", rows), ("Mehrdeutig", mehr)):
+        ws.cell(r, 2, section).font = Font(bold=True, italic=True)
+        r += 1
+        for x in items:
+            ws.cell(r, 2, x["label"]).border = St["border"]
+            vals = [x["cnt"].get(c, 0) / div for c in CL]
+            if has_inv:
+                vals.append(sum(v for k, v in x["cnt"].items() if k not in CL) / div)
+            for j, v in enumerate(vals):
+                cell = ws.cell(r, 3 + j, v)
+                cell.number_format, cell.alignment, cell.border = fmt, St["center"], St["border"]
+                if j < len(CL) and CL[j] in x["allowed"]:
+                    cell.font = Font(bold=True, color="1F4E9E")
+            korr = sum(x["cnt"].get(c, 0) for c in x["allowed"]) / div
+            ki = f"[{x['lo'] * 100:.1f}; {x['hi'] * 100:.1f}]" if "lo" in x else None
+            tv = ([(x["n"], "0"), (korr, fmt), (x["acc"], "0.0%"), (ki, None)] if llm else
+                  [(x["n"], "0"), (x["nkl"], "0"), (korr, "0"), (x["acc"], "0.0%"), (ki, None)])
+            base = 3 + len(vals)
+            for j, (v, f) in enumerate(tv):
+                cell = ws.cell(r, base + j, v)
+                cell.alignment, cell.border = St["right"] if f else St["center"], St["border"]
+                if f:
+                    cell.number_format = f
+            for j, c in enumerate(CL):
+                cell = ws.cell(r, gap + 1 + j, 1 if c in x["allowed"] else 0)
+                cell.alignment, cell.border = St["center"], St["border"]
+            r += 1
+    r += 2
+    ws.cell(r, 2, "Accuracy nach Teilmenge").font = Font(bold=True)
+    r += 1
+    for j, h in enumerate(["Teilmenge", "n BG", "Accuracy", "95%-KI"]):
+        hdr(r, 2 + j, h)
+    r += 1
+    for name, lab in (("Acc strict (eindeutig)", "eindeutig"), ("Acc LS (mehrdeutig)", "mehrdeutig"),
+                      ("Acc LS (alle)", "alle (Allowed-Label-Set Accuracy)")):
+        acc, lo, hi, n = summ[name]
+        bold = lab.startswith("alle")
+        for j, (v, f) in enumerate(((lab, None), (n, "0"), (acc, "0.0%"), (f"[{lo * 100:.1f}; {hi * 100:.1f}]", None))):
+            cell = ws.cell(r, 2 + j, v)
+            cell.border, cell.font = St["border"], Font(bold=bold)
+            if f:
+                cell.number_format = f
+        r += 1
+    r += 2
+    notes = ["Fett blau = zulässiges Label. Klassenweise Accuracy und KI nur für eindeutige Baugruppen (Variante a); "
+             "mehrdeutige Baugruppen nur als Verteilung.",
+             ("Zellen = Mittel je Lauf (Anzahl Vorhersagen / Anzahl Läufe); Accuracy je Lauf, dann Mittel über die Läufe."
+              if llm else
+              "Zellen = Anzahl Urteile. Accuracy nach Gl. (2): Anteil korrekter Urteile je Baugruppe, gemittelt über die "
+              "Baugruppen (jede Baugruppe gleich gewichtet); weicht daher von korrekt / n Urteile ab."),
+             "95%-KI: gemeinsame Bootstrap-Ziehungen; alle 2000 Werte in Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
+    for i, t in enumerate(notes):
+        ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
+
+
 def write_excel(path, blocks, alphas, gt_name):
     from openpyxl import Workbook
     from openpyxl.utils import get_column_letter
     St = E.styles()
     Font, fill = St["Font"], St["fill"]
-    blue, grey = fill("#0B4F9C"), fill("#D9D9D9")
+    grey = fill("#D9D9D9")
     wb = Workbook()
     ws = wb.active
     ws.title = "Klassenweise Accuracy"
     ws.sheet_view.showGridLines = False
     ws.column_dimensions["A"].width = 2
-    ws.column_dimensions["B"].width = 26
-    for j in range(len(CL) + 6):
-        ws.column_dimensions[get_column_letter(3 + j)].width = 9
-    ws.column_dimensions[get_column_letter(3 + len(CL) + 2)].width = 11
-    ws.column_dimensions[get_column_letter(3 + len(CL) + 3)].width = 16
-    r = 2
-    for title, rows, mehr, summ, kind in blocks:
-        ws.cell(r, 2, title).font = Font(bold=True, size=13)
+    ws.column_dimensions["B"].width = 28
+    ws.column_dimensions["C"].width = 10
+    head = ["Quelle", "Datensatz"] + [AB[c] for c in CL] + ["Acc strict (eindeutig)"]
+    for j in range(len(CL) + 1):
+        ws.column_dimensions[get_column_letter(4 + j)].width = 17
+    ws.cell(2, 2, f"Klassenweise Accuracy (eindeutige Baugruppen) mit 95%-KI – Ground Truth {gt_name}").font = \
+        Font(bold=True, size=13)
+    for j, h in enumerate(head):
+        c = ws.cell(4, 2 + j, h)
+        c.font, c.fill, c.alignment, c.border = Font(bold=True), grey, St["center"], St["border"]
+    r = 5
+    for title, rows, mehr, summ, kind, nruns, sheet, scope, src_name in blocks:
+        by = {x["label"]: x for x in rows}
+        vals = [src_name, f"{scope} BG"]
+        for c in CL:
+            x = by.get(AB[c])
+            vals.append(f"{x['acc'] * 100:.1f} % [{x['lo'] * 100:.1f}; {x['hi'] * 100:.1f}]" if x else "–")
+        a_, lo, hi, n = summ["Acc strict (eindeutig)"]
+        vals.append(f"{a_ * 100:.1f} % [{lo * 100:.1f}; {hi * 100:.1f}]")
+        for j, v in enumerate(vals):
+            cell = ws.cell(r, 2 + j, v)
+            cell.border = St["border"]
+            cell.alignment = St["left"] if j == 0 else St["center"]
         r += 1
-        unit = "n Klassif." if kind == "mensch" else "n Vorh. (Σ Läufe)"
-        # „nicht erkannt“ nur zeigen, wenn es in diesem Block nicht erkannte Labels gibt
-        has_other = any(k not in CL for x in rows + mehr for k in x["cnt"])
-        head = (["Referenz ↓ / Vorhersage →"] + [AB[c] for c in CL] + (["nicht erkannt"] if has_other else [])
-                + ["n BG", unit, "Accuracy", "95%-KI"])
-        for j, h in enumerate(head):
-            c = ws.cell(r, 2 + j, h)
-            c.font = Font(bold=True)
-            c.fill = grey
-            c.alignment = St["center"]
-        r += 1
-        for part, lst in (("eindeutig", rows), ("mehrdeutig", mehr)):
-            ws.cell(r, 2, "Eindeutig (Klasse = Referenz)" if part == "eindeutig" else
-                    "Mehrdeutig (Labelmenge, nur Verteilung)").font = Font(bold=True, italic=True, color="595959")
-            r += 1
-            for x in lst:
-                ws.cell(r, 2, x["label"]).font = Font(bold=True)
-                for j, c in enumerate(CL):
-                    v = x["cnt"].get(c, 0)
-                    cell = ws.cell(r, 3 + j, v)
-                    cell.alignment = St["center"]
-                    if c in x["allowed"]:
-                        cell.fill = blue
-                        cell.font = Font(bold=True, color="FFFFFF")
-                other = sum(v for k, v in x["cnt"].items() if k not in CL)
-                vals = ([other] if has_other else []) + [x["n"], x["nkl"], f"{x['acc'] * 100:.1f} %"]
-                if part == "eindeutig":
-                    vals.append(f"[{x['lo'] * 100:.1f}; {x['hi'] * 100:.1f}]")
-                for j, v in enumerate(vals):
-                    ws.cell(r, 3 + len(CL) + j, v).alignment = St["center"]
-                r += 1
-        for name, (acc, lo, hi, n) in summ.items():
-            ws.cell(r, 2, name).font = Font(bold=True, color="0B4F9C")
-            ws.cell(r, 3, f"{acc * 100:.1f} %").font = Font(bold=True)
-            ws.cell(r, 4, f"[{lo * 100:.1f}; {hi * 100:.1f}]")
-            ws.cell(r, 6, f"n BG = {n}").font = Font(color="595959")
-            r += 1
-        r += 2
-    notes = [f"Ground Truth {gt_name}; Label-Konfigurations-Baugruppen ausgeschlossen. Blau = zulässiges Label.",
-             "Klassenweise Accuracy nur für eindeutige Baugruppen (Anteil korrekter Klassifikationen je Referenzklasse); "
-             "mehrdeutige Baugruppen nur als Verteilung mit Allowed-Label-Set Accuracy.",
-             "Menschen: Anteil korrekter Klassifikationen je BG, gemittelt über die BG (jede BG gleich gewichtet). "
-             "LLM: Accuracy je Lauf, dann Mittel über die Läufe; "
-             "Zellen = Anzahl Vorhersagen summiert über alle Läufe.",
-             "95%-KI: gemeinsame Bootstrap-Ziehungen (Bootstrap_Ziehungen_<GT>.csv); alle 2000 Werte in "
-             "Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
-    for i, t in enumerate(notes):
+    r += 1
+    for i, t in enumerate([
+            "Je Klasse: Accuracy auf den eindeutigen Baugruppen dieser Referenzklasse (Variante a); in Klammern 95%-KI.",
+            "Menschen nach Gl. (2) (jede Baugruppe gleich gewichtet); LLM: Accuracy je Lauf, dann Mittel über die Läufe.",
+            "Die Konfusionsmatrizen je Quelle stehen in den Blättern KM_… (wie in Wiederhollaeufe), mehrdeutige "
+            "Baugruppen dort als Liste darunter.", R.LEGEND]):
         ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
+    for title, rows, mehr, summ, kind, nruns, sheet, scope, src_name in blocks:
+        write_km_sheet(wb, St, title, sheet, rows, mehr, summ, kind, nruns)
 
     wa = wb.create_sheet("Krippendorffs Alpha")
     wa.sheet_view.showGridLines = False
@@ -271,7 +348,8 @@ def main(argv=None):
         for scope in ("185", "115"):
             src = human_source(ann, keys[scope])
             rows, mehr, summ, boots = class_table(gt, src, keys[scope], scope, draws, "mensch")
-            blocks.append((f"Menschen (Workshop) – {scope} Baugruppen", rows, mehr, summ, "mensch"))
+            blocks.append((f"Menschen (Workshop) – {scope} Baugruppen, GT {a.gt_name}", rows, mehr, summ, "mensch",
+                           1, f"KM_Mensch_{scope}", scope, "Menschen (Workshop)"))
             for n, v in boots.items():
                 bcols[f"Mensch | {scope} | {n}"] = v
             units = [[lab for _, lab in src[k]] for k in keys[scope] if len(gt[k][1]) == 1 and k in src]
@@ -291,14 +369,15 @@ def main(argv=None):
                 alphas.append(((f"{m} (10 runs)", scope, len(runs)), alpha_block(units)))
                 if a.klassen_modell is None or any(x.lower() in m.lower() for x in a.klassen_modell):
                     rows, mehr, summ, boots = class_table(gt, src, keys[scope], scope, draws, "llm", len(runs))
-                    blocks.append((f"{m} – {scope} Baugruppen, {len(runs)} Läufe", rows, mehr, summ, "llm"))
+                    blocks.append((f"{m} – {scope} Baugruppen, {len(runs)} Läufe (Mittel je Lauf), GT {a.gt_name}",
+                                   rows, mehr, summ, "llm", len(runs), f"KM_{SHORT.get(m, m)}_{scope}", scope, m))
                     for n, v in boots.items():
                         bcols[f"{m} | {scope} | {n}"] = v
     for (name, scope, ncod), res in alphas:
         g = res["gesamt"]
         print(f"  α {name:32} {scope}: {g[0]:.3f} (BG {g[2]}, Kodierer {ncod}) | "
               + " ".join(f"{AB[c]} {res[c][0]:.2f}" for c in CL if not np.isnan(res[c][0])))
-    for title, rows, mehr, summ, _ in blocks:
+    for title, rows, mehr, summ, *_ in blocks:
         print(f"  {title}: " + ", ".join(f"{x['label']} {x['acc'] * 100:.1f}%" for x in rows))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

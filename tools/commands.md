@@ -68,8 +68,9 @@ python detail_bg_r1.py --dir "..\03_Wiederholung_10runs" --gt R3.md --out "..\05
 python evaluate_klassen_alpha.py --gt R3.md --zehn "..\03_Wiederholung_10runs" --mensch $ws --blatt "Klassifikation_Übersicht_Gesamt" --out "..\05_Ergebnisse_R3"
 ```
 
-输出 `Klassen_Alpha_R3.xlsx`：
-- 第一张表：每个类别的 Accuracy（只算单义 BG，按参考类别分组，附 95%-KI），下面列出多义标签集合的预测分布，最后是 Acc strict / Acc LS。对象是人工和所有 10-run 模型（只要 Gemini Pro 就加 `--klassen-modell Pro`）。
+输出 `Klassen_Alpha_R3.xlsx`（12-02 更新）：
+- 第一张表“Klassenweise Accuracy”：总览，每行一个来源（人工 / 各模型）× 185/115，每个类别的 Accuracy 和 95%-KI（只算单义 BG）。
+- `KM_Mensch_185/115`、`KM_Pro_185/115` 等：混淆矩阵，样式和 Wiederhollaeufe 里的 KM_ 表一致（多义 BG 列在下面），多了一列 95%-KI，没有 Prec/Rec/F1。人工的 Accuracy 按公式 (2)（每个 BG 等权）。只要 Gemini Pro 就加 `--klassen-modell Pro`。
 - 第二张表：Krippendorffs Alpha（nominal）和每个类别的 Alpha（该类 vs 其余），只算单义 BG；人工的编码者是各位 TN，LLM 的编码者是 10 次运行。
 - 另存 `Bootstrap_Werte_Klassen_R3.xlsx`（每个类别的 2000 个值，抽样组和前面相同）。
 
