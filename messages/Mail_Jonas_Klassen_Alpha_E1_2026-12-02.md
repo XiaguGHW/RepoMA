@@ -12,7 +12,7 @@ anbei wie angekündigt die klassenweise Accuracy und Krippendorffs Alpha sowie d
 
 Dateien
 - Klassen_Alpha_R3.xlsx: Übersicht der klassenweisen Accuracy, Konfusionsmatrizen je Quelle (KM_Mensch_…, KM_Pro_… usw.) und Krippendorffs Alpha
-- Bootstrap_Werte_Klassen_R3.xlsx: die 2000 Bootstrap-Werte je Klasse (dieselben Ziehungen wie bisher)
+- Bootstrap_Werte_Klassen_R3.xlsx: die 2000 Bootstrap-Werte je Klasse (dieselben Ziehungen wie bisher). Diese Datei ersetzt die Version aus dem gestrigen ZIP: Die Spalten der Menschen sind jetzt nach Gleichung (2) berechnet, die LLM-Spalten sind unverändert.
 - E1_ohne_Review_R3_Bilder.xlsx: die 56 E1-Baugruppen, die nicht im Review waren
 
 Klassenweise Accuracy
@@ -45,7 +45,7 @@ Duanni
 
 文件
 - Klassen_Alpha_R3.xlsx：按类别 Accuracy 总览、每个来源的混淆矩阵（KM_Mensch_…、KM_Pro_… 等）和 Krippendorffs Alpha
-- Bootstrap_Werte_Klassen_R3.xlsx：每个类别的 2000 个 Bootstrap 值（和之前同一组抽样）
+- Bootstrap_Werte_Klassen_R3.xlsx：每个类别的 2000 个 Bootstrap 值（和之前同一组抽样）。这个文件替换昨天 ZIP 里的版本：人工的列现在按公式 (2) 计算，LLM 的列没有变化。
 - E1_ohne_Review_R3_Bilder.xlsx：没进 Review 的 56 个 E1 BG
 
 按类别的 Accuracy
