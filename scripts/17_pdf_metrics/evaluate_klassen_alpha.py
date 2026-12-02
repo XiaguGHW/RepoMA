@@ -11,7 +11,8 @@ Absprache mit dem Betreuer (01.12.2026):
   Fehlende Werte erlaubt; Baugruppen mit weniger als zwei Werten fallen heraus. Nicht erkannte Labels zählen
   als eigener Wert.
 
-Menschen: Accuracy = korrekte / alle Klassifikationen. LLM: Accuracy je Lauf über die BG der Klasse, dann Mittel
+Menschen: Accuracy je BG gleich gewichtet (Anteil korrekter Klassifikationen je BG, Mittel über die BG;
+entspricht „Mensch je BG“ in Mensch_Accuracy und Gl. (2) im Paper). LLM: Accuracy je Lauf über die BG der Klasse, dann Mittel
 über die Läufe (wie evaluate_r1.py). 185 BG: Lauf i (115) und Lauf i (70) bilden Kodierer i.
 
 Aufruf (in 00_Skripte):
@@ -91,9 +92,9 @@ def class_table(gt, src, keys, scope, draws, kind, nruns=None):
         if not ks:
             return np.nan, np.full(BC.B, np.nan)
         if kind == "mensch":
-            corr = np.array([sum(R.correct(gt, k, lab) for _, lab in src[k]) for k in ks], float)
-            tot = np.array([len(src[k]) for k in ks], float)
-            return corr.sum() / tot.sum(), draws.boot_ratio(scope, ks, corr, tot)
+            # je BG gleich gewichtet (Gl. (2) im Paper): Anteil korrekter Urteile je BG, dann Mittel über die BG
+            share = np.array([sum(R.correct(gt, k, lab) for _, lab in src[k]) / len(src[k]) for k in ks], float)
+            return float(share.mean()), draws.boot_ratio(scope, ks, share, np.ones(len(ks)))
         M = np.full((len(ks), nruns), np.nan)
         for i, k in enumerate(ks):
             for r, lab in src[k]:
@@ -119,9 +120,9 @@ def class_table(gt, src, keys, scope, draws, kind, nruns=None):
     mehr = []
     for s, ks in sorted(sets.items(), key=lambda x: (-len(x[1]), R.set_label(x[0]))):
         cnt = Counter(lab for k in ks for _, lab in src[k])
-        corr = sum(R.correct(gt, k, lab) for k in ks for _, lab in src[k])
-        mehr.append(dict(label=R.set_label(s), allowed=set(s), n=len(ks), cnt=cnt, nkl=sum(cnt.values()),
-                         acc=corr / sum(cnt.values())))
+        # Anteil korrekter Urteile je BG, Mittel über die BG (bei LLM gleich, da jede BG gleich viele Läufe hat)
+        acc = float(np.mean([sum(R.correct(gt, k, lab) for _, lab in src[k]) / len(src[k]) for k in ks]))
+        mehr.append(dict(label=R.set_label(s), allowed=set(s), n=len(ks), cnt=cnt, nkl=sum(cnt.values()), acc=acc))
     summ = {}
     for name, ks in (("Acc strict (eindeutig)", eind),
                      ("Acc LS (mehrdeutig)", [k for k in keys if len(gt[k][1]) > 1 and k in src]),
@@ -194,7 +195,8 @@ def write_excel(path, blocks, alphas, gt_name):
     notes = [f"Ground Truth {gt_name}; Label-Konfigurations-Baugruppen ausgeschlossen. Blau = zulässiges Label.",
              "Klassenweise Accuracy nur für eindeutige Baugruppen (Anteil korrekter Klassifikationen je Referenzklasse); "
              "mehrdeutige Baugruppen nur als Verteilung mit Allowed-Label-Set Accuracy.",
-             "Menschen: korrekte / alle Klassifikationen. LLM: Accuracy je Lauf, dann Mittel über die Läufe; "
+             "Menschen: Anteil korrekter Klassifikationen je BG, gemittelt über die BG (jede BG gleich gewichtet). "
+             "LLM: Accuracy je Lauf, dann Mittel über die Läufe; "
              "Zellen = Anzahl Vorhersagen summiert über alle Läufe.",
              "95%-KI: gemeinsame Bootstrap-Ziehungen (Bootstrap_Ziehungen_<GT>.csv); alle 2000 Werte in "
              "Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
