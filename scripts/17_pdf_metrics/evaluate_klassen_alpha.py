@@ -103,14 +103,24 @@ def class_table(gt, src, keys, scope, draws, kind, nruns=None):
             point = float(np.nanmean(np.nanmean(M, axis=0)))
         return point, draws.boot_runs(scope, ks, M)
 
+    def count(ks):
+        """Verteilung der Urteile. Menschen: je Baugruppe auf 1 normiert (jedes Urteil zählt 1/k_i), damit die
+        Zeilensumme = Anzahl BG ist und korrekt / n BG = Gl. (2). LLM: Rohzahlen (später durch Läufe geteilt)."""
+        cnt = Counter()
+        for k in ks:
+            w = 1.0 / len(src[k]) if kind == "mensch" else 1.0
+            for _, lab in src[k]:
+                cnt[lab] += w
+        return cnt, sum(len(src[k]) for k in ks)
+
     for c in CL:
         ks = [k for k in eind if gt[k][0] == c]
         if not ks:
             continue
-        cnt = Counter(lab for k in ks for _, lab in src[k])
+        cnt, nkl = count(ks)
         acc, b = acc_boot(ks)
         lo, hi = BC.ci(b)
-        rows.append(dict(label=AB[c], allowed={c}, n=len(ks), cnt=cnt, nkl=sum(cnt.values()),
+        rows.append(dict(label=AB[c], allowed={c}, n=len(ks), cnt=cnt, nkl=nkl,
                          acc=acc, lo=lo, hi=hi))
         boots[AB[c]] = (acc, b)
     sets = defaultdict(list)
@@ -119,10 +129,10 @@ def class_table(gt, src, keys, scope, draws, kind, nruns=None):
             sets[frozenset(gt[k][1])].append(k)
     mehr = []
     for s, ks in sorted(sets.items(), key=lambda x: (-len(x[1]), R.set_label(x[0]))):
-        cnt = Counter(lab for k in ks for _, lab in src[k])
+        cnt, nkl = count(ks)
         # Anteil korrekter Urteile je BG, Mittel über die BG (bei LLM gleich, da jede BG gleich viele Läufe hat)
         acc = float(np.mean([sum(R.correct(gt, k, lab) for _, lab in src[k]) / len(src[k]) for k in ks]))
-        mehr.append(dict(label=R.set_label(s), allowed=set(s), n=len(ks), cnt=cnt, nkl=sum(cnt.values()), acc=acc))
+        mehr.append(dict(label=R.set_label(s), allowed=set(s), n=len(ks), cnt=cnt, nkl=nkl, acc=acc))
     summ = {}
     for name, ks in (("Acc strict (eindeutig)", eind),
                      ("Acc LS (mehrdeutig)", [k for k in keys if len(gt[k][1]) > 1 and k in src]),
@@ -147,7 +157,7 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
     ws.sheet_view.showGridLines = False
     llm = kind == "llm"
     div = nruns if llm else 1
-    fmt = "0.0" if llm and nruns > 1 else "0"
+    fmt = ("0.0" if nruns > 1 else "0") if llm else "0.00"
     has_inv = any(k not in CL for x in rows + mehr for k in x["cnt"])
     pred_cols = [AB[c] for c in CL] + (["ungültig"] if has_inv else [])
     tail = (["n", "korrekt", "Accuracy", "95%-KI"] if llm else ["n BG", "n Urteile", "korrekt", "Accuracy", "95%-KI"])
@@ -180,6 +190,7 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
     for j, c in enumerate(CL):
         hdr(4, gap + 1 + j, AB[c])
     r = 5
+    tot = None
     for section, items in (("Eindeutig", rows), ("Mehrdeutig", mehr)):
         ws.cell(r, 2, section).font = Font(bold=True, italic=True)
         r += 1
@@ -196,8 +207,10 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
             korr = sum(x["cnt"].get(c, 0) for c in x["allowed"]) / div
             ki = f"[{x['lo'] * 100:.1f}; {x['hi'] * 100:.1f}]" if "lo" in x else None
             tv = ([(x["n"], "0"), (korr, fmt), (x["acc"], "0.0%"), (ki, None)] if llm else
-                  [(x["n"], "0"), (x["nkl"], "0"), (korr, "0"), (x["acc"], "0.0%"), (ki, None)])
+                  [(x["n"], "0"), (x["nkl"], "0"), (korr, fmt), (x["acc"], "0.0%"), (ki, None)])
             base = 3 + len(vals)
+            add = vals + [v for v, _ in tv if isinstance(v, (int, float)) and not isinstance(v, bool)][:-1]
+            tot = add if tot is None else [a_ + b_ for a_, b_ in zip(tot, add)]
             for j, (v, f) in enumerate(tv):
                 cell = ws.cell(r, base + j, v)
                 cell.alignment, cell.border = St["right"] if f else St["center"], St["border"]
@@ -207,6 +220,15 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
                 cell = ws.cell(r, gap + 1 + j, 1 if c in x["allowed"] else 0)
                 cell.alignment, cell.border = St["center"], St["border"]
             r += 1
+    if tot:                                   # Summenzeile: Gesamtsumme der Matrix = Anzahl Baugruppen
+        ws.cell(r, 2, "Summe").font = Font(bold=True)
+        ws.cell(r, 2).border = St["border"]
+        tfmt = [fmt] * len(pred_cols) + (["0", fmt] if llm else ["0", "0", fmt])
+        for j, (v, f) in enumerate(zip(tot, tfmt)):
+            cell = ws.cell(r, 3 + j, v)
+            cell.number_format, cell.font, cell.border = f, Font(bold=True), St["border"]
+            cell.alignment = St["center"] if j < len(pred_cols) else St["right"]
+        r += 1
     r += 2
     ws.cell(r, 2, "Accuracy nach Teilmenge").font = Font(bold=True)
     r += 1
@@ -228,8 +250,9 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
              "mehrdeutige Baugruppen nur als Verteilung.",
              ("Zellen = Mittel je Lauf (Anzahl Vorhersagen / Anzahl Läufe); Accuracy je Lauf, dann Mittel über die Läufe."
               if llm else
-              "Zellen = Anzahl Urteile. Accuracy nach Gl. (2): Anteil korrekter Urteile je Baugruppe, gemittelt über die "
-              "Baugruppen (jede Baugruppe gleich gewichtet); weicht daher von korrekt / n Urteile ab."),
+              "Zellen = Urteile je Baugruppe auf 1 normiert (jedes Urteil zählt 1/k_i, k_i = Urteile der Baugruppe): "
+              "Zeilensumme = n BG, Summe der Matrix = Anzahl Baugruppen. Accuracy = korrekt / n BG = Gl. (2). "
+              "n Urteile = Anzahl der Urteile (ohne Normierung)."),
              "95%-KI: gemeinsame Bootstrap-Ziehungen; alle 2000 Werte in Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
     for i, t in enumerate(notes):
         ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
