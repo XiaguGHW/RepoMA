@@ -340,6 +340,31 @@ Creating the tutorial helped me explain technical work more clearly to colleague
 一致的模型和清晰的文档对团队协作很重要。  
 制作教程也帮助我更清楚地向同事讲解技术工作。
 
+## 24. How did you use Python in your robot navigation project? / 在机器人导航项目中，你是怎么使用 Python 的？
+
+### English answer
+
+I used Python for programming and software integration in our robot navigation project.  
+We developed navigation functions for a real TurtleBot.
+
+### 中文对照
+
+我在机器人导航项目中使用 Python 进行编程和软件集成。  
+我们为真实的 TurtleBot 开发导航功能。
+
+## 25. What was your specific role in the project? / 你在项目中具体负责什么？
+
+### English answer
+
+We were a team of four.  
+I was responsible for project management and part of the programming work.  
+I helped organise tasks and track our progress.
+
+### 中文对照
+
+我们团队有四个人。  
+我负责项目管理和部分编程工作，包括组织任务和跟进项目进度。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
