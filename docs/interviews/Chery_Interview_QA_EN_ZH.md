@@ -39,3 +39,21 @@ I’m interested in the opportunity to contribute to engineering projects at Che
 ### 中文对照
 
 我希望有机会参与奇瑞的工程项目，也想进一步了解你们的研发工作。我的主要兴趣是研发、产品开发和技术项目管理，因此我也想了解这个岗位具体如何参与和支持这些工作。
+
+## 3. What kind of role are you looking for? / 你想找什么类型的岗位？
+
+### English answer
+
+I attended the technical interview.  
+I’m sorry I can’t recall the interviewer’s name.  
+During that interview, I explained my interest in technical analysis, development, or engineering project coordination.  
+I’d like to apply my automotive engineering background.  
+I also want to continue developing my software and AI skills.
+
+### 中文对照
+
+我参加了技术面试。  
+抱歉，我没能记住技术面试官的名字。  
+在那次面试中，我表达了希望从事技术分析、开发或工程项目协调方面工作的想法。  
+我想运用自己的车辆工程背景。  
+我也希望继续提升软件和 AI 方面的能力。
