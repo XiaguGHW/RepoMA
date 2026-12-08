@@ -860,12 +860,16 @@ class BrowserRelease(unittest.TestCase):
         payload = 'fixture" onpointerover="window.__auditXss=1'
         self.open_drawer("workspace")
         self.page.locator("#contextworkspacepath").fill(payload)
+        # setupmsg already says "opened" from setUp: clear it, so the wait below
+        # sees this open, not the earlier one.
+        self.page.evaluate("document.getElementById('setupmsg').textContent=''")
         self.button("contextOpenWorkspace()").click()
         # The typed path is no longer used (the session folder is automatic); what
         # matters here is that the attribute value cannot become an event handler.
-        self.page.wait_for_function("document.getElementById('setupmsg').textContent === t('workspace.opened')")
+        # A successful open closes the drawer itself.
+        self.page.wait_for_function("document.getElementById('setupmsg').textContent === t('workspace.opened')"
+                                    " && !document.getElementById('contextbackdrop').classList.contains('open')")
         self.assertEqual(self.page.evaluate('lastStatusSnapshot.workspace'), str(self.auto_workspace))
-        self.close_drawer()
         self.page.evaluate("(v)=>document.getElementById('workspace').value=v", payload)
         self.open_drawer("workspace")
         field = self.page.locator("#contextworkspacepath")

@@ -12,6 +12,7 @@ import shutil
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 SUPPORTED_DOCUMENT_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".csv", ".txt", ".md", ".png", ".jpg", ".jpeg", ".webp"}
 # The original 25 MB ceiling made a normal multi-page drawing package unusable.
@@ -1034,7 +1035,7 @@ class LocalDocumentLibrary:
             for number, page in enumerate(document, start=1):
                 extracted = page.get_text("text").strip()
                 label = f"{path.name} — page {number}"
-                page_chunks = _chunks(label, extracted) if extracted else [{"label": label, "text": "[Visual/scanned PDF page: no embedded text]"}]
+                page_chunks: builtins.list[dict[str, Any]] = _chunks(label, extracted) if extracted else [{"label": label, "text": "[Visual/scanned PDF page: no embedded text]"}]
                 for chunk in page_chunks:
                     chunk["visual"] = {"kind": "pdf_page", "path": str(path), "page": number}
                 chunks.extend(page_chunks)
