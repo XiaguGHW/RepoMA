@@ -177,6 +177,18 @@ I addressed this by developing clear classification rules, comparing workshop re
 有些装配体结合了多种功能，因此人工判断也可能存在分歧。  
 我通过制定明确的分类规则、比较研讨会结果，并审查歧义案例来处理这个问题。
 
+## 12. You mentioned that you developed a tool. What does it do? / 你提到自己开发了一个工具，它具体有什么功能？
+
+### English answer
+
+I developed a tool called Bosch Assembly Assistant during my thesis.  
+It allows Bosch colleagues to connect to different AI models and analyse engineering documents more efficiently.
+
+### 中文对照
+
+我在硕士论文期间开发了一个名为 Bosch Assembly Assistant 的工具。  
+它让 Bosch 同事能够连接不同的 AI 模型，更高效地分析工程文档。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
