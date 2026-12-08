@@ -1013,12 +1013,8 @@ def codebook_note_cache_path(file_sha: str, model: str) -> Path:
     return app_state_home() / "codebook_note_cache" / f"{file_sha[:20]}_{identity}.json"
 
 
-def prepare_codebook_profile(data: Session, path: Path, model: str, job: CodebookJob | None = None) -> dict:
-    """Read, parse, merge and validate a Codebook into an unsaved draft profile."""
-    file_type = CODEBOOK_FILE_TYPES.get(path.suffix.lower())
-    if not file_type:
-        raise CodebookPrepareError("unreadable", "reading", technical=f"Unsupported rule file type {path.suffix}")
-    job = job or CodebookJob(path, file_type, model, data.get("operation_id", ""))
+def read_codebook_source(data: Session, path: Path, file_type: str, job: CodebookJob) -> tuple[bytes, str | None, dict]:
+    """The rule file's bytes, its text encoding (TXT) and its extracted document."""
     encoding = None
     try:
         raw_bytes = path.read_bytes()
@@ -1039,7 +1035,12 @@ def prepare_codebook_profile(data: Session, path: Path, model: str, job: Codeboo
         empty = "no extractable text" in str(exc).casefold()
         raise CodebookPrepareError("empty_file" if empty else "unreadable", "extracting",
                                    technical=f"{type(exc).__name__}: {exc}") from exc
-    connector = LLMConnector(model, data["llm"].api_key, session_id=f"codebook_{os.urandom(6).hex()}")
+    return raw_bytes, encoding, document
+
+
+def codebook_units_of(data: Session, path: Path, file_type: str, document: dict, encoding: str | None,
+                      job: CodebookJob) -> tuple[list[dict], list[dict], dict]:
+    """(page records, units to parse, OCR status): pages of a PDF, text blocks otherwise."""
     records: list[dict] = []
     if file_type == "pdf":
         ocr_runtime = data["documents"].ocr_runtime_status()
@@ -1067,11 +1068,14 @@ def prepare_codebook_profile(data: Session, path: Path, model: str, job: Codeboo
             raise CodebookPrepareError("empty_file", "extracting")
         if encoding:
             job.event("extracting", "rulejob.log.txt_decoded", encoding=encoding, blocks=len(document.get("chunks", [])))
+    return records, units, ocr_runtime
+
+
+def parse_codebook_units(job: CodebookJob, data: Session, connector: LLMConnector, units: list[dict], file_type: str,
+                         note_cache_path: Path) -> tuple[list[list[dict]], int, dict]:
+    """Notes of every unit (cached units are reused); (notes, reused units, note cache)."""
     nonpaged = file_type != "pdf"
-    job.record["units_total"] = len(units)
-    job.call_limit = CODEBOOK_BUDGET.call_limit(len(units))
     notes: list[list[dict]] = []
-    note_cache_path = codebook_note_cache_path(hashlib.sha256(raw_bytes).hexdigest(), model)
     note_cache = load_codebook_note_cache(note_cache_path)
     job.event("parsing", "rulejob.log.cache_status", reusable=sum(codebook_unit_key(unit) in note_cache for unit in units),
               total=len(units), file=note_cache_path.name)
@@ -1102,8 +1106,11 @@ def prepare_codebook_profile(data: Session, path: Path, model: str, job: Codeboo
             write_json_atomically(note_cache_path, note_cache)
         except OSError:
             pass  # Reuse is an optimisation only.
-    job.event("merging", "rulejob.stage.merging", progress={})
-    merged = merge_codebook_notes(job, data, connector, notes, nonpaged, (note_cache, note_cache_path))
+    return notes, reused_units, note_cache
+
+
+def codebook_draft(job: CodebookJob, data: Session, connector: LLMConnector, merged: str) -> dict:
+    """The merged notes as a validated draft (one JSON syntax repair at most)."""
     try:
         draft, _ = parse_codebook_draft_with_repair(connector, merged, data=data, usage_records=job.usages,
                                                     on_call=job.count_call)
@@ -1116,6 +1123,26 @@ def prepare_codebook_profile(data: Session, path: Path, model: str, job: Codeboo
         reason, params = classify_model_failure(exc)
         raise CodebookPrepareError("invalid_json" if reason == "output_limit" else reason, "merging",
                                    technical=str(exc), params=params) from exc
+    return draft
+
+
+def prepare_codebook_profile(data: Session, path: Path, model: str, job: CodebookJob | None = None) -> dict:
+    """Read, parse, merge and validate a Codebook into an unsaved draft profile."""
+    file_type = CODEBOOK_FILE_TYPES.get(path.suffix.lower())
+    if not file_type:
+        raise CodebookPrepareError("unreadable", "reading", technical=f"Unsupported rule file type {path.suffix}")
+    job = job or CodebookJob(path, file_type, model, data.get("operation_id", ""))
+    raw_bytes, encoding, document = read_codebook_source(data, path, file_type, job)
+    connector = LLMConnector(model, data["llm"].api_key, session_id=f"codebook_{os.urandom(6).hex()}")
+    records, units, ocr_runtime = codebook_units_of(data, path, file_type, document, encoding, job)
+    nonpaged = file_type != "pdf"
+    job.record["units_total"] = len(units)
+    job.call_limit = CODEBOOK_BUDGET.call_limit(len(units))
+    note_cache_path = codebook_note_cache_path(hashlib.sha256(raw_bytes).hexdigest(), model)
+    notes, reused_units, note_cache = parse_codebook_units(job, data, connector, units, file_type, note_cache_path)
+    job.event("merging", "rulejob.stage.merging", progress={})
+    merged = merge_codebook_notes(job, data, connector, notes, nonpaged, (note_cache, note_cache_path))
+    draft = codebook_draft(job, data, connector, merged)
     if nonpaged:
         nonpaged_references(draft)
     rule_id_renames = namespace_duplicate_rule_ids(draft)
@@ -3218,12 +3245,7 @@ async def chat_stream(request: ChatRequest, http_request: Request):
                                         require_classification=request.require_classification,
                                         focus_source_id=request.focus_source_id)
         except Exception as exc:
-            code = ("cancelled" if isinstance(exc, RequestCancelled) else
-                    "timeout" if isinstance(exc, RequestTimedOut) else
-                    "limit" if isinstance(exc, RequestStopped) else "failed")
-            detail = error_copy(exc, data)
-            task["error"] = {"type": "error", "code": code, "message": safe_error(str(detail)),
-                             **message_payload(detail)}
+            task["error"] = chat_error_event(exc, data)
 
     thread = threading.Thread(target=worker, daemon=True)
     task["worker"] = thread
@@ -3236,72 +3258,84 @@ async def chat_stream(request: ChatRequest, http_request: Request):
         MODEL_WORK_IN_PROGRESS.clear()
         raise
 
-    def reap_worker():
-        try:
-            thread.join()
-            with CHAT_TASK_GUARD:
-                if task["result"] is None and not isinstance(task.get("error"), dict):
-                    detail = ui_message(data, "error.worker_failed")
-                    task["error"] = {"type": "error", "code": "failed", "message": safe_error(str(detail)),
-                                     **message_payload(detail)}
-                code = (task.get("error") or {}).get("code", "failed")
-                task["state"] = ("completed" if task["result"] is not None else
-                                 "cancelled" if code == "cancelled" else
-                                 "timed_out" if code == "timeout" else "failed")
-                if CHAT_TASK.get("id") == task["id"]:
-                    CHAT_TASK.update(task)
-        finally:
-            with CHAT_TASK_GUARD:
-                task["done"].set()
-                if CHAT_TASK.get("id") == task["id"]:
-                    CHAT_TASK.update(task)
-            MODEL_WORK_IN_PROGRESS.clear()
+    threading.Thread(target=lambda: reap_chat_worker(task, thread, data), daemon=True).start()
+    asyncio.create_task(cancel_on_disconnect(task, control, http_request))
+    return StreamingResponse(chat_event_stream(task, events, control, http_request), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-    threading.Thread(target=reap_worker, daemon=True).start()
 
-    async def watch_disconnect():
-        # Also cover a connection lost before the body iterator starts.
-        while not task["done"].is_set():
+def chat_error_event(exc: Exception, data: Session) -> dict[str, Any]:
+    """The terminal error event of a chat worker that raised."""
+    code = ("cancelled" if isinstance(exc, RequestCancelled) else
+            "timeout" if isinstance(exc, RequestTimedOut) else
+            "limit" if isinstance(exc, RequestStopped) else "failed")
+    detail = error_copy(exc, data)
+    return {"type": "error", "code": code, "message": safe_error(str(detail)), **message_payload(detail)}
+
+
+def reap_chat_worker(task: dict[str, Any], thread: threading.Thread, data: Session) -> None:
+    """Wait for the worker's actual exit, record the final state, then free the model slot."""
+    try:
+        thread.join()
+        with CHAT_TASK_GUARD:
+            if task["result"] is None and not isinstance(task.get("error"), dict):
+                detail = ui_message(data, "error.worker_failed")
+                task["error"] = {"type": "error", "code": "failed", "message": safe_error(str(detail)),
+                                 **message_payload(detail)}
+            code = (task.get("error") or {}).get("code", "failed")
+            task["state"] = ("completed" if task["result"] is not None else
+                             "cancelled" if code == "cancelled" else
+                             "timed_out" if code == "timeout" else "failed")
+            if CHAT_TASK.get("id") == task["id"]:
+                CHAT_TASK.update(task)
+    finally:
+        with CHAT_TASK_GUARD:
+            task["done"].set()
+            if CHAT_TASK.get("id") == task["id"]:
+                CHAT_TASK.update(task)
+        MODEL_WORK_IN_PROGRESS.clear()
+
+
+async def cancel_on_disconnect(task: dict[str, Any], control, http_request: Request) -> None:
+    # Also cover a connection lost before the body iterator starts.
+    while not task["done"].is_set():
+        if await http_request.is_disconnected():
+            control.cancel("disconnected")
+            return
+        await asyncio.sleep(.05)
+
+
+async def chat_event_stream(task: dict[str, Any], events: "Queue[dict[str, Any]]", control, http_request: Request):
+    """Server-sent events: start, progress and preview events, one terminal result or error, end."""
+    last_heartbeat = time.monotonic()
+    try:
+        yield "data: " + json.dumps({"type": "start", "request_id": task["id"]}) + "\n\n"
+        while True:
             if await http_request.is_disconnected():
                 control.cancel("disconnected")
-                return
-            await asyncio.sleep(.05)
-
-    asyncio.create_task(watch_disconnect())
-
-    async def event_stream():
-        last_heartbeat = time.monotonic()
-        try:
-            yield "data: " + json.dumps({"type": "start", "request_id": task["id"]}) + "\n\n"
-            while True:
-                if await http_request.is_disconnected():
-                    control.cancel("disconnected")
+                break
+            try:
+                control.check()
+            except RequestStopped:
+                pass  # Worker still owns the slot until its actual exit.
+            try:
+                event = events.get_nowait()
+            except Empty:
+                if task["done"].is_set():
+                    terminal = ({"type": "result", "data": task["result"]}
+                                if task["result"] is not None else task["error"])
+                    yield "data: " + json.dumps(terminal, ensure_ascii=False) + "\n\n"
+                    yield 'data: {"type":"end"}\n\n'
                     break
-                try:
-                    control.check()
-                except RequestStopped:
-                    pass  # Worker still owns the slot until its actual exit.
-                try:
-                    event = events.get_nowait()
-                except Empty:
-                    if task["done"].is_set():
-                        terminal = ({"type": "result", "data": task["result"]}
-                                    if task["result"] is not None else task["error"])
-                        yield "data: " + json.dumps(terminal, ensure_ascii=False) + "\n\n"
-                        yield 'data: {"type":"end"}\n\n'
-                        break
-                    if time.monotonic() - last_heartbeat >= 5:
-                        yield ": keep-alive\n\n"
-                        last_heartbeat = time.monotonic()
-                    await asyncio.sleep(.02)
-                    continue
-                yield "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
-        finally:
-            if not task["done"].is_set():
-                control.cancel("disconnected")
-
-    return StreamingResponse(event_stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                if time.monotonic() - last_heartbeat >= 5:
+                    yield ": keep-alive\n\n"
+                    last_heartbeat = time.monotonic()
+                await asyncio.sleep(.02)
+                continue
+            yield "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+    finally:
+        if not task["done"].is_set():
+            control.cancel("disconnected")
 
 
 @app.post("/api/compare")
