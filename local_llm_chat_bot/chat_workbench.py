@@ -57,7 +57,7 @@ try:
     # Re-exported for tests and diagnostics scripts.
     from workbench_model_calls import accounted_model_call, connector_failure  # noqa: F401
     from workbench_structured import Attempt, CallTask, StructuredCallError, call_model_text, structured_call
-    from workbench_schemas import answer_schema
+    from workbench_schemas import answer_schema, structured_output_enabled
     from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_JSON_REPAIR_SYSTEM,
                                  CODEBOOK_MERGE_SYSTEM, CODEBOOK_PAGE_SYSTEM, CODEBOOK_RECOMMENDED_MODEL,
                                  CODEBOOK_SECTION_SYSTEM, CodebookParseBudget, CodebookPrepareError,
@@ -2470,6 +2470,30 @@ def model_test(request: ModelTestRequest):
         return run_model_test(request, key, base_url)
 
 
+MODEL_CHECK_SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+
+
+def probe_structured_output(probe: LLMConnector) -> UIMessage:
+    """One tiny request with a response schema (only when WORKBENCH_STRUCTURED_OUTPUT is on)."""
+    notices: list = []
+    try:
+        answer = probe.ask_about_files(
+            [], 'Return the result object with ok set to true.', "You are a connection test.",
+            {"maxOutputTokens": MODEL_CHECK_TOKENS, "temperature": 0}, stream=True,
+            event_handler=lambda kind, text: notices.append(text) if kind == "notice" else None,
+            response_schema=MODEL_CHECK_SCHEMA)
+        answer = require_model_success(answer, ui_message(ACTIVE, 'model.test'))
+    except Exception as exc:
+        return ui_message(ACTIVE, 'model.structured_failed', detail=error_copy(exc, ACTIVE))
+    if any(getattr(item, 'message_key', '') == 'notice.schema_fallback' for item in notices):
+        return ui_message(ACTIVE, 'model.structured_refused')
+    try:
+        valid = isinstance(json.loads(answer).get("ok"), bool)
+    except (ValueError, AttributeError):
+        valid = False
+    return ui_message(ACTIVE, 'model.structured_native' if valid else 'model.structured_invalid')
+
+
 def run_model_test(request: ModelTestRequest, key: str, base_url: str):
     model = request.model.strip()
     if not model:
@@ -2501,8 +2525,12 @@ def run_model_test(request: ModelTestRequest, key: str, base_url: str):
             "input_tokens" in usage or "output_tokens" in usage or "total_tokens" in usage
         )
         message = ui_message(ACTIVE, 'model.test_ok' if usage_available else 'model.test_no_usage')
+        extra = {}
+        if structured_output_enabled():
+            structured = probe_structured_output(probe)
+            extra = {"structured": str(structured), "structured_message": message_payload(structured)}
         return record(
-            True, message,
+            True, message, **extra,
             model=probe.last_response_model or model, answer=answer[:120], streaming=str(streaming),
             streaming_message=message_payload(streaming),
             usage_available=usage_available,

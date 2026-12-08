@@ -183,8 +183,10 @@ IDs (up to 200 each) and the confidence values; the local validation still
 checks every value. Codebook preparation, pre-reading and the dossier never
 send a schema. If an endpoint refuses the schema (HTTP 400/422, nothing was
 generated), the request is sent once more without it and that model skips the
-schema for the rest of the run. Leave it off for runs that must match earlier
-evaluation results.
+schema for the rest of the run. With the switch on, the model test sends one
+more tiny request with a schema and reports "Structured output: native",
+"refused by Farm" or "accepted, but the reply was not the requested JSON".
+Leave it off for runs that must match earlier evaluation results.
 
 ### Evidence labels
 

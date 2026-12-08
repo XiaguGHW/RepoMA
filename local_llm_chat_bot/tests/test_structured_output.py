@@ -173,6 +173,56 @@ class StructuredClaudeAnswers(StructuredAnswers):
     test_comparison_requests_carry_a_required_classification = None  # covered once above
 
 
+class ModelTestReportsStructuredOutput(unittest.TestCase):
+    def setUp(self):
+        self.f = FixtureEnvironment().__enter__()
+        self.addCleanup(self.f.__exit__, None, None, None)
+        self.client = TestClient(w.app, raise_server_exceptions=False)
+        self.addCleanup(self.client.close)
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("WORKBENCH_STRUCTURED_OUTPUT", None)
+        response = self.client.post("/api/setup", json={"workspace": str(self.f.workspace), "model": "gemini-2.5-pro"})
+        self.assertEqual(response.status_code, 200, response.text)
+
+    def model_test(self, model):
+        start = len(self.f.calls)
+        result = self.client.post("/api/model-test", json={"model": model}).json()
+        self.assertTrue(result["ok"], result)
+        return result, self.f.calls[start:]
+
+    def test_switch_off_sends_one_request_and_reports_nothing_new(self):
+        result, calls = self.model_test("gemini-2.5-pro")
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn("structured_message", result)
+
+    def test_switch_on_reports_native_support_per_family(self):
+        os.environ["WORKBENCH_STRUCTURED_OUTPUT"] = "1"
+        for model in ("gemini-2.5-pro", "claude-haiku-5-5"):
+            with self.subTest(model=model):
+                self.f.response_transform = lambda response, prompt, system: (
+                    response["candidates"][0]["content"]["parts"][0].update(text='{"ok": true}') or response
+                    if "ok set to true" in prompt else response)
+                result, calls = self.model_test(model)
+                self.assertEqual(len(calls), 2)
+                self.assertIsNotNone(self.schema(calls[1]["body"]))
+                self.assertEqual(result["structured_message"]["message_key"], "model.structured_native")
+
+    def test_switch_on_reports_a_refusal(self):
+        os.environ["WORKBENCH_STRUCTURED_OUTPUT"] = "1"
+        self.f.refuse_schema = True
+        result, calls = self.model_test("gemini-2.5-pro")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(result["structured_message"]["message_key"], "model.structured_refused")
+        saved = self.client.get("/api/model-tests").json()["tests"]["gemini-2.5-pro"]
+        self.assertEqual(saved["structured_message"]["message_key"], "model.structured_refused")
+
+    @staticmethod
+    def schema(body):
+        return body["tools"][0]["input_schema"] if "tools" in body else body.get("generationConfig", {}).get("responseSchema")
+
+
 class OpenAICompatibleSchema(unittest.TestCase):
     """The real OpenAI SDK against a local mock transport."""
 
