@@ -133,6 +133,20 @@ The classification is based on their main function, such as gripping an object o
 我分类的是工业搬运系统中的机械装配体，例如夹爪、直线运动单元、旋转单元、机器人和多轴系统。  
 分类依据是它们的主要功能，例如抓取物体或让物体进行直线运动。
 
+## 9. How do you evaluate the results? / 你怎么评估结果？
+
+### English answer
+
+I measure accuracy by comparing model predictions with reference labels established through workshops and a review process.  
+If an assembly has several acceptable labels, a prediction is correct when it matches any of them.  
+I also repeat experiments to check consistency and analyse incorrect predictions.
+
+### 中文对照
+
+我将模型预测与通过研讨会和审查建立的参考标签进行比较，计算准确率。  
+如果一个装配体有多个合理标签，预测符合其中任何一个，就判为正确。  
+我也通过重复实验检查稳定性，并分析错误预测。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
