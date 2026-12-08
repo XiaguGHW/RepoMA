@@ -189,6 +189,18 @@ It allows Bosch colleagues to connect to different AI models and analyse enginee
 我在硕士论文期间开发了一个名为 Bosch Assembly Assistant 的工具。  
 它让 Bosch 同事能够连接不同的 AI 模型，更高效地分析工程文档。
 
+## 13. Did you develop it on your own or as part of a team? / 这是你独立开发的，还是团队共同完成的？
+
+### English answer
+
+I developed it independently during my master’s thesis at Bosch.  
+I was responsible for the overall design and software implementation.
+
+### 中文对照
+
+我在 Bosch 做硕士论文期间独立开发了这个工具。  
+我负责整体设计和软件实现。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
