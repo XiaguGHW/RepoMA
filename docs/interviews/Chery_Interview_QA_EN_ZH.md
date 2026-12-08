@@ -246,6 +246,20 @@ Users can also ask follow-up questions to explore the details.
 它可以解释装配体的工作原理，也可以提供特定零部件和技术参数的信息。  
 用户还可以继续追问，进一步了解细节。
 
+## 17. How does it help engineers in their daily work? / 它如何帮助工程师开展日常工作？
+
+### English answer
+
+It helps engineers find technical information across several documents in one workspace.  
+They can ask questions about component specifications, assembly functions, and technical parameters.  
+This makes it easier to review complex assemblies and explore specific details.
+
+### 中文对照
+
+它帮助工程师在一个工作区中查找分散在多份文档里的技术信息。  
+他们可以询问零部件规格、装配体功能和技术参数。  
+这让复杂装配体的资料审查和具体细节分析更加方便。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
