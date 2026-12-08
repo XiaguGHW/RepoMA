@@ -65,6 +65,10 @@ class StructuredAnswers(unittest.TestCase):
     def setUp(self):
         self.f = FixtureEnvironment().__enter__()
         self.addCleanup(self.f.__exit__, None, None, None)
+        environment = patch.dict(os.environ)  # complete responses; restored afterwards
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("WORKBENCH_FARM_STREAMING", None)
         self.client = TestClient(w.app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
         self.post("/api/setup", {"workspace": str(self.f.workspace), "model": self.model, "language": "zh"})

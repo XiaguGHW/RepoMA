@@ -16,6 +16,47 @@ PROFILE = {'classes': [{'name':'Rotationseinheit','definition':'Rotates an objec
     'boundaries':[], 'evidence_pages':[1]}], 'global_rules':[], 'table_rules':[], 'uncertainties':[]}
 
 
+def sse_events(response, claude, cut=False):
+    """A complete reply as the server-sent events of the matching streaming endpoint."""
+    events=[]
+    if claude:
+        usage=response.get('usage')
+        message={'usage':{key:value for key,value in usage.items() if key!='output_tokens'}} if isinstance(usage,dict) else {}
+        if response.get('model'):
+            message['model']=response['model']
+        events.append({'type':'message_start','message':message})
+        for index,block in enumerate(response.get('content',[])):
+            if block.get('type')=='tool_use':
+                text=json.dumps(block['input'],ensure_ascii=False)
+                events.append({'type':'content_block_start','index':index,'content_block':{'type':'tool_use','id':block['id'],'name':block['name'],'input':{}}})
+                deltas=[{'type':'input_json_delta','partial_json':text[i:i+40]} for i in range(0,len(text),40)]
+            else:
+                text=block.get('text','')
+                events.append({'type':'content_block_start','index':index,'content_block':{'type':'text','text':''}})
+                deltas=[{'type':'text_delta','text':text[i:i+40]} for i in range(0,len(text),40)]
+            events.extend({'type':'content_block_delta','index':index,'delta':delta} for delta in deltas)
+            events.append({'type':'content_block_stop','index':index})
+        if not cut:
+            delta={'type':'message_delta','delta':{'stop_reason':response.get('stop_reason')}}
+            if isinstance(usage,dict) and 'output_tokens' in usage:
+                delta['usage']={'output_tokens':usage['output_tokens']}
+            events.append(delta)
+            events.append({'type':'message_stop'})
+    else:
+        candidate=response['candidates'][0]
+        text=''.join(part.get('text','') for part in candidate.get('content',{}).get('parts',[]))
+        pieces=[text[i:i+40] for i in range(0,len(text),40)] or ['']
+        for piece in pieces:
+            events.append({'candidates':[{'content':{'role':'model','parts':[{'text':piece}]}}]})
+            if response.get('modelVersion'):
+                events[-1]['modelVersion']=response['modelVersion']
+        if not cut:
+            events[-1]['candidates'][0]['finishReason']=candidate.get('finishReason','STOP')
+            if 'usageMetadata' in response:
+                events[-1]['usageMetadata']=response['usageMetadata']
+    return ''.join('data: '+json.dumps(event,ensure_ascii=False)+'\r\n\r\n' for event in events).encode()
+
+
 class FixtureEnvironment:
     def __enter__(self):
         self.tmp=tempfile.TemporaryDirectory(prefix='Workbench 发布 Prüfung ')
@@ -37,12 +78,20 @@ class FixtureEnvironment:
         calls=self.calls
         self.response_transform=None
         self.refuse_schema=False  # Answer a response schema with HTTP 400, like an endpoint without support.
+        self.refuse_stream=False  # Answer streaming endpoints with HTTP 404.
+        self.cut_stream=False     # End streams before their finish event.
         fixture=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args): pass
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
                 calls.append({'path':self.path,'body':body})
+                streaming=(':streamGenerateContent' in self.path or self.path.endswith(':streamRawPredict'))
+                if streaming and fixture.refuse_stream:
+                    self.send_response(404)
+                    self.send_header('Content-Length','0')
+                    self.end_headers()
+                    return
                 with_schema=('tools' in body or 'responseSchema' in body.get('generationConfig',{}))
                 if with_schema and fixture.refuse_schema:
                     encoded=b'{"error":{"code":400,"message":"Unknown field responseSchema/tools"}}'
@@ -54,7 +103,7 @@ class FixtureEnvironment:
                     return
                 # Claude (Vertex rawPredict) requests get a Claude-shaped reply;
                 # transforms are always written against the Gemini shape.
-                claude=self.path.endswith(':rawPredict')
+                claude=self.path.endswith(('rawPredict','RawPredict'))
                 if claude:
                     prompt='\n'.join(b.get('text','') for m in body.get('messages',[]) for b in (m.get('content') if isinstance(m.get('content'),list) else []) if isinstance(b,dict))
                     system='\n'.join(b.get('text','') for b in body.get('system',[]) if isinstance(b,dict))
@@ -127,9 +176,14 @@ class FixtureEnvironment:
                         if isinstance(tool_input,dict):
                             response['content']=[{'type':'tool_use','id':'toolu_fixture','name':body['tools'][0]['name'],'input':tool_input}]
                             response['stop_reason']='tool_use'
-                encoded=json.dumps(response).encode()
+                if streaming:
+                    encoded=sse_events(response, claude, cut=fixture.cut_stream)
+                    content_type='text/event-stream'
+                else:
+                    encoded=json.dumps(response).encode()
+                    content_type='application/json'
                 self.send_response(200)
-                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Type',content_type)
                 self.send_header('Content-Length',str(len(encoded)))
                 self.end_headers()
                 try:
