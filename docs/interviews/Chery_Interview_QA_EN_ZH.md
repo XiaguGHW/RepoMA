@@ -493,6 +493,30 @@ Moving to the Frankfurt area would be possible for me.
 愿意，我可以搬迁。  
 搬到法兰克福地区对我来说没有问题。
 
+## 36. What are your salary expectations? / 你的薪资期望是多少？
+
+### English answer
+
+For a full-time position, I’m looking for a gross annual salary between €53,000 and €58,000.  
+I’m open to discussing this based on the responsibilities, working hours, and overall package.
+
+### 中文对照
+
+对于全职岗位，我期望税前年薪在 53,000 至 58,000 欧元之间。  
+可以根据岗位职责、工作时长和整体待遇进一步讨论。
+
+## 37. What is your current work permit status? / 你目前的工作许可情况是什么？
+
+### English answer
+
+I currently hold a student residence permit in Germany.  
+After graduation, if I receive a job offer, I can apply to switch to a work residence permit.
+
+### 中文对照
+
+我目前持有德国学生居留。  
+毕业后，如果拿到工作 offer，我就可以申请转换为工作居留。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
