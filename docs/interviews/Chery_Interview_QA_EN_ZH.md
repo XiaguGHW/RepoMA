@@ -120,6 +120,19 @@ I want to evaluate how reliably they can combine this information and identify a
 LLM 能够理解技术描述，多模态模型也能处理图纸。  
 我希望评估它们能否可靠地综合这些信息，并根据明确的分类规则判断装配体的功能。
 
+## 8. What kind of assemblies do you classify? / 你分类的是什么类型的装配体？
+
+### English answer
+
+I classify mechanical assemblies used in industrial handling systems.  
+Examples include grippers, linear units, rotary units, robots, and multi-axis systems.  
+The classification is based on their main function, such as gripping an object or moving it in a straight line.
+
+### 中文对照
+
+我分类的是工业搬运系统中的机械装配体，例如夹爪、直线运动单元、旋转单元、机器人和多轴系统。  
+分类依据是它们的主要功能，例如抓取物体或让物体进行直线运动。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
