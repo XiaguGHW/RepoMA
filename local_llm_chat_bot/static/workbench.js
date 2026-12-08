@@ -680,7 +680,7 @@ async function loadModelStatus(){try{
   let button=$('modeltestbutton');if(button)button.dataset.state=!r?'untested':r.ok?'ok':'failed';
   if(!r){setUIMessage($('modelstatus'),{message_key:'model.untested'});return}
   setUIMessage($('modelstatus'),[{message_key:r.ok?'model.last_available':'model.last_failed'},r.tested_at,
-    ...(r.ok?['; ',r.streaming_message||{text:r.streaming||''},'; ',{message_key:'model.usage_label'},' ',
+    ...(r.ok?['; ',r.streaming_message||{text:r.streaming||''},...(r.structured_message?['; ',r.structured_message]:[]),'; ',{message_key:'model.usage_label'},' ',
       {message_key:r.usage_available===false?'model.usage_missing':'model.usage_returned'}]:[])],r.ok?'ok':'error');
 }catch{}}
 async function testModel(){try{
@@ -688,6 +688,7 @@ async function testModel(){try{
   setUIMessage($('modelmsg'),{message_key:'model.testing'});
   let x=await api('/api/model-test',{method:'POST',body:JSON.stringify({model})});$('startupnotice')?.remove();
   setUIMessage($('modelmsg'),x.ok?[{message_key:'model.available'},x.model,'; ',x.streaming_message||{text:x.streaming||''},
+    ...(x.structured_message?['; ',x.structured_message]:[]),
     {message_key:'usage.input_fragment'},String(x.input_tokens),{message_key:'usage.output_fragment'},String(x.output_tokens),
     {message_key:'usage.token_suffix'},' ',...(x.usage_available===false?[{message_key:'usage.unavailable'}]:[])]:
     [{message_key:'model.test_failed'},x.message_key?x:{text:x.message}],x.ok?'ok':'error');
