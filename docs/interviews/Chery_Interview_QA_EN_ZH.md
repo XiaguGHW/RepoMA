@@ -517,6 +517,31 @@ After graduation, if I receive a job offer, I can apply to switch to a work resi
 我目前持有德国学生居留。  
 毕业后，如果拿到工作 offer，我就可以申请转换为工作居留。
 
+## 38. Would you need support with your work permit? / 你是否需要公司协助办理工作许可？
+
+### English answer
+
+Yes, I would need support with the employment documents required for the application.  
+I would handle my application and coordinate the process with HR.
+
+### 中文对照
+
+需要，主要需要公司协助提供申请所需的雇佣相关文件。  
+我会负责自己的申请，并与 HR 协调办理流程。
+
+## 39. How comfortable are you working in English and German? / 你使用英语和德语工作的能力怎么样？
+
+### English answer
+
+German is currently my stronger working language.  
+I also use English for technical reading and project work.  
+I’m continuing to improve my spoken fluency.
+
+### 中文对照
+
+德语目前是我更熟练的工作语言。  
+我也使用英语阅读技术资料和完成项目工作，并在继续提升口语流利程度。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
