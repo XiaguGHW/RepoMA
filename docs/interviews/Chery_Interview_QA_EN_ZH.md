@@ -219,6 +219,19 @@ My tool lets users set up a workspace and select the files they want to analyse.
 使用我们当时的企业版 Gemini，很难直接完成这一过程。  
 我的工具让用户能够设置工作区，并选择需要分析的文件。
 
+## 15. What information does the tool use? / 工具使用哪些资料？
+
+### English answer
+
+It uses engineering documents selected by the user.  
+These include bills of materials, component catalogs, and technical drawings.  
+The selected files provide the context for questions about an assembly’s technical details and parameters.
+
+### 中文对照
+
+工具使用用户选择的工程文档，包括物料清单、零部件目录和技术图纸。  
+这些文件为有关装配体技术细节和参数的问答提供依据。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
