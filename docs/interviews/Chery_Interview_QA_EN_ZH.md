@@ -390,6 +390,22 @@ I’m also continuing to improve how I structure and maintain my code.
 我在大学项目和装配体分析工具开发中都使用过 Python。  
 我能够用它完成实际项目任务，也在继续提升代码组织和维护方面的能力。
 
+## 28. Was your End-to-End Navigation project mainly research, or did you also implement a system? / 你的端到端导航项目主要是研究分析，还是也实现了一个系统？
+
+### English answer
+
+I conducted a literature review on end-to-end navigation for small mobile robots.  
+I compared different methods and their computing requirements.  
+I considered static mazes, dynamic environments, and long-range navigation.  
+The aim was to assess their suitability for small mobile robot platforms such as TurtleBot 4.
+
+### 中文对照
+
+我对小型移动机器人的端到端导航进行了文献研究。  
+我比较了不同方法及其计算需求。  
+我考虑了静态迷宫、动态环境和远距离导航。  
+目的是评估这些方法对 TurtleBot 4 等小型移动机器人平台的适用性。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
