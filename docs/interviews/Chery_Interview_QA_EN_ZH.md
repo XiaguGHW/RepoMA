@@ -57,3 +57,37 @@ I also want to continue developing my software and AI skills.
 在那次面试中，我表达了希望从事技术分析、产品开发或工程项目协调方面工作的想法。  
 我想运用自己的车辆工程背景。  
 我也希望继续提升软件和 AI 方面的能力。
+
+## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
+
+### English answer
+
+My automotive engineering background helps me understand technical systems and requirements.  
+At Bosch, I gained experience in production planning and standardisation.  
+Through my thesis and software tool development, I also gained experience in structured technical analysis.  
+These experiences would help me support engineering projects, prepare technical documentation, and communicate with engineers.
+
+### 中文对照
+
+车辆工程背景帮助我理解技术系统和技术要求。  
+在 Bosch，我积累了生产规划和标准化方面的经验。  
+通过硕士论文和软件工具开发，我也积累了系统开展技术分析的经验。  
+这些经历能够帮助我支持工程项目、编写技术文档，并与工程师沟通。
+
+## 备选表述 / Alternative wording
+
+以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
+
+### 实验与工具开发 / Experimental workflows and tool development
+
+**English**
+
+Through my thesis and software tool development, I gained experience in designing experimental workflows.  
+This included benchmarking large language models and analysing their performance.  
+I also developed a tool that connects different AI models to analyse assembly details and technical parameters.
+
+**中文**
+
+通过硕士论文和软件工具开发，我积累了设计实验流程的经验。  
+其中包括对大语言模型进行 benchmark 并分析其表现。  
+我还开发了一个工具，能够连接不同的 AI 模型，分析装配体的技术细节和参数。
