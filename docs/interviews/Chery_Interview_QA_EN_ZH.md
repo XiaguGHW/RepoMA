@@ -163,6 +163,20 @@ Assemblies with ambiguous functions remain more difficult to classify.
 重复实验也显示，不同模型的稳定性存在差异。  
 功能存在歧义的装配体仍然更难分类。
 
+## 11. What was the biggest challenge? / 最大的困难是什么？
+
+### English answer
+
+The biggest challenge was establishing reliable reference labels.  
+Some assemblies combine several functions, so even human reviewers can disagree.  
+I addressed this by developing clear classification rules, comparing workshop results, and reviewing ambiguous cases.
+
+### 中文对照
+
+最大的困难是建立可靠的参考标签。  
+有些装配体结合了多种功能，因此人工判断也可能存在分歧。  
+我通过制定明确的分类规则、比较研讨会结果，并审查歧义案例来处理这个问题。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
