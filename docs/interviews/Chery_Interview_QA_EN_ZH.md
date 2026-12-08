@@ -469,6 +469,30 @@ I expect to complete my master’s degree in April 2027.
 
 我预计在 2027 年 4 月完成硕士学业。
 
+## 34. What is your earliest possible start date? / 你最早什么时候可以入职？
+
+### English answer
+
+I currently expect to graduate in April 2027.  
+After graduation, if I receive a job offer, I can apply to switch to a work residence permit.
+
+### 中文对照
+
+我目前预计于 2027 年 4 月毕业。  
+毕业后，如果拿到工作 offer，我就可以申请转换为工作居留。
+
+## 35. Are you willing to relocate? / 你是否愿意搬迁？
+
+### English answer
+
+Yes, I’m willing to relocate.  
+Moving to the Frankfurt area would be possible for me.
+
+### 中文对照
+
+愿意，我可以搬迁。  
+搬到法兰克福地区对我来说没有问题。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
