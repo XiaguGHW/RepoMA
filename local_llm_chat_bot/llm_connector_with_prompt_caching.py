@@ -53,6 +53,16 @@ def farm_base_url(env: "dict[str, str] | None" = None) -> str:
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 
 
+FARM_STREAMING = "WORKBENCH_FARM_STREAMING"
+STREAM_REFUSED = {400, 404, 405, 501}  # Streaming endpoint unknown or refused; nothing generated.
+
+
+def farm_streaming_enabled(env: "dict[str, str] | None" = None) -> bool:
+    """Gemini/Claude streaming (off by default); read per request like the endpoint."""
+    value = (os.environ if env is None else env).get(FARM_STREAMING, "")
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
 SCHEMA_TOOL = "submit_result"
 SCHEMA_REFUSED = {400, 422}  # The provider rejected the request before generating anything.
 
@@ -152,6 +162,10 @@ class LLMConnector:
             user_prompt = user_prompt.replace(PROMPT_CACHE_BREAK, "\n\n")
         schema = response_schema if response_schema and not self._schema_rejected else None
 
+        # Gemini/Claude stream only when WORKBENCH_FARM_STREAMING is on and this
+        # connector's endpoint has not refused streaming before.
+        farm_stream = bool(stream and self._family != "openai" and farm_streaming_enabled() and not self._stream_rejected)
+
         def send(schema_now: dict | None) -> str:
             self.last_status = None
             if self._family == "openai":
@@ -159,9 +173,10 @@ class LLMConnector:
                                          stream=stream, event_handler=event_handler, thinking=thinking,
                                          schema=schema_now)
             handler = self._call_gemini if self._family == "gemini" else self._call_claude
-            return handler(file_paths, user_prompt, system_prompt, generation_config, schema=schema_now)
+            return handler(file_paths, user_prompt, system_prompt, generation_config, schema=schema_now,
+                           stream=farm_stream, event_handler=event_handler)
 
-        if stream and event_handler and self._family != "openai":
+        if stream and event_handler and self._family != "openai" and not farm_stream:
             event_handler("notice", UIMessage('notice.nonstream'))
         answer = send(schema)
         if schema and self.last_status in SCHEMA_REFUSED:
@@ -227,8 +242,10 @@ class LLMConnector:
     def _get_common_headers(self) -> dict:
         return {"X-Session-ID": str(self.session_id)} if self.session_id else {}
 
-    def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None):
-        url = f"{self._farm_base()}/google/v1/publishers/google/models/{self.model_name}:generateContent"
+    def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None,
+                     stream=False, event_handler=None):
+        model_url = f"{self._farm_base()}/google/v1/publishers/google/models/{self.model_name}"
+        url = f"{model_url}:generateContent"
         headers = self._get_common_headers()
         headers.update({"genaiplatform-farm-subscription-key": self.api_key, "Content-Type": "application/json"})
         parts = [p for fp in file_paths for p in [self._file_to_gemini_part(fp)] if p]
@@ -241,6 +258,9 @@ class LLMConnector:
                                  "responseSchema": gemini_schema(schema)}
         if generation_config:
             payload["generationConfig"] = generation_config
+        if stream:
+            return self._stream_or_complete(f"{model_url}:streamGenerateContent?alt=sse", payload, url, payload, headers,
+                                            self._extract_gemini_text, self._gemini_stream, event_handler)
         return self._http_post(url, headers, payload, self._extract_gemini_text)
 
     @staticmethod
@@ -253,8 +273,10 @@ class LLMConnector:
         texts = [p["text"] for p in candidate.get("content", {}).get("parts", []) if isinstance(p, dict) and isinstance(p.get("text"), str) and not p.get("thought")]
         return "".join(texts) or f"(no text content, finishReason={reason})"
 
-    def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None):
-        url = f"{self._farm_base()}/google/v1/publishers/anthropic/models/{self.model_name}:rawPredict"
+    def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None,
+                     stream=False, event_handler=None):
+        model_url = f"{self._farm_base()}/google/v1/publishers/anthropic/models/{self.model_name}"
+        url = f"{model_url}:rawPredict"
         session = self.session_id or f"caching_session_{uuid.uuid4().hex[:12]}"
         self.session_id = session
         headers = self._get_common_headers()
@@ -291,6 +313,9 @@ class LLMConnector:
             payload["tools"] = [{"name": SCHEMA_TOOL, "description": "Return the complete result object.",
                                  "input_schema": schema}]
             payload["tool_choice"] = {"type": "tool", "name": SCHEMA_TOOL}
+        if stream:
+            return self._stream_or_complete(f"{model_url}:streamRawPredict", {**payload, "stream": True}, url, payload,
+                                            headers, self._extract_claude_text, self._claude_stream, event_handler)
         return self._http_post(url, headers, payload, self._extract_claude_text)
 
     def _extract_claude_text(self, reply: dict) -> str:
@@ -481,6 +506,138 @@ class LLMConnector:
                 response_stream.close()
             client.close()
 
+    def _stream_or_complete(self, stream_url, stream_payload, url, payload, headers, extractor, parser, event_handler):
+        """Stream; if the endpoint refuses streaming before generating anything,
+        send the same request once as a complete one (and keep doing so)."""
+        def emit(kind: str, text: str) -> None:
+            self._control.check()
+            if event_handler and text:
+                event_handler(kind, text)
+
+        answer = self._http_post(stream_url, {**headers, "Accept": "text/event-stream"}, stream_payload, extractor,
+                                 stream_parser=lambda events: parser(events, emit))
+        if self.last_status not in STREAM_REFUSED:
+            return answer
+        refused = self.last_status
+        self.last_status = None
+        answer = self._http_post(url, headers, payload, extractor)
+        if self.last_status is None:  # Only streaming was the problem.
+            logging.warning("Streaming refused by %s (HTTP %s); using complete responses", self.model_name, refused)
+            self._stream_rejected = True
+            emit("notice", UIMessage('notice.stream_fallback'))
+        return answer
+
+    def _sse_events(self, response):
+        """The data of each server-sent event, bounded and cancellable per chunk."""
+        reader = getattr(getattr(response, "raw", None), "read1", None)
+        chunks = iter(lambda: reader(8192, decode_content=True), b"") if reader else response.iter_content(8192)
+        buffer, size = b"", 0
+        data: list[bytes] = []
+        for chunk in chunks:
+            self._control.check()
+            size += len(chunk)
+            if size > self._control.policy.max_response_chars * 4:
+                raise ResponseLimitExceeded('Provider response exceeds the configured size limit')
+            buffer += chunk
+            while b"\n" in buffer:
+                line, buffer = buffer.split(b"\n", 1)
+                line = line.rstrip(b"\r")
+                if not line:
+                    if data:
+                        yield b"\n".join(data).decode("utf-8")
+                        data = []
+                elif line.startswith(b"data:"):
+                    data.append(line[5:].lstrip(b" "))
+        if buffer.strip().startswith(b"data:"):
+            data.append(buffer.strip()[5:].lstrip(b" "))
+        if data:
+            yield b"\n".join(data).decode("utf-8")
+
+    def _gemini_stream(self, events, emit) -> dict:
+        """Gemini SSE chunks -> one generateContent-shaped reply."""
+        texts: list[str] = []
+        reply: dict[str, Any] = {}
+        finish, received = None, 0
+        for data in events:
+            chunk = json.loads(data)
+            if not isinstance(chunk, dict):
+                continue
+            if isinstance(chunk.get("error"), dict):
+                raise ValueError(f"Gemini stream error {chunk['error'].get('code', '')} {chunk['error'].get('status', '')}".strip())
+            for key in ("modelVersion", "usageMetadata"):
+                if key in chunk:
+                    reply[key] = chunk[key]
+            candidate = (chunk.get("candidates") or [{}])[0]
+            finish = candidate.get("finishReason") or finish
+            for part in candidate.get("content", {}).get("parts", []):
+                text = part.get("text") if isinstance(part, dict) else None
+                if not isinstance(text, str):
+                    continue
+                received += len(text)
+                self._control.limit(received)
+                if part.get("thought"):
+                    emit("reasoning", text)
+                else:
+                    texts.append(text)
+                    emit("content", text)
+        # A stream that ends without a finish reason was cut off: never a complete answer.
+        reply["candidates"] = [{"content": {"parts": [{"text": "".join(texts)}]},
+                                "finishReason": finish or "STREAM_ENDED_EARLY"}]
+        return reply
+
+    def _claude_stream(self, events, emit) -> dict:
+        """Claude (Vertex streamRawPredict) SSE events -> one rawPredict-shaped reply."""
+        blocks: dict[int, dict] = {}
+        usage: dict[str, Any] = {}
+        reply: dict[str, Any] = {}
+        stop, finished, received = None, False, 0
+        for data in events:
+            event = json.loads(data)
+            kind = event.get("type") if isinstance(event, dict) else None
+            if kind == "message_start":
+                message = event.get("message", {})
+                usage.update(message.get("usage") or {})
+                if message.get("model"):
+                    reply["model"] = message["model"]
+            elif kind == "content_block_start":
+                block = dict(event.get("content_block") or {})
+                block.setdefault("text", "") if block.get("type") == "text" else block.setdefault("partial", "")
+                blocks[int(event.get("index", len(blocks)))] = block
+            elif kind == "content_block_delta":
+                block = blocks.setdefault(int(event.get("index", 0)), {"type": "text", "text": ""})
+                delta = event.get("delta") or {}
+                piece = delta.get("text") or delta.get("partial_json") or delta.get("thinking") or ""
+                received += len(piece)
+                self._control.limit(received)
+                if delta.get("type") == "text_delta":
+                    block["text"] = block.get("text", "") + piece
+                    emit("content", piece)
+                elif delta.get("type") == "input_json_delta":
+                    # The forced result tool streams the result JSON: the same preview applies.
+                    block["partial"] = block.get("partial", "") + piece
+                    emit("content", piece)
+                elif delta.get("type") == "thinking_delta":
+                    emit("reasoning", piece)
+            elif kind == "message_delta":
+                stop = (event.get("delta") or {}).get("stop_reason") or stop
+                usage.update(event.get("usage") or {})
+            elif kind == "message_stop":
+                finished = True
+            elif kind == "error":
+                error = event.get("error") or {}
+                raise ValueError(f"Claude stream error ({error.get('type', 'unknown')})")
+        content = []
+        for _, block in sorted(blocks.items()):
+            if block.get("type") == "tool_use":
+                try:
+                    block["input"] = json.loads(block.pop("partial", "") or "{}")
+                except ValueError:
+                    block.pop("input", None)
+            content.append(block)
+        reply.update(content=content, usage=usage,
+                     stop_reason=stop if finished else "stream_ended_early")
+        return reply
+
     @staticmethod
     def _mime(path: str) -> str:
         return MIME_MAP.get(Path(path).suffix.lower(), "")
@@ -577,7 +734,10 @@ class LLMConnector:
         data, _ = self._read_and_optimize_file(str(path))
         return [base64.b64encode(data).decode()] if data else []
 
-    def _http_post(self, url: str, headers: dict, payload: dict, extractor) -> str:
+    def _http_post(self, url: str, headers: dict, payload: dict, extractor, *, stream_parser=None) -> str:
+        """POST with retries before generation.  ``stream_parser`` turns the
+        server-sent events of a successful streamed response into the reply
+        shape ``extractor`` expects (errors keep the complete-response path)."""
         retryable = {429, 500, 502, 503, 504}
         attempts = self._control.policy.attempts
         for attempt in range(1, attempts + 1):
@@ -591,6 +751,14 @@ class LLMConnector:
                 connect_timeout, read_timeout = self._control.timeouts(complete=True)
                 response = requests.post(url, headers=headers, data=json.dumps(payload),
                                          timeout=(connect_timeout, read_timeout), stream=True)
+                if stream_parser is not None and response.ok:
+                    reply = stream_parser(self._sse_events(response))
+                    self.last_response_model = reply.get("modelVersion") or reply.get("model")
+                    if "usageMetadata" in reply:  # Claude usage is recorded by its extractor.
+                        self._record_usage(reply["usageMetadata"])
+                    answer = extractor(reply)
+                    self._control.limit(len(answer))
+                    return answer
                 try:
                     if hasattr(response, 'raw') and hasattr(response.raw, 'read1'):
                         chunks, size = [], 0

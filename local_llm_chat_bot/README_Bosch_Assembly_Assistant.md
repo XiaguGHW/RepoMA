@@ -127,4 +127,5 @@ Never share or commit `.env`.
 | Port in use | The program is probably running already: open `http://127.0.0.1:8765`. Otherwise start with `--port 8877`. |
 | Page says it is out of date | Another tab changed the session; press F5. |
 | Slow models | Increase `WORKBENCH_RESPONSE_TIMEOUT_SECONDS` (default 300) in `.env` and restart. |
+| Trying Gemini/Claude streaming | Add `WORKBENCH_FARM_STREAMING=1` to `.env` and restart (off by default; falls back automatically if Farm refuses it). |
 | Trying native structured output | Add `WORKBENCH_STRUCTURED_OUTPUT=1` to `.env` and restart (off by default; falls back automatically if Farm refuses it). |

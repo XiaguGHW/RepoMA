@@ -142,7 +142,7 @@ defaults leave room for real multimodal work. Override any value in the same
 
 | Variable | Default | Allowed | Meaning |
 |---|---:|---:|---|
-| `WORKBENCH_RESPONSE_TIMEOUT_SECONDS` | 300 | 0.05–3600 | Wait for one complete response. Gemini/Claude send nothing until they finish generating. |
+| `WORKBENCH_RESPONSE_TIMEOUT_SECONDS` | 300 | 0.05–3600 | Wait for one complete response. Gemini/Claude send nothing until they finish generating (unless `WORKBENCH_FARM_STREAMING` is on; then it bounds each wait for the next chunk). |
 | `WORKBENCH_READ_TIMEOUT_SECONDS` | 60 | 0.05–600 | Maximum silence between chunks of a streamed response. |
 | `WORKBENCH_REQUEST_TIMEOUT_SECONDS` | 3600 | 0.1–14400 | Whole user operation, e.g. all Codebook pages plus merge, or all material summaries plus the answer. |
 | `WORKBENCH_CONNECT_TIMEOUT_SECONDS` | 15 | 0.05–60 | TCP/TLS connection and proxy tunnel setup. A timeout here means the request was never sent, so it is retried. |
@@ -155,6 +155,22 @@ and billing it. Increase the value if a model regularly needs longer. The Stop
 button also stops Codebook preparation, material pre-reading, model comparison
 and dossier rebuilding. Stopped work saves no profile, report or answer.
 Usage that was already consumed is still counted.
+
+### Gemini/Claude streaming (optional, off by default)
+
+`WORKBENCH_FARM_STREAMING=1` in `.env` sends every Gemini and Claude request to
+the streaming endpoint (`:streamGenerateContent?alt=sse`, `:streamRawPredict`)
+instead of waiting for one complete response. The answer preview then fills in
+while the model writes, and the connection carries data during long requests.
+Completeness rules do not change: a stream without its finish event, or one
+that stops at the output limit, is never accepted as a result and never sent
+again automatically. If Farm refuses a streaming endpoint (HTTP 400/404/405/501,
+nothing generated), the same request is sent once as a complete one and that
+model uses complete responses for the rest of the run ("Farm rejected
+streaming"). The wait for the first and every later chunk uses
+`WORKBENCH_RESPONSE_TIMEOUT_SECONDS`, as for complete responses. The model test
+shows whether a model streamed natively. OpenAI-compatible models already
+stream and are not affected by this switch.
 
 ### Native structured output (optional, off by default)
 
