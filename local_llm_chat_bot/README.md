@@ -2,7 +2,8 @@
 
 The downloadable `Bosch_Assembly_Assistant.zip` (repository root) contains only the
 Bosch Assembly Assistant web app (files listed in `PACKAGE_MANIFEST.txt`; see
-`README_Bosch_Assembly_Assistant.md`).
+`README_Bosch_Assembly_Assistant.md`). Continuing the code: start with
+`HANDOVER.md` (architecture, model-call layer, switches, tests, release).
 
 Download the complete `local_llm_chat_bot` folder anywhere on your Bosch computer.
 Use Python 3.10 or newer and keep the complete folder together, including all
