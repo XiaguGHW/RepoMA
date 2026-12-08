@@ -46,7 +46,7 @@ I’m interested in the opportunity to contribute to engineering projects at Che
 
 I attended the technical interview.  
 I’m sorry I can’t recall the interviewer’s name.  
-During that interview, I explained my interest in technical analysis, development, or engineering project coordination.  
+During that interview, I explained my interest in technical analysis, product development, or engineering project coordination.  
 I’d like to apply my automotive engineering background.  
 I also want to continue developing my software and AI skills.
 
@@ -54,6 +54,6 @@ I also want to continue developing my software and AI skills.
 
 我参加了技术面试。  
 抱歉，我没能记住技术面试官的名字。  
-在那次面试中，我表达了希望从事技术分析、开发或工程项目协调方面工作的想法。  
+在那次面试中，我表达了希望从事技术分析、产品开发或工程项目协调方面工作的想法。  
 我想运用自己的车辆工程背景。  
 我也希望继续提升软件和 AI 方面的能力。
