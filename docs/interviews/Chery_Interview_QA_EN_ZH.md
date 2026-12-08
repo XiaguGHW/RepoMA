@@ -301,6 +301,17 @@ The aim was to make these planning modules easier to reuse in future projects.
 一项典型任务是根据技术文档，对电池产线的某个区域进行建模。  
 我按照一致的结构整理设备和布局元素，目的是让这些规划模块更容易在后续项目中复用。
 
+## 21. Which software tools did you use? / 你使用了哪些软件？
+
+### English answer
+
+I used MS Visio for production layouts and structured diagrams.  
+I also used Autodesk Inventor for CAD modelling of equipment components.
+
+### 中文对照
+
+我使用 MS Visio 制作生产布局和结构化图示，也使用 Autodesk Inventor 对设备组件进行 CAD 建模。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
