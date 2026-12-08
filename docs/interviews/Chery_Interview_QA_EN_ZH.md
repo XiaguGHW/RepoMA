@@ -594,6 +594,20 @@ I then continued with my master’s studies.
 我的本科学习时间较长，是因为疫情，以及一次事故导致的健康问题。  
 但我最终克服了这些困难，于 2022 年完成本科，随后继续攻读硕士。
 
+## 44. Your thesis grade was 1.0, while your overall grade was 2.7. What helped you perform particularly well in your thesis? / 你的论文成绩是 1.0，总成绩是 2.7。为什么论文表现特别好？
+
+### English answer
+
+I think the thesis format suited the way I work.  
+I could focus deeply on one topic and develop a solution independently.  
+This helped me connect theory with a practical problem and produce a stronger result.
+
+### 中文对照
+
+我觉得论文这种形式比较适合我的工作方式。  
+我可以深入研究一个主题，并独立形成解决方案。  
+这帮助我将理论与实际问题结合起来，取得了更好的结果。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
