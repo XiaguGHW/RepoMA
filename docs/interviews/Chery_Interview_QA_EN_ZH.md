@@ -201,6 +201,24 @@ I was responsible for the overall design and software implementation.
 我在 Bosch 做硕士论文期间独立开发了这个工具。  
 我负责整体设计和软件实现。
 
+## 14. Was this an assigned task or your own initiative? / 这是别人分配的任务，还是你主动提出的？
+
+### English answer
+
+It was my own initiative.  
+I noticed that colleagues needed an easier way to analyse assembly documents.  
+Many files are large, and a complete analysis requires combining all the technical documents for an assembly.  
+This was difficult to do directly with the enterprise version of Gemini we were using.  
+My tool lets users set up a workspace and select the files they want to analyse.
+
+### 中文对照
+
+这是我主动开展的工作。  
+我发现同事需要一种更方便的方式来分析装配体文档。  
+很多文件很大，而完整分析一个装配体需要综合它的全部技术文档。  
+使用我们当时的企业版 Gemini，很难直接完成这一过程。  
+我的工具让用户能够设置工作区，并选择需要分析的文件。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
