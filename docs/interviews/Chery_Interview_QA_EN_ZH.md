@@ -312,6 +312,34 @@ I also used Autodesk Inventor for CAD modelling of equipment components.
 
 我使用 MS Visio 制作生产布局和结构化图示，也使用 Autodesk Inventor 对设备组件进行 CAD 建模。
 
+## 22. What was your own contribution? / 你本人具体负责了什么？
+
+### English answer
+
+I built a library of standardised planning modules.  
+I also created a tutorial explaining how to use it.  
+On behalf of our production planning department in Germany, I shared it with Bosch production planning teams at other sites.
+
+### 中文对照
+
+我建立了一个标准化规划模块库，并制作了使用教程。  
+我代表德国的产线规划部门，将教程分享给了 Bosch 其他基地的产线规划团队。
+
+## 23. What did you learn from this experience? / 这段经历让你学到了什么？
+
+### English answer
+
+I learned how equipment components fit into the overall production line.  
+I also learned how standardisation supports the reuse of planning modules.  
+Consistent models and clear documentation are important for teamwork.  
+Creating the tutorial helped me explain technical work more clearly to colleagues.
+
+### 中文对照
+
+我学到了设备组件如何融入整条生产线，也了解了标准化如何支持规划模块的复用。  
+一致的模型和清晰的文档对团队协作很重要。  
+制作教程也帮助我更清楚地向同事讲解技术工作。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
