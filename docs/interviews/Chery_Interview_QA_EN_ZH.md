@@ -92,6 +92,20 @@ For this, I developed an experimental workflow to compare different models, prom
 在此基础上，我通过 benchmark 评估其按功能分类装配体的能力。  
 为此，我建立了一套实验流程，比较不同模型、提示词和输入形式。
 
+## 6. What problem are you trying to solve? / 你想解决什么问题？
+
+### English answer
+
+Engineers need to read several documents to understand an assembly’s function and technical details.  
+This takes time, especially when many assemblies need to be reviewed.  
+My research examines how LLMs can support this process and help organise assemblies for easier retrieval and reuse.
+
+### 中文对照
+
+工程师需要阅读多份文档，才能理解一个装配体的功能和技术细节。  
+这需要时间，尤其是在需要检查大量装配体时。  
+我的研究探索 LLM 如何辅助这一过程，并通过分类整理，让装配体更容易被检索和复用。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
