@@ -11,7 +11,7 @@ import os
 import re
 import uuid
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import requests
 from request_runtime import RequestControl, RequestStopped, ResponseLimitExceeded
@@ -51,6 +51,32 @@ def farm_base_url(env: "dict[str, str] | None" = None) -> str:
 
 
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+
+
+SCHEMA_TOOL = "submit_result"
+SCHEMA_REFUSED = {400, 422}  # The provider rejected the request before generating anything.
+
+
+def gemini_schema(schema: dict) -> dict:
+    """JSON Schema subset -> Vertex Gemini responseSchema (OpenAPI-style)."""
+    out: dict[str, Any] = {}
+    kind = schema.get("type")
+    if isinstance(kind, list):
+        if "null" in kind:
+            out["nullable"] = True
+        kind = next((item for item in kind if item != "null"), "string")
+    if isinstance(kind, str):
+        out["type"] = kind.upper()
+    for key in ("description", "enum", "required"):
+        if key in schema:
+            out[key] = schema[key]
+    if isinstance(schema.get("properties"), dict):
+        out["properties"] = {name: gemini_schema(value) for name, value in schema["properties"].items()}
+        # Gemini otherwise orders properties alphabetically; keep the schema's order.
+        out["propertyOrdering"] = list(schema["properties"])
+    if isinstance(schema.get("items"), dict):
+        out["items"] = gemini_schema(schema["items"])
+    return out
 
 
 def connection_setup_timeout(error: BaseException, elapsed: float, connect_timeout: float, read_timeout: float) -> bool:
@@ -93,6 +119,8 @@ class LLMConnector:
         self.usage_attempts: list[dict] = []
         self.request_control = None
         self._stream_rejected = False
+        self._schema_rejected = False  # This model/endpoint refused a response schema once.
+        self.last_status: int | None = None  # HTTP status of the last refused request
         self._family = self._detect_family(model_name)
         logging.info("LLMConnector ready: model=%s, family=%s, session_id=%s", model_name, self._family, session_id)
 
@@ -109,7 +137,11 @@ class LLMConnector:
 
     def analyze_documents(self, file_paths: list, user_prompt: str, system_prompt: str | None = None,
                           generation_config: dict | None = None, *, stream: bool = False,
-                          event_handler=None, thinking: str = "auto") -> str:
+                          event_handler=None, thinking: str = "auto", response_schema: dict | None = None) -> str:
+        """``response_schema`` (optional JSON Schema subset) asks for the provider's
+        native structured output.  If the endpoint refuses it (HTTP 400/422, so
+        nothing was generated), the request is sent once more without it, and
+        later requests of this connector skip it."""
         self.last_usage = None
         self.last_reasoning = ""
         self.last_response_model = None
@@ -118,25 +150,35 @@ class LLMConnector:
         self._control.check()
         if self._family != "claude":  # Only Claude needs an explicit cache mark.
             user_prompt = user_prompt.replace(PROMPT_CACHE_BREAK, "\n\n")
-        if self._family == "openai":
-            return self._call_openai(file_paths, user_prompt, system_prompt, generation_config,
-                                     stream=stream, event_handler=event_handler, thinking=thinking)
-        if stream and event_handler:
+        schema = response_schema if response_schema and not self._schema_rejected else None
+
+        def send(schema_now: dict | None) -> str:
+            self.last_status = None
+            if self._family == "openai":
+                return self._call_openai(file_paths, user_prompt, system_prompt, generation_config,
+                                         stream=stream, event_handler=event_handler, thinking=thinking,
+                                         schema=schema_now)
+            handler = self._call_gemini if self._family == "gemini" else self._call_claude
+            return handler(file_paths, user_prompt, system_prompt, generation_config, schema=schema_now)
+
+        if stream and event_handler and self._family != "openai":
             event_handler("notice", UIMessage('notice.nonstream'))
-        handlers: dict[str, Callable[..., str]] = {
-            "gemini": self._call_gemini,
-            "claude": self._call_claude,
-            "openai": self._call_openai,
-        }
-        return handlers[self._family](
-            file_paths, user_prompt, system_prompt, generation_config
-        )
+        answer = send(schema)
+        if schema and self.last_status in SCHEMA_REFUSED:
+            logging.warning("Response schema refused by %s (HTTP %s); sending without it", self.model_name, self.last_status)
+            answer = send(None)
+            if self.last_status not in SCHEMA_REFUSED:  # The schema, not the request, was the problem.
+                self._schema_rejected = True
+                if event_handler:
+                    event_handler("notice", UIMessage('notice.schema_fallback'))
+        return answer
 
     def ask_about_files(self, file_paths: list, question: str, system_prompt: str | None = None,
                         generation_config: dict | None = None, *, stream: bool = False,
-                        event_handler=None, thinking: str = "auto") -> str:
+                        event_handler=None, thinking: str = "auto", response_schema: dict | None = None) -> str:
         return self.analyze_documents(file_paths, question, system_prompt, generation_config,
-                                      stream=stream, event_handler=event_handler, thinking=thinking)
+                                      stream=stream, event_handler=event_handler, thinking=thinking,
+                                      response_schema=response_schema)
 
     def get_last_token_usage(self) -> dict | None:
         return self.last_usage
@@ -185,7 +227,7 @@ class LLMConnector:
     def _get_common_headers(self) -> dict:
         return {"X-Session-ID": str(self.session_id)} if self.session_id else {}
 
-    def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config):
+    def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None):
         url = f"{self._farm_base()}/google/v1/publishers/google/models/{self.model_name}:generateContent"
         headers = self._get_common_headers()
         headers.update({"genaiplatform-farm-subscription-key": self.api_key, "Content-Type": "application/json"})
@@ -194,6 +236,9 @@ class LLMConnector:
         payload: dict[str, Any] = {"contents": [{"role": "user", "parts": parts}]}
         if system_prompt:
             payload["system_instruction"] = {"parts": [{"text": system_prompt}]}
+        if schema:
+            generation_config = {**(generation_config or {}), "responseMimeType": "application/json",
+                                 "responseSchema": gemini_schema(schema)}
         if generation_config:
             payload["generationConfig"] = generation_config
         return self._http_post(url, headers, payload, self._extract_gemini_text)
@@ -208,7 +253,7 @@ class LLMConnector:
         texts = [p["text"] for p in candidate.get("content", {}).get("parts", []) if isinstance(p, dict) and isinstance(p.get("text"), str) and not p.get("thought")]
         return "".join(texts) or f"(no text content, finishReason={reason})"
 
-    def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config):
+    def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None):
         url = f"{self._farm_base()}/google/v1/publishers/anthropic/models/{self.model_name}:rawPredict"
         session = self.session_id or f"caching_session_{uuid.uuid4().hex[:12]}"
         self.session_id = session
@@ -241,6 +286,11 @@ class LLMConnector:
                     payload["temperature"] = float(temperature)
             except (TypeError, ValueError):
                 pass
+        if schema:
+            # Claude's structured output: one forced tool call whose input is the result.
+            payload["tools"] = [{"name": SCHEMA_TOOL, "description": "Return the complete result object.",
+                                 "input_schema": schema}]
+            payload["tool_choice"] = {"type": "tool", "name": SCHEMA_TOOL}
         return self._http_post(url, headers, payload, self._extract_claude_text)
 
     def _extract_claude_text(self, reply: dict) -> str:
@@ -249,12 +299,17 @@ class LLMConnector:
             self._record_usage(usage)
             logging.info("BMF Claude cache: write=%s read=%s", usage.get("cache_creation_input_tokens", 0), usage.get("cache_read_input_tokens", 0))
         content = reply.get("content", [])
+        if reply.get("stop_reason") == "tool_use":
+            calls = [block for block in content if isinstance(block, dict) and block.get("type") == "tool_use"
+                     and block.get("name") == SCHEMA_TOOL and isinstance(block.get("input"), dict)]
+            if calls:
+                return json.dumps(calls[0]["input"], ensure_ascii=False)
         if reply.get("stop_reason") not in {None, "end_turn", "stop_sequence"}:
             return f"Error: incomplete Claude response ({reply.get('stop_reason')})"
         return "".join(block["text"] for block in content if isinstance(block, dict) and isinstance(block.get("text"), str) and block.get("type", "text") == "text") or "(no text content)"
 
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config, *,
-                     stream=False, event_handler=None, thinking="auto"):
+                     stream=False, event_handler=None, thinking="auto", schema=None):
         if not _OPENAI_AVAILABLE:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
@@ -320,6 +375,9 @@ class LLMConnector:
             kwargs["extra_body"] = {"thinking": {"type": thinking}}
         if name.startswith("deepseek") and thinking != "disabled":
             kwargs.pop("temperature", None)
+        if schema:
+            kwargs["response_format"] = {"type": "json_schema",
+                                         "json_schema": {"name": SCHEMA_TOOL, "schema": schema, "strict": False}}
         if use_stream:
             # OpenAI-compatible Chat Completions only sends final token usage
             # in streaming mode when this option is requested.
@@ -413,6 +471,8 @@ class LLMConnector:
         except Exception as exc:
             from release_safety import safe_error
             self._record_error_usage(exc)
+            status = getattr(exc, "status_code", None)
+            self.last_status = status if isinstance(status, int) else None
             self._control.check()
             logging.error("OpenAI request failed: %s", type(exc).__name__)
             return "Error: " + safe_error(exc, self.api_key)
@@ -561,6 +621,7 @@ class LLMConnector:
                     self._control.pause(self._control.policy.backoff * 2 ** (attempt - 1))
                     continue
                 logging.error("HTTP %s", response.status_code)
+                self.last_status = response.status_code
                 return f"HTTP error {response.status_code}"
             except requests.exceptions.ConnectionError as exc:
                 # Includes ConnectTimeout: the provider never received the request.

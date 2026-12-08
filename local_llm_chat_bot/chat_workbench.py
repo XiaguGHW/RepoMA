@@ -57,6 +57,7 @@ try:
     # Re-exported for tests and diagnostics scripts.
     from workbench_model_calls import accounted_model_call, connector_failure  # noqa: F401
     from workbench_structured import Attempt, CallTask, StructuredCallError, call_model_text, structured_call
+    from workbench_schemas import answer_schema
     from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_JSON_REPAIR_SYSTEM,
                                  CODEBOOK_MERGE_SYSTEM, CODEBOOK_PAGE_SYSTEM, CODEBOOK_RECOMMENDED_MODEL,
                                  CODEBOOK_SECTION_SYSTEM, CodebookParseBudget, CodebookPrepareError,
@@ -1812,6 +1813,8 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
             model_started = True
             report("model", ui_message(data, 'progress.generating'), 92)
 
+    schema = answer_schema((bg_context or {}).get("locked_profile"), classification_required=classification_required)
+
     def answer_call(prompt: str, context: UIMessage) -> str:
         """One answer request: full ceiling, then once shorter after an output-limit stop."""
         def before_attempt(attempt: Attempt, number: int) -> None:
@@ -1833,7 +1836,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
 
         task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),
                                          Attempt(ANSWER_RETRY_OUTPUT_TOKENS, ANSWER_SHORTEN_INSTRUCTION)),
-                        files=visuals, event_handler=model_events)
+                        files=visuals, event_handler=model_events, schema=schema)
         try:
             raw_response = call_model_text(data, llm, task, usage_records=usage_records, before_attempt=before_attempt)
         except StructuredCallError as failed:
@@ -1950,6 +1953,7 @@ def call_comparison(data: Session, question: str, models: list[str]) -> dict[str
     prompt = prompt_for(state, question, document_snippets=evidence, bg_context=bg_context,
                         coverage_summaries=[] if dossier else (coverage.get("files", []) if coverage_matches_current_selection(data, coverage) else []),
                         bg_dossier=dossier, response_language=data.get("language", "zh"))
+    comparison_schema = answer_schema(bg_context.get("locked_profile"), classification_required=True)
     results = []
     for index, model in enumerate(models, start=1):
         notices: list[str] = []
@@ -1973,7 +1977,8 @@ def call_comparison(data: Session, question: str, models: list[str]) -> dict[str
             connector = LLMConnector(model, data["llm"].api_key,
                                      session_id=f"{state.data['session_id']}-comparison-{index}")
             # One attempt at the normal answer ceiling (no shortened retry in a comparison).
-            task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),), files=visuals, event_handler=events)
+            task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),), files=visuals, event_handler=events,
+                            schema=comparison_schema)
             raw = model_text(data, connector, task, ui_message(data, 'model.context_compare', model=model),
                              usage_records=usage_records)
             actual_model = connector.last_response_model or model
@@ -1981,7 +1986,7 @@ def call_comparison(data: Session, question: str, models: list[str]) -> dict[str
 
             def repair_comparison(repair_prompt):
                 repair_task = CallTask(SYSTEM, repair_prompt, (Attempt(ANSWER_OUTPUT_TOKENS),), files=visuals,
-                                       event_handler=events)
+                                       event_handler=events, schema=comparison_schema)
                 return model_text(data, connector, repair_task,
                                   ui_message(data, 'model.context_compare_repair', model=model), usage_records=usage_records)
 

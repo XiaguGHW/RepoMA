@@ -36,12 +36,22 @@ class FixtureEnvironment:
         self.calls=[]
         calls=self.calls
         self.response_transform=None
+        self.refuse_schema=False  # Answer a response schema with HTTP 400, like an endpoint without support.
         fixture=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args): pass
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
                 calls.append({'path':self.path,'body':body})
+                with_schema=('tools' in body or 'responseSchema' in body.get('generationConfig',{}))
+                if with_schema and fixture.refuse_schema:
+                    encoded=b'{"error":{"code":400,"message":"Unknown field responseSchema/tools"}}'
+                    self.send_response(400)
+                    self.send_header('Content-Type','application/json')
+                    self.send_header('Content-Length',str(len(encoded)))
+                    self.end_headers()
+                    self.wfile.write(encoded)
+                    return
                 # Claude (Vertex rawPredict) requests get a Claude-shaped reply;
                 # transforms are always written against the Gemini shape.
                 claude=self.path.endswith(':rawPredict')
@@ -104,9 +114,19 @@ class FixtureEnvironment:
                 if claude and 'candidates' in response:
                     candidate=response['candidates'][0]
                     reason=candidate.get('finishReason','STOP')
-                    response={'content':[{'type':'text','text':''.join(part.get('text','') for part in candidate.get('content',{}).get('parts',[]))}],
+                    text=''.join(part.get('text','') for part in candidate.get('content',{}).get('parts',[]))
+                    response={'content':[{'type':'text','text':text}],
                               'stop_reason':{'STOP':'end_turn','MAX_TOKENS':'max_tokens'}.get(reason,str(reason).lower()),
                               'usage':{'input_tokens':20,'output_tokens':10}}
+                    if 'tools' in body and response['stop_reason']=='end_turn':
+                        # A forced tool call returns the result object as the tool input.
+                        try:
+                            tool_input=json.loads(text)
+                        except ValueError:
+                            tool_input=None
+                        if isinstance(tool_input,dict):
+                            response['content']=[{'type':'tool_use','id':'toolu_fixture','name':body['tools'][0]['name'],'input':tool_input}]
+                            response['stop_reason']='tool_use'
                 encoded=json.dumps(response).encode()
                 self.send_response(200)
                 self.send_header('Content-Type','application/json')

@@ -28,6 +28,7 @@ from typing import Any, Callable, Generic, Protocol, Sequence, TypeVar
 
 from workbench_model_calls import accounted_model_call, connector_failure
 from workbench_rules import classify_model_failure
+from workbench_schemas import structured_output_enabled
 from workbench_session import Session
 
 T = TypeVar("T")
@@ -50,6 +51,9 @@ class CallTask:
     temperature: float = 0
     stream: bool = True
     event_handler: Callable[[str, str], None] | None = None
+    # JSON Schema for the provider's native structured output; only sent when
+    # WORKBENCH_STRUCTURED_OUTPUT is on (see workbench_schemas).
+    schema: dict[str, Any] | None = None
 
     @staticmethod
     def ladder(*tokens: int) -> tuple[Attempt, ...]:
@@ -106,6 +110,8 @@ def call_model_text(data: Session, connector: Any, task: CallTask, *, usage_reco
         kwargs: dict[str, Any] = {"stream": task.stream, "usage_records": usage_records}
         if task.event_handler is not None:
             kwargs["event_handler"] = task.event_handler
+        if task.schema is not None and structured_output_enabled():
+            kwargs["response_schema"] = task.schema
         raw = accounted_model_call(data, connector, list(task.files), task.prompt + attempt.prompt_suffix, task.system,
                                    {"maxOutputTokens": attempt.output_tokens, "temperature": task.temperature},
                                    **kwargs)

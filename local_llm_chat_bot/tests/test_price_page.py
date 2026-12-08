@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from code_chat_agent import PricingCatalog  # noqa: E402
@@ -56,7 +57,31 @@ class PricePage(unittest.TestCase):
         self.assertEqual((argon["standard_input_usd_per_million"], argon["standard_output_usd_per_million"]), (4.0, 20.0))
         self.assertEqual(argon["promotion_ends"], "2026-11-30")
 
+    def test_standard_price_applies_after_the_promotion_ends(self):
+        import code_chat_agent
+        from datetime import datetime, timezone
+
+        class AfterPromotion(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 1, 12, 0, tzinfo=tz or timezone.utc)
+        self.save_page()
+        with patch.object(code_chat_agent, "datetime", AfterPromotion):
+            catalog = PricingCatalog(self.folder / "model_pricing.json")
+            self.assertEqual(catalog.price_for("gemini-4-argon")["input_price"], 4.0)
+
     def test_saved_page_overrides_bundled_prices_and_adds_new_models(self):
+        # The fixture page's promotion ends 2026-11-30: evaluate prices before that day.
+        import code_chat_agent
+        from datetime import datetime, timezone
+
+        class PromotionPeriod(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 11, 15, 12, 0, tzinfo=tz or timezone.utc)
+        clock = patch.object(code_chat_agent, "datetime", PromotionPeriod)
+        clock.start()
+        self.addCleanup(clock.stop)
         bundled = PricingCatalog(self.folder / "model_pricing.json")
         self.assertIsNone(bundled.price_for("gemini-4-argon"))
         self.assertEqual(bundled.source, {"kind": "bundled"})
