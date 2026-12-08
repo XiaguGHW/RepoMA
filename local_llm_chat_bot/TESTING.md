@@ -1,5 +1,11 @@
 # Workbench release tests
 
+> **Current state (December 2026):** about 390 backend tests and 28 browser
+> tests pass; Ruff and mypy report no issues (CI `MYPY_BASELINE` is 0). The
+> sections below are the historical record of the release and refactoring
+> steps; counts and baselines in them describe those steps, not today.
+> Developer overview and verification method: `HANDOVER.md`.
+
 Run from an isolated Python environment. Node.js is required for the JavaScript
 tests; browser tests need Chromium. No Bosch credentials are required: fixtures
 generate disposable documents and use a loopback HTTP mock.
