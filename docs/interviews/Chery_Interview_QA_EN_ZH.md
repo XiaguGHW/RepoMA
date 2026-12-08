@@ -274,6 +274,33 @@ I’m continuing to improve the tool based on their feedback.
 他们给过一些使用交互方面的反馈。  
 我也在根据这些反馈持续改进工具。
 
+## 19. What were your main responsibilities during your internship at Bosch? / 你在 Bosch 实习期间主要负责什么？
+
+### English answer
+
+At Bosch Manufacturing Solutions, I supported the planning and modelling of battery production lines.  
+I worked on production layouts and equipment components.  
+I also analysed technical information and helped standardise digital planning modules.
+
+### 中文对照
+
+在 Bosch Manufacturing Solutions，我参与支持电池产线的规划和建模。  
+我负责的内容包括生产布局和设备组件。  
+我也分析技术资料，并协助标准化数字规划模块。
+
+## 20. Could you describe a typical task? / 能介绍一项典型任务吗？
+
+### English answer
+
+A typical task was to model a section of a battery production line based on technical documents.  
+I organised the equipment and layout elements using a consistent structure.  
+The aim was to make these planning modules easier to reuse in future projects.
+
+### 中文对照
+
+一项典型任务是根据技术文档，对电池产线的某个区域进行建模。  
+我按照一致的结构整理设备和布局元素，目的是让这些规划模块更容易在后续项目中复用。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
