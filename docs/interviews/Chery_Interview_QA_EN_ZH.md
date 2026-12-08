@@ -568,6 +568,32 @@ I’m focusing on completing my degree and exploring opportunities that fit my t
 目前没有参加其他公司的面试。  
 我主要专注于完成学业，并了解符合自己技术兴趣的工作机会。
 
+## 42. Could you walk me through your studies from 2016 until now? / 你能介绍一下从 2016 年至今的学习经历吗？
+
+### English answer
+
+I began studying Automotive and Engine Engineering at the University of Stuttgart in 2016.  
+I completed my bachelor’s degree in August 2022.  
+I started my master’s in Automotive Engineering in October 2022 and expect to graduate in April 2027.
+
+### 中文对照
+
+我于 2016 年开始在斯图加特大学学习汽车与发动机工程，并于 2022 年 8 月完成本科学业。  
+2022 年 10 月，我开始攻读车辆工程硕士，预计于 2027 年 4 月毕业。
+
+## 43. Your bachelor’s degree took about six years. Could you tell me more about that? / 你的本科学习大约用了六年，能介绍一下原因吗？
+
+### English answer
+
+My bachelor’s studies took longer due to the pandemic and health issues caused by an accident.  
+However, I overcame these challenges and completed my degree in 2022.  
+I then continued with my master’s studies.
+
+### 中文对照
+
+我的本科学习时间较长，是因为疫情，以及一次事故导致的健康问题。  
+但我最终克服了这些困难，于 2022 年完成本科，随后继续攻读硕士。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
