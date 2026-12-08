@@ -260,6 +260,20 @@ This makes it easier to review complex assemblies and explore specific details.
 他们可以询问零部件规格、装配体功能和技术参数。  
 这让复杂装配体的资料审查和具体细节分析更加方便。
 
+## 18. Has anyone else used or tested it? / 有没有其他人使用或测试过？
+
+### English answer
+
+Yes, some Bosch colleagues have tried it, although it is still a prototype.  
+They have given me feedback on the user experience.  
+I’m continuing to improve the tool based on their feedback.
+
+### 中文对照
+
+有，一些 Bosch 同事试用过，不过它目前仍处于原型阶段。  
+他们给过一些使用交互方面的反馈。  
+我也在根据这些反馈持续改进工具。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
