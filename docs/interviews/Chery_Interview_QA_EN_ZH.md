@@ -433,6 +433,32 @@ I’d like to use both my engineering knowledge and software skills to solve pra
 我尤其感兴趣的是结合工程与软件的岗位，例如产品开发、自动化和工程工具开发。  
 我希望结合工程知识和软件技能，解决实际问题。
 
+## 31. What would you like to learn in your next role? / 下一份工作中，你希望学习什么？
+
+### English answer
+
+I’d like to learn more about the full product development process.  
+This includes requirements, design, testing, and validation.  
+I also want to improve my software skills through practical engineering projects.
+
+### 中文对照
+
+我希望进一步了解完整的产品开发流程，包括需求、设计、测试和验证。  
+我也想通过实际工程项目继续提升软件能力。
+
+## 32. Where do you see yourself in three to five years? / 你希望三到五年后发展到什么方向？
+
+### English answer
+
+I’d like to develop deeper expertise in a technical area.  
+In three to five years, I hope to take responsibility for part of a development project.  
+I would also like to contribute to technical decisions and project coordination.
+
+### 中文对照
+
+我希望在某个技术领域积累更深入的专业能力。  
+三到五年后，我希望能够负责开发项目中的一部分工作，也希望参与技术决策和项目协调。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
