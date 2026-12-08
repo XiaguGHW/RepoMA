@@ -29,3 +29,13 @@ It helps them analyse the technical details and parameters of assemblies, either
 在硕士论文期间，我还独立开发了 Bosch Assembly Assistant。  
 这个工具让 Bosch 同事能够连接不同的 AI 模型。  
 它帮助他们单独或批量分析装配体的技术细节和参数。
+
+## 2. Why are you interested in this position? / 你为什么对这个岗位感兴趣？
+
+### English answer
+
+I’m interested in the opportunity to contribute to engineering projects at Chery. I would also like to learn more about your development work. My main interests are R&D, product development, and technical project management, so I would like to understand how this position supports these activities.
+
+### 中文对照
+
+我希望有机会参与奇瑞的工程项目，也想进一步了解你们的研发工作。我的主要兴趣是研发、产品开发和技术项目管理，因此我也想了解这个岗位具体如何参与和支持这些工作。
