@@ -608,6 +608,32 @@ This helped me connect theory with a practical problem and produce a stronger re
 我可以深入研究一个主题，并独立形成解决方案。  
 这帮助我将理论与实际问题结合起来，取得了更好的结果。
 
+## 45. What do you understand about the Engineering Assistant role? / 你如何理解工程助理这个岗位？
+
+### English answer
+
+Based on the title, I would expect the role to support engineering projects.  
+This could include technical coordination, documentation, and communication between teams.  
+I’d like to understand how much the role involves technical analysis and development.
+
+### 中文对照
+
+根据岗位名称，我理解这个职位主要支持工程项目，包括技术协调、文档和团队间沟通。  
+我也想了解，其中有多少工作涉及技术分析和开发。
+
+## 46. How do you feel about coordination, documentation and administrative tasks? / 你如何看待协调、文档和行政类工作？
+
+### English answer
+
+I’m happy to take on coordination and documentation as part of engineering projects.  
+I also understand that some administrative work is necessary.  
+I’d like technical and engineering work to be the main focus of my role.
+
+### 中文对照
+
+我愿意承担工程项目中的协调和文档任务，也理解部分行政工作是必要的。  
+我希望岗位的主要内容仍然是技术和工程相关工作。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
