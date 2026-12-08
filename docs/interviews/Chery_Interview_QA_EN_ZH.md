@@ -459,6 +459,16 @@ I would also like to contribute to technical decisions and project coordination.
 我希望在某个技术领域积累更深入的专业能力。  
 三到五年后，我希望能够负责开发项目中的一部分工作，也希望参与技术决策和项目协调。
 
+## 33. When do you expect to graduate? / 你预计什么时候毕业？
+
+### English answer
+
+I expect to complete my master’s degree in April 2027.
+
+### 中文对照
+
+我预计在 2027 年 4 月完成硕士学业。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
