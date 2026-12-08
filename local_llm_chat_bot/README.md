@@ -156,6 +156,20 @@ button also stops Codebook preparation, material pre-reading, model comparison
 and dossier rebuilding. Stopped work saves no profile, report or answer.
 Usage that was already consumed is still counted.
 
+### Native structured output (optional, off by default)
+
+`WORKBENCH_STRUCTURED_OUTPUT=1` in `.env` makes answer, classification-repair
+and comparison requests carry a JSON Schema in addition to the prompt's JSON
+instructions: Gemini `responseSchema` (with `responseMimeType`), a forced
+Claude tool call, or an OpenAI-compatible `json_schema` response format. The
+schema fixes the answer/classification shape, the locked class names and rule
+IDs (up to 200 each) and the confidence values; the local validation still
+checks every value. Codebook preparation, pre-reading and the dossier never
+send a schema. If an endpoint refuses the schema (HTTP 400/422, nothing was
+generated), the request is sent once more without it and that model skips the
+schema for the rest of the run. Leave it off for runs that must match earlier
+evaluation results.
+
 ### Evidence labels
 
 Citations name the exact source. A file inside a subfolder of the selected
