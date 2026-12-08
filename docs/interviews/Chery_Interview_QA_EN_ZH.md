@@ -147,6 +147,22 @@ I also repeat experiments to check consistency and analyse incorrect predictions
 如果一个装配体有多个合理标签，预测符合其中任何一个，就判为正确。  
 我也通过重复实验检查稳定性，并分析错误预测。
 
+## 10. What are your main findings so far? / 目前有哪些主要发现？
+
+### English answer
+
+Classification performance depends strongly on the experimental configuration, including the model, the prompt, and the input format.  
+However, the average accuracy was above 90% in almost all tested configurations.  
+Repeated experiments also reveal differences in consistency between models.  
+Assemblies with ambiguous functions remain more difficult to classify.
+
+### 中文对照
+
+分类表现很大程度上取决于实验配置，包括模型、提示词和输入形式。  
+但在几乎所有测试配置中，平均准确率都达到了 90% 以上。  
+重复实验也显示，不同模型的稳定性存在差异。  
+功能存在歧义的装配体仍然更难分类。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
