@@ -232,6 +232,20 @@ The selected files provide the context for questions about an assembly’s techn
 工具使用用户选择的工程文档，包括物料清单、零部件目录和技术图纸。  
 这些文件为有关装配体技术细节和参数的问答提供依据。
 
+## 16. What does the output look like? / 输出结果是什么样的？
+
+### English answer
+
+The output depends on the user’s question.  
+It can explain how an assembly works or provide information about specific components and technical parameters.  
+Users can also ask follow-up questions to explore the details.
+
+### 中文对照
+
+输出取决于用户的问题。  
+它可以解释装配体的工作原理，也可以提供特定零部件和技术参数的信息。  
+用户还可以继续追问，进一步了解细节。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
