@@ -542,6 +542,32 @@ I’m continuing to improve my spoken fluency.
 德语目前是我更熟练的工作语言。  
 我也使用英语阅读技术资料和完成项目工作，并在继续提升口语流利程度。
 
+## 40. Why would you like to join Chery? / 你为什么想加入奇瑞？
+
+### English answer
+
+I’m attracted by Chery’s leading position in Chinese passenger car exports.  
+I want to contribute to the growth of Chinese companies overseas.  
+I’d like to support Chery’s engineering work with my automotive engineering background and practical experience.
+
+### 中文对照
+
+奇瑞在中国乘用车出口方面的领先地位对我很有吸引力。  
+我希望为中国企业在海外的发展做贡献。  
+我也希望运用自己的车辆工程背景和目前积累的实践经验，参与奇瑞的工程工作。
+
+## 41. Are you currently interviewing with other companies? / 你目前是否也在参加其他公司的面试？
+
+### English answer
+
+No, I’m not currently interviewing with other companies.  
+I’m focusing on completing my degree and exploring opportunities that fit my technical interests.
+
+### 中文对照
+
+目前没有参加其他公司的面试。  
+我主要专注于完成学业，并了解符合自己技术兴趣的工作机会。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
