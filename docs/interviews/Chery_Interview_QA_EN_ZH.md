@@ -365,6 +365,31 @@ I helped organise tasks and track our progress.
 我们团队有四个人。  
 我负责项目管理和部分编程工作，包括组织任务和跟进项目进度。
 
+## 26. Did you work with a real robot or in a simulation? / 你们使用了真实机器人，还是仿真环境？
+
+### English answer
+
+We worked with a real TurtleBot.  
+This gave me practical experience with navigation software running on physical hardware.
+
+### 中文对照
+
+我们使用的是真实 TurtleBot。  
+这让我实际接触了导航软件在真实硬件上的运行。
+
+## 27. How comfortable are you with Python? / 你使用 Python 的熟练程度怎么样？
+
+### English answer
+
+I have used Python in university projects and in developing my assembly analysis tool.  
+I can use it for practical project tasks.  
+I’m also continuing to improve how I structure and maintain my code.
+
+### 中文对照
+
+我在大学项目和装配体分析工具开发中都使用过 Python。  
+我能够用它完成实际项目任务，也在继续提升代码组织和维护方面的能力。
+
 ## 备选表述 / Alternative wording
 
 以下内容保留用于论文、AI 项目或软件工具开发相关追问，不作为第四题的当前回答。
