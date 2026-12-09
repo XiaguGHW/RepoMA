@@ -172,19 +172,6 @@ The selected files provide the context for questions about an assembly’s techn
 工具使用用户选择的工程文档，包括物料清单、零部件目录和技术图纸。  
 这些文件为有关装配体技术细节和参数的问答提供依据。
 
-## 16. What does the output look like? / 输出结果是什么样的？
-
-### English answer
-
-The output depends on the user’s question.  
-It can explain how an assembly works or provide information about specific components and technical parameters.  
-Users can also ask follow-up questions to explore the details.
-
-### 中文对照
-
-输出取决于用户的问题。  
-它可以解释装配体的工作原理，也可以提供特定零部件和技术参数的信息。  
-用户还可以继续追问，进一步了解细节。
 
 ## 17. How does it help engineers in their daily work? / 它如何帮助工程师开展日常工作？
 
@@ -660,3 +647,17 @@ I was responsible for the overall design and software implementation.
 
 我在 Bosch 做硕士论文期间独立开发了这个工具。  
 我负责整体设计和软件实现。
+
+## 16. What does the output look like? / 输出结果是什么样的？
+
+### English answer
+
+The output depends on the user’s question.  
+It can explain how an assembly works or provide information about specific components and technical parameters.  
+Users can also ask follow-up questions to explore the details.
+
+### 中文对照
+
+输出取决于用户的问题。  
+它可以解释装配体的工作原理，也可以提供特定零部件和技术参数的信息。  
+用户还可以继续追问，进一步了解细节。
