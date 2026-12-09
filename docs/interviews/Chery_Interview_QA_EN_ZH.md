@@ -140,17 +140,6 @@ It allows Bosch colleagues to connect to different AI models and analyse enginee
 我在硕士论文期间开发了一个名为 Bosch Assembly Assistant 的工具。  
 它让 Bosch 同事能够连接不同的 AI 模型，更高效地分析工程文档。
 
-## 13. Did you develop it on your own or as part of a team? / 这是你独立开发的，还是团队共同完成的？
-
-### English answer
-
-I developed it independently during my master’s thesis at Bosch.  
-I was responsible for the overall design and software implementation.
-
-### 中文对照
-
-我在 Bosch 做硕士论文期间独立开发了这个工具。  
-我负责整体设计和软件实现。
 
 ## 14. Was this an assigned task or your own initiative? / 这是别人分配的任务，还是你主动提出的？
 
@@ -659,3 +648,15 @@ Assemblies with ambiguous functions remain more difficult to classify.
 但在几乎所有测试配置中，平均准确率都达到了 90% 以上。  
 重复实验也显示，不同模型的稳定性存在差异。  
 功能存在歧义的装配体仍然更难分类。
+
+## 13. Did you develop it on your own or as part of a team? / 这是你独立开发的，还是团队共同完成的？
+
+### English answer
+
+I developed it independently during my master’s thesis at Bosch.  
+I was responsible for the overall design and software implementation.
+
+### 中文对照
+
+我在 Bosch 做硕士论文期间独立开发了这个工具。  
+我负责整体设计和软件实现。
