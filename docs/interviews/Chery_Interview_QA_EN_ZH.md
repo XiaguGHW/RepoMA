@@ -36,33 +36,31 @@ I would also be happy to explore other opportunities within Chery that might be 
 
 我也很愿意了解奇瑞内部其他可能适合我背景的工作机会。
 
-### 招聘活动经历（后续追问）
+## 3a. Are you interested in the Engineering Assistant role? / 你对工程助理岗位有兴趣吗？
+
+### English answer
+
+I’m open to this role.  
+I’d just like to understand the responsibilities better.
 
 I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
 I’m sorry I can’t recall the name.  
 The interviewer mentioned that some technical and R&D positions would also be advertised in Germany later on.  
 I’m very interested in those opportunities.
 
-我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
-抱歉，我没能记住面试官的名字。  
-当时技术面试官提到，之后也会在德国发布一些技术研发岗位，我对此非常感兴趣。
-
-## 3a. Are you interested in the Engineering Assistant role, and how do your interests in software and AI fit? / 你对工程助理岗位有兴趣吗？这与你对软件和人工智能的兴趣有什么关联？
-
-### English answer
-
-I’m open to this role.  
-I’d just like to understand the responsibilities better.  
-I’d be particularly interested if the role involves technical analysis or product development.
-
+I’d be particularly interested if this role involves technical analysis or product development.  
 I also enjoy combining engineering with software and AI to make technical work more efficient.  
 My engineering background helps me understand the technical context and judge whether the results make sense.
 
 ### 中文对照
 
-我愿意考虑这个岗位，只是想进一步了解具体职责。  
-如果岗位涉及技术分析或产品开发，我会尤其感兴趣。
+我愿意考虑这个岗位，只是想进一步了解具体职责。
 
+我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
+抱歉，我没能记住面试官的名字。  
+当时技术面试官提到，之后也会在德国发布一些技术研发岗位，我对此非常感兴趣。
+
+如果这个岗位涉及技术分析或产品开发，我会尤其感兴趣。  
 我也喜欢结合工程、软件和人工智能，提高技术工作的效率。  
 工程背景帮助我理解技术背景，并判断结果是否合理。
 
