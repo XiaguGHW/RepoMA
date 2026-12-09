@@ -50,25 +50,18 @@ I’m sorry I can’t recall the name.
 
 I’m open to this role.  
 I’d just like to understand the responsibilities better.  
-My main interest is in technical work, so I’d be particularly interested if the role involves technical analysis or product development.
+I’d be particularly interested if the role involves technical analysis or product development.
 
-I’m also interested in roles that combine engineering with software and AI, such as automation and engineering tools.  
-Engineering work often involves reviewing technical documents and analysing data.  
-I’d like to use software and AI to make these tasks more efficient.  
-My automotive engineering background helps me understand the technical context and judge whether the results make sense.  
-I’d like to combine my engineering knowledge and software skills to solve practical problems.
+I also enjoy combining engineering with software and AI to make technical work more efficient.  
+My engineering background helps me understand the technical context and judge whether the results make sense.
 
 ### 中文对照
 
-我愿意考虑这个岗位。  
-我只是想进一步了解具体职责。  
-我主要对技术工作感兴趣，所以如果岗位涉及技术分析或产品开发，我会尤其感兴趣。
+我愿意考虑这个岗位，只是想进一步了解具体职责。  
+如果岗位涉及技术分析或产品开发，我会尤其感兴趣。
 
-我也对结合工程、软件和人工智能的岗位感兴趣，例如自动化和工程工具开发。  
-工程工作经常涉及查阅技术文档和分析数据。  
-我希望利用软件和人工智能提高这些工作的效率。  
-车辆工程背景帮助我理解技术背景，并判断结果是否合理。  
-我希望结合工程知识和软件技能，解决实际问题。
+我也喜欢结合工程、软件和人工智能，提高技术工作的效率。  
+工程背景帮助我理解技术背景，并判断结果是否合理。
 
 ## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
 
