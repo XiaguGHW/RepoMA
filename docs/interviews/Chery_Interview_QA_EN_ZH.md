@@ -235,7 +235,7 @@ The aim was to assess their suitability for small mobile robot platforms such as
 我考虑了静态迷宫、动态环境和远距离导航。  
 目的是评估这些方法对 TurtleBot 4 等小型移动机器人平台的适用性。
 
-## 29. Why are you interested in AI and software with an automotive engineering background? / 你是车辆工程背景，为什么对 AI 和软件感兴趣？
+## 29–30. Why are you interested in AI and software, and what kind of role would you prefer? / 你为什么对人工智能和软件感兴趣，更倾向什么类型的岗位？
 
 ### English answer
 
@@ -243,21 +243,14 @@ Engineering work often involves reviewing technical documents and analysing data
 I’m interested in using software and AI to make these tasks more efficient.  
 My automotive engineering background helps me understand the technical context and judge whether the results make sense.
 
-### 中文对照
-
-工程工作经常涉及查阅技术文档和分析数据。  
-我希望利用软件和 AI 提高这些工作的效率。  
-车辆工程背景帮助我理解技术背景，并判断结果是否合理。
-
-## 30. Would you prefer a mechanical engineering role or a software role? / 你更倾向机械工程岗位，还是软件岗位？
-
-### English answer
-
-I’m particularly interested in roles that combine engineering with software.  
-Examples include product development, automation, and engineering tools.  
+I’m particularly interested in roles that combine engineering with software, such as product development, automation, and engineering tools.  
 I’d like to use both my engineering knowledge and software skills to solve practical problems.
 
 ### 中文对照
+
+工程工作经常涉及查阅技术文档和分析数据。  
+我希望利用软件和人工智能提高这些工作的效率。  
+车辆工程背景帮助我理解技术背景，并判断结果是否合理。
 
 我尤其感兴趣的是结合工程与软件的岗位，例如产品开发、自动化和工程工具开发。  
 我希望结合工程知识和软件技能，解决实际问题。
