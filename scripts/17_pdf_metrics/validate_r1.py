@@ -14,6 +14,7 @@ Aufruf:
 """
 
 import argparse
+import math
 import re
 from pathlib import Path
 
@@ -115,6 +116,32 @@ def macro(pairs):
     return np.mean(P) * 100, np.mean(R) * 100, np.mean(F) * 100
 
 
+def _phi(x):
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def _phi_inv(p):
+    lo, hi = -10.0, 10.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _phi(mid) < p else (lo, mid)
+    return (lo + hi) / 2
+
+
+def bca(boots, theta, jack):
+    """Eigene BCa-Rechnung (Efron): z0 aus Anteil < theta (Gleichstände halb), a aus Jackknife."""
+    b = boots[~np.isnan(boots)]
+    if np.allclose(b, theta, atol=1e-10, rtol=0):
+        return theta, theta
+    p = (np.sum(b < theta - 1e-10) + 0.5 * np.sum(np.abs(b - theta) <= 1e-10)) / len(b)
+    p = min(max(p, 0.5 / len(b)), 1 - 0.5 / len(b))
+    z0 = _phi_inv(p)
+    d = jack.mean() - jack if len(jack) > 1 else np.zeros(1)
+    a = np.sum(d ** 3) / (6 * np.sum(d ** 2) ** 1.5) if np.sum(d ** 2) > 0 else 0.0
+    q = [_phi(z0 + (z0 + z) / (1 - a * (z0 + z))) for z in (_phi_inv(0.025), _phi_inv(0.975))]
+    return np.percentile(b, 100 * q[0]), np.percentile(b, 100 * q[1])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--zehn", required=True)
@@ -187,8 +214,18 @@ def main():
                 with np.errstate(all="ignore"):
                     acc_b = (W @ np.nan_to_num(M)) / (W @ (~np.isnan(M)).astype(float))
                     boots = np.nanmean(acc_b, axis=1) * 100
-                mine["KI unten (%)"] = np.nanpercentile(boots, 2.5)
-                mine["KI oben (%)"] = np.nanpercentile(boots, 97.5)
+                mine["Perzentil-KI unten (%)"] = np.nanpercentile(boots, 2.5)
+                mine["Perzentil-KI oben (%)"] = np.nanpercentile(boots, 97.5)
+                # BCa, eigene Rechnung: Punktschätzer = Mittel der Lauf-Accuracies; Jackknife = dieselbe Statistik
+                # ohne jeweils eine Baugruppe (bei 115 nur BG des Hauptdatensatzes)
+                in_scope = keys  # bei 115 enthalten die Läufe nur BG des Hauptdatensatzes
+
+                def stat(ks):
+                    return np.mean([np.mean([r[k] in gt[k][1] for k in ks if k in r]) for r in runs
+                                    if any(k in r for k in ks)]) * 100
+                theta = stat(in_scope)
+                jack = np.array([stat([k for k in in_scope if k != x]) for x in in_scope]) if len(in_scope) > 1 else np.array([])
+                mine["KI unten (%)"], mine["KI oben (%)"] = bca(boots, theta, jack)
                 row = ref[(ref["Modell"] == m) & (ref["Datensatz"].astype(str) == scope) & (ref["Teilmenge"] == sub)]
                 if row.empty:
                     print(f"FEHLT in Werte: {m} {scope} {sub}")

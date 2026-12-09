@@ -8,7 +8,7 @@ Klassifikation (wie fill_mehrdeutig_mensch.py). Nicht erkannte Klassennamen zäh
 Kennzahlen je Datensatz (185 / 115 BG) und Teilmenge (alle / eindeutig / mehrdeutig, dazu E1 / E2 / M):
 - Accuracy = korrekte Klassifikationen / alle Klassifikationen (jede Klassifikation gleich gewichtet)
 - Accuracy je BG = Mittel über die Baugruppen des Anteils korrekter Klassifikationen (jede BG gleich gewichtet)
-- 95%-KI: gemeinsame Bootstrap-Ziehungen (bootstrap_common.py, dieselben wie bei den LLM-Auswertungen);
+- 95%-KI: BCa auf den gemeinsamen Bootstrap-Ziehungen (bootstrap_common.py, dieselben wie bei den LLM-Auswertungen);
   gezogen wird je BG mit allen ihren Klassifikationen; alle 2000 Werte -> Bootstrap_Werte_Mensch_<GT>.xlsx
 - Macro-P/R/F1 nur eindeutige BG, alle Klassifikationen gepoolt (wie evaluate_r1.macro_prf)
 Prompt-Engineering-/Label-Konfigurations-Baugruppen sind ausgeschlossen.
@@ -123,7 +123,7 @@ def write_excel(path, results, gt_name):
     notes = [f"Ground Truth: {gt_name}; Label-Konfigurations-Baugruppen ausgeschlossen. "
              "Jede Klassifikation einer Person (TN-Spalte) zählt einzeln; nicht erkannte Klassennamen zählen als falsch.",
              "Accuracy = korrekte / alle Klassifikationen; Accuracy je BG = Mittel der Anteile je Baugruppe.",
-             f"95%-KI: gemeinsame Bootstrap-Ziehungen (B = {B}, Seed {SEED}; Bootstrap_Ziehungen_{gt_name}.csv), dieselben wie bei den LLM-Auswertungen.",
+             f"95%-KI: BCa auf den gemeinsamen Bootstrap-Ziehungen (B = {B}, Seed {SEED}; Bootstrap_Ziehungen_{gt_name}.csv), dieselben wie bei den LLM-Auswertungen.",
              "Macro-P/R/F1 nur eindeutige Baugruppen (gepoolt über alle Klassifikationen)."]
     for i, t in enumerate(notes):
         ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")

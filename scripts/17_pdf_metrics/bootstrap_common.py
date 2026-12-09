@@ -11,16 +11,37 @@ Ziehungen: B = 2000, Seed 42, Baugruppen mit Zurücklegen, getrennt nach Datensa
 werden aus der gezogenen Menge die Baugruppen der Teilmenge genommen (mit ihrer Häufigkeit),
 die Größe der Teilmenge schwankt daher je Ziehung.
 
+KI (Nachtrag 09.12.2026, Wunsch Betreuer): BCa-Intervall (bias-corrected and accelerated, Efron 1987)
+auf denselben Ziehungen. Bias-Korrektur z0 aus dem Anteil der Bootstrap-Werte unter dem Punktschätzer
+(Gleichstände zur Hälfte, Toleranz 1e-10), Beschleunigung a aus dem Jackknife (je eine Baugruppe weggelassen, gleiche Statistik).
+Das Perzentil-Intervall (2,5/97,5 %) wird zum Vergleich weiter ausgegeben.
+
 Datei: Bootstrap_Ziehungen_<GT>.csv im Ausgabeordner (Zeile = Ziehung, Spalten P001–P185 = SAP-Schlüssel;
 P001–P115 Hauptdatensatz, P116–P185 Ergänzung). Existiert sie, wird sie gelesen (und geprüft), sonst erzeugt.
 So verwenden evaluate_r1.py, evaluate_r1_ergebnisse.py und evaluate_mensch.py garantiert dieselben Ziehungen.
 """
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
 
 B, SEED = 2000, 42
+_N = NormalDist()
+TOL = 1e-10   # Toleranz für Gleichstand Bootstrap-Wert = Punktschätzer (Gleitkomma)
+
+
+class Boot(np.ndarray):
+    """Bootstrap-Werte (Länge B) mit Punktschätzer (.point) und Jackknife-Werten (.jack, .jack_keys) für BCa.
+    Abgeleitete Arrays (z. B. Differenzen) verlieren die Zusatzinfo bewusst (dann Perzentil-KI)."""
+
+    def __new__(cls, boots, point, jack, jack_keys):
+        obj = np.asarray(boots, float).view(cls)
+        obj.point, obj.jack, obj.jack_keys = float(point), np.asarray(jack, float), list(jack_keys)
+        return obj
+
+    def __array_finalize__(self, obj):
+        self.point, self.jack, self.jack_keys = None, None, None
 
 
 class Draws:
@@ -39,29 +60,90 @@ class Draws:
         cols = [C[:, self.pos[k]] if k in self.pos else np.zeros(C.shape[0]) for k in keys]
         return np.stack(cols, axis=1) if cols else np.zeros((C.shape[0], 0))
 
+    def base(self, scope, keys):
+        """Gewicht 1 für jede Baugruppe, die im Datensatz `scope` liegt (Originaldaten), sonst 0."""
+        lim = len(self.keys) if scope == "185" else self.n_main
+        return np.array([1.0 if k in self.pos and self.pos[k] < lim else 0.0 for k in keys])
+
+    def _with_jack(self, scope, keys, W, stat):
+        """Bootstrap-Werte + Punktschätzer (Gewicht 1) + Jackknife (je eine enthaltene BG weggelassen)."""
+        b0 = self.base(scope, keys)
+        idx = np.flatnonzero(b0)
+        J = np.tile(b0, (len(idx), 1))
+        J[np.arange(len(idx)), idx] = 0.0
+        return Boot(stat(W), stat(b0[None, :])[0], stat(J) if len(idx) else [], [keys[i] for i in idx])
+
     def boot_runs(self, scope, keys, M):
         """M: Baugruppen × Läufe (1/0, NaN = keine gültige Vorhersage). Statistik je Ziehung wie der
         Punktschätzer: Accuracy je Lauf über die gezogenen BG, dann Mittel über die Läufe."""
-        W = self.counts(scope, keys)
+        M = np.asarray(M, float)
         valid = ~np.isnan(M)
         import warnings
-        with np.errstate(all="ignore"), warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            acc = (W @ np.nan_to_num(M)) / (W @ valid.astype(float))
-            return np.nanmean(acc, axis=1)
+
+        def stat(W):
+            with np.errstate(all="ignore"), warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                return np.nanmean((W @ np.nan_to_num(M)) / (W @ valid.astype(float)), axis=1)
+        return self._with_jack(scope, list(keys), self.counts(scope, keys), stat)
 
     def boot_ratio(self, scope, keys, num, den):
         """Summe(num)/Summe(den) über die gezogenen BG (z. B. korrekte / alle menschlichen Klassifikationen)."""
-        W = self.counts(scope, keys)
-        with np.errstate(all="ignore"):
-            return (W @ np.asarray(num, float)) / (W @ np.asarray(den, float))
+        num, den = np.asarray(num, float), np.asarray(den, float)
+
+        def stat(W):
+            with np.errstate(all="ignore"):
+                return (W @ num) / (W @ den)
+        return self._with_jack(scope, list(keys), self.counts(scope, keys), stat)
 
 
-def ci(boots):
+def ci_perc(boots):
+    """Perzentil-Intervall 2,5 / 97,5 % (leere Ziehungen = NaN werden ignoriert)."""
     b = np.asarray(boots, float)
     if np.all(np.isnan(b)):
         return np.nan, np.nan
     return float(np.nanpercentile(b, 2.5)), float(np.nanpercentile(b, 97.5))
+
+
+def bca_params(boots, point, jack):
+    """z0 und a für BCa. z0: Anteil der Bootstrap-Werte < Punktschätzer (Gleichstände zur Hälfte);
+    a: aus den Jackknife-Werten, a = Σ(m − θ_i)³ / (6 · (Σ(m − θ_i)²)^1,5)."""
+    b = np.asarray(boots, float)
+    b = b[~np.isnan(b)]
+    tie = np.abs(b - point) <= TOL     # Gleichstand trotz Rundung (z. B. 0,85 aus verschiedenen Summen)
+    p = (np.sum((b < point) & ~tie) + 0.5 * np.sum(tie)) / len(b)
+    p = min(max(p, 0.5 / len(b)), 1 - 0.5 / len(b))
+    z0 = _N.inv_cdf(p)
+    j = np.asarray(jack, float)
+    j = j[~np.isnan(j)]
+    if len(j) < 2:
+        return z0, 0.0
+    d = j.mean() - j
+    den = 6.0 * np.sum(d ** 2) ** 1.5
+    return z0, float(np.sum(d ** 3) / den) if den > 0 else 0.0
+
+
+def ci_bca(boots, point, jack, alpha=0.05):
+    """BCa-Intervall auf denselben Bootstrap-Werten. Fallen alle Werte auf den Punktschätzer
+    (z. B. 100 % in jeder Ziehung), ist das Intervall [Punktschätzer; Punktschätzer]."""
+    b = np.asarray(boots, float)
+    b = b[~np.isnan(b)]
+    if not len(b) or point is None or np.isnan(point):
+        return np.nan, np.nan
+    if np.all(np.abs(b - point) <= TOL):
+        return float(point), float(point)
+    z0, a = bca_params(b, point, jack)
+    out = []
+    for q in (alpha / 2, 1 - alpha / 2):
+        z = _N.inv_cdf(q)
+        out.append(float(np.percentile(b, 100 * _N.cdf(z0 + (z0 + z) / (1 - a * (z0 + z))))))
+    return out[0], out[1]
+
+
+def ci(boots):
+    """Standard-KI der Tabellen: BCa, wenn Punktschätzer und Jackknife vorliegen (Boot-Objekt), sonst Perzentil."""
+    if isinstance(boots, Boot) and boots.jack is not None:
+        return ci_bca(boots, boots.point, boots.jack)
+    return ci_perc(boots)
 
 
 def get_draws(gt, pe, main_set, out_dir, gt_name):
@@ -133,12 +215,15 @@ def write_values(path, cols, info):
     for i, lab in enumerate(["Quelle", "Datensatz", "Teilmenge"], start=1):
         c = ws.cell(i, 1, lab)
         c.font, c.fill = S["Font"](bold=True), head_fill
-    for r, lab in ((4, "Punktschätzer"), (5, "KI 2,5 %"), (6, "KI 97,5 %")):
+    perc_fill = S["fill"]("F2F2F2")
+    for r, lab in ((4, "Punktschätzer"), (5, "BCa 2,5 %"), (6, "BCa 97,5 %"), (7, "Perzentil 2,5 %"),
+                   (8, "Perzentil 97,5 %")):
         c = ws.cell(r, 1, lab)
-        c.font, c.fill = S["Font"](bold=True), stat_fill
-    ws.cell(7, 1, "Ziehung").font = S["Font"](bold=True, italic=True, color="595959")
+        c.font, c.fill = S["Font"](bold=r < 7), stat_fill if r < 7 else perc_fill
+    ws.cell(9, 1, "Ziehung").font = S["Font"](bold=True, italic=True, color="595959")
+    R0 = 10
     for b in range(nb):
-        ws.cell(8 + b, 1, b + 1).alignment = S["left"]
+        ws.cell(R0 + b, 1, b + 1).alignment = S["left"]
     for j, (n, (q, d, t)) in enumerate(zip(names, parts)):
         col = 2 + j
         ws.column_dimensions[get_column_letter(col)].width = 12
@@ -147,13 +232,15 @@ def write_values(path, cols, info):
             c.font, c.fill = S["Font"](bold=True), head_fill
             c.alignment = S["center"] if i == 3 else S["left"]
         point, boots = cols[n]
-        lo, hi = ci(boots)
-        for r, v in ((4, point), (5, lo), (6, hi)):
+        lo, hi = ci(boots) if isinstance(boots, Boot) and boots.jack is not None else (None, None)
+        plo, phi = ci_perc(boots)
+        for r, v in ((4, point), (5, lo), (6, hi), (7, plo), (8, phi)):
             c = ws.cell(r, col, None if v is None or (isinstance(v, float) and np.isnan(v)) else float(v))
-            c.number_format, c.fill, c.font, c.alignment = "0.0%", stat_fill, S["Font"](bold=True), S["center"]
+            c.number_format, c.alignment = "0.0%", S["center"]
+            c.fill, c.font = (stat_fill, S["Font"](bold=True)) if r < 7 else (perc_fill, S["Font"]())
         for b, v in enumerate(boots):
             if not np.isnan(v):
-                c = ws.cell(8 + b, col, float(v))
+                c = ws.cell(R0 + b, col, float(v))
                 c.number_format = "0.0%"
                 c.alignment = S["center"]
     # gleiche Quelle / gleichen Datensatz zusammenfassen, Trennlinie bei neuer Quelle
@@ -166,18 +253,65 @@ def write_values(path, cols, info):
                 start = j
     for j in range(len(names)):
         if j == 0 or parts[j][0] != parts[j - 1][0]:
-            for r in range(1, 8 + nb):
+            for r in range(1, R0 + nb):
                 ws.cell(r, 2 + j).border = S["sep"]
     ws.row_dimensions[1].height = 30
-    ws.freeze_panes = "B8"
+    ws.freeze_panes = f"B{R0}"
+    _jack_sheet(wb, names, parts, cols, S)
     wi = wb.create_sheet("Info")
     wi.column_dimensions["A"].width = 120
     wi.cell(1, 1, "Hinweise").font = S["Font"](bold=True, size=12)
     for i, t in enumerate(info + ["Werte als Anteil mit Prozentformat (0,85 wird als 85,0 % angezeigt; volle Genauigkeit "
                                   "in der Zelle). Mit pandas lesen: pd.read_excel(datei, header=[0, 1, 2], "
-                                  "index_col=0, skiprows=[3, 4, 5, 6])."], start=2):
+                                  "index_col=0, skiprows=[3, 4, 5, 6, 7, 8])."], start=2):
         wi.cell(i, 1, t).alignment = S["left"]
     return _save(wb, path)
+
+
+def _jack_sheet(wb, names, parts, cols, S):
+    """Blatt „Jackknife“: Statistik ohne die jeweilige Baugruppe (Zeile = weggelassene BG). Daraus die
+    Beschleunigung a des BCa-Intervalls; für Differenzen X − Y: je Zeile X − Y bilden (leere Zelle = BG nicht
+    in der Teilmenge, Wert dann = Punktschätzer der Spalte)."""
+    from openpyxl.utils import get_column_letter
+    js = [(n, cols[n][1]) for n in names]
+    keys = []
+    for _, b in js:
+        for k in (getattr(b, "jack_keys", None) or []):
+            if k not in keys:
+                keys.append(k)
+    if not keys:
+        return
+    ws = wb.create_sheet("Jackknife")
+    head_fill, stat_fill = S["fill"]("D9D9D9"), S["fill"]("DDEBF7")
+    ws.column_dimensions["A"].width = 18
+    for i, lab in enumerate(["Quelle", "Datensatz", "Teilmenge"], start=1):
+        c = ws.cell(i, 1, lab)
+        c.font, c.fill = S["Font"](bold=True), head_fill
+    for r, lab in ((4, "Punktschätzer"), (5, "Beschleunigung a"), (6, "Bias-Korrektur z0")):
+        c = ws.cell(r, 1, lab)
+        c.font, c.fill = S["Font"](bold=True), stat_fill
+    ws.cell(7, 1, "ohne Baugruppe").font = S["Font"](bold=True, italic=True, color="595959")
+    row = {k: 8 + i for i, k in enumerate(keys)}
+    for k, r in row.items():
+        ws.cell(r, 1, k)
+    for j, ((n, b), (q, d, t)) in enumerate(zip(js, parts)):
+        col = 2 + j
+        ws.column_dimensions[get_column_letter(col)].width = 12
+        for i, v in enumerate((q, f"{d} BG" if d.isdigit() else d, t), start=1):
+            c = ws.cell(i, col, v)
+            c.font, c.fill, c.alignment = S["Font"](bold=True), head_fill, S["center"]
+        if not isinstance(b, Boot) or b.jack is None or not len(b.jack):
+            continue
+        bb = np.asarray(b, float)
+        z0, a = bca_params(bb, b.point, b.jack) if np.any(~np.isnan(bb)) else (np.nan, np.nan)
+        for r, v, fmt in ((4, b.point, "0.0%"), (5, a, "0.0000"), (6, z0, "0.000")):
+            c = ws.cell(r, col, None if v is None or np.isnan(v) else float(v))
+            c.number_format, c.fill, c.font, c.alignment = fmt, stat_fill, S["Font"](bold=True), S["center"]
+        for k, v in zip(b.jack_keys, b.jack):
+            if not np.isnan(v):
+                c = ws.cell(row[k], col, float(v))
+                c.number_format, c.alignment = "0.000%", S["center"]
+    ws.freeze_panes = "B8"
 
 
 def write_draws_xlsx(csv_path):
@@ -230,12 +364,26 @@ def write_draws_xlsx(csv_path):
 
 
 INFO = [
-    "Zeile „Punktschätzer“ = Accuracy auf den Originaldaten; darunter 95%-KI; ab Zeile 8 die Accuracy in "
+    "Zeile „Punktschätzer“ = Accuracy auf den Originaldaten; darunter das 95%-KI als BCa-Intervall (in den "
+    "Ergebnistabellen verwendet) und zum Vergleich das Perzentil-Intervall; ab Zeile 10 die Accuracy in "
     "Bootstrap-Ziehung 1–2000.",
+    "BCa: Bias-Korrektur z0 = Φ⁻¹(Anteil der Bootstrap-Werte unter dem Punktschätzer, Gleichstände zur Hälfte); "
+    "Beschleunigung a aus dem Jackknife (Blatt „Jackknife“: Statistik ohne die jeweilige Baugruppe); "
+    "Grenzen = Perzentile der Bootstrap-Werte bei Φ(z0 + (z0 + z)/(1 − a(z0 + z))), z = ±1,96.",
     "Alle Spalten aller Dateien beruhen auf denselben Ziehungen (Bootstrap_Ziehungen_<GT>.csv bzw. .xlsx): "
     "Ziehung b enthält überall dieselben Baugruppen.",
-    "Differenz-Intervall: für zwei Spalten X, Y je Ziehung X_b − Y_b bilden, dann 2,5-%- und 97,5-%-Perzentil.",
+    "Differenz-Intervall: für zwei Spalten X, Y je Ziehung X_b − Y_b bilden; Perzentil: 2,5-%- und 97,5-%-Perzentil "
+    "davon; BCa: zusätzlich Punktschätzer X − Y und Jackknife-Werte X_i − Y_i (Blatt „Jackknife“) verwenden.",
     "185 BG: je Datensatz getrennt gezogen (115 + 70); 115 BG: nur der 115er-Teil derselben Ziehung.",
     "Teilmengen: Baugruppen der Teilmenge aus der gezogenen Menge (mit Häufigkeit); Größe schwankt je Ziehung.",
     "Leere Zelle: Ziehung enthält keine Baugruppe dieser Teilmenge (kleine Klassen); beim KI ignoriert.",
 ]
+
+
+def diff(x, y):
+    """Differenz zweier Bootstrap-Spalten (gleiche Ziehungen) als Boot-Objekt: Punktschätzer x − y,
+    Jackknife je weggelassener Baugruppe x_i − y_i (fehlt eine BG in einer Teilmenge, gilt dort deren Punktschätzer)."""
+    keys = list(dict.fromkeys(list(x.jack_keys) + list(y.jack_keys)))
+    jx, jy = dict(zip(x.jack_keys, x.jack)), dict(zip(y.jack_keys, y.jack))
+    jack = [jx.get(k, x.point) - jy.get(k, y.point) for k in keys]
+    return Boot(np.asarray(x, float) - np.asarray(y, float), x.point - y.point, jack, keys)

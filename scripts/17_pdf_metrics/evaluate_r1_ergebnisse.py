@@ -248,7 +248,7 @@ def write(path, tables, gt_name):
         r += 2
         for title, key, cols in (
                 ("Allowed-Label-Set Accuracy", "acc", COLS),
-                ("95%-Bootstrap-Intervall der Allowed-Label-Set Accuracy", "ci", COLS),
+                ("95%-BCa-Bootstrap-Intervall der Allowed-Label-Set Accuracy", "ci", COLS),
                 ("Macro-Precision / Macro-Recall / Macro-F1 (nur eindeutige Baugruppen)", "prf",
                  [c for c in COLS if c[0] not in ("mehrdeutig", "Gesamt")])):
             ws.cell(r, 1, title).font = Font(bold=True, size=11)
@@ -315,8 +315,9 @@ def write(path, tables, gt_name):
     notes = [
         ("P1–P4: Einzellauf auf pdf (GPT 5.5: Bild, Deepseek: text). pdf/Bild/text: Einzellauf mit P3. "
          "eindeutig/mehrdeutig/Gesamt: P3 mit bevorzugter Eingabe, Mittel der Wiederholungsläufe (10 runs).", False),
-        ("Accuracy je Zelle mit 95%-Bootstrap-Intervall (2000 Wiederholungen, Baugruppen mit Zurücklegen, je BG alle "
-         "Läufe; bei 185 BG getrennt nach Haupt- und Ergänzungsdatensatz). Macro-P/R/F1 nur auf eindeutigen "
+        ("Accuracy je Zelle mit 95%-BCa-Bootstrap-Intervall (2000 Ziehungen, Baugruppen mit Zurücklegen, je BG alle "
+         "Läufe; bei 185 BG getrennt nach Haupt- und Ergänzungsdatensatz; Perzentil-KI zum Vergleich in "
+         "Bootstrap_Werte_Ergebnisse). Macro-P/R/F1 nur auf eindeutigen "
          "Baugruppen (Standardformeln; bei Wiederholungsläufen je Lauf berechnet und gemittelt), ohne Bootstrap.", True),
         (f"Eindeutig: keine weiteren zulässigen Labels in {gt_name}; mehrdeutig: mindestens ein weiteres zulässiges Label. "
          "Prompt-Engineering-Baugruppen ausgeschlossen.", False),

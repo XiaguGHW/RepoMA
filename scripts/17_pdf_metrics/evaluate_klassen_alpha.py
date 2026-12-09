@@ -253,7 +253,7 @@ def write_km_sheet(wb, St, title, sheet_name, rows, mehr, summ, kind, nruns):
               "Zellen = Urteile je Baugruppe auf 1 normiert (jedes Urteil zählt 1/k_i, k_i = Urteile der Baugruppe): "
               "Zeilensumme = n BG, Summe der Matrix = Anzahl Baugruppen. Accuracy = korrekt / n BG = Gl. (2). "
               "n Urteile = Anzahl der Urteile (ohne Normierung)."),
-             "95%-KI: gemeinsame Bootstrap-Ziehungen; alle 2000 Werte in Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
+             "95%-KI: BCa auf den gemeinsamen Bootstrap-Ziehungen; alle 2000 Werte (und Perzentil-KI zum Vergleich) in Bootstrap_Werte_Klassen_<GT>.xlsx.", R.LEGEND]
     for i, t in enumerate(notes):
         ws.cell(r + i, 2, t).font = Font(italic=True, size=9, color="595959")
 

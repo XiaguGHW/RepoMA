@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-09 · ★ BCa-Intervalle（Jonas 12-09）
+
+步骤和检查见 `tools/Schritte_2026-12-09_BCa.md`（6 个脚本重新下载，第 1、2、3、5 步重跑，`Bootstrap_Ziehungen_R3.csv` 不动）。
+
 ## 2026-12-02 · E1-Baugruppen ohne Review als Excel（Jonas 12-02）
 
 下载 `scripts/17_pdf_metrics/build_e1_rest_tabelle.py` 放进 00_Skripte。把 Jonas 发的 `Finale_Referenz_E1_E2_M - v2.xlsx` 也放进 00_Skripte（用来核对：Review + 这张表 = 185）。

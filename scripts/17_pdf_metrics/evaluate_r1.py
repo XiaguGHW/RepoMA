@@ -257,7 +257,8 @@ def evaluate(gt, runs_main, runs_supp, scope, draws):
         # Accuracy je Lauf über die gezogenen BG, dann Mittel über die Läufe
         boots = draws.boot_runs(scope, bgs, M) if bgs else np.full(BC.B, np.nan)
         ci_lo, ci_hi = BC.ci(boots)
-        row = dict(n=len(share), runs=len(runs), acc=float(np.mean(accs)) if accs else np.nan,
+        p_lo, p_hi = BC.ci_perc(boots)
+        row = dict(p_lo=p_lo, p_hi=p_hi, n=len(share), runs=len(runs), acc=float(np.mean(accs)) if accs else np.nan,
                    sd=float(np.std(accs, ddof=1) * 100) if len(accs) > 1 else np.nan,
                    ci_lo=ci_lo, ci_hi=ci_hi,
                    acc_bg=float(np.mean(list(share.values()))) if share else np.nan, boots=boots)
@@ -537,7 +538,7 @@ def write_excel(path, results, gt_name, art="Wiederholläufe (10 runs)"):
         r = rr + 3
     notes = [
         "Mittelwert: Allowed-Label-Set Accuracy je Lauf, gemittelt über die Läufe. SD: Standardabweichung dieser Lauf-Werte (Prozentpunkte).",
-        "95%-KI: Bootstrap über Baugruppen (2000 Wiederholungen, mit Zurücklegen, je BG alle Läufe; bei 185 BG getrennt nach Haupt- und Ergänzungsdatensatz).",
+        "95%-KI: BCa-Bootstrap über Baugruppen (2000 Ziehungen, mit Zurücklegen, je BG alle Läufe; bei 185 BG getrennt nach Haupt- und Ergänzungsdatensatz; Beschleunigung aus dem Jackknife). Perzentil-KI zum Vergleich im Blatt „Werte“.",
         "Eindeutig: keine weiteren zulässigen Labels (Allowed = Strict). Mehrdeutig: mindestens ein weiteres zulässiges Label.",
         "Macro-Precision/-Recall/-F1 nur auf eindeutigen Baugruppen (Standardformeln je Lauf, gemittelt). Precision über vorhergesagte Klassen, Recall über GT-Klassen, F1 = Mittel der Klassen-F1.",
         f"Ground Truth: {gt_name}; Prompt-Engineering-Baugruppen ausgeschlossen. Leere Vorhersagen zählen im jeweiligen Lauf nicht.",
@@ -555,6 +556,8 @@ def write_excel(path, results, gt_name, art="Wiederholläufe (10 runs)"):
                 rows.append({"Modell": m, "Datensatz": scope, "Teilmenge": which, "n BG": x["n"], "Läufe": x["runs"],
                              "Accuracy Mittel (%)": round(x["acc"] * 100, 2), "SD (pp)": None if np.isnan(x["sd"]) else round(x["sd"], 2),
                              "KI unten (%)": round(x["ci_lo"] * 100, 2), "KI oben (%)": round(x["ci_hi"] * 100, 2),
+                             "Perzentil-KI unten (%)": round(x["p_lo"] * 100, 2),
+                             "Perzentil-KI oben (%)": round(x["p_hi"] * 100, 2),
                              "Accuracy je BG gemittelt (%)": round(x["acc_bg"] * 100, 2),
                              "Macro-P (%)": round(x["prec"] * 100, 2) if "prec" in x else None,
                              "Macro-R (%)": round(x["rec"] * 100, 2) if "rec" in x else None,
