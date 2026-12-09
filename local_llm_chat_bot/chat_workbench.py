@@ -24,6 +24,7 @@ import threading
 import time
 import uuid
 from contextvars import ContextVar
+from dataclasses import dataclass
 from functools import wraps
 from queue import Empty, Full, Queue
 from datetime import datetime
@@ -1672,16 +1673,25 @@ def prepare_coverage(data: Session, full: bool = False, progress=None, usage_rec
         # No success notice until this same validator accepts the repaired action.
 
 
-def call_model(data: Session, question: str, progress=None, *, require_classification: bool | None = True,
-               focus_source_id: str = "") -> dict[str, Any]:
-    state, documents, llm = data["state"], data["documents"], data["llm"]
-    ensure_current_sources(data)
-    def report(phase: str, text: str, percent: int | None = None) -> None:
-        check_request(data)
-        if progress:
-            progress(phase, text, percent)
+@dataclass
+class TurnScope:
+    """Which materials one question is about."""
+    bg_context: dict | None
+    material_ids: list[str]
+    focus: dict | None          # one file the question is restricted to, if any
+    preferred: list[str]        # search order: Codebook first in BG mode
+    allowed: list[str]          # files the evidence may come from
 
-    report("search", ui_message(data, 'progress.check'), 5)
+    @property
+    def payload(self) -> dict[str, Any]:
+        """The scope tag shown with the answer."""
+        if self.focus:
+            return {"kind": "file", "id": self.focus["id"], "name": self.focus["name"]}
+        return {"kind": "all", "count": len(self.material_ids)}
+
+
+def resolve_turn_scope(data: Session, focus_source_id: str) -> TurnScope:
+    state, documents = data["state"], data["documents"]
     bg_context = state.data.get("bg_context")
     active_source_ids = state.data.get("active_source_ids", [])
     material_ids = list(bg_context.get("source_ids", [])) if bg_context else list(active_source_ids)
@@ -1695,6 +1705,13 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         material_ids = [focus_source_id]
     preferred = ([bg_context.get("codebook_id")] + material_ids) if bg_context else material_ids
     allowed = material_ids + [bg_context.get("codebook_id")] if bg_context else material_ids
+    return TurnScope(bg_context, material_ids, focus, preferred, allowed)
+
+
+def gather_turn_evidence(data: Session, question: str, scope: TurnScope, report) -> tuple[list[dict], list[str], dict]:
+    """Excerpts, attached pictures and the picture report for one question."""
+    state, documents = data["state"], data["documents"]
+    bg_context, material_ids = scope.bg_context, scope.material_ids
     report("search", ui_message(data, 'progress.search'), 10)
     plans = {}
     search_terms = set()
@@ -1703,8 +1720,8 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         hints = reading_hints(data, [item for item in documents.list() if item.get("id") in (state.data.get("active_source_ids") or [])])
         plans = {item["id"]: reading_plan(item, False, hints) for item in chosen_docs}
         search_terms = set(hints["bom_terms"]) | set(hints["rule_terms"])
-    evidence = traceable_evidence(data, documents.search(question, preferred_ids=preferred,
-                                                         classification=bool(bg_context), allowed_ids=allowed,
+    evidence = traceable_evidence(data, documents.search(question, preferred_ids=scope.preferred,
+                                                         classification=bool(bg_context), allowed_ids=scope.allowed,
                                                          extra_terms=search_terms,
                                                          preferred_pages={key: plan["read"] for key, plan in plans.items()}))
     # Mark excerpts from pages the pre-read did not cover, for the model and the audit.
@@ -1720,14 +1737,16 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
     report("search", ui_message(data, 'progress.visual'), 12)
     evidence = documents.ensure_ocr_for_snippets(evidence, question, classification=bool(bg_context))
     visuals = documents.visual_paths(evidence, state.root / "visual_cache",
-                                     bilder_images=documents.bilder_image_paths(allowed),
+                                     bilder_images=documents.bilder_image_paths(scope.allowed),
                                      first_per_file_ids=set(material_ids) if bg_context else None)
-    reasoning, notices = [], []
-    turn_scope = ({"kind": "file", "id": focus["id"], "name": focus["name"]} if focus
-                  else {"kind": "all", "count": len(material_ids)})
-    visual_report: dict[str, Any] = documents.last_visual_report
+    return evidence, visuals, documents.last_visual_report
+
+
+def visual_report_notices(data: Session, visual_report: dict, *, names_separator: str = "、") -> list:
+    """Notices about attached drawings, picture groups, DFC sheets and skipped pictures."""
+    notices: list = []
     if visual_report.get("short_drawings"):
-        names = "、".join(str(name) for name in visual_report["short_drawings"])
+        names = names_separator.join(str(name) for name in visual_report["short_drawings"])
         notices.append(ui_message(data, 'notice.short_drawings', names=names, count=visual_report.get("attachments", 0), kb=int(visual_report.get("bytes", 0)) // 1024))
     if visual_report.get("image_groups"):
         notices.extend(image_group_notices(data, visual_report))
@@ -1737,30 +1756,38 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
             notices.append(ui_message(data, 'notice.dfc', name=item.get("name"), status=ui_state(data, item.get("ocr_status")), segments=parts))
     if visual_report.get("skipped"):
         notices.append(ui_message(data, 'notice.visual_skipped'))
+    return notices
 
-    def events(kind: str, text: str):
-        if kind == "reasoning":
-            reasoning.append(text)
-        elif kind == "notice":
-            notices.append(localize_message(text, data.get("language", "zh")))
 
-    usage_records: list[dict] = []
-    coverage = load_coverage(state)
-    auto_prepared = False
+def classification_mode(data: Session, scope: TurnScope, require_classification: bool | None) -> bool | None:
+    """True: a classification is required; None: the model decides; False: explanation only."""
     if require_classification is None:
         # No mode switch: the first whole-material question on a confirmed
         # Baugruppe is a classification; later questions let the model decide.
-        first_turn = not state.data.get("history")
-        classification_request = (True if first_turn and not focus else None) if bg_context else False
-    else:
-        classification_request = bool(bg_context) and require_classification
-    classification_required = classification_request is True
+        first_turn = not data["state"].data.get("history")
+        return (True if first_turn and not scope.focus else None) if scope.bg_context else False
+    return bool(scope.bg_context) and require_classification
+
+
+@dataclass
+class TurnMaterial:
+    """Pre-read summaries and dossier one answer is based on."""
+    coverage: dict
+    summaries: list[dict]
+    dossier: Any
+    auto_prepared: bool
+
+
+def prepare_turn_material(data: Session, scope: TurnScope, report, notices: list, usage_records: list[dict]) -> TurnMaterial:
+    focus = scope.focus
+    coverage = load_coverage(data["state"])
+    auto_prepared = False
     # Once a material range is confirmed as a Baugruppe, its first question
     # should transparently prepare the shared understanding, even if the user
     # phrases it as a natural question rather than using a classification word.
     # A question focused on one file needs neither the whole-range pre-read
     # nor the comprehensive dossier, so it costs no extra model calls.
-    preparation_request = bool(bg_context) and not focus
+    preparation_request = bool(scope.bg_context) and not focus
     if focus:
         report("reading", ui_message(data, 'progress.focus_file', name=focus["name"]), 62)
     if not coverage_matches_current_selection(data, coverage) and preparation_request:
@@ -1794,73 +1821,153 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         # Keep the cached prompt start identical to whole-range turns: reuse an
         # existing dossier as background, never build one for a focused turn.
         dossier = load_bg_dossier_cache(coverage, data["model"])
-    model_prompt = prompt_for(state, question, document_snippets=evidence, bg_context=bg_context,
-                              coverage_summaries=[] if dossier and not focus else coverage_summaries, bg_dossier=dossier,
-                              response_language=data.get("language", "zh"), require_classification=classification_request,
-                              focus_name=focus["name"] if focus else "")
-    report("model", ui_message(data, 'progress.connect', model=data["model"]), 86)
-    model_started = False
-    preview = AnswerPreview()
-    def model_events(kind: str, text: str):
-        nonlocal model_started
-        events(kind, text)
+    return TurnMaterial(coverage, coverage_summaries, dossier, auto_prepared)
+
+
+class AnswerRequests:
+    """Answer requests of one turn: the streamed answer preview, progress, and
+    one shortened retry after an output-limit stop."""
+
+    def __init__(self, data: Session, visuals: list[str], schema: dict, report, events, notices: list,
+                 usage_records: list[dict]):
+        self.data, self.visuals, self.schema = data, visuals, schema
+        self.report, self.events, self.notices, self.usage_records = report, events, notices, usage_records
+        self.started = False
+        self.preview = AnswerPreview()
+
+    def model_events(self, kind: str, text: str) -> None:
+        data = self.data
+        self.events(kind, text)
         check_request(data)
         if kind == "content":
-            delta = preview.feed(text)
+            delta = self.preview.feed(text)
             if delta and data.get("answer_events"):
                 data["answer_events"]({"type": "answer_delta", "text": delta})
-        if not model_started:
-            model_started = True
-            report("model", ui_message(data, 'progress.generating'), 92)
+        if not self.started:
+            self.started = True
+            self.report("model", ui_message(data, 'progress.generating'), 92)
 
-    schema = answer_schema((bg_context or {}).get("locked_profile"), classification_required=classification_required)
+    def before_attempt(self, attempt: Attempt, number: int) -> None:
+        data = self.data
+        if number > 1:
+            self.report("model", ui_message(data, 'progress.answer_shorten'), 92)
+            self.notices.append(ui_message(data, 'notice.answer_shortened'))
+        check_request(data)
+        limit = data["request_control"].policy.max_answer_chars if data.get("request_control") else 131072
+        self.preview = AnswerPreview(limit)
+        if data.get("answer_events"):
+            data["answer_events"]({"type": "answer_reset"})
 
-    def answer_call(prompt: str, context: UIMessage) -> str:
+    def flush_preview(self, text: str) -> None:
+        # Non-streaming providers cannot emit early chunks; still use the same
+        # safe answer decoder, without replaying chunks from streaming providers.
+        if not self.preview.started and not self.preview.disabled:
+            self.model_events("content", text)
+
+    def call(self, prompt: str, context: UIMessage) -> str:
         """One answer request: full ceiling, then once shorter after an output-limit stop."""
-        def before_attempt(attempt: Attempt, number: int) -> None:
-            nonlocal preview
-            if number > 1:
-                report("model", ui_message(data, 'progress.answer_shorten'), 92)
-                notices.append(ui_message(data, 'notice.answer_shortened'))
-            check_request(data)
-            limit = data["request_control"].policy.max_answer_chars if data.get("request_control") else 131072
-            preview = AnswerPreview(limit)
-            if data.get("answer_events"):
-                data["answer_events"]({"type": "answer_reset"})
-
-        def flush_preview(text: str) -> None:
-            # Non-streaming providers cannot emit early chunks; still use the same
-            # safe answer decoder, without replaying chunks from streaming providers.
-            if not preview.started and not preview.disabled:
-                model_events("content", text)
-
+        data = self.data
         task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),
                                          Attempt(ANSWER_RETRY_OUTPUT_TOKENS, ANSWER_SHORTEN_INSTRUCTION)),
-                        files=visuals, event_handler=model_events, schema=schema)
+                        files=self.visuals, event_handler=self.model_events, schema=self.schema)
         try:
-            raw_response = call_model_text(data, llm, task, usage_records=usage_records, before_attempt=before_attempt)
+            raw_response = call_model_text(data, data["llm"], task, usage_records=self.usage_records,
+                                           before_attempt=self.before_attempt)
         except StructuredCallError as failed:
             if failed.reason == "output_limit":
                 raise UIRequestError(ui_message(data, 'model.answer_too_long', tokens=task.attempts[-1].output_tokens))
-            flush_preview(failed.raw)
+            self.flush_preview(failed.raw)
             raise model_request_failed(failed.failure, context) from None
-        flush_preview(raw_response)
+        self.flush_preview(raw_response)
         return raw_response.strip()
 
+
+def bg_analysis_record(data: Session, question: str, action: dict, evidence: list[dict], visual_report: dict,
+                       token_usage: dict, bg_context: dict) -> dict[str, Any]:
+    """The exportable result of a BG turn (``last_bg_analysis``)."""
+    state, llm = data["state"], data["llm"]
+    return {
+        "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "session": state.root.name,
+        "model": llm.last_response_model or data["model"],
+        "question": question,
+        "answer": action.get("answer", ""),
+        "sources": [str(item.get("label", item.get("name", "未知来源"))) for item in evidence],
+        "dfc_evidence": visual_report.get("dfc", []),
+        "bg_context": dict(bg_context),
+        "token_usage": token_usage,
+        # The validated result and the context it was made in drive the
+        # "classified" state of the classify button in the composer.
+        "classification": action.get("classification"),
+        "context_revision": state.data.get("context_revision", ""),
+    }
+
+
+def call_model(data: Session, question: str, progress=None, *, require_classification: bool | None = True,
+               focus_source_id: str = "") -> dict[str, Any]:
+    """Answer one question: scope, evidence, pre-read and dossier, answer
+    request, local validation (one repair at most), then commit the turn."""
+    state, documents, llm = data["state"], data["documents"], data["llm"]
+    ensure_current_sources(data)
+    def report(phase: str, text: str, percent: int | None = None) -> None:
+        check_request(data)
+        if progress:
+            progress(phase, text, percent)
+
+    report("search", ui_message(data, 'progress.check'), 5)
+    scope = resolve_turn_scope(data, focus_source_id)
+    bg_context, focus = scope.bg_context, scope.focus
+    evidence, visuals, visual_report = gather_turn_evidence(data, question, scope, report)
+    reasoning: list[str] = []
+    notices = visual_report_notices(data, visual_report)
+
+    def events(kind: str, text: str):
+        if kind == "reasoning":
+            reasoning.append(text)
+        elif kind == "notice":
+            notices.append(localize_message(text, data.get("language", "zh")))
+
+    usage_records: list[dict] = []
+    classification_request = classification_mode(data, scope, require_classification)
+    classification_required = classification_request is True
+    material = prepare_turn_material(data, scope, report, notices, usage_records)
+    coverage, dossier = material.coverage, material.dossier
+    model_prompt = prompt_for(state, question, document_snippets=evidence, bg_context=bg_context,
+                              coverage_summaries=[] if dossier and not focus else material.summaries, bg_dossier=dossier,
+                              response_language=data.get("language", "zh"), require_classification=classification_request,
+                              focus_name=focus["name"] if focus else "")
+    report("model", ui_message(data, 'progress.connect', model=data["model"]), 86)
+    answers = AnswerRequests(data, visuals,
+                             answer_schema((bg_context or {}).get("locked_profile"), classification_required=classification_required),
+                             report, events, notices, usage_records)
     report("model", ui_message(data, 'progress.waiting'), 90)
-    raw = answer_call(model_prompt, ui_message(data, 'model.context_main'))
+    raw = answers.call(model_prompt, ui_message(data, 'model.context_main'))
     validation = {"required": classification_required, "repairs": 0}
-    scope = classification_scope(documents, bg_context)
 
     def repair_classification(repair_prompt):
         report("validation", ui_message(data, 'progress.repair'), 96)
-        return answer_call(repair_prompt, ui_message(data, 'model.context_repair'))
+        return answers.call(repair_prompt, ui_message(data, 'model.context_repair'))
 
     def validated_action(raw_response: str, request_prompt: str) -> dict:
-        result = validated_model_action(raw_response, request_prompt, evidence=evidence, scope=scope,
+        result = validated_model_action(raw_response, request_prompt, evidence=evidence,
+                                        scope=classification_scope(documents, bg_context),
                                         validation=validation, repair=repair_classification, notices=notices, language=data.get("language", "zh"))
         check_answer_size(data, result["answer"])
         return result
+
+    def result(answer: str, classification: dict | None, can_export: bool, turn_usage: dict,
+               coverage_summary: Any) -> dict[str, Any]:
+        if material.auto_prepared:
+            notices.insert(0, ui_message(data, 'notice.auto_prepared', files=len(coverage.get("files", [])), calls=coverage.get("model_calls", 0)))
+        report("complete", ui_message(data, 'model.complete'), 100)
+        return {"answer": answer, "reasoning": "".join(reasoning), "notices": notices, "notice_messages": [message_payload(item) for item in notices],
+                "sources": redact_value(evidence, llm.api_key), "dfc_evidence": visual_report.get("dfc", []), "visuals": visuals,
+                "can_export_bg": can_export,
+                "turn_usage": turn_usage, "model_response": llm.last_response_model or data["model"],
+                "turn_cost": turn_usage["cost_usd"],
+                "classification": classification, "coverage_summary": coverage_summary,
+                "scope": scope.payload,
+                "usage": status_data(data)}
 
     try:
         report("validation", ui_message(data, 'progress.validation'), 96)
@@ -1882,16 +1989,8 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
             title_session_from_question(state, question)
             state.add_turn("user", question)
             state.add_turn("assistant", answer)
-        if auto_prepared:
-            notices.insert(0, ui_message(data, 'notice.auto_prepared', files=len(coverage.get("files", [])), calls=coverage.get("model_calls", 0)))
-        report("complete", ui_message(data, 'model.complete'), 100)
-        return {"answer": answer, "reasoning": "".join(reasoning), "notices": notices, "notice_messages": [message_payload(item) for item in notices],
-                "sources": redact_value(evidence, llm.api_key), "dfc_evidence": visual_report.get("dfc", []), "visuals": visuals, "can_export_bg": False,
-                "classification": None, "coverage_summary": coverage_summary_for_answer(coverage) if classification_required and not focus else None,
-                "scope": turn_scope,
-                "turn_usage": summarize_usage(usage_records), "model_response": llm.last_response_model or data["model"],
-                "turn_cost": summarize_usage(usage_records)["cost_usd"],
-                "usage": status_data(data)}
+        return result(answer, None, False, summarize_usage(usage_records),
+                      coverage_summary_for_answer(coverage) if classification_required and not focus else None)
     # The answer schema is {answer, classification}; any other field a model
     # adds (e.g. file requests or changes) is ignored.
     with commit_answer(data):
@@ -1902,35 +2001,11 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         turn_token_usage = summarize_usage(usage_records)
         # An explanation turn must not overwrite the exportable classification.
         if bg_context and (action.get("classification") is not None or not state.data.get("last_bg_analysis")):
-            state.data["last_bg_analysis"] = {
-                "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-                "session": state.root.name,
-                "model": llm.last_response_model or data["model"],
-                "question": question,
-                "answer": action.get("answer", ""),
-                "sources": [str(item.get("label", item.get("name", "未知来源"))) for item in evidence],
-                "dfc_evidence": visual_report.get("dfc", []),
-                "bg_context": dict(bg_context),
-                "token_usage": turn_token_usage,
-                # The validated result and the context it was made in drive the
-                # "classified" state of the classify button in the composer.
-                "classification": action.get("classification"),
-                "context_revision": state.data.get("context_revision", ""),
-            }
+            state.data["last_bg_analysis"] = bg_analysis_record(data, question, action, evidence, visual_report,
+                                                                turn_token_usage, bg_context)
             state.save()
-    if auto_prepared:
-        notices.insert(0, ui_message(data, 'notice.auto_prepared', files=len(coverage.get("files", [])), calls=coverage.get("model_calls", 0)))
-    report("complete", ui_message(data, 'model.complete'), 100)
-    return {"answer": action.get("answer", ""), "reasoning": "".join(reasoning), "notices": notices, "notice_messages": [message_payload(item) for item in notices],
-            "sources": redact_value(evidence, llm.api_key), "dfc_evidence": visual_report.get("dfc", []), "visuals": visuals,
-            "can_export_bg": bool(bg_context),
-            "turn_usage": turn_token_usage,
-            "model_response": llm.last_response_model or data["model"],
-            "turn_cost": turn_token_usage["cost_usd"],
-            "classification": action.get("classification"),
-            "coverage_summary": coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None,
-            "scope": turn_scope,
-            "usage": status_data(data)}
+    return result(action.get("answer", ""), action.get("classification"), bool(bg_context), turn_token_usage,
+                  coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None)
 
 
 def call_comparison(data: Session, question: str, models: list[str]) -> dict[str, Any]:
@@ -1956,17 +2031,7 @@ def call_comparison(data: Session, question: str, models: list[str]) -> dict[str
     comparison_schema = answer_schema(bg_context.get("locked_profile"), classification_required=True)
     results = []
     for index, model in enumerate(models, start=1):
-        notices: list[str] = []
-        if visual_report.get("short_drawings"):
-            notices.append(ui_message(data, 'notice.short_drawings', names=", ".join(visual_report["short_drawings"]), count=visual_report.get("attachments", 0), kb=int(visual_report.get("bytes", 0)) // 1024))
-        if visual_report.get("image_groups"):
-            notices.extend(image_group_notices(data, visual_report))
-        if visual_report.get("dfc"):
-            for item in visual_report["dfc"]:
-                parts = "、".join(str(part) for part in item.get("segments_used", [])) or "—"
-                notices.append(ui_message(data, 'notice.dfc', name=item.get("name"), status=ui_state(data, item.get("ocr_status")), segments=parts))
-        if visual_report.get("skipped"):
-            notices.append(ui_message(data, 'notice.visual_skipped'))
+        notices: list = visual_report_notices(data, visual_report, names_separator=", ")
 
         def events(kind: str, text: str):
             if kind == "notice":
