@@ -56,14 +56,14 @@ I’d also like to continue developing my software and AI skills.
 
 My automotive engineering background helps me understand technical systems and requirements.  
 At Bosch, I gained experience in production planning and standardisation.  
-Through my thesis and software tool development, I also gained experience in structured technical analysis.  
+Through my thesis and software tool development, I also gained experience in structured technical analysis and software implementation.  
 These experiences would help me support engineering projects, prepare technical documentation, and communicate with engineers.
 
 ### 中文对照
 
 车辆工程背景帮助我理解技术系统和技术要求。  
 在 Bosch，我积累了生产规划和标准化方面的经验。  
-通过硕士论文和软件工具开发，我也积累了系统开展技术分析的经验。  
+通过硕士论文和软件工具开发，我也积累了系统开展技术分析和软件实现方面的经验。  
 这些经历能够帮助我支持工程项目、编写技术文档，并与工程师沟通。
 
 ## 5. What is your master’s thesis about? / 你的硕士论文主要研究什么？
