@@ -114,20 +114,6 @@ My research examines how LLMs can support this process and help organise assembl
 这需要时间，尤其是在需要检查大量装配体时。  
 我的研究探索 LLM 如何辅助这一过程，并通过分类整理，让装配体更容易被检索和复用。
 
-## 7. Why do you use LLMs for this task? / 为什么使用 LLM 完成这项任务？
-
-### English answer
-
-The relevant information is spread across different documents and formats.  
-LLMs can interpret technical descriptions, and multimodal models can also process drawings.  
-I want to evaluate how reliably they can combine this information and identify an assembly’s function using defined classification rules.
-
-### 中文对照
-
-相关信息分散在不同文档和格式中。  
-LLM 能够理解技术描述，多模态模型也能处理图纸。  
-我希望评估它们能否可靠地综合这些信息，并根据明确的分类规则判断装配体的功能。
-
 ## 8. What kind of assemblies do you classify? / 你分类的是什么类型的装配体？
 
 ### English answer
@@ -659,3 +645,17 @@ I also developed a tool that connects different AI models to analyse assembly de
 通过硕士论文和软件工具开发，我积累了设计实验流程的经验。  
 其中包括对大语言模型进行 benchmark 并分析其表现。  
 我还开发了一个工具，能够连接不同的 AI 模型，分析装配体的技术细节和参数。
+
+## 7. Why do you use LLMs for this task? / 为什么使用 LLM 完成这项任务？
+
+### English answer
+
+The relevant information is spread across different documents and formats.  
+LLMs can interpret technical descriptions, and multimodal models can also process drawings.  
+I want to evaluate how reliably they can combine this information and identify an assembly’s function using defined classification rules.
+
+### 中文对照
+
+相关信息分散在不同文档和格式中。  
+LLM 能够理解技术描述，多模态模型也能处理图纸。  
+我希望评估它们能否可靠地综合这些信息，并根据明确的分类规则判断装配体的功能。
