@@ -9,9 +9,9 @@
 I’m completing my master’s degree in Automotive Engineering at the University of Stuttgart.  
 I’m currently working on my thesis at Bosch.
 
-For my thesis, I developed a complete experimental workflow.  
-I use it to benchmark how well large language models classify mechanical assemblies by function.  
-I also analyse the experimental results and evaluate the models’ performance.
+My research examines how LLMs can support engineering design.  
+It focuses on classifying previously designed, non-standard mechanical assemblies by function.  
+This helps engineers find the assemblies they need and reuse them more efficiently.
 
 Alongside my thesis, I independently developed Bosch Assembly Assistant.  
 The tool allows Bosch colleagues to connect to different AI models.  
@@ -22,9 +22,9 @@ It helps them analyse the technical details and parameters of assemblies, either
 我目前在斯图加特大学攻读车辆工程硕士。  
 我正在 Bosch 完成硕士论文。
 
-在论文中，我建立了一套完整的实验流程。  
-我用这套流程开展 benchmark，比较大语言模型按功能分类机械装配体的能力。  
-我也分析实验数据，评估模型的表现。
+我的研究探讨如何利用大语言模型支持工程设计。  
+研究重点是按功能对以往设计的非标机械装配体进行分类。  
+这有助于工程师找到所需的装配体，并更高效地复用它们。
 
 在硕士论文期间，我还独立开发了 Bosch Assembly Assistant。  
 这个工具让 Bosch 同事能够连接不同的 AI 模型。  
