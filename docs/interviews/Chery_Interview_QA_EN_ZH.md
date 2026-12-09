@@ -154,71 +154,33 @@ I’m continuing to improve the tool based on their feedback.
 他们给过一些使用交互方面的反馈。  
 我也在根据这些反馈持续改进工具。
 
-## 19. What were your main responsibilities during your internship at Bosch? / 你在 Bosch 实习期间主要负责什么？
+## 19–23. Could you tell me about your internship at Bosch? / 能介绍一下你在 Bosch 的实习经历吗？
 
 ### English answer
 
 At Bosch Manufacturing Solutions, I supported the planning and modelling of battery production lines.  
-I worked on production layouts and equipment components.  
-I also analysed technical information and helped standardise digital planning modules.
+I analysed technical documents and used MS Visio for production layouts and structured diagrams.  
+I also used Autodesk Inventor for CAD modelling of equipment components.
+
+I built a library of standardised planning modules to make them easier to reuse in future projects.  
+I also created a tutorial explaining how to use it.  
+On behalf of our production planning department in Germany, I shared the tutorial with Bosch production planning teams at other sites.
+
+This experience helped me understand how equipment components fit into the overall production line.  
+I learned how standardisation supports reuse and how consistent models and clear documentation help teamwork.  
+Creating the tutorial also helped me explain technical work more clearly to colleagues.
 
 ### 中文对照
 
 在 Bosch Manufacturing Solutions，我参与支持电池产线的规划和建模。  
-我负责的内容包括生产布局和设备组件。  
-我也分析技术资料，并协助标准化数字规划模块。
+我分析技术文档，使用 MS Visio 制作生产布局和结构化图示，也使用 Autodesk Inventor 对设备组件进行 CAD 建模。
 
-## 20. Could you describe a typical task? / 能介绍一项典型任务吗？
+我建立了一个标准化规划模块库，让这些模块更容易在后续项目中复用。  
+我还制作了使用教程，并代表德国的产线规划部门，将教程分享给 Bosch 其他基地的产线规划团队。
 
-### English answer
-
-A typical task was to model a section of a battery production line based on technical documents.  
-I organised the equipment and layout elements using a consistent structure.  
-The aim was to make these planning modules easier to reuse in future projects.
-
-### 中文对照
-
-一项典型任务是根据技术文档，对电池产线的某个区域进行建模。  
-我按照一致的结构整理设备和布局元素，目的是让这些规划模块更容易在后续项目中复用。
-
-## 21. Which software tools did you use? / 你使用了哪些软件？
-
-### English answer
-
-I used MS Visio for production layouts and structured diagrams.  
-I also used Autodesk Inventor for CAD modelling of equipment components.
-
-### 中文对照
-
-我使用 MS Visio 制作生产布局和结构化图示，也使用 Autodesk Inventor 对设备组件进行 CAD 建模。
-
-## 22. What was your own contribution? / 你本人具体负责了什么？
-
-### English answer
-
-I built a library of standardised planning modules.  
-I also created a tutorial explaining how to use it.  
-On behalf of our production planning department in Germany, I shared it with Bosch production planning teams at other sites.
-
-### 中文对照
-
-我建立了一个标准化规划模块库，并制作了使用教程。  
-我代表德国的产线规划部门，将教程分享给了 Bosch 其他基地的产线规划团队。
-
-## 23. What did you learn from this experience? / 这段经历让你学到了什么？
-
-### English answer
-
-I learned how equipment components fit into the overall production line.  
-I also learned how standardisation supports the reuse of planning modules.  
-Consistent models and clear documentation are important for teamwork.  
-Creating the tutorial helped me explain technical work more clearly to colleagues.
-
-### 中文对照
-
-我学到了设备组件如何融入整条生产线，也了解了标准化如何支持规划模块的复用。  
-一致的模型和清晰的文档对团队协作很重要。  
-制作教程也帮助我更清楚地向同事讲解技术工作。
+这段经历帮助我理解设备组件如何融入整条生产线。  
+我也学到了标准化如何支持复用，以及一致的模型和清晰的文档如何帮助团队协作。  
+制作教程还帮助我更清楚地向同事讲解技术工作。
 
 ## 24. How did you use Python in your robot navigation project? / 在机器人导航项目中，你是怎么使用 Python 的？
 
