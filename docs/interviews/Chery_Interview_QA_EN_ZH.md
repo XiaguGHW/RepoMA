@@ -107,14 +107,15 @@ I developed an experimental workflow to compare different models, prompts, and i
 
 The biggest challenge was establishing reliable reference labels.  
 Some assemblies combine several functions, so even human reviewers can disagree.  
-I addressed this by developing clear classification rules and comparing workshop results.  
+To solve this, I developed clear classification rules and compared the workshop results.  
 I also discussed ambiguous cases with experienced engineers and reviewed them.
 
 ### 中文对照
 
 最大的困难是建立可靠的参考标签。  
 有些装配体结合了多种功能，因此人工判断也可能存在分歧。  
-我通过制定明确的分类规则、比较研讨会结果、与有经验的工程师沟通讨论，并审查歧义案例来处理这个问题。
+为了解决这个问题，我制定了明确的分类规则，并比较了研讨会结果。  
+我也与有经验的工程师讨论并审查了存在歧义的案例。
 
 ## 12–17. Could you tell me about Bosch Assembly Assistant? / 能介绍一下你开发的装配体分析工具吗？
 
