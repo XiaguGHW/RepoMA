@@ -23,7 +23,7 @@
 | 类型 | 批注 |
 |---|---|
 | ✅ 已被最近工作解决 | 30、38、40、43、44（部分）、39/47（P/R/F1 暂时不用） |
-| ❓ 要回答的问题 | 8、32、41、42、48、52、56（34 的 BCa 部分已过时） |
+| ❓ 要回答的问题 | 8、32、34（BCa，待补算）、41、42、48、52、56 |
 | ➕ 新分析 / 新内容 | 2、5、24、26、28、46（随机基线、只看名称的基线）、53、54 |
 | ✏️ 结构调整 | 3、7、9、10、33 |
 | ✏️ 表述更精确 | 6、12、13、14、15、16、17、18、21、22、36、37、50、51、55 |
@@ -252,13 +252,13 @@
 - **意思：** “st.d.t” 应该是 Stand der Technik。这个指标的概念和文献（Beyer et al.、Shankar et al.）放到第 2 章，第 5 章只写怎么用。
 - **注意：** 第 5.2 节标题还叫 “Ground Truth Revision”，现在参考答案已是 R3（最终 Review），这一节要整体更新。
 
-### 34 · ✅（BCa 基本已过时）
+### 34 · ❓（BCa：Jonas 12-09 再次提出，待处理）
 - **标注位置：** Bootstrap 置信区间那段
 - **批注：** „Sehr gute Konsequenz: Ist es sinnvoll, BCa als Erweiterung zu Bootstrap zu verwenden? Wie umgehst du, dass z.B. bei F1-Ziehungen eine 0-Teilung entsteht (wenn kein Element einer Klasse gezogen wird)?“
 - **意思：** 他表扬了处处用 Bootstrap。两个问题：要不要用 BCa（偏差校正加速）区间？F1 在某次抽样里抽不到某个类别时会出现除以 0，怎么处理？
 - **可以这样回答：**
   - BCa：percentile 区间对 Accuracy 这种均值型指标已经足够，2000 次抽样也够。BCa 主要在分布明显偏斜、贴近 0 或 1 时更好；可以在文中提一句作为局限，或者对接近 100 % 的值（如 E1）做个对比。
-  - **后续情况：** Jonas 12-01 对 Bootstrap 提了具体要求（同一组抽样、保存 2000 个值、用差值算区间），没有再提 BCa，等于接受了 percentile 法。论文里写明用的是 percentile bootstrap 即可，他再提时再补算。
+  - **后续情况：** 12-09 Jonas 邮件里再次问最终数值是否用了 BCa，并认为因为数值接近 100 %，BCa 更合适。目前用的是 percentile 法；计划在同一组抽样上补算 BCa（加 jackknife 加速项）。
   - 除以 0：F1 现在暂时不报告。按类别的 Accuracy 如果某次抽样没抽到该类别，这次抽样记为空值，计算区间时忽略，Bootstrap 值文件的 Info 里已经写明。小类别（如 MA 只有 16 个 BG）的区间因此要谨慎解读。
 
 ### 36 · ✏️ 精确
