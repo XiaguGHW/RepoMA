@@ -135,7 +135,10 @@ def ci_bca(boots, point, jack, alpha=0.05):
     out = []
     for q in (alpha / 2, 1 - alpha / 2):
         z = _N.inv_cdf(q)
-        out.append(float(np.percentile(b, 100 * _N.cdf(z0 + (z0 + z) / (1 - a * (z0 + z))))))
+        den = 1 - a * (z0 + z)
+        if den <= 0:            # extreme Beschleunigung: BCa nicht definiert -> Perzentil-Intervall
+            return ci_perc(b)
+        out.append(float(np.percentile(b, 100 * _N.cdf(z0 + (z0 + z) / den))))
     return out[0], out[1]
 
 

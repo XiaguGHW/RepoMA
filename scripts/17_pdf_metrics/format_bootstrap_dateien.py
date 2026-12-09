@@ -6,6 +6,8 @@ Bringt bereits erzeugte Bootstrap-Dateien in die lesbare Form (ohne neu zu rechn
   die Skripte lesen sie)
 
 Neu erzeugte Dateien haben dieses Format bereits; das Skript ist nur für Dateien von vor dem 01.12.2026 (22:50).
+Alte Dateien enthalten keine Jackknife-Werte: dort bleiben die BCa-Zeilen leer (nur Perzentil-KI).
+Für BCa die Auswertungsskripte neu laufen lassen.
 
 Aufruf (in 00_Skripte):
   python format_bootstrap_dateien.py --dir "..\\05_Ergebnisse_R3"
@@ -43,7 +45,7 @@ def main(argv=None):
         info = info[:1] + BC.INFO
         out = BC.write_values(f, cols, info)
         # Kontrolle: Werte unverändert
-        chk = pd.read_excel(out, sheet_name="Bootstrap", header=None, skiprows=7).iloc[:, 1:].to_numpy(float)
+        chk = pd.read_excel(out, sheet_name="Bootstrap", header=None, skiprows=9).iloc[:, 1:].to_numpy(float)
         ok = np.allclose(np.nan_to_num(chk, nan=-1), np.nan_to_num(df.iloc[draws].to_numpy(float), nan=-1))
         print(f"umformatiert: {out.name} ({len(cols)} Spalten, {len(draws)} Ziehungen) – Werte {'gleich' if ok else 'ABWEICHEND!'}")
     for f in sorted(d.glob("Bootstrap_Ziehungen_*.csv")):
