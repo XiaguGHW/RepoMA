@@ -10,7 +10,7 @@ I’m completing my master’s degree in Automotive Engineering at the Universit
 I’m currently working on my thesis at Bosch.
 
 My research examines how LLMs can support engineering design.  
-It focuses on classifying previously designed, non-standard mechanical assemblies by function.  
+It focuses on classifying previously designed, custom-engineered mechanical assemblies by function.  
 This helps engineers find the assemblies they need and reuse them more efficiently.
 
 Besides that, I developed a software tool called Bosch Assembly Assistant.  
@@ -23,7 +23,7 @@ It helps them analyse the technical details and parameters of assemblies, either
 我正在 Bosch 完成硕士论文。
 
 我的研究探讨如何利用大语言模型支持工程设计。  
-研究重点是按功能对以往设计的非标机械装配体进行分类。  
+研究重点是按功能对以往根据具体工程需求专门设计的机械装配体进行分类。  
 这有助于工程师找到所需的装配体，并更高效地复用它们。
 
 除此之外，我还开发了一个名为 Bosch Assembly Assistant 的软件工具。  
