@@ -140,19 +140,6 @@ This helps them review complex assemblies and find technical details more effici
 用户也可以继续追问。  
 这有助于他们更高效地审查复杂装配体并查找技术细节。
 
-## 18. Has anyone else used or tested it? / 有没有其他人使用或测试过？
-
-### English answer
-
-Yes, some Bosch colleagues have tried it, although it is still a prototype.  
-They have given me feedback on the user experience.  
-I’m continuing to improve the tool based on their feedback.
-
-### 中文对照
-
-有，一些 Bosch 同事试用过，不过它目前仍处于原型阶段。  
-他们给过一些使用交互方面的反馈。  
-我也在根据这些反馈持续改进工具。
 
 ## 19–23. Could you tell me about your internship at Bosch? / 能介绍一下你在 Bosch 的实习经历吗？
 
@@ -551,3 +538,16 @@ Assemblies with ambiguous functions remain more difficult to classify.
 重复实验也显示，不同模型的稳定性存在差异。  
 功能存在歧义的装配体仍然更难分类。
 
+## 18. Has anyone else used or tested it? / 有没有其他人使用或测试过？
+
+### English answer
+
+Yes, some Bosch colleagues have tried it, although it is still a prototype.  
+They have given me feedback on the user experience.  
+I’m continuing to improve the tool based on their feedback.
+
+### 中文对照
+
+有，一些 Bosch 同事试用过，不过它目前仍处于原型阶段。  
+他们给过一些使用交互方面的反馈。  
+我也在根据这些反馈持续改进工具。
