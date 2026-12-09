@@ -44,7 +44,7 @@ I’m sorry I can’t recall the name.
 我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
 抱歉，我没能记住面试官的名字。
 
-## 3a. So, are you saying you’re not very interested in the Engineering Assistant role? / 所以，你并不是很想申请这个工程助理岗位？
+## 3a. Are you interested in the Engineering Assistant role, and how do your interests in software and AI fit? / 你对工程助理岗位有兴趣吗？这与你对软件和人工智能的兴趣有什么关联？
 
 ### English answer
 
@@ -52,30 +52,22 @@ I’m open to this role.
 I’d just like to understand the responsibilities better.  
 My main interest is in technical work, so I’d be particularly interested if the role involves technical analysis or product development.
 
+I’m also interested in roles that combine engineering with software and AI, such as automation and engineering tools.  
+Engineering work often involves reviewing technical documents and analysing data.  
+I’d like to use software and AI to make these tasks more efficient.  
+My automotive engineering background helps me understand the technical context and judge whether the results make sense.  
+I’d like to combine my engineering knowledge and software skills to solve practical problems.
+
 ### 中文对照
 
 我愿意考虑这个岗位。  
 我只是想进一步了解具体职责。  
 我主要对技术工作感兴趣，所以如果岗位涉及技术分析或产品开发，我会尤其感兴趣。
 
-## 29–30. Why are you interested in AI and software, and what kind of role would you prefer? / 你为什么对人工智能和软件感兴趣，更倾向什么类型的岗位？
-
-### English answer
-
-Engineering work often involves reviewing technical documents and analysing data.  
-I’m interested in using software and AI to make these tasks more efficient.  
-My automotive engineering background helps me understand the technical context and judge whether the results make sense.
-
-I’m particularly interested in roles that combine engineering with software, such as product development, automation, and engineering tools.  
-I’d like to use both my engineering knowledge and software skills to solve practical problems.
-
-### 中文对照
-
+我也对结合工程、软件和人工智能的岗位感兴趣，例如自动化和工程工具开发。  
 工程工作经常涉及查阅技术文档和分析数据。  
 我希望利用软件和人工智能提高这些工作的效率。  
-车辆工程背景帮助我理解技术背景，并判断结果是否合理。
-
-我尤其感兴趣的是结合工程与软件的岗位，例如产品开发、自动化和工程工具开发。  
+车辆工程背景帮助我理解技术背景，并判断结果是否合理。  
 我希望结合工程知识和软件技能，解决实际问题。
 
 ## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
