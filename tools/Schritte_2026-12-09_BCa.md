@@ -67,3 +67,16 @@ python evaluate_klassen_alpha.py --gt R3.md --zehn "..\03_Wiederholung_10runs" -
 - `Bootstrap_Werte_Klassen_R3.xlsx`
 
 `Bootstrap_Ziehungen_R3` 没变，不用再发。
+
+## 补充（12-09 晚）：Paper 里的区间和显著性检查
+
+下载 `scripts/17_pdf_metrics/diff_mensch_llm.py`，在 `00_Skripte` 里运行（只读取已有的 Bootstrap 文件，不重新计算 Accuracy）：
+
+```
+python diff_mensch_llm.py --dir "..\05_Ergebnisse_R3" --gt-name R3 --scope 185
+```
+
+终端输出三部分，另存为 `05_Ergebnisse_R3\Differenzen_Mensch_LLM_R3.xlsx`：
+1. 各自的区间（人工 je BG + 5 个模型 × alle/eindeutig/mehrdeutig）：BCa 和 Percentile。对应 Paper 里人工的 (86.7; 91.9) 等，以及 Figure 4。
+2. LLM − 人工 je BG 的差值区间（BCa 和 Percentile）及是否显著。对应 Figure 5 和“6 个显著更好、Haiku 在 mehrdeutig 上显著更差、8 个不显著”。若某行 BCa 和 Percentile 的显著性不同，会标 „<- Signifikanz unterschiedlich!“。
+3. Pro 和其他模型的区间是否重叠（Paper：Pro 和 Haiku、DeepSeek 不重叠）。
