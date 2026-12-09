@@ -2,7 +2,7 @@
 
 本文件逐题记录修改后的面试问题与中英回答。英文采用简短、便于口述的句子。
 
-## 1. Tell me about yourself. / 请介绍一下自己。
+## 1–3. Tell me about yourself and the kind of role you’re looking for at Chery. / 请介绍一下自己，以及你希望在奇瑞从事什么类型的工作。
 
 ### English answer
 
@@ -13,40 +13,36 @@ I’m close to graduating and expect to finish in April next year.
 My research examines how LLMs can support engineering design.  
 Besides that, I developed a software tool called Bosch Assembly Assistant to help analyse engineering documents.
 
-I’m particularly interested in engineering and R&D work, especially roles that combine engineering with software and AI.
+I’m particularly interested in Chery’s engineering and R&D work.  
+I’d like to contribute to technical analysis, product development, or engineering project management.  
+These areas match my background and practical experience.  
+I’d also like to continue developing my software and AI skills.
+
+I would also be happy to explore other opportunities within Chery that might be a good match for my background.
 
 ### 中文对照
 
 我目前在斯图加特大学攻读车辆工程硕士。  
-我正在 Bosch 完成硕士论文。  
+我正在博世完成硕士论文。  
 我即将毕业，预计明年四月完成学业。
 
 我的研究探讨如何利用大语言模型支持工程设计。  
 除此之外，我还开发了一个名为 Bosch Assembly Assistant 的软件工具，帮助分析工程文档。
 
-我对工程和研发工作尤其感兴趣，特别是结合工程、软件和人工智能的岗位。
-
-## 2–3. Why are you interested in Chery, and what kind of role are you looking for? / 你为什么对奇瑞感兴趣，希望从事什么类型的工作？
-
-### English answer
-
-I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
-I’m sorry I can’t recall the name.  
-I’m particularly interested in Chery’s engineering and R&D work.  
-I’d like to contribute to technical analysis, product development, or engineering project management.  
-These areas match my background and practical experience.  
-I’d also like to continue developing my software and AI skills.  
-I would also be happy to explore other opportunities within Chery that might be a good match for my background.
-
-### 中文对照
-
-我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
-抱歉，我没能记住面试官的名字。  
 我对奇瑞的工程和研发工作尤其感兴趣。  
 我希望参与技术分析、产品开发或工程项目管理方面的工作。  
 这些方向与我的背景和实践经验相符。  
-我也希望继续提升软件和 AI 方面的能力。  
+我也希望继续提升软件和人工智能方面的能力。
+
 我也很愿意了解奇瑞内部其他可能适合我背景的工作机会。
+
+### 招聘活动经历（后续追问）
+
+I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
+I’m sorry I can’t recall the name.
+
+我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
+抱歉，我没能记住面试官的名字。
 
 ## 3a. So, are you saying you’re not very interested in the Engineering Assistant role? / 所以，你并不是很想申请这个工程助理岗位？
 
