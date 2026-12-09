@@ -5,7 +5,7 @@ Liest Bootstrap_Werte_Wiederhollaeufe_<GT>.xlsx (LLM, 10 Läufe) und Bootstrap_W
 (Spalten „Mensch je BG“). Je Modell und Teilmenge (alle / eindeutig / mehrdeutig): Differenz je Ziehung
 X_b − Y_b, daraus Perzentil- und BCa-Intervall. BCa: Punktschätzer X − Y, Jackknife X_i − Y_i aus den Blättern
 „Jackknife“ (BG fehlt in einer Spalte -> dort Punktschätzer dieser Spalte). Signifikant (5 %), wenn das
-Intervall die 0 nicht enthält. Zusätzlich die Einzelintervalle (BCa) und die Überlappung Pro vs. andere Modelle.
+Intervall die 0 nicht enthält (eine Grenze, die bis auf Rundung genau 0 ist, zählt als „enthält 0“). Zusätzlich die Einzelintervalle (BCa) und die Überlappung Pro vs. andere Modelle.
 
 Aufruf (in 00_Skripte):
   python diff_mensch_llm.py --dir "..\\05_Ergebnisse_R3" --gt-name R3 --scope 185
@@ -19,6 +19,9 @@ import openpyxl
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bootstrap_common as BC  # noqa: E402
+
+
+EPS = 1e-9   # Rundungstoleranz für die Prüfung „0 im Intervall“
 
 
 def read_values(path):
@@ -95,11 +98,13 @@ def main(argv=None):
             dd = BC.diff(x, y)
             lo, hi = BC.ci(dd)
             plo, phi = BC.ci_perc(dd)
-            s_b = not (lo <= 0 <= hi)
-            s_p = not (plo <= 0 <= phi)
+            # Grenze genau 0 (bis auf Rundung, z. B. −4e−16) zählt als „0 im Intervall“ -> nicht signifikant
+            s_b = not (lo <= EPS and hi >= -EPS)
+            s_p = not (plo <= EPS and phi >= -EPS)
             n_sig["BCa"] += s_b
             n_sig["Perz."] += s_p
             flag = "" if s_b == s_p else "  <- Signifikanz unterschiedlich!"
+            lo, hi, plo, phi = (0.0 if abs(v) < EPS else v for v in (lo, hi, plo, phi))
             print(f"  {q:22s} {t:10s} {dd.point * 100:+6.1f}  BCa [{lo * 100:+.1f}; {hi * 100:+.1f}]{'*' if s_b else ' '}"
                   f"  Perz. [{plo * 100:+.1f}; {phi * 100:+.1f}]{'*' if s_p else ' '}{flag}")
             rows.append(("Differenz LLM − Mensch", q, t, dd.point, lo, hi, plo, phi,
