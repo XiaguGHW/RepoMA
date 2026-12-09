@@ -241,31 +241,23 @@ The aim was to assess their suitability for small mobile robot platforms such as
 目的是评估这些方法对 TurtleBot 4 等小型移动机器人平台的适用性。
 
 
-## 31. What would you like to learn in your next role? / 下一份工作中，你希望学习什么？
+## 31–32. What would you like to learn in your next role, and where do you see yourself in three to five years? / 下一份工作中你希望学习什么，未来三到五年有什么职业规划？
 
 ### English answer
 
-I’d like to learn more about the full product development process.  
-This includes requirements, design, testing, and validation.  
+I’d like to learn more about the full product development process, including requirements, design, testing, and validation.  
 I also want to improve my software skills through practical engineering projects.
+
+Over the next three to five years, I’d like to develop deeper expertise in a technical area.  
+I hope to take responsibility for part of a development project and contribute to technical decisions and project coordination.
 
 ### 中文对照
 
 我希望进一步了解完整的产品开发流程，包括需求、设计、测试和验证。  
 我也想通过实际工程项目继续提升软件能力。
 
-## 32. Where do you see yourself in three to five years? / 你希望三到五年后发展到什么方向？
-
-### English answer
-
-I’d like to develop deeper expertise in a technical area.  
-In three to five years, I hope to take responsibility for part of a development project.  
-I would also like to contribute to technical decisions and project coordination.
-
-### 中文对照
-
-我希望在某个技术领域积累更深入的专业能力。  
-三到五年后，我希望能够负责开发项目中的一部分工作，也希望参与技术决策和项目协调。
+未来三到五年，我希望在某个技术领域积累更深入的专业能力。  
+我希望能够负责开发项目中的一部分工作，并参与技术决策和项目协调。
 
 ## 33. When do you expect to graduate? / 你预计什么时候毕业？
 
