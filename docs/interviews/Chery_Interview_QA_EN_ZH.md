@@ -119,9 +119,8 @@ I also discussed ambiguous cases with experienced engineers and reviewed them.
 ### English answer
 
 I developed Bosch Assembly Assistant during my thesis at Bosch.  
-It was my own initiative, and I handled the design and software implementation.
-
-I noticed that colleagues needed an easier way to analyse large files and combine documents for an assembly.  
+It was my own initiative because I noticed that colleagues needed an easier way to analyse large files.  
+I handled the design and software implementation.  
 This was difficult with the enterprise version of Gemini we were using.
 
 The tool lets users connect to different AI models, set up a workspace, and select engineering documents.  
@@ -135,9 +134,8 @@ This helps them review complex assemblies and find technical details more effici
 ### 中文对照
 
 我在博世做硕士论文期间开发了 Bosch Assembly Assistant。  
-这是我主动开展的工作，我负责设计和软件实现。
-
-我发现同事需要一种更方便的方式来分析大文件，并综合一个装配体的多份文档。  
+这是我主动开展的工作，因为我发现同事需要一种更方便的方式来分析大文件。  
+我负责设计和软件实现。  
 使用我们当时的企业版 Gemini，很难直接完成这一过程。
 
 工具让用户能够连接不同的人工智能模型、设置工作区，并选择工程文档。  
