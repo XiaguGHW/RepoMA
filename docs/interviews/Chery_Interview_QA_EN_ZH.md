@@ -30,32 +30,24 @@ It helps them analyse the technical details and parameters of assemblies, either
 这个工具让 Bosch 同事能够连接不同的 AI 模型。  
 它帮助他们单独或批量分析装配体的技术细节和参数。
 
-## 2. Why are you interested in this position? / 你为什么对这个岗位感兴趣？
+## 2–3. Why are you interested in Chery, and what kind of role are you looking for? / 你为什么对奇瑞感兴趣，希望从事什么类型的工作？
 
 ### English answer
 
-I’m interested in the opportunity to contribute to engineering projects at Chery. I would also like to learn more about your development work. My main interests are R&D, product development, and technical project management, so I would like to understand how this position supports these activities.
+I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
+I’m sorry I can’t recall the name.  
+I’m very interested in Chery’s engineering and R&D work.  
+I’d like to contribute to technical analysis, product development, or engineering project management.  
+These areas match my automotive engineering background and practical experience.  
+I’d also like to continue developing my software and AI skills.
 
 ### 中文对照
 
-我希望有机会参与奇瑞的工程项目，也想进一步了解你们的研发工作。我的主要兴趣是研发、产品开发和技术项目管理，因此我也想了解这个岗位具体如何参与和支持这些工作。
-
-## 3. What kind of role are you looking for? / 你想找什么类型的岗位？
-
-### English answer
-
-I attended the technical interview.  
-I’m sorry I can’t recall the interviewer’s name.  
-During that interview, I explained my interest in technical analysis, product development, or engineering project coordination.  
-I’d like to apply my automotive engineering background.  
-I also want to continue developing my software and AI skills.
-
-### 中文对照
-
-我参加了技术面试。  
-抱歉，我没能记住技术面试官的名字。  
-在那次面试中，我表达了希望从事技术分析、产品开发或工程项目协调方面工作的想法。  
-我想运用自己的车辆工程背景。  
+我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
+抱歉，我没能记住面试官的名字。  
+我对奇瑞的工程和研发工作很感兴趣。  
+我希望参与技术分析、产品开发或工程项目管理方面的工作。  
+这些方向与我的车辆工程背景和实践经验相符。  
 我也希望继续提升软件和 AI 方面的能力。
 
 ## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
