@@ -299,7 +299,7 @@ I’m continuing to improve my spoken fluency.
 
 ### 中文对照
 
-德语目前是我更熟练的工作语言。  
+德语目前是我更强的工作语言。  
 我也使用英语阅读技术资料和完成项目工作，并在继续提升口语流利程度。
 
 ## 40. Why would you like to join Chery? / 你为什么想加入奇瑞？
