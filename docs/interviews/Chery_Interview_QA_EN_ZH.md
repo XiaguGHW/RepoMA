@@ -123,13 +123,14 @@ My research examines how LLMs can support this process and help organise assembl
 
 The biggest challenge was establishing reliable reference labels.  
 Some assemblies combine several functions, so even human reviewers can disagree.  
-I addressed this by developing clear classification rules, comparing workshop results, and reviewing ambiguous cases.
+I addressed this by developing clear classification rules and comparing workshop results.  
+I also discussed ambiguous cases with experienced engineers and reviewed them.
 
 ### 中文对照
 
 最大的困难是建立可靠的参考标签。  
 有些装配体结合了多种功能，因此人工判断也可能存在分歧。  
-我通过制定明确的分类规则、比较研讨会结果，并审查歧义案例来处理这个问题。
+我通过制定明确的分类规则、比较研讨会结果、与有经验的工程师沟通讨论，并审查歧义案例来处理这个问题。
 
 ## 12. You mentioned that you developed a tool. What does it do? / 你提到自己开发了一个工具，它具体有什么功能？
 
