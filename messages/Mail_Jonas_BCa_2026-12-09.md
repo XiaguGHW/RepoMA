@@ -2,7 +2,7 @@
 
 Hallo Jonas,
 
-danke dir! Für die bisherigen Werte wurde kein BCa verwendet, sondern das Perzentil-Intervall (2,5- und 97,5-%-Perzentil der 2000 Bootstrap-Werte). Da viele Werte nahe 100 % liegen und die Bootstrap-Verteilung dort schief ist, finde ich BCa hier auch passender.
+danke dir! Für die bisherigen Werte wurde kein BCa verwendet, sondern das Perzentil-Intervall (2,5- und 97,5-%-Perzentil der 2000 Bootstrap-Werte). Ich hatte das Perzentil-Intervall gewählt, weil es nach meiner Recherche in vergleichbaren Arbeiten häufiger verwendet wird.
 
 Ich habe die Intervalle jetzt als BCa neu berechnet, auf Basis derselben 2000 Ziehungen. Die Beschleunigung habe ich über das Jackknife bestimmt (jeweils eine Baugruppe weggelassen). Die Punktschätzer bleiben gleich. Im Anhang die aktualisierten Tabellen; die Spalte „95%-KI“ enthält jetzt das BCa-Intervall.
 
@@ -21,7 +21,7 @@ Duanni
 
 Jonas 你好，
 
-谢谢！之前的数值用的不是 BCa，而是 Percentile 区间（2000 个 Bootstrap 值的 2.5 % 和 97.5 % 分位数）。因为很多值接近 100 %，那里的 Bootstrap 分布是偏斜的，我也觉得这里用 BCa 更合适。
+谢谢！之前的数值用的不是 BCa，而是 Percentile 区间（2000 个 Bootstrap 值的 2.5 % 和 97.5 % 分位数）。我当时选 Percentile，是因为据我查到的资料，类似的研究里用它的更多。
 
 我现在用 BCa 重新算了区间，用的还是同一组 2000 次抽样。加速项用 Jackknife 求（每次去掉一个 BG）。点估计不变。附件是更新后的表格，“95%-KI”这一列现在是 BCa 区间。
 
