@@ -159,7 +159,7 @@ Creating the tutorial also helped me explain technical work more clearly to coll
 
 ### 中文对照
 
-在 Bosch Manufacturing Solutions，我参与支持电池产线的规划和建模。  
+在 Bosch Manufacturing Solutions，我支持了电池产线的规划和建模。  
 我分析技术文档，使用 MS Visio 制作生产布局和结构化图示，也使用 Autodesk Inventor 对设备组件进行 CAD 建模。
 
 我建立了一个标准化规划模块库，让这些模块更容易在后续项目中复用。  
