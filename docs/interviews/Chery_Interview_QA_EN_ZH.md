@@ -78,39 +78,26 @@ These experiences would help me support engineering projects, prepare technical 
 通过硕士论文和软件工具开发，我也积累了系统开展技术分析和软件实现方面的经验。  
 这些经历能够帮助我支持工程项目、编写技术文档，并与工程师沟通。
 
-## 5. What is your master’s thesis about? / 你的硕士论文主要研究什么？
-
-### English answer
-
-The background is that Bosch’s custom-engineered assemblies have many different types of technical documents.  
-These include bills of materials, component catalogs, and technical drawings.  
-A key focus of my thesis is how LLMs can accurately extract technical details from these documents.  
-I then benchmark their ability to classify assemblies by function.  
-For this, I developed an experimental workflow to compare different models, prompts, and input formats.
-
-### 中文对照
-
-研究背景是，Bosch 的非标工程装配体有多种不同类型的技术文件。  
-这些文件包括物料清单、零部件目录和技术图纸。  
-我的论文重点之一是研究 LLM 如何从这些文档中准确提取技术细节。  
-在此基础上，我通过 benchmark 评估其按功能分类装配体的能力。  
-为此，我建立了一套实验流程，比较不同模型、提示词和输入形式。
-
-## 6. What problem are you trying to solve? / 你想解决什么问题？
+## 5–6. What is your master’s thesis about, and what problem are you trying to solve? / 你的硕士论文研究什么，想解决什么问题？
 
 ### English answer
 
 Engineers need to read several documents to understand an assembly’s function and technical details.  
-This takes time, especially when many assemblies need to be reviewed.  
-My research examines how LLMs can support this process and help organise assemblies for easier retrieval and reuse.
+This takes time, especially when reviewing many assemblies.
+
+My thesis examines how LLMs can support this process.  
+It focuses on extracting technical details from engineering documents and classifying assemblies by function.  
+This helps engineers find the assemblies they need and reuse them more efficiently.
+
+I developed an experimental workflow to compare different models, prompts, and input formats.
 
 ### 中文对照
 
-工程师需要阅读多份文档，才能理解一个装配体的功能和技术细节。  
-这需要时间，尤其是在需要检查大量装配体时。  
-我的研究探索 LLM 如何辅助这一过程，并通过分类整理，让装配体更容易被检索和复用。
+工程师需要阅读多份文档，才能理解装配体的功能和技术细节。在需要检查大量装配体时，这很耗时。
 
+我的论文探讨如何利用大语言模型辅助这一过程，重点是从工程文档中提取技术细节，并按功能对装配体进行分类。这有助于工程师找到所需的装配体，并更高效地复用它们。
 
+我建立了一套实验流程，比较不同模型、提示词和输入形式。
 
 
 ## 11. What was the biggest challenge? / 最大的困难是什么？
