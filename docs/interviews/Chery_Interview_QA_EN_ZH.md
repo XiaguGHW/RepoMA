@@ -13,7 +13,7 @@ My research examines how LLMs can support engineering design.
 It focuses on classifying previously designed, non-standard mechanical assemblies by function.  
 This helps engineers find the assemblies they need and reuse them more efficiently.
 
-Alongside my thesis, I independently developed Bosch Assembly Assistant.  
+Besides that, I developed a software tool called Bosch Assembly Assistant.  
 The tool allows Bosch colleagues to connect to different AI models.  
 It helps them analyse the technical details and parameters of assemblies, either individually or in batches.
 
@@ -26,7 +26,7 @@ It helps them analyse the technical details and parameters of assemblies, either
 研究重点是按功能对以往设计的非标机械装配体进行分类。  
 这有助于工程师找到所需的装配体，并更高效地复用它们。
 
-在硕士论文期间，我还独立开发了 Bosch Assembly Assistant。  
+除此之外，我还开发了一个名为 Bosch Assembly Assistant 的软件工具。  
 这个工具让 Bosch 同事能够连接不同的 AI 模型。  
 它帮助他们单独或批量分析装配体的技术细节和参数。
 
