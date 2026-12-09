@@ -39,10 +39,13 @@ I would also be happy to explore other opportunities within Chery that might be 
 ### 招聘活动经历（后续追问）
 
 I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
-I’m sorry I can’t recall the name.
+I’m sorry I can’t recall the name.  
+The interviewer mentioned that some technical and R&D positions would also be advertised in Germany later on.  
+I’m very interested in those opportunities.
 
 我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
-抱歉，我没能记住面试官的名字。
+抱歉，我没能记住面试官的名字。  
+当时技术面试官提到，之后也会在德国发布一些技术研发岗位，我对此非常感兴趣。
 
 ## 3a. Are you interested in the Engineering Assistant role, and how do your interests in software and AI fit? / 你对工程助理岗位有兴趣吗？这与你对软件和人工智能的兴趣有什么关联？
 
