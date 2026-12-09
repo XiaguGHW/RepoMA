@@ -50,13 +50,13 @@ I’m sorry I can’t recall the name.
 
 I’m open to this role.  
 I’d just like to understand the responsibilities better.  
-My main interest is in technical work, so I’d be particularly interested if the role involves technical analysis or supporting engineering projects.
+My main interest is in technical work, so I’d be particularly interested if the role involves technical analysis or product development.
 
 ### 中文对照
 
 我愿意考虑这个岗位。  
 我只是想进一步了解具体职责。  
-我主要对技术工作感兴趣，所以如果岗位涉及技术分析或支持工程项目，我会尤其感兴趣。
+我主要对技术工作感兴趣，所以如果岗位涉及技术分析或产品开发，我会尤其感兴趣。
 
 ## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
 
