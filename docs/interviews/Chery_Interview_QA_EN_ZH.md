@@ -36,19 +36,35 @@ It helps them analyse the technical details and parameters of assemblies, either
 
 I attended your recruitment event on our campus and had a very pleasant conversation with your technical interviewer.  
 I’m sorry I can’t recall the name.  
-I’m very interested in Chery’s engineering and R&D work.  
+I’m particularly interested in Chery’s engineering and R&D work.  
 I’d like to contribute to technical analysis, product development, or engineering project management.  
-These areas match my automotive engineering background and practical experience.  
-I’d also like to continue developing my software and AI skills.
+These areas match my background and practical experience.  
+I’d also like to continue developing my software and AI skills.  
+I would also be happy to explore other opportunities within Chery that might be a good match for my background.
 
 ### 中文对照
 
 我参加了你们在我们校区举办的招聘活动，并与技术面试官进行了一次非常愉快的交流。  
 抱歉，我没能记住面试官的名字。  
-我对奇瑞的工程和研发工作很感兴趣。  
+我对奇瑞的工程和研发工作尤其感兴趣。  
 我希望参与技术分析、产品开发或工程项目管理方面的工作。  
-这些方向与我的车辆工程背景和实践经验相符。  
-我也希望继续提升软件和 AI 方面的能力。
+这些方向与我的背景和实践经验相符。  
+我也希望继续提升软件和 AI 方面的能力。  
+我也很愿意了解奇瑞内部其他可能适合我背景的工作机会。
+
+## 3a. So, are you saying you’re not very interested in the Engineering Assistant role? / 所以，你并不是很想申请这个工程助理岗位？
+
+### English answer
+
+I’m open to this role.  
+I’d just like to understand the responsibilities better.  
+My main interest is in technical work, so I’d be particularly interested if the role involves technical analysis or supporting engineering projects.
+
+### 中文对照
+
+我愿意考虑这个岗位。  
+我只是想进一步了解具体职责。  
+我主要对技术工作感兴趣，所以如果岗位涉及技术分析或支持工程项目，我会尤其感兴趣。
 
 ## 4. How does your background fit this role? / 你的背景和这个岗位有什么关联？
 
