@@ -261,75 +261,33 @@ I hope to take responsibility for part of a development project and contribute t
 未来三到五年，我希望在某个技术领域积累更深入的专业能力。  
 我希望能够负责开发项目中的一部分工作，并参与技术决策和项目协调。
 
-## 33. When do you expect to graduate? / 你预计什么时候毕业？
+## 33–38. When could you join, are you willing to relocate, and what are your work permit and salary expectations? / 你何时可以入职，是否愿意搬迁，工作居留情况和薪资期望是什么？
 
 ### English answer
 
-I expect to complete my master’s degree in April 2027.
+I expect to complete my master’s degree in April 2027.  
+I currently hold a student residence permit in Germany.  
+After graduation, if I receive a job offer, I can apply to switch to a work residence permit.  
+I would need the company to provide the employment documents for the application.  
+I would handle the application and coordinate the process with HR.
 
-### 中文对照
-
-我预计在 2027 年 4 月完成硕士学业。
-
-## 34. What is your earliest possible start date? / 你最早什么时候可以入职？
-
-### English answer
-
-I currently expect to graduate in April 2027.  
-After graduation, if I receive a job offer, I can apply to switch to a work residence permit.
-
-### 中文对照
-
-我目前预计于 2027 年 4 月毕业。  
-毕业后，如果拿到工作 offer，我就可以申请转换为工作居留。
-
-## 35. Are you willing to relocate? / 你是否愿意搬迁？
-
-### English answer
-
-Yes, I’m willing to relocate.  
-Moving to the Frankfurt area would be possible for me.
-
-### 中文对照
-
-愿意，我可以搬迁。  
-搬到法兰克福地区对我来说没有问题。
-
-## 36. What are your salary expectations? / 你的薪资期望是多少？
-
-### English answer
+I’m willing to relocate to the Frankfurt area.
 
 For a full-time position, I’m looking for a gross annual salary between €53,000 and €58,000.  
 I’m open to discussing this based on the responsibilities, working hours, and overall package.
 
 ### 中文对照
 
+我预计在 2027 年 4 月完成硕士学业。  
+我目前持有德国学生居留。  
+毕业后，如果拿到录用通知，我就可以申请转换为工作居留。  
+我需要公司提供申请所需的雇佣相关文件。  
+我会负责申请，并与人力资源部门协调办理流程。
+
+我愿意搬迁到法兰克福地区。
+
 对于全职岗位，我期望税前年薪在 53,000 至 58,000 欧元之间。  
 可以根据岗位职责、工作时长和整体待遇进一步讨论。
-
-## 37. What is your current work permit status? / 你目前的工作许可情况是什么？
-
-### English answer
-
-I currently hold a student residence permit in Germany.  
-After graduation, if I receive a job offer, I can apply to switch to a work residence permit.
-
-### 中文对照
-
-我目前持有德国学生居留。  
-毕业后，如果拿到工作 offer，我就可以申请转换为工作居留。
-
-## 38. Would you need support with your work permit? / 你是否需要公司协助办理工作许可？
-
-### English answer
-
-Yes, I would need support with the employment documents required for the application.  
-I would handle my application and coordinate the process with HR.
-
-### 中文对照
-
-需要，主要需要公司协助提供申请所需的雇佣相关文件。  
-我会负责自己的申请，并与 HR 协调办理流程。
 
 ## 39. How comfortable are you working in English and German? / 你使用英语和德语工作的能力怎么样？
 
