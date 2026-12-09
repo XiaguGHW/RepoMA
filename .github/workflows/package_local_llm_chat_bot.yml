@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the push step compares with commits added meanwhile
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,4 +40,18 @@ jobs:
           git rm -q --cached --ignore-unmatch local_llm_chat_bot.zip
           git add -f Bosch_Assembly_Assistant.zip
           git diff --cached --quiet || git commit -m "Update downloadable Bosch Assembly Assistant package"
-          git push
+          # The branch (main) may receive other commits (e.g. thesis documents) while the
+          # tests run.  Put the ZIP on top of them, unless they change the
+          # program: then this ZIP would be stale and the run must be repeated.
+          for attempt in 1 2 3 4 5; do
+            git push && exit 0
+            git fetch origin "$GITHUB_REF_NAME"
+            if ! git diff --quiet "$GITHUB_SHA" "origin/$GITHUB_REF_NAME" -- local_llm_chat_bot; then
+              echo "::error::local_llm_chat_bot changed on $GITHUB_REF_NAME during packaging; run this workflow again."
+              exit 1
+            fi
+            git rebase "origin/$GITHUB_REF_NAME"
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push the ZIP after 5 attempts."
+          exit 1
