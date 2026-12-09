@@ -8,7 +8,7 @@ Ich passe die Berechnung der Intervalle heute entsprechend an: BCa auf Basis der
 
 Das Paper lese ich mir gern durch und melde mich mit Kommentaren.
 
-Noch eine Info: Im Rahmen der Austrittsformalitäten für Studierende brauche ich ein Abschlussgespräch mit meinem Bosch-Betreuer. Dafür habe ich mit Roman einen Termin am 15.12. vereinbart. Ich denke, dabei könnten wir auch die Präsentation im Januar besprechen. Was meinst du?
+Noch eine Info: Im Rahmen der Austrittsformalitäten für Studierende brauche ich ein Abschlussgespräch mit meinem Bosch-Betreuer. Dafür habe ich mit Roman einen Termin am 15.12. vereinbart. Ich denke, dabei könnten wir auch die Präsentation im Januar besprechen.
 
 Viele Grüße
 Duanni
@@ -27,7 +27,7 @@ Jonas 你好，
 
 Paper 我会认真读，有意见再跟你说。
 
-另外说一下：按学生离职手续，我需要和 Bosch 的导师进行一次结束谈话，所以我和 Roman 约了 12 月 15 日。我想那时也可以讨论一下一月份的 presentation。你觉得呢？
+另外说一下：按学生离职手续，我需要和 Bosch 的导师进行一次结束谈话，所以我和 Roman 约了 12 月 15 日。我想那时也可以讨论一下一月份的 presentation。
 
 祝好
 Duanni
