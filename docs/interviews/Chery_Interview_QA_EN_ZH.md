@@ -99,7 +99,6 @@ I developed an experimental workflow to compare different models, prompts, and i
 
 我建立了一套实验流程，比较不同模型、提示词和输入形式。
 
-
 ## 11. What was the biggest challenge? / 最大的困难是什么？
 
 ### English answer
@@ -115,64 +114,39 @@ I also discussed ambiguous cases with experienced engineers and reviewed them.
 有些装配体结合了多种功能，因此人工判断也可能存在分歧。  
 我通过制定明确的分类规则、比较研讨会结果、与有经验的工程师沟通讨论，并审查歧义案例来处理这个问题。
 
-## 12. You mentioned that you developed a tool. What does it do? / 你提到自己开发了一个工具，它具体有什么功能？
+## 12–17. Could you tell me about Bosch Assembly Assistant? / 能介绍一下你开发的装配体分析工具吗？
 
 ### English answer
 
-I developed a tool called Bosch Assembly Assistant during my thesis.  
-It allows Bosch colleagues to connect to different AI models and analyse engineering documents more efficiently.
+I developed Bosch Assembly Assistant during my thesis at Bosch.  
+It was my own initiative, and I handled the design and software implementation.
+
+I noticed that colleagues needed an easier way to analyse large files and combine documents for an assembly.  
+This was difficult with the enterprise version of Gemini we were using.
+
+The tool lets users connect to different AI models, set up a workspace, and select engineering documents.  
+These include bills of materials, component catalogs, and technical drawings.
+
+Engineers can ask questions across these documents about assembly functions, component specifications, and technical parameters.  
+The tool can explain how an assembly works and provide specific technical information.  
+Users can also ask follow-up questions.  
+This helps them review complex assemblies and find technical details more efficiently.
 
 ### 中文对照
 
-我在硕士论文期间开发了一个名为 Bosch Assembly Assistant 的工具。  
-它让 Bosch 同事能够连接不同的 AI 模型，更高效地分析工程文档。
+我在博世做硕士论文期间开发了 Bosch Assembly Assistant。  
+这是我主动开展的工作，我负责设计和软件实现。
 
+我发现同事需要一种更方便的方式来分析大文件，并综合一个装配体的多份文档。  
+使用我们当时的企业版 Gemini，很难直接完成这一过程。
 
-## 14. Was this an assigned task or your own initiative? / 这是别人分配的任务，还是你主动提出的？
+工具让用户能够连接不同的人工智能模型、设置工作区，并选择工程文档。  
+这些文档包括物料清单、零部件目录和技术图纸。
 
-### English answer
-
-It was my own initiative.  
-I noticed that colleagues needed an easier way to analyse assembly documents.  
-Many files are large, and a complete analysis requires combining all the technical documents for an assembly.  
-This was difficult to do directly with the enterprise version of Gemini we were using.  
-My tool lets users set up a workspace and select the files they want to analyse.
-
-### 中文对照
-
-这是我主动开展的工作。  
-我发现同事需要一种更方便的方式来分析装配体文档。  
-很多文件很大，而完整分析一个装配体需要综合它的全部技术文档。  
-使用我们当时的企业版 Gemini，很难直接完成这一过程。  
-我的工具让用户能够设置工作区，并选择需要分析的文件。
-
-## 15. What information does the tool use? / 工具使用哪些资料？
-
-### English answer
-
-It uses engineering documents selected by the user.  
-These include bills of materials, component catalogs, and technical drawings.  
-The selected files provide the context for questions about an assembly’s technical details and parameters.
-
-### 中文对照
-
-工具使用用户选择的工程文档，包括物料清单、零部件目录和技术图纸。  
-这些文件为有关装配体技术细节和参数的问答提供依据。
-
-
-## 17. How does it help engineers in their daily work? / 它如何帮助工程师开展日常工作？
-
-### English answer
-
-It helps engineers find technical information across several documents in one workspace.  
-They can ask questions about component specifications, assembly functions, and technical parameters.  
-This makes it easier to review complex assemblies and explore specific details.
-
-### 中文对照
-
-它帮助工程师在一个工作区中查找分散在多份文档里的技术信息。  
-他们可以询问零部件规格、装配体功能和技术参数。  
-这让复杂装配体的资料审查和具体细节分析更加方便。
+工程师可以针对这些文档，询问装配体功能、零部件规格和技术参数。  
+工具可以解释装配体的工作原理，并提供具体技术信息。  
+用户也可以继续追问。  
+这有助于他们更高效地审查复杂装配体并查找技术细节。
 
 ## 18. Has anyone else used or tested it? / 有没有其他人使用或测试过？
 
@@ -623,28 +597,3 @@ Assemblies with ambiguous functions remain more difficult to classify.
 重复实验也显示，不同模型的稳定性存在差异。  
 功能存在歧义的装配体仍然更难分类。
 
-## 13. Did you develop it on your own or as part of a team? / 这是你独立开发的，还是团队共同完成的？
-
-### English answer
-
-I developed it independently during my master’s thesis at Bosch.  
-I was responsible for the overall design and software implementation.
-
-### 中文对照
-
-我在 Bosch 做硕士论文期间独立开发了这个工具。  
-我负责整体设计和软件实现。
-
-## 16. What does the output look like? / 输出结果是什么样的？
-
-### English answer
-
-The output depends on the user’s question.  
-It can explain how an assembly works or provide information about specific components and technical parameters.  
-Users can also ask follow-up questions to explore the details.
-
-### 中文对照
-
-输出取决于用户的问题。  
-它可以解释装配体的工作原理，也可以提供特定零部件和技术参数的信息。  
-用户还可以继续追问，进一步了解细节。
