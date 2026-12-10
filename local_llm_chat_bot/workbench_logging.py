@@ -79,7 +79,7 @@ def network_summary(environ: "os._Environ[str] | dict[str, str] | None" = None) 
     """Proxy settings as the program sees them (credentials removed)."""
     environ = os.environ if environ is None else environ
     parts = []
-    for name in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "NO_PROXY"):
+    for name in ("WORKBENCH_PROXY", "HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "NO_PROXY"):
         value = environ.get(name) or environ.get(name.lower())
         parts.append(f"{name}={scrub(value) if value else '-'}")
     return ", ".join(parts)

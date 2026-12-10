@@ -121,10 +121,42 @@ class FarmSettings:
     values: dict[str, str]
 
 
+PROXY_SETTING = 'WORKBENCH_PROXY'
+PROXY_VARIABLES = ('HTTPS_PROXY', 'HTTP_PROXY', 'https_proxy', 'http_proxy')
+
+
 class FarmEnvironment:
-    """Track only dotenv-added values; external process variables keep precedence."""
+    """Track only dotenv-added values; external process variables keep precedence.
+
+    One deliberate exception: ``WORKBENCH_PROXY`` (in .env or the process)
+    replaces HTTPS_PROXY/HTTP_PROXY for this program, also when Windows sets
+    them for every program (e.g. a company proxy that needs authentication,
+    while a local authenticating proxy such as http://127.0.0.1:3128 works).
+    The replaced values are restored before the next .env is applied.
+    """
     def __init__(self) -> None:
         self._loaded: dict[str, str] = {}
+        self._replaced: dict[str, str | None] = {}  # proxy variable -> value before WORKBENCH_PROXY
+
+    @staticmethod
+    def _restore(replaced: dict[str, str | None]) -> None:
+        for name, original in replaced.items():
+            if original is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = original
+
+    @staticmethod
+    def _apply_proxy() -> dict[str, str | None]:
+        proxy = (os.environ.get(PROXY_SETTING) or '').strip()
+        if not proxy:
+            return {}
+        replaced: dict[str, str | None] = {}
+        for name in PROXY_VARIABLES:
+            if name.isupper() or name in os.environ:  # lower-case only where already used
+                replaced[name] = os.environ.get(name)
+                os.environ[name] = proxy
+        return replaced
 
     def peek(self, path: Path, reader: Callable[..., dict[str, str | None]], *,
              explicit: bool = False) -> FarmSettings:
@@ -157,8 +189,10 @@ class FarmEnvironment:
         # setup/probe cannot change the endpoint/key of an existing session.
         snapshot = dict(os.environ)
         previous = self._loaded.copy()
+        previous_replaced = self._replaced.copy()
         succeeded = False
         try:
+            self._restore(previous_replaced)
             for name, value in previous.items():
                 if os.environ.get(name) == value:
                     os.environ.pop(name, None)
@@ -174,15 +208,21 @@ class FarmEnvironment:
             key = os.getenv('BOSCH_FARM_SUBSCRIPTION_KEY') or os.getenv('BOSCH_FARM_API_KEY')
             if not key or not key.strip():
                 raise StartupError('startup.key_missing', path=path)
+            replaced = self._apply_proxy()
             yield key
             if commit:
-                self._loaded = {name: value for name, value in os.environ.items() if name not in before}
+                self._loaded = {name: value for name, value in os.environ.items()
+                                if name not in before and name not in replaced}
+                self._replaced = {name: original for name, original in replaced.items() if original is not None}
+                # A variable that only WORKBENCH_PROXY created is removed like a .env value.
+                self._loaded.update({name: os.environ[name] for name, original in replaced.items() if original is None})
                 succeeded = True
         finally:
             if not succeeded:
                 os.environ.clear()
                 os.environ.update(snapshot)
                 self._loaded = previous
+                self._replaced = previous_replaced
 
 
 def check_state_directory(path: Path) -> None:

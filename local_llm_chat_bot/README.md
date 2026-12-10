@@ -170,6 +170,16 @@ Codebook jobs and model tests are logged too. Prompts, document text, answers
 and keys are never written. `WORKBENCH_LOG_LEVEL` = `DEBUG`, `INFO` (default),
 `WARNING` or `ERROR`.
 
+### Proxy
+
+Model requests use the usual `HTTPS_PROXY`/`HTTP_PROXY`/`NO_PROXY` variables.
+Variables set by Windows take precedence over `.env`, except one:
+`WORKBENCH_PROXY=http://host:port` in `.env` replaces `HTTPS_PROXY` and
+`HTTP_PROXY` for this program only. Use it when Windows points every program
+at a proxy that needs Windows authentication (model test: `407 Proxy
+authentication required`) while a local authenticating proxy (e.g.
+`http://127.0.0.1:3128`) works. The start window shows which proxy is used.
+
 ### Gemini/Claude streaming (optional, off by default)
 
 `WORKBENCH_FARM_STREAMING=1` in `.env` sends every Gemini and Claude request to
