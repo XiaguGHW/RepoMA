@@ -182,7 +182,8 @@ class ApiBounds(unittest.TestCase):
         self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["."]})
         response, calls = self.run_and_stop("/api/coverage", {})
         self.assertEqual(response.status_code, 400, response.text)
-        self.assertLessEqual(calls, 2)
+        # Requests already sent in parallel may finish; nothing new starts.
+        self.assertLessEqual(calls, max(2, w.preread_workers()))
         self.assertFalse(w.coverage_path(w.ACTIVE["state"]).exists())
 
     def test_operation_cancel_validates_its_id(self):

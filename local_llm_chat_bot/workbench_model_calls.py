@@ -5,6 +5,8 @@ Shared by rule preparation, material pre-reading and classification.
 
 from __future__ import annotations
 
+import threading
+
 from contextlib import contextmanager
 from typing import Any
 
@@ -50,6 +52,9 @@ def model_request_failed(failure: Any, context=None) -> UIRequestError:
                                     detail=localize_message(failure, language)))
 
 
+USAGE_LEDGER_LOCK = threading.Lock()
+
+
 def accounted_model_call(data: Session, connector, *args, usage_records=None, **kwargs):
     """Record dispatches before response validation; failed output still costs."""
     check_request(data)
@@ -80,7 +85,8 @@ def accounted_model_call(data: Session, connector, *args, usage_records=None, **
             attempts[-1]["model"] = connector.last_response_model
         for attempt in attempts:
             usage = normalize_usage(attempt["usage"])
-            estimate = data["state"].note_usage(usage, data["pricing"], attempt["model"])
+            with USAGE_LEDGER_LOCK:  # pre-read requests may finish at the same time
+                estimate = data["state"].note_usage(usage, data["pricing"], attempt["model"])
             usage["cost_usd"] = estimate["cost_usd"] if estimate else None
             if estimate and estimate.get("cost_usd") is None:  # priced only in part
                 usage["known_cost_usd"] = estimate["known_cost_usd"]
