@@ -499,7 +499,8 @@ class LLMConnector:
             status = getattr(exc, "status_code", None)
             self.last_status = status if isinstance(status, int) else None
             self._control.check()
-            logging.error("OpenAI request failed: %s", type(exc).__name__)
+            logging.error("Farm %s (OpenAI-compatible) failed: %s: %s", self.model_name, type(exc).__name__,
+                          safe_error(exc, self.api_key))
             return "Error: " + safe_error(exc, self.api_key)
         finally:
             if response_stream is not None:
@@ -734,12 +735,20 @@ class LLMConnector:
         data, _ = self._read_and_optimize_file(str(path))
         return [base64.b64encode(data).decode()] if data else []
 
+    def _log_outcome(self, endpoint: str, started: float, answer: str) -> None:
+        usage: dict = self.last_usage if isinstance(self.last_usage, dict) else {}
+        level = logging.WARNING if str(answer).startswith(("Error", "(no text content")) else logging.INFO
+        logging.log(level, "Farm %s %s: %s after %.1f s (tokens in %s, out %s)", self.model_name, endpoint,
+                    "incomplete: " + str(answer)[:200] if level == logging.WARNING else "OK",
+                    time.monotonic() - started, usage.get("input_tokens", "?"), usage.get("output_tokens", "?"))
+
     def _http_post(self, url: str, headers: dict, payload: dict, extractor, *, stream_parser=None) -> str:
         """POST with retries before generation.  ``stream_parser`` turns the
         server-sent events of a successful streamed response into the reply
         shape ``extractor`` expects (errors keep the complete-response path)."""
         retryable = {429, 500, 502, 503, 504}
         attempts = self._control.policy.attempts
+        endpoint = url.rsplit(":", 1)[-1].split("?")[0]
         for attempt in range(1, attempts + 1):
             response = None
             started = time.monotonic()
@@ -758,6 +767,7 @@ class LLMConnector:
                         self._record_usage(reply["usageMetadata"])
                     answer = extractor(reply)
                     self._control.limit(len(answer))
+                    self._log_outcome(endpoint, started, answer)
                     return answer
                 try:
                     if hasattr(response, 'raw') and hasattr(response.raw, 'read1'):
@@ -784,20 +794,29 @@ class LLMConnector:
                 if response.ok:
                     answer = extractor(reply)
                     self._control.limit(len(answer))
+                    self._log_outcome(endpoint, started, answer)
                     return answer
+                detail = reply.get("error", reply) if isinstance(reply, dict) else reply
                 if response.status_code in retryable and attempt < attempts:
+                    logging.warning("Farm %s %s: HTTP %s on attempt %d/%d, retrying: %s", self.model_name, endpoint,
+                                    response.status_code, attempt, attempts, str(detail)[:500])
                     self._control.pause(self._control.policy.backoff * 2 ** (attempt - 1))
                     continue
-                logging.error("HTTP %s", response.status_code)
+                logging.error("Farm %s %s: HTTP %s after %.1f s: %s", self.model_name, endpoint, response.status_code,
+                              time.monotonic() - started, str(detail)[:500])
                 self.last_status = response.status_code
                 return f"HTTP error {response.status_code}"
             except requests.exceptions.ConnectionError as exc:
                 # Includes ConnectTimeout: the provider never received the request.
+                logging.warning("Farm %s %s: attempt %d/%d failed: %s: %s", self.model_name, endpoint, attempt, attempts,
+                                type(exc).__name__, exc)
                 self._control.check()
                 if attempt == attempts:
                     return f"Error after {attempts} attempts: {type(exc).__name__}"
                 self._control.pause(self._control.policy.backoff * 2 ** (attempt - 1))
             except requests.exceptions.Timeout as exc:
+                logging.warning("Farm %s %s: attempt %d/%d timed out after %.1f s: %s: %s", self.model_name, endpoint,
+                                attempt, attempts, time.monotonic() - started, type(exc).__name__, exc)
                 self._control.check()
                 elapsed = time.monotonic() - started
                 if connection_setup_timeout(exc, elapsed, connect_timeout, read_timeout):
@@ -818,7 +837,7 @@ class LLMConnector:
             except RequestStopped:
                 raise
             except Exception as exc:
-                logging.error("Unexpected request error: %s", type(exc).__name__)
+                logging.error("Farm %s %s: unexpected error: %s: %s", self.model_name, endpoint, type(exc).__name__, exc)
                 return f"Error: invalid provider response ({type(exc).__name__})"
             finally:
                 if response is not None and hasattr(response, 'close'):

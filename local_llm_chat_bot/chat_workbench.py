@@ -17,6 +17,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import logging
 import re
 import shutil
 import sys
@@ -83,7 +84,8 @@ try:
     from code_chat_agent import (PricingCatalog, ProjectState, SYSTEM, prompt_for, safe_name)
     from local_document_library import (LocalDocumentLibrary, SUPPORTED_DOCUMENT_EXTENSIONS, TextDecodingError,
                                         decode_text_bytes, material_role_label, MAX_CHUNKS_PER_DOCUMENT)
-    from llm_connector_with_prompt_caching import LLMConnector, farm_base_url
+    from llm_connector_with_prompt_caching import LLMConnector, farm_base_url, farm_streaming_enabled
+    from workbench_logging import network_summary, setup_logging
     from request_runtime import (RequestControl, RequestStopped, RequestCancelled, RequestTimedOut,
                                  ResponseLimitExceeded, AnswerPreview, looks_like_action)
 except ImportError as exc:
@@ -752,6 +754,8 @@ class CodebookJob:
     def fail(self, error: CodebookPrepareError) -> None:
         full, short = error.messages()
         state = "cancelled" if error.reason == "cancelled" else "failed"
+        logging.log(logging.INFO if state == "cancelled" else logging.ERROR,
+                    "Codebook preparation %s at %s (%s): %s", state, error.stage, error.reason, error.technical or full)
         self.record.update(state=state, finished_at=local_timestamp(), usage=summarize_usage(self.usages), failure={
             "reason": error.reason, "stage": error.stage, "unit": error.unit, "attempts": error.attempts,
             "message": full.payload(), "short": short.payload(), "technical": error.technical})
@@ -1584,6 +1588,7 @@ class MaterialScan:
         except RequestStopped:
             raise
         except Exception as exc:
+            logging.error("Pre-read merge of %s failed: %s: %s", document["name"], type(exc).__name__, exc)
             failures.append(ui_message(data, "reading.merge_failed", detail=error_copy(exc, data)))
             return "\n\n".join(notes)
 
@@ -1661,6 +1666,7 @@ class FileGroupReader:
         except RequestStopped:
             raise
         except Exception as exc:
+            logging.error("Pre-read group %d of %s failed: %s: %s", number, document["name"], type(exc).__name__, exc)
             self.failures.append(ui_message(data, "reading.group_failed", index=number, detail=error_copy(exc, data)))
 
     def read_halves(self, group: str, halves: "tuple[str, str] | None", half_notes: list, number: int, total: int, label: str) -> None:
@@ -1683,6 +1689,7 @@ class FileGroupReader:
                                       self.images_for.get(group) if part == 1 else None)
             except StructuredCallError as failed:
                 error = model_request_failed(failed.failure, ui_message(data, 'model.context_group', name=document["name"]))
+                logging.error("Pre-read group %d/%d of %s failed: %s", number, part, document["name"], error)
                 self.failures.append(ui_message(data, "reading.part_failed", index=number, part=part, detail=error_copy(error, data)))
                 continue
             note = raw.strip()
@@ -2674,6 +2681,7 @@ def run_model_test(request: ModelTestRequest, key: str, base_url: str):
             input_tokens=usage.get("input_tokens", 0), output_tokens=usage.get("output_tokens", 0),
         )
     except Exception as exc:
+        logging.error("Model test %s failed: %s: %s", model, type(exc).__name__, exc)
         return record(False, error_copy(exc, ACTIVE), model=model)
 
 
@@ -3270,6 +3278,10 @@ def chat_error_event(exc: Exception, data: Session) -> dict[str, Any]:
             "timeout" if isinstance(exc, RequestTimedOut) else
             "limit" if isinstance(exc, RequestStopped) else "failed")
     detail = error_copy(exc, data)
+    if code == "failed":
+        logging.error("Question failed: %s: %s", type(exc).__name__, exc, exc_info=not isinstance(exc, (UIRequestError, UIValidationError, ClassificationValidationError, HTTPException)))
+    else:
+        logging.warning("Question stopped (%s): %s", code, exc)
     return {"type": "error", "code": code, "message": safe_error(str(detail)), **message_payload(detail)}
 
 
@@ -3372,7 +3384,15 @@ def main() -> None:
             validate_farm_endpoint(config.env_file)
             check_state_directory(app_state_home())
             check_port(config.port)
+            log_file = setup_logging(app_state_home())
+            # With the .env applied: what model requests will use.
+            logging.info("Bosch Assembly Assistant starting: %s, Python %s", workbench_url(config.port), sys.version.split()[0])
+            logging.info("Farm endpoint: %s; network: %s", farm_base_url(), network_summary())
+            logging.info("Switches: structured output %s, Farm streaming %s; log file: %s",
+                         "on" if structured_output_enabled() else "off",
+                         "on" if farm_streaming_enabled() else "off", log_file)
         print(f"Bosch Assembly Assistant: {workbench_url(config.port)}", flush=True)
+        print(f"Log file: {log_file}", flush=True)
         if config.open_browser:
             open_browser_when_ready(config.port)
         uvicorn.run(app, host=HOST, port=config.port)

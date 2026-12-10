@@ -20,6 +20,7 @@ workbench_classification.py
 workbench_frontend.py
 workbench_i18n.json
 workbench_i18n.py
+workbench_logging.py
 workbench_materials.py
 workbench_messages.py
 workbench_model_calls.py
