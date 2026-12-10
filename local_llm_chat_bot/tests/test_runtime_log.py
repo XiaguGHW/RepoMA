@@ -66,7 +66,7 @@ class RuntimeLog(unittest.TestCase):
 
     def test_network_summary_and_level(self):
         summary = network_summary({"HTTPS_PROXY": "http://bob:pw@rb-proxy:8080", "no_proxy": "localhost"})
-        self.assertEqual(summary, "HTTPS_PROXY=http://***@rb-proxy:8080, HTTP_PROXY=-, ALL_PROXY=-, NO_PROXY=localhost")
+        self.assertEqual(summary, "WORKBENCH_PROXY=-, HTTPS_PROXY=http://***@rb-proxy:8080, HTTP_PROXY=-, ALL_PROXY=-, NO_PROXY=localhost")
         self.assertEqual((log_level({"WORKBENCH_LOG_LEVEL": "debug"}), log_level({"WORKBENCH_LOG_LEVEL": "x"})),
                          (logging.DEBUG, logging.INFO))
 

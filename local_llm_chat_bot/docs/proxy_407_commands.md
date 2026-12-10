@@ -45,23 +45,21 @@ Select-String -Path "$A\.env" -Pattern "PROXY"
 "Machine: " + [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Machine")
 ```
 
-- `.env` 里有 `rb-proxy` 的行 → 第 4 步（改 `.env`）。
-- `.env` 里没有，但 User 或 Machine 是 `rb-proxy` → Windows 环境变量优先于 `.env`，
-  第 4 步无效，用第 5 步临时启动，并把这一步的输出发给 Claude（会加一个优先于系统
-  变量的程序设置）。
+Windows 设置的 `HTTPS_PROXY` 优先于 `.env` 里的 `HTTPS_PROXY`，所以修复用的是
+`WORKBENCH_PROXY`（第 4 步），它只对这个程序生效，并且优先于 Windows 设置。
 
-## 4. 修改软件的 `.env`（先自动备份为 `.env.bak`）
+## 4. 在软件的 `.env` 里设置 WORKBENCH_PROXY（需要 2026-12-10 之后的版本）
 
 ```powershell
 Copy-Item "$A\.env" "$A\.env.bak" -Force
-$lines = Get-Content "$A\.env" | Where-Object { $_ -notmatch '^\s*(HTTPS?_PROXY|https?_proxy)\s*=' }
-$lines + @("HTTPS_PROXY=http://127.0.0.1:3128", "HTTP_PROXY=http://127.0.0.1:3128") | Set-Content "$A\.env" -Encoding utf8
+$lines = Get-Content "$A\.env" | Where-Object { $_ -notmatch '^\s*WORKBENCH_PROXY\s*=' }
+$lines + @("WORKBENCH_PROXY=http://127.0.0.1:3128") | Set-Content "$A\.env" -Encoding utf8
 Select-String -Path "$A\.env" -Pattern "PROXY"
 ```
 
-最后一行应只显示两行 `127.0.0.1:3128`。key 那一行不会被改动。然后双击
+最后一行应显示 `WORKBENCH_PROXY=http://127.0.0.1:3128`。key 那一行不会被改动。然后双击
 `Bosch_Assembly_Assistant.bat` 重新启动，黑色窗口开头应显示
-`HTTPS_PROXY=http://127.0.0.1:3128`，再点“模型测试”。
+`WORKBENCH_PROXY=http://127.0.0.1:3128, HTTPS_PROXY=http://127.0.0.1:3128`，再点“模型测试”。
 
 恢复原来的 `.env`：
 

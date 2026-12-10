@@ -19,7 +19,14 @@ never leave it except the excerpts sent to the selected Farm model.
    BOSCH_FARM_SUBSCRIPTION_KEY=...
    # Only if your Farm address differs from the default:
    # BOSCH_FARM_BASE_URL=https://aoai-farm.bosch-temp.com/api
+   # Only if the model test fails with "407 Proxy authentication required":
+   # WORKBENCH_PROXY=http://127.0.0.1:3128
    ```
+
+   `WORKBENCH_PROXY` is the proxy this program uses, even if Windows sets
+   another one (for example the company proxy, which needs authentication).
+   Use the local proxy your other Python tools use; `echo $env:HTTPS_PROXY`
+   in a terminal where they work shows it.
 
 4. Recommended for scanned Codebook pages: install Tesseract OCR for Windows
    with the German (`deu`) language data. Without it the program still works
