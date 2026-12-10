@@ -66,7 +66,7 @@ stable reason (`output_limit`, `http`, `timeout`, `connect_timeout`, `proxy`,
 | Codebook page/block | 8192 per piece | piece split once (`max_split_depth`), then failure |
 | Codebook merge | 8192 | merge by sections (outline, each class, general, tables), cached per section |
 | Codebook JSON repair | 8192, one request | failure |
-| Pre-read group | `MATERIAL_GROUP_TOKENS`; pictures refused → once without pictures | group split into halves |
+| Pre-read group (up to `WORKBENCH_PREREAD_PARALLEL` = 3 at a time, results applied in order) | `MATERIAL_GROUP_TOKENS`; pictures refused → once without pictures | group split into halves |
 | File summary merge | `MATERIAL_MERGE_TOKENS` | failure (notes kept joined) |
 | Dossier | `BG_DOSSIER_TOKENS` | failure (answer continues without dossier) |
 | Answer / repair | `ANSWER_OUTPUT_TOKENS`, then `ANSWER_RETRY_OUTPUT_TOKENS` + "shorter" | `model.answer_too_long` |

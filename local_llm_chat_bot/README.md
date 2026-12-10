@@ -157,6 +157,17 @@ button also stops Codebook preparation, material pre-reading, model comparison
 and dossier rebuilding. Stopped work saves no profile, report or answer.
 Usage that was already consumed is still counted.
 
+### Parallel pre-read
+
+The pre-read sends up to three group requests at the same time
+(`WORKBENCH_PREREAD_PARALLEL`, 1–4, default 3; `1` = one after another). It
+sends exactly the same requests as reading one by one, and applies the answers
+in file and group order, so notes, failures, split halves, merged summaries,
+usage and cost do not change — only the waiting time. Groups that need to be
+read in halves and the per-file merges follow afterwards, one at a time. Stop
+lets requests already on their way finish and starts no new ones. Lower the
+value if Farm answers with HTTP 429 (too many requests).
+
 ### Runtime log
 
 The start window shows a live log, and the same lines go to

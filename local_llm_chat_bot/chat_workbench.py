@@ -12,6 +12,7 @@ from workbench_startup import (StartupConfig, StartupError, FarmEnvironment, HOS
 
 import webbrowser
 import asyncio
+import contextvars
 import copy
 import hashlib
 import importlib.util
@@ -24,6 +25,7 @@ import sys
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
@@ -1542,15 +1544,21 @@ class MaterialScan:
                        "dfc_structure": documents.dfc_audit(document), "cache_status": "reused"})
         return record
 
-    def read_file(self, document: dict, reading: dict, file_index: int) -> dict:
-        """Summarise one file group by group (cut groups in halves), then merge the notes."""
+    def plan_file(self, document: dict, reading: dict) -> tuple[list[dict], Any]:
         data = self.data
-        state, documents = data["state"], data["documents"]
+        return preread_groups(data["documents"], document, reading["chunks"], material_folder(data),
+                              data["state"].root / "visual_cache")
+
+    def read_file(self, document: dict, reading: dict, file_index: int,
+                  planned: "tuple[list[dict], Any] | None" = None,
+                  prefetched: "dict[str, GroupOutcome] | None" = None) -> dict:
+        """Summarise one file group by group (cut groups in halves), then merge the notes."""
+        documents = self.data["documents"]
         read_chunks = reading["chunks"]
-        plan, visual_skipped = preread_groups(documents, document, read_chunks, material_folder(data), state.root / "visual_cache")
+        plan, visual_skipped = planned or self.plan_file(document, reading)
         groups = [item["text"] for item in plan]
         images_for = {item["text"]: item["images"] for item in plan}
-        reader = FileGroupReader(self, document, images_for)
+        reader = FileGroupReader(self, document, images_for, prefetched)
         for number, group in enumerate(groups, start=1):
             reader.read_group(group, number, len(groups), file_index)
         notes, failures = reader.notes, reader.failures
@@ -1593,13 +1601,131 @@ class MaterialScan:
             return "\n\n".join(notes)
 
 
+PREREAD_WORKERS_DEFAULT = 3
+
+
+def preread_workers() -> int:
+    """Pre-read requests sent at the same time (WORKBENCH_PREREAD_PARALLEL, 1-4, default 3).
+    1 reads strictly one request after another."""
+    try:
+        return min(4, max(1, int(os.environ.get("WORKBENCH_PREREAD_PARALLEL", PREREAD_WORKERS_DEFAULT))))
+    except ValueError:
+        return PREREAD_WORKERS_DEFAULT
+
+
+@dataclass
+class GroupOutcome:
+    """A whole-group request made ahead of time: its answer or error, usage and picture fallback."""
+    raw: str | None
+    error: BaseException | None
+    attempts: list[dict]
+    fallback: bool
+
+    def consume(self, reader: "FileGroupReader") -> str:
+        reader.scan.count(self.attempts)
+        reader.visual_fallback = reader.visual_fallback or self.fallback
+        if self.error is not None:
+            raise self.error
+        return cast(str, self.raw)
+
+
+@dataclass
+class PendingFile:
+    document: dict
+    reading: dict
+    file_index: int
+    plan: list[dict]
+    visual_skipped: Any
+
+
+def whole_group_jobs(data: Session, pending: list[PendingFile]) -> list[tuple[PendingFile, str, str, list[str]]]:
+    """(file, group text, label, pictures) of every group the sequential reader
+    would send whole: no cached note and no cached half."""
+    jobs = []
+    for item in pending:
+        seen: set[str] = set()  # a repeated group is read once; its second copy reuses the saved note
+        groups = [entry["text"] for entry in item.plan]
+        images_for = {entry["text"]: entry["images"] for entry in item.plan}
+        for number, group in enumerate(groups, start=1):
+            if group in seen or load_material_group_note(item.document, data["model"], group):
+                continue
+            seen.add(group)
+            halves = split_material_group(group)
+            if halves and any(load_material_group_note(item.document, data["model"], half) for half in halves):
+                continue
+            label = f"这是第 {number}/{len(groups)} 个完整文本片段组。" + (MATERIAL_KIND_LINE if number == 1 else "")
+            jobs.append((item, group, label, list(images_for.get(group) or [])))
+    return jobs
+
+
+def prefetch_groups(scan: "MaterialScan", pending: list[PendingFile], workers: int) -> dict[str, dict[str, GroupOutcome]]:
+    """Send the whole-group requests of all pending files, ``workers`` at a time.
+
+    Each request uses its own copy of the connector (per-request state), the
+    results are applied later in file and group order, so notes, retries,
+    failures and records are the same as when reading one by one."""
+    data = scan.data
+    jobs = whole_group_jobs(data, pending)
+    outcomes: dict[str, dict[str, GroupOutcome]] = {}
+    if not jobs:
+        return outcomes
+    copies: list[Any] = []
+
+    def run(item: PendingFile, group: str, label: str, images: list[str]) -> GroupOutcome:
+        connector = copy.copy(data["llm"])
+        copies.append(connector)
+        probe = FileGroupReader(GroupProbe(scan), item.document, {}, connector=connector)
+        try:
+            raw = probe.group_call(group, label, images)
+            return GroupOutcome(raw, None, probe.scan.attempts, probe.visual_fallback)
+        except RequestStopped:
+            raise
+        except Exception as exc:  # Applied in order by the sequential pass.
+            return GroupOutcome(None, exc, probe.scan.attempts, probe.visual_fallback)
+
+    done = 0
+    pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="preread")
+    try:
+        futures = {pool.submit(contextvars.copy_context().run, lambda job=job: run(*job)): job for job in jobs}
+        for future in as_completed(futures):
+            item, group, _, _ = futures[future]
+            outcomes.setdefault(item.document["id"], {})[group] = future.result()
+            done += 1
+            scan.report(ui_message(data, "reading.parallel", done=done, total=len(jobs), name=item.document["name"]),
+                        12 + int(done / len(jobs) * 40))
+    except BaseException:
+        pool.shutdown(wait=True, cancel_futures=True)
+        raise
+    pool.shutdown(wait=True)
+    llm = data["llm"]
+    for connector in copies:  # What one request learned about the endpoint applies to the next.
+        for flag in ("_stream_rejected", "_schema_rejected"):
+            if getattr(connector, flag, False):
+                setattr(llm, flag, True)
+    return outcomes
+
+
+class GroupProbe:
+    """Collects the usage of one ahead-of-time request (counted when it is applied)."""
+
+    def __init__(self, scan: "MaterialScan"):
+        self.data = scan.data
+        self.attempts: list[dict] = []
+
+    def count(self, attempts: list[dict]) -> None:
+        self.attempts.extend(attempts)
+
+
 class FileGroupReader:
     """The group notes of one file: cached notes are reused, a group cut at its
     output limit is read in two halves within the scan's retry allowance."""
 
-    def __init__(self, scan: MaterialScan, document: dict, images_for: dict[str, list[str]]):
+    def __init__(self, scan: Any, document: dict, images_for: dict[str, list[str]],
+                 prefetched: "dict[str, GroupOutcome] | None" = None, connector: Any = None):
         self.scan, self.document, self.images_for = scan, document, images_for
         self.data = scan.data
+        self.prefetched = prefetched or {}  # whole-group results requested in parallel beforehand
+        self.connector = connector
         self.notes: list[str] = []
         self.failures: list = []
         self.reused_groups = 0
@@ -1613,12 +1739,16 @@ class FileGroupReader:
         prompt = (f"文件：{document['name']}。{label}提取结构、部件、驱动、运动、接口、尺寸和不确定处，"
                   f"并保留页面/表格标签。{hint}{MATERIAL_GROUP_FORMAT}\n\n{text}")
         try:
-            return call_model_text(data, data["llm"], CallTask(MATERIAL_SUMMARY_SYSTEM, prompt, (Attempt(MATERIAL_GROUP_TOKENS),),
-                                                               files=attached), usage_records=attempts)
+            return call_model_text(data, self.connector or data["llm"],
+                                   CallTask(MATERIAL_SUMMARY_SYSTEM, prompt, (Attempt(MATERIAL_GROUP_TOKENS),), files=attached),
+                                   usage_records=attempts)
         finally:
             self.scan.count(attempts)
 
     def group_call(self, text: str, label: str, images: list[str] | None = None) -> str:
+        outcome = self.prefetched.pop(text, None)
+        if outcome is not None:
+            return outcome.consume(self)
         images = list(images or [])
         try:
             return self.call(text, label, images)
@@ -1700,6 +1830,45 @@ class FileGroupReader:
             save_material_group_note(document, data["model"], group, "\n".join(note for note in collected if note))
 
 
+def read_files_in_parallel(scan: MaterialScan, selected: list[dict], previous_records: dict,
+                           workers: int) -> tuple[list[dict], int, int]:
+    """Local preparation of every file, all whole-group requests in parallel,
+    then the per-file pass (halves, merge, record) in file order."""
+    data, documents, full = scan.data, scan.data["documents"], scan.full
+    total_documents = len(selected)
+    slots: list[dict | PendingFile] = []
+    for file_index, document in enumerate(selected, start=1):
+        scan.report(ui_message(data, "reading.check", index=file_index, total=total_documents, name=document["name"]),
+                    12)
+        reading = reading_plan(document, full, scan.hints)
+        documents.ensure_document_ocr(document, pages=set(reading["read"]) or None)
+        record = scan.cached_record(document, reading, previous_records)
+        if record:
+            slots.append(record)
+            continue
+        plan, visual_skipped = scan.plan_file(document, reading)
+        slots.append(PendingFile(document, reading, file_index, plan, visual_skipped))
+    pending = [slot for slot in slots if isinstance(slot, PendingFile)]
+    outcomes = prefetch_groups(scan, pending, workers)
+    records: list[dict] = []
+    reused_files = created_files = 0
+    for slot in slots:
+        if not isinstance(slot, PendingFile):
+            records.append(slot)
+            reused_files += 1
+            continue
+        document = slot.document
+        record = scan.read_file(document, slot.reading, slot.file_index, (slot.plan, slot.visual_skipped),
+                                outcomes.get(document["id"], {}))
+        records.append(record)
+        if record["complete"]:
+            save_material_summary_cache(document, data["model"], full, slot.reading["read"], record)
+            created_files += 1
+        scan.report(ui_message(data, "reading.complete", index=slot.file_index, total=total_documents, name=document["name"]),
+                    scan.percent(slot.file_index))
+    return records, reused_files, created_files
+
+
 def prepare_coverage(data: Session, full: bool = False, progress=None, usage_records=None) -> dict:
     """Prepare auditable, document-aware evidence before a BG classification question."""
     ensure_current_sources(data)
@@ -1708,7 +1877,8 @@ def prepare_coverage(data: Session, full: bool = False, progress=None, usage_rec
     selected = [item for item in documents.list() if item.get("id") in active_ids]
     if not selected:
         raise HTTPException(400, ui_message(ACTIVE, 'error.target_required'))
-    records, reused_files, created_files = [], 0, 0
+    records: list[dict] = []
+    reused_files = created_files = 0
     previous_report = load_coverage(state)
     previous_records = {(item.get("id"), item.get("sha256")): item for item in previous_report.get("files", [])
                         if isinstance(item, dict)} if previous_report.get("model") == data["model"] and previous_report.get("requested_full_coverage") is full else {}
@@ -1718,7 +1888,10 @@ def prepare_coverage(data: Session, full: bool = False, progress=None, usage_rec
     planned_groups = sum(len(summary_groups(item, selected_reading_chunks(item, full=full, hints=hints)[0], folder=material_folder(data)))
                          for item in selected)
     scan = MaterialScan(data, full, progress, usage_records, selected, hints, material_retry_limit(planned_groups))
-    for file_index, document in enumerate(selected, start=1):
+    workers = preread_workers()
+    if workers > 1:
+        records, reused_files, created_files = read_files_in_parallel(scan, selected, previous_records, workers)
+    for file_index, document in enumerate(selected if workers == 1 else [], start=1):
         scan.report(ui_message(data, "reading.check", index=file_index, total=total_documents, name=document["name"]),
                     scan.percent(file_index - 1))
         # Complete analysis prepares OCR locally for visual pages. It adds no
