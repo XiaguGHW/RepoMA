@@ -120,6 +120,8 @@ Never share or commit `.env`.
 
 ## 7. Common problems
 
+First look at the start window or `AI_Bot_State/logs/assistant.log`: it shows the technical cause of every failed request (for example a proxy that refuses the connection), without keys or document content.
+
 | Problem | Fix |
 |---|---|
 | Missing Python packages | Run `python -m pip install -r requirements.txt` with the Python shown in the black window. |

@@ -157,6 +157,19 @@ button also stops Codebook preparation, material pre-reading, model comparison
 and dossier rebuilding. Stopped work saves no profile, report or answer.
 Usage that was already consumed is still counted.
 
+### Runtime log
+
+The start window shows a live log, and the same lines go to
+`AI_Bot_State/logs/assistant.log` (2 MB, five older files kept; the path is
+printed at start). At start it records the Farm endpoint, the proxy variables
+the program sees (credentials removed) and the two switches. Every Farm request
+writes one line with model, endpoint, result, duration and tokens; every failed
+attempt writes the full technical cause, e.g. `ProxyError … Tunnel connection
+failed: 407 Proxy Authentication Required`. Failed questions, pre-read groups,
+Codebook jobs and model tests are logged too. Prompts, document text, answers
+and keys are never written. `WORKBENCH_LOG_LEVEL` = `DEBUG`, `INFO` (default),
+`WARNING` or `ERROR`.
+
 ### Gemini/Claude streaming (optional, off by default)
 
 `WORKBENCH_FARM_STREAMING=1` in `.env` sends every Gemini and Claude request to
