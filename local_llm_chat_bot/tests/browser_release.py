@@ -553,6 +553,30 @@ class BrowserRelease(unittest.TestCase):
             self.page.reload()
             self.page.wait_for_function("document.getElementById('setupmsg').textContent===t('workspace.opened') && activeContextDrawer===null")
 
+    def test_new_chat_starts_without_the_previous_material_results(self):
+        self.language("en")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.ask("Classify this Baugruppe")
+        self.page.evaluate("loadCoverage()")
+        self.page.wait_for_function("document.getElementById('coveragestatus').textContent.includes('1/1')")
+        self.page.evaluate("newSession()")
+        hint = self.page.evaluate("t('coverage.auto_hint')")
+        self.page.wait_for_function(f"document.getElementById('coveragestatus').textContent === {json.dumps(hint)}")
+        self.assertEqual(self.page.evaluate("lastScanReport"), None)
+        self.assertEqual(self.page.locator("#bgstatus").inner_text().strip(), "")
+        self.assertEqual(self.page.input_value("#targetpath"), "")
+
+    def test_material_confirm_button_follows_a_language_switch_during_model_work(self):
+        self.language("de")
+        self.page.evaluate("ensureMaterialFlow()")
+        self.page.evaluate("busy=true")
+        self.language("en")
+        self.assertEqual(self.page.locator("#confirmmaterials").inner_text(),
+                         self.page.evaluate("t('materials.confirm_selected')"))
+        self.page.evaluate("busy=false")
+
     def test_rule_draft_survives_language_cycle(self):
         self.prepare_rules()
         self.button("editCodebookDraft()").click()
