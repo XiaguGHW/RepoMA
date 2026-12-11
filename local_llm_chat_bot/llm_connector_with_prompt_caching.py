@@ -131,6 +131,7 @@ class LLMConnector:
         self.request_control = None
         self._stream_rejected = False
         self._schema_rejected = False  # This model/endpoint refused a response schema once.
+        self._eager_rejected = False  # Claude endpoint refused eager_input_streaming once.
         self.last_status: int | None = None  # HTTP status of the last refused request
         self._family = self._detect_family(model_name)
         logging.info("LLMConnector ready: model=%s, family=%s, session_id=%s", model_name, self._family, session_id)
@@ -311,11 +312,29 @@ class LLMConnector:
                 pass
         if schema:
             # Claude's structured output: one forced tool call whose input is the result.
-            payload["tools"] = [{"name": SCHEMA_TOOL, "description": "Return the complete result object.",
-                                 "input_schema": schema}]
+            result_tool = {"name": SCHEMA_TOOL, "description": "Return the complete result object.",
+                           "input_schema": schema}
+            payload["tools"] = [result_tool]
             payload["tool_choice"] = {"type": "tool", "name": SCHEMA_TOOL}
         if stream:
-            return self._stream_or_complete(f"{model_url}:streamRawPredict", {**payload, "stream": True}, url, payload,
+            stream_url = f"{model_url}:streamRawPredict"
+            if schema and not self._eager_rejected:
+                # Without eager_input_streaming Claude buffers each tool value
+                # until it is complete, so the answer would arrive in one piece.
+                eager = {**payload, "stream": True, "tools": [{**result_tool, "eager_input_streaming": True}]}
+                answer = self._stream_once(stream_url, eager, headers, self._extract_claude_text,
+                                           self._claude_stream, event_handler)
+                if self.last_status != 400:
+                    return self._complete_if_refused(answer, url, payload, headers, self._extract_claude_text,
+                                                     event_handler)
+                self.last_status = None
+                answer = self._stream_or_complete(stream_url, {**payload, "stream": True}, url, payload,
+                                                  headers, self._extract_claude_text, self._claude_stream, event_handler)
+                if self.last_status != 400:  # The flag, not the request, was the problem.
+                    logging.warning("eager_input_streaming refused by %s; streaming without it", self.model_name)
+                    self._eager_rejected = True
+                return answer
+            return self._stream_or_complete(stream_url, {**payload, "stream": True}, url, payload,
                                             headers, self._extract_claude_text, self._claude_stream, event_handler)
         return self._http_post(url, headers, payload, self._extract_claude_text)
 
@@ -508,16 +527,38 @@ class LLMConnector:
                 response_stream.close()
             client.close()
 
-    def _stream_or_complete(self, stream_url, stream_payload, url, payload, headers, extractor, parser, event_handler):
-        """Stream; if the endpoint refuses streaming before generating anything,
-        send the same request once as a complete one (and keep doing so)."""
+    def _stream_once(self, stream_url, stream_payload, headers, extractor, parser, event_handler):
+        """One streaming request.  Logs when the text arrived, so a stream
+        that delivers everything at the end is visible in the log."""
+        started = time.monotonic()
+        seen: dict[str, float] = {"pieces": 0, "first": -1.0, "last": -1.0}
+
         def emit(kind: str, text: str) -> None:
             self._control.check()
+            if kind == "content" and text:
+                now = time.monotonic() - started
+                seen["pieces"] += 1
+                seen["first"] = now if seen["first"] < 0 else seen["first"]
+                seen["last"] = now
             if event_handler and text:
                 event_handler(kind, text)
 
         answer = self._http_post(stream_url, {**headers, "Accept": "text/event-stream"}, stream_payload, extractor,
                                  stream_parser=lambda events: parser(events, emit))
+        if seen["pieces"]:
+            logging.info("Farm %s stream: %d text pieces, first after %.1f s, last after %.1f s",
+                         self.model_name, int(seen["pieces"]), seen["first"], seen["last"])
+        return answer
+
+    def _stream_or_complete(self, stream_url, stream_payload, url, payload, headers, extractor, parser, event_handler):
+        """Stream; if the endpoint refuses streaming before generating anything,
+        send the same request once as a complete one (and keep doing so)."""
+        answer = self._stream_once(stream_url, stream_payload, headers, extractor, parser, event_handler)
+        return self._complete_if_refused(answer, url, payload, headers, extractor, event_handler)
+
+    def _complete_if_refused(self, answer, url, payload, headers, extractor, event_handler):
+        """After a streaming request: if the endpoint refused streaming,
+        send the request once as a complete one."""
         if self.last_status not in STREAM_REFUSED:
             return answer
         refused = self.last_status
@@ -526,7 +567,8 @@ class LLMConnector:
         if self.last_status is None:  # Only streaming was the problem.
             logging.warning("Streaming refused by %s (HTTP %s); using complete responses", self.model_name, refused)
             self._stream_rejected = True
-            emit("notice", UIMessage('notice.stream_fallback'))
+            if event_handler:
+                event_handler("notice", UIMessage('notice.stream_fallback'))
         return answer
 
     def _sse_events(self, response):

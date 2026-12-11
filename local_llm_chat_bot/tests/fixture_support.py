@@ -79,6 +79,7 @@ class FixtureEnvironment:
         self.response_transform=None
         self.refuse_schema=False  # Answer a response schema with HTTP 400, like an endpoint without support.
         self.refuse_stream=False  # Answer streaming endpoints with HTTP 404.
+        self.refuse_eager=False   # Answer eager_input_streaming on a tool with HTTP 400.
         self.cut_stream=False     # End streams before their finish event.
         fixture=self
         class Handler(BaseHTTPRequestHandler):
@@ -93,6 +94,14 @@ class FixtureEnvironment:
                     self.end_headers()
                     return
                 with_schema=('tools' in body or 'responseSchema' in body.get('generationConfig',{}))
+                if fixture.refuse_eager and any(tool.get('eager_input_streaming') for tool in body.get('tools',[])):
+                    encoded=b'{"error":{"code":400,"message":"Unknown field eager_input_streaming"}}'
+                    self.send_response(400)
+                    self.send_header('Content-Type','application/json')
+                    self.send_header('Content-Length',str(len(encoded)))
+                    self.end_headers()
+                    self.wfile.write(encoded)
+                    return
                 if with_schema and fixture.refuse_schema:
                     encoded=b'{"error":{"code":400,"message":"Unknown field responseSchema/tools"}}'
                     self.send_response(400)
