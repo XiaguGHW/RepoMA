@@ -172,11 +172,34 @@ class ClaudeFarmStreaming(FarmStreaming):
         self.assertTrue(call["path"].endswith(":streamRawPredict"))
         self.assertTrue(call["body"]["stream"])
         self.assertIn("tool_choice", call["body"])
+        # Otherwise Claude buffers each tool value and the answer arrives in one piece.
+        self.assertIs(call["body"]["tools"][0]["eager_input_streaming"], True)
         deltas = [event["text"] for event in events if event["type"] == "answer_delta"]
         result = next(event for event in events if event["type"] == "result")["data"]
         self.assertGreater(len(deltas), 1)
         self.assertEqual("".join(deltas), result["answer"])
         self.assertEqual(result["classification"]["label"], "Rotationseinheit")
+
+    def test_refused_eager_streaming_still_streams_and_is_not_tried_again(self):
+        os.environ["WORKBENCH_STRUCTURED_OUTPUT"] = "1"
+        self.addCleanup(os.environ.pop, "WORKBENCH_STRUCTURED_OUTPUT", None)
+        self.prepare()
+        self.long_answers()
+        self.f.refuse_eager = True
+        for _ in range(2):
+            start = len(self.f.calls)
+            with self.assertLogs(level="INFO") as logs:
+                events = self.stream_chat(CLASSIFY)
+            calls = self.answer_calls(start)
+            eager = [bool(call["body"]["tools"][0].get("eager_input_streaming")) for call in calls]
+            self.assertTrue(all(call["path"].endswith(":streamRawPredict") for call in calls))
+            result = next(event for event in events if event["type"] == "result")["data"]
+            self.assertEqual(result["classification"]["label"], "Rotationseinheit")
+            self.assertGreater(len([event for event in events if event["type"] == "answer_delta"]), 1)
+            self.assertTrue(any("text pieces, first after" in line for line in logs.output))
+            self.assertNotIn("notice.stream_fallback", json.dumps(result.get("notice_messages", [])))
+            self.assertNotIn("notice.schema_fallback", json.dumps(result.get("notice_messages", [])))
+            self.assertEqual(eager, [True, False] if _ == 0 else [False])
 
 
 if __name__ == "__main__":
