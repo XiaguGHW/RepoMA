@@ -166,12 +166,28 @@ def validate_classification(action: dict, evidence: list[dict], codebook: str,
     uncertainties = classification.get("uncertainties", [])
     if not isinstance(uncertainties, list) or any(not isinstance(item, str) for item in uncertainties):
         return "uncertainties must be a string list"
+    for key in ("decisive_uncertainty", "decision_path"):
+        if not isinstance(classification.get(key, ""), str):
+            return f"{key} must be a string"
+    check_next = classification.get("check_next", [])
+    if not isinstance(check_next, list) or len(check_next) > 3 or any(not isinstance(item, str) for item in check_next):
+        return "check_next must be a list of at most 3 strings"
 
     manifest = classification_manifest(evidence, bg_context)
     supplied = {item.get("label") for item in evidence if isinstance(item.get("label"), str)}
     labels = classification.get("evidence_labels")
     if not isinstance(labels, list) or not labels or any(not isinstance(item, str) or item not in supplied for item in labels):
         return "evidence_labels must copy supplied evidence labels exactly"
+    # Required by the prompt and the schema; a reply in the earlier shape
+    # (no reasons) stays valid and is shown with its evidence list instead.
+    reasons = classification.get("reasons", [{"text": "-", "evidence_labels": labels[:1]}])
+    if not isinstance(reasons, list) or not 1 <= len(reasons) <= 3 or any(
+        not isinstance(item, dict) or not isinstance(item.get("text"), str) or not item["text"].strip()
+        or not isinstance(item.get("evidence_labels"), list) or not item["evidence_labels"]
+        or any(not isinstance(label, str) or label not in labels for label in item["evidence_labels"])
+        for item in reasons
+    ):
+        return "reasons must list 1-3 decisive facts, each citing labels from evidence_labels"
     bg_refs = classification.get("bg_evidence_pages")
     if not isinstance(bg_refs, list) or not bg_refs or any(
         not isinstance(item, str) or item not in manifest["bg_labels"] or item not in labels for item in bg_refs
@@ -224,6 +240,7 @@ def classification_repair_prompt(base_prompt: str, reason: str, *, required: boo
 IMPORTANT: The preceding JSON action was rejected locally: {reason}.
 Return the complete valid JSON action again. {obligation}
 Copy exact locked class names, existing string rule IDs, and supplied reference-manifest labels.
+Give 1-3 reasons, each with evidence labels that also appear in evidence_labels.
 Use physical Codebook pages only for PDF sources and only for the cited rule pages.
 For nonpaged Codebooks use actual section/chunk labels in codebook_rule_refs, with codebook_rule_pages=[].
 BG evidence must use BG labels, not Codebook labels. Do not add commentary outside JSON.
@@ -293,5 +310,5 @@ ANSWER_RETRY_OUTPUT_TOKENS = 8192
 ANSWER_SHORTEN_INSTRUCTION = (
     "\n\nIMPORTANT: Your previous reply to this request exceeded the output limit and was discarded. "
     "Reply again with the same JSON fields, but keep \"answer\" within about 800 Chinese characters "
-    "(or equivalent) and at most 3 short points per section. The JSON, including any classification "
-    "object, must be complete.")
+    "(or equivalent), \"decision_path\" within about 400, and at most 3 short points per section. The JSON, "
+    "including any classification object, must be complete.")

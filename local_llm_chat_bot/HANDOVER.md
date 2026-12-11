@@ -76,6 +76,15 @@ Never accepted: a truncated response, a stream without its finish event, an
 unvalidated classification. A response timeout is never re-sent automatically
 (the provider may still be generating and billing).
 
+Classification answers are concise: `answer` is the conclusion in one or two
+sentences; the classification object adds `reasons` (1–3 deciding facts, each
+with evidence labels from `evidence_labels`), `decisive_uncertainty`,
+`check_next` and `decision_path`. The card shows class, reasons, the deciding
+uncertainty and what to check; decision path, rule IDs/pages, the merged
+evidence list and all uncertainties sit in a collapsed "Details" section. The
+Markdown export lists the same fields. Results without these fields (older
+chats, older replies) remain valid and show their evidence list instead.
+
 ## 4. Settings and switches (`.env`)
 
 Required: `BOSCH_FARM_SUBSCRIPTION_KEY`; optional `BOSCH_FARM_BASE_URL`.
@@ -83,12 +92,12 @@ Time limits: `WORKBENCH_*_TIMEOUT_SECONDS`, `WORKBENCH_MAX_ATTEMPTS`,
 `WORKBENCH_RETRY_BACKOFF_SECONDS` (table in `README.md`). State folder:
 `WORKBENCH_STATE_DIR` (default `AI_Bot_State` next to the program).
 
-Two optional switches, **off by default**, both read per request:
+Two switches, **on by default** (`=0` in `.env` turns one off), both read per request:
 
 | Switch | Effect | Fallback |
 |---|---|---|
-| `WORKBENCH_STRUCTURED_OUTPUT=1` | Answer, repair and comparison requests carry a JSON Schema (Gemini `responseSchema`, forced Claude tool `submit_result`, OpenAI `json_schema`) with the locked class names and rule IDs as enums | HTTP 400/422 → sent once without; the model skips the schema for the run (`notice.schema_fallback`) |
-| `WORKBENCH_FARM_STREAMING=1` | Gemini `:streamGenerateContent?alt=sse`, Claude `:streamRawPredict` for every request; with a schema the Claude tool sets `eager_input_streaming` (otherwise Claude delivers each tool value in one piece). Each stream logs its text pieces and timing | HTTP 400/404/405/501 → once as complete response; the model stays on complete responses (`notice.stream_fallback`). `eager_input_streaming` refused (400) → streamed without it for the run |
+| `WORKBENCH_STRUCTURED_OUTPUT` | Answer, repair and comparison requests carry a JSON Schema (Gemini `responseSchema`, forced Claude tool `submit_result`, OpenAI `json_schema`) with the locked class names and rule IDs as enums | HTTP 400/422 → sent once without; the model skips the schema for the run (`notice.schema_fallback`) |
+| `WORKBENCH_FARM_STREAMING` | Gemini `:streamGenerateContent?alt=sse`, Claude `:streamRawPredict` for every request; with a schema the Claude tool sets `eager_input_streaming` (otherwise Claude delivers each tool value in one piece). Each stream logs its text pieces and timing | HTTP 400/404/405/501 → once as complete response; the model stays on complete responses (`notice.stream_fallback`). `eager_input_streaming` refused (400) → streamed without it for the run |
 
 With a switch on, the model test reports support: streaming native / fell
 back; structured output native / refused / wrong JSON / failed. Keep both off

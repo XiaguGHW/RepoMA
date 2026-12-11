@@ -52,7 +52,7 @@ function roleCopy(value){let keys={'技术图纸':'material.role_drawing','BOM /
 function rerenderUIComponents(){
   for(let node of document.querySelectorAll('[data-ui-component]')){
     let data=node.uiData;
-    if(node.dataset.uiComponent==='classification')node.innerHTML=classificationCard(data).innerHTML;
+    if(node.dataset.uiComponent==='classification'){let open=node.querySelector('.cls-details')?.open;node.innerHTML=classificationCard(data).innerHTML;let d=node.querySelector('.cls-details');if(d&&open)d.open=true}
     else if(node.dataset.uiComponent==='coverage')node.innerHTML=coverageSummaryCard(data).innerHTML;
     else if(node.dataset.uiComponent==='message')node.textContent=uiCopy(data);
     else if(node.dataset.uiComponent==='ready')node.innerHTML=readyCardHtml(data);
@@ -253,6 +253,17 @@ function initThemeLayer(){if($('theme-layer'))return;let style=document.createEl
 .cls-list li{display:flex;gap:9px;align-items:flex-start;color:var(--th-text)}
 .cls-list li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;margin-top:8px;background:var(--th-ok)}
 .cls-list.uncertain li::before{background:var(--th-warn)}.cls-list li.empty{color:var(--th-text-3)}.cls-list li.empty::before{background:var(--th-text-3)}
+.card-body>h4{margin:14px 0 8px;font-size:12px;font-weight:500;color:var(--th-text-3)}
+.cls-reasons{margin:0!important;padding:0 0 0 20px!important;display:grid;gap:8px;font-size:13.5px;color:var(--th-text)}
+.cls-reasons li span:first-child{display:block}
+.cls-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.cls-chips .empty{font-size:12px;color:var(--th-text-3)}
+.card-tag.src{min-height:20px;font-size:11.5px;color:var(--th-text-2)}
+.cls-callout{margin-top:12px;padding:9px 12px;border-radius:9px;background:var(--th-s3);border:1px solid var(--th-line);font-size:13px;display:grid;gap:4px}
+.cls-callout b{font-size:12px;font-weight:500;color:var(--th-text-3)}.cls-callout.warn{background:var(--th-warn-soft);border-color:transparent}.cls-callout.warn b{color:#f3c886}
+.cls-details{margin-top:14px;border-top:1px solid var(--th-line);padding-top:10px}
+.cls-details>summary{cursor:pointer;font-size:12.5px;color:var(--th-text-3)}
+.cls-details h4{margin:12px 0 6px;font-size:12px;font-weight:500;color:var(--th-text-3)}
+.cls-path{white-space:pre-wrap;font-size:13px;color:var(--th-text-2)}
 .cov-row{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(120px,190px) auto;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--th-line);font-size:13px}
 .cov-row:first-child{border-top:0}
 .cov-ext{height:22px;border-radius:5px;font:600 10px/22px var(--th-mono);text-align:center;background:rgba(148,170,200,.12);color:var(--th-text-2)}
@@ -476,20 +487,29 @@ function message(text,kind='assistant'){let e=document.createElement('div');e.cl
 function confidenceTone(value){let v=String(value||'').toLowerCase();return /high|hoch|高/.test(v)?'ok':/low|niedrig|gering|低/.test(v)?'warn':'info'}
 function cardTags(items,className='card-tag'){return (items||[]).map(item=>'<span class="'+className+'">'+esc(item)+'</span>').join('')}
 function classificationCard(c){let card=document.createElement('section');card.className='classification-card result-card';
-  let none=esc(t('classification.not_returned'));
-  let evidence=(c.evidence_labels||[]).map(item=>'<li>'+esc(item)+'</li>').join('')||'<li class="empty">'+t('classification.none')+'</li>';
-  let uncertainty=(c.uncertainties||[]).filter(Boolean).map(item=>'<li>'+esc(item)+'</li>').join('')||'<li class="empty">'+t('classification.not_reported')+'</li>';
-  let rules=cardTags(c.codebook_rule_ids,'card-tag mono')||none;
-  let rulePages=(c.codebook_rule_pages||[]).length?t('classification.rule_pages')+' '+c.codebook_rule_pages.map(esc).join(P('、')):t('classification.rule_refs')+' '+((c.codebook_rule_refs||[]).map(esc).join(P('、'))||none);
-  let bgPages=cardTags(c.bg_evidence_pages)||none;
+  let none=esc(t('classification.not_returned')),uniq=items=>[...new Set((items||[]).filter(Boolean))];
+  let reasons=Array.isArray(c.reasons)?c.reasons.filter(r=>r&&String(r.text||'').trim()):[];
+  let reasonList=reasons.length?'<ol class="cls-reasons">'+reasons.map(r=>'<li><span>'+esc(r.text)+'</span><span class="cls-chips">'+cardTags(r.evidence_labels,'card-tag src')+'</span></li>').join('')+'</ol>'
+    :'<div class="cls-chips">'+(cardTags(c.evidence_labels,'card-tag src')||'<span class="empty">'+t('classification.none')+'</span>')+'</div>';
+  let decisive=String(c.decisive_uncertainty||'').trim(),checks=uniq(c.check_next);
   let confidence=c.confidence?'<span class="card-badge '+confidenceTone(c.confidence)+'"><i></i>'+t('classification.confidence')+' '+esc(c.confidence)+'</span>':'';
   let alternative=c.alternative_label?'<div class="cls-alt">'+t('classification.alternative')+' <b>'+esc(c.alternative_label)+'</b></div>':'';
+  let rules=cardTags(c.codebook_rule_ids,'card-tag mono')||none;
+  let rulePages=(c.codebook_rule_pages||[]).length?t('classification.rule_pages')+' '+c.codebook_rule_pages.map(esc).join(P('、')):t('classification.rule_refs')+' '+((c.codebook_rule_refs||[]).map(esc).join(P('、'))||none);
+  let evidence=uniq([...(c.evidence_labels||[]),...(c.bg_evidence_pages||[])]).map(item=>'<li>'+esc(item)+'</li>').join('')||'<li class="empty">'+t('classification.none')+'</li>';
+  let uncertainty=uniq(c.uncertainties).map(item=>'<li>'+esc(item)+'</li>').join('')||'<li class="empty">'+t('classification.not_reported')+'</li>';
+  let path=String(c.decision_path||'').trim();
   card.innerHTML='<div class="card-head"><h3>'+t('classification.title')+'</h3></div><div class="card-body">'+
     '<div class="cls-result"><span class="cls-caption">'+t('classification.label')+'</span><span class="cls-label">'+esc(c.label||'—')+'</span>'+confidence+'</div>'+alternative+
-    '<dl class="cls-kv"><dt>'+t('classification.rules')+'</dt><dd>'+rules+'<span class="cls-note">'+rulePages+'</span></dd>'+
-    '<dt>'+t('classification.evidence_pages')+'</dt><dd>'+bgPages+'</dd></dl>'+
+    '<h4>'+t('classification.reasons')+'</h4>'+reasonList+
+    (decisive?'<div class="cls-callout warn"><b>'+t('classification.decisive_uncertainty')+'</b><span>'+esc(decisive)+'</span></div>':'')+
+    (checks.length?'<div class="cls-callout"><b>'+t('classification.check_next')+'</b><ul class="cls-list">'+checks.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul></div>':'')+
+    '<details class="cls-details"><summary>'+t('classification.details')+'</summary>'+
+    (path?'<h4>'+t('classification.decision_path')+'</h4><div class="cls-path"></div>':'')+
+    '<dl class="cls-kv"><dt>'+t('classification.rules')+'</dt><dd>'+rules+'<span class="cls-note">'+rulePages+'</span></dd></dl>'+
     '<div class="cls-cols"><div><h4>'+t('classification.evidence')+'</h4><ul class="cls-list">'+evidence+'</ul></div>'+
-    '<div><h4>'+t('classification.uncertainty')+'</h4><ul class="cls-list uncertain">'+uncertainty+'</ul></div></div></div>';
+    '<div><h4>'+t('classification.all_uncertainties')+'</h4><ul class="cls-list uncertain">'+uncertainty+'</ul></div></div></details></div>';
+  let pathNode=card.querySelector('.cls-path');if(pathNode)pathNode.textContent=path;
   return registerUI(card,'classification',c)}
 function fileExtension(name){let match=/\.([a-z0-9]{1,5})$/i.exec(String(name||''));return match?match[1].toUpperCase():''}
 function coverageSummaryCard(summary){if(!summary?.files?.length)return null;let card=document.createElement('section');card.className='classification-card coverage-card';

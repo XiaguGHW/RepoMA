@@ -143,7 +143,8 @@ class UsageLedger(unittest.TestCase):
                     self.assertEqual(response.status_code, 400)
                 else:
                     result = self.post('/api/chat', {'question': 'classify'})
-                    self.assertEqual(result['turn_usage']['requests'], 2)
+                    # Two dossier attempts (the second after the output limit) + the answer.
+                    self.assertEqual(result['turn_usage']['requests'], 3)
                 self.assertGreater(len(self.f.calls), before)
                 self.reconcile()
                 self.f.response_transform = None
