@@ -132,6 +132,39 @@ class MaterialPrereadCache(unittest.TestCase):
                          ("model.request_failed", "model.context_merge"))
         self.assertEqual(record["summary"].count("Fixture evidence"), self.groups())  # the notes, joined
 
+    def dossier_calls(self, start=0):
+        return [call for call in self.f.calls[start:] if "evidence consolidator" in json.dumps(call["body"])]
+
+    def cut_dossiers(self, count):
+        state = {"left": count}
+
+        def transform(response, prompt, system):
+            if "evidence consolidator" in system and state["left"]:
+                state["left"] -= 1
+                response["candidates"][0]["finishReason"] = "MAX_TOKENS"
+            return response
+        self.f.response_transform = transform
+
+    def test_dossier_cut_at_its_ceiling_is_requested_once_more_shorter(self):
+        report = self.post("/api/coverage", {})
+        self.cut_dossiers(1)
+        start = len(self.f.calls)
+        dossier, _, created = w.prepare_bg_dossier(w.ACTIVE, report, force=True)
+        calls = self.dossier_calls(start)
+        self.assertTrue(created and dossier["summary"])
+        self.assertEqual([call["body"]["generationConfig"]["maxOutputTokens"] for call in calls],
+                         [w.BG_DOSSIER_TOKENS, w.BG_DOSSIER_RETRY_TOKENS])
+        self.assertIn("previous attempt was too long", json.dumps(calls[1]["body"]))
+        self.assertIn("at most 8 bullets", json.dumps(calls[0]["body"]))
+
+    def test_dossier_cut_twice_is_an_output_limit_failure(self):
+        report = self.post("/api/coverage", {})
+        self.cut_dossiers(2)
+        start = len(self.f.calls)
+        with self.assertRaises(w.UIRequestError):
+            w.prepare_bg_dossier(w.ACTIVE, report, force=True)
+        self.assertEqual(len(self.dossier_calls(start)), 2)
+
     def test_failed_dossier_request_is_a_named_model_error(self):
         report = self.post("/api/coverage", {})
 
