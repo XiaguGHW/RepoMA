@@ -76,6 +76,16 @@ Never accepted: a truncated response, a stream without its finish event, an
 unvalidated classification. A response timeout is never re-sent automatically
 (the provider may still be generating and billing).
 
+After a turn the page shows little besides the answer: the progress card
+shrinks to "✓ Done"; the material card is one line ("Materials read: n files")
+and lists only files that need attention (not fully read, pages left unread,
+pictures over the size budget) with "Read again" / "Read all pages"; per-file
+rows sit in collapsed details. Images read as "picture read", text files as
+"read", PDFs as "all n pages read". Notices that only describe processing
+(`TECHNICAL_NOTICES` in `workbench.js`: pre-read, dossier, attachments, DFC,
+streaming/schema fallbacks, repair) are folded into "Processing details"; every
+notice of a turn is also logged ("Turn notices: …").
+
 Classification answers are concise: `answer` is the conclusion in one or two
 sentences; the classification object adds `reasons` (1–3 deciding facts, each
 with evidence labels from `evidence_labels`), `decisive_uncertainty`,

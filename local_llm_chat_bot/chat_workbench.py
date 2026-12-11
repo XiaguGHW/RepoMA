@@ -2250,6 +2250,9 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         if material.auto_prepared:
             notices.insert(0, ui_message(data, 'notice.auto_prepared', files=len(coverage.get("files", [])), calls=coverage.get("model_calls", 0)))
         report("complete", ui_message(data, 'model.complete'), 100)
+        if notices:  # The page folds technical notices away; the log keeps all of them.
+            logging.info("Turn notices: %s", "; ".join(str(ui_message("en", item.message_key, **item.params))
+                                                     if isinstance(item, UIMessage) else str(item) for item in notices))
         return {"answer": answer, "reasoning": "".join(reasoning), "notices": notices, "notice_messages": [message_payload(item) for item in notices],
                 "sources": redact_value(evidence, llm.api_key), "dfc_evidence": visual_report.get("dfc", []), "visuals": visuals,
                 "can_export_bg": can_export,

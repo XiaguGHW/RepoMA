@@ -242,12 +242,13 @@ class BrowserRelease(unittest.TestCase):
             has=self.page.get_by_role('heading', name=self.page.evaluate("t('classification.title')"), exact=True)
         ).count(), 1)
         self.assertIn("Rotationseinheit", card.inner_text())
-        coverage = self.page.locator(".classification-card").filter(
-            has=self.page.get_by_role(
-                "heading", name=self.page.evaluate("t('coverage.title')"), exact=True
-            )
-        )
+        # The material card is one line; per-file rows sit in collapsed details.
+        coverage = self.page.locator(".coverage-card.compact")
         self.assertEqual(coverage.count(), 1)
+        self.assertIn(self.page.evaluate("t('coverage.line_ok',{files:1})"), coverage.inner_text())
+        self.assertFalse(coverage.locator(".cov-details").evaluate("node => node.open"))
+        # Processing finished: the progress card shrinks to one line.
+        self.assertEqual(self.page.locator(".processing-card.done").count(), 1)
         self.ask("Explain the motor evidence")
         self.completed(self.stage)
         self.stage = "edit rules and switch BG without old context"
