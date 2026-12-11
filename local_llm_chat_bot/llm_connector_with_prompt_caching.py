@@ -58,9 +58,10 @@ STREAM_REFUSED = {400, 404, 405, 501}  # Streaming endpoint unknown or refused; 
 
 
 def farm_streaming_enabled(env: "dict[str, str] | None" = None) -> bool:
-    """Gemini/Claude streaming (off by default); read per request like the endpoint."""
+    """Gemini/Claude streaming (on by default; 0/false/no/off turns it off);
+    read per request like the endpoint."""
     value = (os.environ if env is None else env).get(FARM_STREAMING, "")
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+    return value.strip().lower() not in {"0", "false", "no", "off"}
 
 
 SCHEMA_TOOL = "submit_result"

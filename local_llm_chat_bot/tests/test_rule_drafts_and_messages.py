@@ -92,7 +92,8 @@ class DraftAndProgress(unittest.TestCase):
             self.assertTrue(all(e.get('message_key') for e in progress), progress)
             self.assertTrue(all(not re.search(r'[\u4e00-\u9fff]', e['text']) for e in progress), progress)
             result = next(e['data'] for e in events if e['type'] == 'result')
-            self.assertTrue(result['notice_messages'])
+            # Streaming is on by default, so a plain turn may carry no notice at all.
+            self.assertIsInstance(result['notice_messages'], list)
             self.assertTrue(all(n.get('message_key') for n in result['notice_messages']))
             # One selected file: its pre-read summary is used directly, no dossier.
             keys = [n['message_key'] for n in result['notice_messages']]

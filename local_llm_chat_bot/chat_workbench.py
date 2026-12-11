@@ -1234,6 +1234,40 @@ def write_session_export(data: Session) -> Path:
     return target
 
 
+def classification_export_lines(classification, copy) -> list[str]:
+    """The concise result first, then the details; older results without
+    reasons list their evidence instead."""
+    if not isinstance(classification, dict):
+        return []
+    def bullets(items):
+        return [f"- {item}" for item in items if str(item).strip()]
+    lines = ["## " + copy("classification.title"), "",
+             f"- {copy('classification.label')}: {classification.get('label', '')}"
+             f" ({copy('classification.confidence')} {classification.get('confidence', '')})"]
+    if classification.get("alternative_label"):
+        lines.append(f"- {copy('classification.alternative')}: {classification['alternative_label']}")
+    reasons = [item for item in classification.get("reasons") or [] if isinstance(item, dict)]
+    lines += ["", "### " + copy("classification.reasons"), ""]
+    lines += [f"{number}. {item.get('text', '')} [{'; '.join(item.get('evidence_labels') or [])}]"
+              for number, item in enumerate(reasons, 1)] or bullets(classification.get("evidence_labels") or [])
+    if str(classification.get("decisive_uncertainty") or "").strip():
+        lines += ["", "### " + copy("classification.decisive_uncertainty"), "", str(classification["decisive_uncertainty"])]
+    if classification.get("check_next"):
+        lines += ["", "### " + copy("classification.check_next"), ""] + bullets(classification["check_next"])
+    if str(classification.get("decision_path") or "").strip():
+        lines += ["", "### " + copy("classification.decision_path"), "", str(classification["decision_path"])]
+    rules = ", ".join(classification.get("codebook_rule_ids") or [])
+    pages = ", ".join(str(page) for page in classification.get("codebook_rule_pages") or []) or \
+        ", ".join(classification.get("codebook_rule_refs") or [])
+    lines += ["", "### " + copy("classification.rules"), "", f"- {rules}" + (f" ({pages})" if pages else "")]
+    evidence = list(dict.fromkeys([*(classification.get("evidence_labels") or []),
+                                   *(classification.get("bg_evidence_pages") or [])]))
+    lines += ["", "### " + copy("classification.evidence"), ""] + bullets(evidence)
+    if classification.get("uncertainties"):
+        lines += ["", "### " + copy("classification.all_uncertainties"), ""] + bullets(classification["uncertainties"])
+    return lines + [""]
+
+
 def write_bg_analysis_export(state: ProjectState, language: str = "zh") -> Path:
     record = state.data.get("last_bg_analysis")
     if not isinstance(record, dict):
@@ -1273,6 +1307,7 @@ def write_bg_analysis_export(state: ProjectState, language: str = "zh") -> Path:
         "",
         str(record.get("answer", "")),
         "",
+        *classification_export_lines(record.get("classification"), copy),
         "## " + copy("export.evidence_sources"),
         "",
         sources,

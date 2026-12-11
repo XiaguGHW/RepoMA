@@ -115,7 +115,8 @@ class AnswerOutputLimit(unittest.TestCase):
 
     def test_classification_answer_length_is_bounded_in_the_prompt(self):
         self.assertNotIn("may exceed the normal length limit", SYSTEM)
-        self.assertIn("at most about 1500 Chinese characters", SYSTEM)
+        self.assertIn("at most about 150 Chinese characters", SYSTEM)
+        self.assertIn("`decision_path`: the Codebook decision path step by step, at most about 800", SYSTEM)
         self.assertIn("The classification object must always be complete", SYSTEM)
 
 

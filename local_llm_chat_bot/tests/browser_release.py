@@ -368,9 +368,16 @@ class BrowserRelease(unittest.TestCase):
                 "heading", name="Classification result (validated)", exact=True
             )
         )
+        # Rule references sit in the collapsed details: hidden until opened,
+        # and the card stays open when the language changes.
+        self.assertNotIn("Section/chunk references", card.inner_text())
+        card.locator(".cls-details > summary").click()
         self.assertIn("Section/chunk references", card.inner_text())
         self.assertIn(self.f.rules.name, card.inner_text())
+        opened = card.element_handle()
         self.language("de")
+        self.assertTrue(opened.evaluate("node => node.querySelector('.cls-details').open"))
+        self.assertIn("Klassifikationsergebnis", opened.inner_text())
         with self.page.expect_response(
             lambda response: response.url.endswith("/api/chat/stream")
         ) as response:

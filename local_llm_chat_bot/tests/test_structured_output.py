@@ -1,4 +1,4 @@
-"""Native structured output (WORKBENCH_STRUCTURED_OUTPUT): off by default,
+"""Native structured output (WORKBENCH_STRUCTURED_OUTPUT): on by default (0 turns it off),
 provider-specific request shapes when on, automatic fallback when an
 endpoint refuses the schema."""
 
@@ -25,11 +25,11 @@ CLASSIFY = "根据分类规则判断当前Baugruppe类别"
 
 
 class Schemas(unittest.TestCase):
-    def test_switch_is_off_unless_explicitly_on(self):
-        for value, expected in (("", False), ("0", False), ("off", False), ("1", True), ("true", True), (" ON ", True)):
+    def test_switch_is_on_unless_explicitly_off(self):
+        for value, expected in (("", True), ("0", False), ("off", False), (" No ", False), ("1", True), ("true", True), (" ON ", True)):
             with self.subTest(value=value):
                 self.assertIs(structured_output_enabled({"WORKBENCH_STRUCTURED_OUTPUT": value}), expected)
-        self.assertFalse(structured_output_enabled({}))
+        self.assertTrue(structured_output_enabled({}))
 
     def test_answer_schema_fixes_the_locked_vocabulary(self):
         schema = answer_schema(PROFILE, classification_required=True)
@@ -68,7 +68,7 @@ class StructuredAnswers(unittest.TestCase):
         environment = patch.dict(os.environ)  # complete responses; restored afterwards
         environment.start()
         self.addCleanup(environment.stop)
-        os.environ.pop("WORKBENCH_FARM_STREAMING", None)
+        os.environ["WORKBENCH_FARM_STREAMING"] = "0"
         self.client = TestClient(w.app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
         self.post("/api/setup", {"workspace": str(self.f.workspace), "model": self.model, "language": "zh"})
@@ -95,8 +95,8 @@ class StructuredAnswers(unittest.TestCase):
             return body["tools"][0]["input_schema"]
         return body.get("generationConfig", {}).get("responseSchema")
 
-    def test_off_by_default_no_request_carries_a_schema(self):
-        os.environ.pop("WORKBENCH_STRUCTURED_OUTPUT", None)
+    def test_switched_off_no_request_carries_a_schema(self):
+        os.environ["WORKBENCH_STRUCTURED_OUTPUT"] = "0"
         start = len(self.f.calls)
         self.post("/api/chat", {"question": CLASSIFY})
         self.assertTrue(self.answer_calls(start))
@@ -182,7 +182,8 @@ class ModelTestReportsStructuredOutput(unittest.TestCase):
         environment = patch.dict(os.environ)
         environment.start()
         self.addCleanup(environment.stop)
-        os.environ.pop("WORKBENCH_STRUCTURED_OUTPUT", None)
+        os.environ["WORKBENCH_STRUCTURED_OUTPUT"] = "0"
+        os.environ["WORKBENCH_FARM_STREAMING"] = "0"
         response = self.client.post("/api/setup", json={"workspace": str(self.f.workspace), "model": "gemini-2.5-pro"})
         self.assertEqual(response.status_code, 200, response.text)
 
