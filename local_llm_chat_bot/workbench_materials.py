@@ -619,6 +619,8 @@ def coverage_summary_for_answer(coverage: dict | None) -> dict | None:
             "pages_unread": item.get("pages_unread", []),
             "cache_status": item.get("cache_status", ""),
             "complete": bool(item.get("complete")),
+            "images_skipped": item.get("images_skipped", []),
+            "failure_messages": item.get("failure_messages", []),
         })
     return {"files": files, "complete": bool(coverage.get("complete")),
             "reused_files": int(coverage.get("reused_files", 0)),
