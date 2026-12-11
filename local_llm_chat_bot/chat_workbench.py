@@ -70,7 +70,8 @@ try:
                                  load_codebook_note_cache, local_timestamp, namespace_duplicate_rule_ids,
                                  nonpaged_references, parse_codebook_note, rule_id_conflicts, split_codebook_piece,
                                  with_blocks)
-    from workbench_materials import (BG_DOSSIER_CACHE_VERSION, BG_DOSSIER_TOKENS, MATERIAL_GROUP_FORMAT,
+    from workbench_materials import (BG_DOSSIER_CACHE_VERSION, BG_DOSSIER_FORMAT, BG_DOSSIER_RETRY_TOKENS,
+                                     BG_DOSSIER_SHORTEN, BG_DOSSIER_TOKENS, MATERIAL_GROUP_FORMAT,
                                      MATERIAL_GROUP_NOTE_VERSION, MATERIAL_GROUP_TOKENS, MATERIAL_KIND_LINE,
                                      MATERIAL_MERGE_FORMAT, MATERIAL_MERGE_TOKENS, MATERIAL_SUMMARY_CACHE_VERSION,
                                      MATERIAL_SUMMARY_SYSTEM, PREREAD_VISUAL_INSTRUCTION, bg_dossier_identity,
@@ -1386,10 +1387,12 @@ def prepare_bg_dossier(data: Session, coverage: dict, *, force: bool = False, us
         f"--- SOURCE FILE: {item.get('name', 'unknown')} | read pages: {item.get('pages_read', []) or 'n/a'} | unread pages: {item.get('pages_unread', []) or 'none'} ---\n{item.get('summary', '')}"
         for item in records)
     system_prompt = "You are a careful technical evidence consolidator. Use only supplied file summaries. Write concise Chinese factual evidence for later Baugruppe questions; do not classify it and do not invent facts. Preserve every source file name and page/section label, distinguish confirmed facts from uncertainty, and omit irrelevant detail."
-    request = "Create one reusable BG comprehensive evidence dossier with sections: composition/BOM; motion and main functional chain; actuators/transmission; relevant geometry/interfaces; DFC hierarchy; conflicts or limitations; source evidence. Every factual bullet must retain its source file and page/section label.\n\n" + sources
+    request = "Create one reusable BG comprehensive evidence dossier with sections: composition/BOM; motion and main functional chain; actuators/transmission; relevant geometry/interfaces; DFC hierarchy; conflicts or limitations; source evidence. Every factual bullet must retain its source file and page/section label. " + BG_DOSSIER_FORMAT + "\n\n" + sources
     records_used: list[dict] = []
     try:
-        raw = model_text(data, data["llm"], CallTask(system_prompt, request, (Attempt(BG_DOSSIER_TOKENS),)),
+        # After an output-limit stop: once more with a higher ceiling and a tighter form.
+        ladder = (Attempt(BG_DOSSIER_TOKENS), Attempt(BG_DOSSIER_RETRY_TOKENS, BG_DOSSIER_SHORTEN))
+        raw = model_text(data, data["llm"], CallTask(system_prompt, request, ladder),
                          ui_message(data, 'model.context_dossier'), usage_records=records_used)
     finally:
         if usage_records is not None:

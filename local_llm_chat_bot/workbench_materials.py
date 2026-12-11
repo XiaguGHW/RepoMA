@@ -109,6 +109,21 @@ MATERIAL_MERGE_TOKENS = 8192
 BG_DOSSIER_TOKENS = 8192
 
 
+# A dossier that still reaches the ceiling (many files, thinking models) is
+# requested once more with a higher ceiling and a tighter form.
+BG_DOSSIER_RETRY_TOKENS = 16384
+
+
+# The dossier combines file summaries; its length is bounded by form so it fits
+# the ceiling and stays readable in every later prompt.
+BG_DOSSIER_FORMAT = ("Form: per section at most 8 bullets, one sentence each; parameters as 'name: value unit [source]'; "
+                     "list each part number and parameter once; no introduction or closing text; about 1,500 words at most.")
+
+
+BG_DOSSIER_SHORTEN = ("\n\nThe previous attempt was too long. Keep the same sections, at most 5 bullets per section "
+                      "and about 800 words in total; keep every source label, conflict and uncertainty.")
+
+
 # Summaries keep the data a classification needs: part numbers and
 # parameters are listed in full; only the prose parts are bounded.
 PREREAD_SUMMARY_CHARS = 600
