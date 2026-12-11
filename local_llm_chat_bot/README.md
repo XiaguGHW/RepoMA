@@ -191,9 +191,9 @@ at a proxy that needs Windows authentication (model test: `407 Proxy
 authentication required`) while a local authenticating proxy (e.g.
 `http://127.0.0.1:3128`) works. The start window shows which proxy is used.
 
-### Gemini/Claude streaming (optional, off by default)
+### Gemini/Claude streaming (on by default)
 
-`WORKBENCH_FARM_STREAMING=1` in `.env` sends every Gemini and Claude request to
+Every Gemini and Claude request goes to
 the streaming endpoint (`:streamGenerateContent?alt=sse`, `:streamRawPredict`)
 instead of waiting for one complete response. The answer preview then fills in
 while the model writes, and the connection carries data during long requests.
@@ -205,11 +205,12 @@ model uses complete responses for the rest of the run ("Farm rejected
 streaming"). The wait for the first and every later chunk uses
 `WORKBENCH_RESPONSE_TIMEOUT_SECONDS`, as for complete responses. The model test
 shows whether a model streamed natively. OpenAI-compatible models already
-stream and are not affected by this switch.
+stream and are not affected by this switch. `WORKBENCH_FARM_STREAMING=0` in
+`.env` switches it off (complete responses only).
 
-### Native structured output (optional, off by default)
+### Native structured output (on by default)
 
-`WORKBENCH_STRUCTURED_OUTPUT=1` in `.env` makes answer, classification-repair
+Answer, classification-repair
 and comparison requests carry a JSON Schema in addition to the prompt's JSON
 instructions: Gemini `responseSchema` (with `responseMimeType`), a forced
 Claude tool call, or an OpenAI-compatible `json_schema` response format. The
@@ -221,7 +222,7 @@ generated), the request is sent once more without it and that model skips the
 schema for the rest of the run. With the switch on, the model test sends one
 more tiny request with a schema and reports "Structured output: native",
 "refused by Farm" or "accepted, but the reply was not the requested JSON".
-Leave it off for runs that must match earlier evaluation results.
+`WORKBENCH_STRUCTURED_OUTPUT=0` in `.env` switches it off.
 
 ### Evidence labels
 

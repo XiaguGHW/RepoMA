@@ -1,4 +1,4 @@
-"""Gemini/Claude streaming (WORKBENCH_FARM_STREAMING): off by default; when on,
+"""Gemini/Claude streaming (WORKBENCH_FARM_STREAMING): on by default (0 turns it off); when on,
 every Gemini/Claude request uses the streaming endpoint, the answer preview
 arrives in pieces, and refused or cut streams fail safely."""
 
@@ -115,7 +115,7 @@ class FarmStreaming(unittest.TestCase):
         self.assertEqual((result["turn_usage"]["total"], result["turn_usage"]["usage_complete"]), (30, True))
 
     def test_switch_off_keeps_complete_responses(self):
-        os.environ.pop("WORKBENCH_FARM_STREAMING")
+        os.environ["WORKBENCH_FARM_STREAMING"] = "0"
         self.prepare()
         self.post("/api/chat", {"question": CLASSIFY})
         self.assertFalse(any(self.streamed()))

@@ -1,6 +1,6 @@
 """Response schemas for the model's native structured output.
 
-Optional (WORKBENCH_STRUCTURED_OUTPUT, off by default): when on, the answer
+WORKBENCH_STRUCTURED_OUTPUT (on by default; 0 turns it off): when on, the answer
 request carries a JSON Schema in addition to the prompt's JSON instructions.
 The connector translates it per provider (Gemini responseSchema, Claude forced
 tool call, OpenAI-compatible json_schema).  The schema only constrains the
@@ -22,9 +22,10 @@ MAX_ENUM = 200  # Longer vocabularies stay free text (provider schema size limit
 
 
 def structured_output_enabled(env: "dict[str, str] | None" = None) -> bool:
-    """Read per request, so a value set in .env applies after the GUI loads it."""
+    """On by default; 0/false/no/off turns it off.  Read per request, so a
+    value set in .env applies after the GUI loads it."""
     value = (os.environ if env is None else env).get(SWITCH, "")
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+    return value.strip().lower() not in {"0", "false", "no", "off"}
 
 
 def _strings(values: list[str] | None = None) -> dict[str, Any]:
@@ -70,6 +71,13 @@ def answer_schema(profile: dict | None, *, classification_required: bool) -> dic
             "label": _strings(names),
             "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
             "alternative_label": {"type": "string", "description": "Empty, or one exact locked class name."},
+            "reasons": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"text": {"type": "string"}, "evidence_labels": _string_list()},
+                "required": ["text", "evidence_labels"]}},
+            "decisive_uncertainty": {"type": "string"},
+            "check_next": _string_list(),
+            "decision_path": {"type": "string"},
             "codebook_rule_ids": _string_list(rule_ids),
             "codebook_rule_pages": {"type": "array", "items": {"type": "integer"}},
             "codebook_rule_refs": _string_list(),

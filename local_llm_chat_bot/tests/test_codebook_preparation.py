@@ -106,7 +106,7 @@ class CodebookPreparation(unittest.TestCase):
             self.assertIn(key, keys)
         parsing = [entry["message"]["params"] for entry in task["log"] if entry["message"]["message_key"] == "rulejob.stage.parsing_page"]
         self.assertEqual([(item["current"], item["total"]) for item in parsing], [(1, 3), (2, 3), (3, 3)])
-        self.assertTrue(all(call["path"].endswith(":rawPredict") for call in self.f.calls))
+        self.assertTrue(all(call["path"].endswith((":rawPredict", ":streamRawPredict")) for call in self.f.calls))
         self.assertTrue(all(call["body"]["max_tokens"] == w.CODEBOOK_BUDGET.unit_output_tokens for call in self.codebook_calls()))
         profile = self.client.get("/api/codebook").json()
         self.assertEqual((profile["status"], profile["source_type"], profile["requested_model"]), ("draft", "pdf", CLAUDE))

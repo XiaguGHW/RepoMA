@@ -321,6 +321,32 @@ class ReferenceSchema(unittest.TestCase):
         del self.action["classification"]["codebook_rule_pages"]
         self.assertIsInstance(self.check(), str)
 
+    def test_concise_fields_are_checked_and_old_replies_stay_valid(self):
+        concise = copy.deepcopy(self.action)
+        concise["classification"].update({
+            "reasons": [{"text": "Gantry frame carries the axes", "evidence_labels": ["BG.pdf page 2"]}],
+            "decisive_uncertainty": "", "check_next": ["Confirm the drive type"], "decision_path": "Rule a-1 applies."})
+        self.assertIsNone(self.check(concise))
+        bad = [
+            ("reasons", []),
+            ("reasons", [{"text": "x", "evidence_labels": []}]),
+            ("reasons", [{"text": "x", "evidence_labels": ["not supplied"]}]),
+            ("reasons", [{"text": "", "evidence_labels": ["BG.pdf page 2"]}]),
+            ("reasons", [{"text": "x", "evidence_labels": ["BG.pdf page 2"]}] * 4),
+            ("reasons", ["x"]),
+            ("decisive_uncertainty", []),
+            ("decision_path", None),
+            ("check_next", "x"),
+            ("check_next", ["a", "b", "c", "d"]),
+        ]
+        for field, value in bad:
+            with self.subTest(field=field, value=value):
+                action = copy.deepcopy(concise)
+                action["classification"][field] = value
+                self.assertIsInstance(self.check(action), str)
+        self.assertNotIn("reasons", self.action["classification"])
+        self.assertIsNone(self.check())
+
     def test_page_must_belong_to_cited_rule_and_actual_document(self):
         self.action["classification"]["codebook_rule_pages"] = [2]
         self.assertIsNotNone(self.check())

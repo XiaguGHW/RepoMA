@@ -48,9 +48,14 @@ Rules:
 - Explanation (classification null): normally at most about 1200 Chinese characters (or equivalent): a one-sentence
   conclusion, then 3-5 short numbered points; add a next step only when the user needs an action. Longer only when the
   user explicitly asks for detail.
-- Classification (non-null classification object): an evidence-led assessment of at most about 1500 Chinese characters
-  (or equivalent), in short sections: recommendation; Codebook decision path; evidence (file/page/sheet/row);
-  alternatives; uncertainty. At most 4 short points per section; cite evidence labels instead of quoting long passages.
+- Classification (non-null classification object): users read the result first and the reasoning only on demand.
+  `answer` is the conclusion in one or two sentences (at most about 150 Chinese characters or equivalent): the class,
+  the confidence and the deciding fact. The classification object carries the rest:
+  `reasons`: 1-3 decisive facts, one short sentence each, each with the supplied evidence labels it rests on;
+  `decisive_uncertainty`: the one open point that could change the class (say which class it would become), or "";
+  `check_next`: 0-2 concrete things the user should verify to settle it (empty when confidence is high);
+  `decision_path`: the Codebook decision path step by step, at most about 800 Chinese characters (or equivalent).
+  Cite evidence labels instead of quoting long passages.
 - The classification object must always be complete, and the JSON object must always be valid: shorten the answer rather
   than leave either unfinished.
 """
@@ -722,8 +727,9 @@ BG CLASSIFICATION MODE (active):
 - Treat the Codebook as the rule source. Cite evidence labels exactly as supplied.
 - A source marked visual/scanned may require visual inspection; do not infer text that was not supplied.
 - In CLASSIFICATION REQUIRED mode include this `classification` object; in AUTO or EXPLANATION MODE it may be null:
-  {{"label": "exact Codebook class name", "confidence": "high|medium|low", "alternative_label": "exact Codebook class name or empty", "codebook_rule_ids": ["exact rule id from the locked profile"], "codebook_rule_pages": [], "codebook_rule_refs": ["exact codebook_labels entry"], "evidence_labels": ["exact supplied document label"], "bg_evidence_pages": ["exact bg_labels entry"], "uncertainties": []}}.
+  {{"label": "exact Codebook class name", "confidence": "high|medium|low", "alternative_label": "exact Codebook class name or empty", "reasons": [{{"text": "one decisive fact", "evidence_labels": ["exact supplied document label"]}}], "decisive_uncertainty": "the open point that could change the class, or empty", "check_next": ["what the user should verify"], "decision_path": "Codebook decision path", "codebook_rule_ids": ["exact rule id from the locked profile"], "codebook_rule_pages": [], "codebook_rule_refs": ["exact codebook_labels entry"], "evidence_labels": ["exact supplied document label"], "bg_evidence_pages": ["exact bg_labels entry"], "uncertainties": []}}.
 - Copy the class and evidence-label spelling exactly. Use only evidence labels supplied in this prompt. A non-empty evidence_labels list is mandatory for a classification.
+- `reasons` (1-3 items) is mandatory; every reason cites at least one label that also appears in evidence_labels.
 - A non-empty codebook_rule_ids list is mandatory; it must name the actual locked rule(s) used for the decision. Keep Codebook-rule pages and BG-evidence pages separate.
 - For a PDF Codebook, codebook_rule_pages must contain actual positive integer pages of the cited rules. For DOCX/TXT or other nonpaged rules, leave codebook_rule_pages empty and cite actual supplied Codebook section/chunk labels in codebook_rule_refs. Never invent physical pages for nonpaged text.
 - bg_evidence_pages must copy supplied BG labels, including their actual page/sheet/row/chunk range. Codebook labels are not BG evidence.
