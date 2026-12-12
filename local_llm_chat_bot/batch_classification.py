@@ -394,7 +394,7 @@ class Reducer:
         self.mode, self.units, self.ask, self.temp_dir = mode, units, ask, temp_dir
         self.noun_plural = "PDFs" if mode == "pdf" else "folders"
         self.noun = "PDF" if mode == "pdf" else "folder"
-        self.status_parts: list[str] = []
+        self.status = "Full Document"
 
     def _sent_files(self) -> list[str]:
         files: list[str] = []
@@ -422,62 +422,60 @@ class Reducer:
         return request_is_too_large(response, self.mode)
 
     def run(self) -> str:
+        """Like the PDF script (source checked 2026-12-12): each stage that
+        succeeds overwrites the status; it is not a list of all stages."""
         live = self.units
         if (any(unit.original_pages > STAGE1_TOTAL_LIMIT for unit in live)
                 or sum(unit.original_pages for unit in live) > STAGE1_TOTAL_LIMIT):
-            capped = [unit for unit in live if unit.original_pages > CAP_PAGES]
+            capped = [unit for unit in live if unit.current_pages > CAP_PAGES]
             for unit in capped:
                 unit.current_pages = CAP_PAGES
             if capped:
                 names = ", ".join(f"{unit.name}->{CAP_PAGES}p" for unit in capped)
-                self.status_parts.append(f"Pre-capped >10p {self.noun_plural} to 10 pages ({names})")
+                self.status = f"Pre-capped >10p {self.noun_plural} to 10 pages ({names})"
         response = self.ask(self._sent_files())
         if self._too_large(response):
             newly = [unit for unit in live if not unit.dropped and unit.current_pages > CAP_PAGES]
+            for unit in newly:
+                unit.current_pages = CAP_PAGES
             if newly:
-                for unit in newly:
-                    unit.current_pages = CAP_PAGES
-                names = ", ".join(unit.name for unit in newly)
-                self.status_parts.append(f"Reduced >10p {self.noun_plural} to first 10 pages ({names})")
                 response = self.ask(self._sent_files())
+                if not self._too_large(response):
+                    names = ", ".join(f"{unit.name}->{CAP_PAGES}p" for unit in newly)
+                    self.status = f"Reduced >10p {self.noun_plural} to first 10 pages ({names})"
         if self._too_large(response):
             targets = sorted((unit for unit in live if not unit.dropped and unit.current_pages > MIN_PAGES),
                              key=lambda unit: unit.original_size, reverse=True)
-            reduced: list[Unit] = []
             for target in targets:
-                start_p = min(target.current_pages, CAP_PAGES)
-                for next_pages in range(start_p - 1, MIN_PAGES - 1, -1):
-                    target.current_pages = next_pages
-                    if target not in reduced:
-                        reduced.append(target)
-                    response = self.ask(self._sent_files())
-                    if not self._too_large(response):
-                        break
                 if not self._too_large(response):
                     break
-            if reduced:
-                summary = ", ".join(f"{unit.name}:{unit.current_pages}/{unit.original_pages}p" for unit in reduced)
-                self.status_parts.append(f"Step-down reduced ({summary})")
+                for next_pages in range(min(target.current_pages, CAP_PAGES) - 1, MIN_PAGES - 1, -1):
+                    target.current_pages = next_pages
+                    response = self.ask(self._sent_files())
+                    if not self._too_large(response):
+                        summary = ", ".join(f"{unit.name}:{unit.current_pages}/{unit.original_pages}p"
+                                            for unit in live if unit.current_pages < unit.original_pages)
+                        self.status = f"Step-down reduced ({summary})"
+                        break
         if self._too_large(response):
             remaining = [unit for unit in live if not unit.dropped]
-            if not remaining:
-                self.status_parts.append(f"Request too large, but no {self.noun} found to drop.")
-            else:
+            if remaining:
                 largest = max(remaining, key=self._current_size)
                 largest.dropped = True
                 if any(not unit.dropped for unit in live):
-                    self.status_parts.append(f"Dropped largest {self.noun} ({largest.name}); sent remaining files.")
                     response = self.ask(self._sent_files())
+                    self.status = f"Dropped largest {self.noun} ({largest.name}); sent remaining files."
                 else:
-                    self.status_parts.append(
-                        f"Dropped largest {self.noun} ({largest.name}); no other files remaining to send.")
-        if self._too_large(response) and not any("Dropped largest" in part for part in self.status_parts):
-            self.status_parts.append("Failed to send (HTTP 413/400 - too large)")
+                    self.status = f"Dropped largest {self.noun} ({largest.name}); no other files remaining to send."
+            else:
+                self.status = f"Request too large, but no {self.noun} found to drop."
+        if self._too_large(response) and "Dropped largest" not in self.status:
+            self.status = "Failed to send (HTTP 413/400 - too large)"
         return response
 
     @property
     def pages_sent_status(self) -> str:
-        return "; ".join(self.status_parts) if self.status_parts else "Full Document"
+        return self.status
 
     @property
     def files_used(self) -> str:

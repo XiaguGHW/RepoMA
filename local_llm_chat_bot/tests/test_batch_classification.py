@@ -255,6 +255,19 @@ class ImageRun(BatchBase):
         self.assertEqual(reducer.files_used,
                          "A (Reduced to first 4/7 pages) | B (Reduced to first 6/7 pages)")
 
+    def test_precap_status_stays_when_the_first_call_succeeds(self):
+        folder = self.tmp / "Many"
+        for page in range(1, 12):
+            write_image(folder / "A" / f"p{page}.png")
+        for page in range(1, 100):
+            write_image(folder / "B" / f"p{page}.png", size=(4, 4))
+        units = [bc.Unit(g.doc_name, g.pages, len(g.pages), g.orig_size)
+                 for g in bc.collect_image_doc_groups(folder)]
+        reducer = bc.Reducer("image", units, lambda files: json.dumps(ANSWER), None)
+        reducer.run()
+        self.assertEqual(reducer.pages_sent_status,
+                         "Pre-capped >10p folders to 10 pages (A->10p, B->10p)")
+
     def test_drop_largest_group_when_still_too_large(self):
         folder = self.tmp / "Huge"
         write_image(folder / "A" / "p1.png", size=(300, 300))
@@ -396,8 +409,8 @@ class PdfMode(BatchBase):
         sheet = load_workbook(path)["Sheet1"]
         header = [cell.value for cell in sheet[1]]
         row = {name: sheet.cell(row=2, column=i + 1).value for i, name in enumerate(header)}
-        self.assertEqual(row["Pages_Sent_Status"],
-                         "Pre-capped >10p PDFs to 10 pages (big.pdf->10p); Step-down reduced (big.pdf:7/120p)")
+        # Each successful stage overwrites the status (as in the script).
+        self.assertEqual(row["Pages_Sent_Status"], "Step-down reduced (big.pdf:7/120p)")
         self.assertEqual(row["Files_Used"], "big.pdf (Reduced to first 7/120 pages) | small.pdf")
         self.assertTrue(path.name.startswith("nachlauf_prompt_development_P1_gemini-2.5-pro_pdf_only_"))
 
