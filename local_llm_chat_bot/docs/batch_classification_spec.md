@@ -246,3 +246,8 @@ Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis
 1. Batch classification (PDF / image / text): requests identical to the thesis scripts (own request builder replicating the thesis connector: no streaming, no response schema, same attachments, order, parameters, reduction stages, retries); output Sheet1 only, same columns and formatting; N runs per model (one Sheet1 per run, run number in the file name); resume of unfinished rows.
 2. Ground-truth editor: import Experiment_Dataset.xlsx, editable table (Ground Truth, Weitere zulässige Ground Truth, Register) with class drop-downs, named versions (R1, R2, R3, ...), change log, export.
 3. Evaluation: result tables (several runs, several models) × ground-truth version → accuracy (prediction in accepted set; strict as extra), the supervisor's matrix format (unambiguous / ambiguous blocks, normalised per assembly, mean of runs, models side by side), Excel with colours and PNG.
+
+## Decisions (2026-12-12)
+- All three modes send the user prompt with real line breaks (also PDF; the literal "\n" of the PDF script is not reproduced; the user expects no effect on results). No separate compatibility mode for this.
+- All BGs have both Benennung values; an empty cell is sent as an empty string (not "nan").
+- Everything else in the requests stays identical to the scripts.
