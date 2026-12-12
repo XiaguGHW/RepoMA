@@ -91,3 +91,23 @@ Test-NetConnection 127.0.0.1 -Port 3128 -InformationLevel Quiet
 
 - `True`：本地代理不依赖 VS Code，程序双击启动随时能用。
 - `False`：本地代理是 VS Code（某个扩展）开的；VS Code 关着时，程序的模型连接会失败。
+
+## 7. Prompt für Gemini: drei Batch-Skripte zusammenfassen
+
+把三个脚本和它们用到的 prompt 文件、配置文件一起交给 Gemini，然后粘贴下面的提示词。输出按编号分段，每段拍一张照片；prompt 原文太长时，直接拍 prompt 文件本身也可以。
+
+```text
+You get three Python batch-classification scripts (PDF input, text input, image input) plus the prompt and config files they use. Another developer must rebuild exactly the same behaviour and the same Excel output in a different program WITHOUT seeing the code. Write a precise technical specification in English, in numbered sections exactly as below. Rules: copy every prompt text, column header, sheet name, constant, regex, file pattern and default value VERBATIM in code blocks (do not paraphrase or shorten them); write "NOT IN CODE" when something is not defined; write "UNCLEAR" with the line number when you are unsure; replace API keys, passwords and internal hostnames with <REDACTED>. Describe the three scripts side by side and state every difference between them explicitly.
+
+1. Overview: purpose of each script, command-line arguments and their defaults, config constants, environment variables, input and output paths.
+2. Input discovery: folder structure expected, what counts as one item (one Baugruppe / one file / one folder), file extensions and filename patterns, sorting order, files that are skipped, how already processed items are detected (resume/skip).
+3. Preprocessing per mode: PDF (sent as file or as text? page limits, page selection, rendering to images, DPI, size limits), text (extraction library, encoding, truncation length, cleaning), image (formats, resizing, compression, maximum number of images). Exact numbers.
+4. Classification rules / Codebook: which file, how it is loaded and inserted into the prompt (full text or excerpt), list of allowed class names and how it is built.
+5. Prompts: the exact system prompt and user prompt templates VERBATIM, every placeholder, and how each placeholder is filled. Few-shot examples if any.
+6. Model call: the connector class and method, model name, temperature, max output tokens, thinking setting, response schema or JSON mode, number of calls per item, retries and waits, timeouts, parallelism, delays between calls, caching.
+7. Output parsing: the expected model answer format, how it is parsed (JSON keys, regex), validation against the allowed classes, what happens on parse failure or invalid label (retry, default value, error text).
+8. Excel output: file name pattern, sheet names, ALL column headers in exact order, and for each column what it contains and how it is computed; one row per what; formatting (column widths, wrap, colours, freeze panes, filters, number formats); summary or statistics sheets; whether an existing file is appended to or replaced; how errors appear in the sheet.
+9. Logging and costs: log files, token usage or cost columns, progress output.
+10. Dependencies: imported packages and any version-specific behaviour.
+11. Differences between the three scripts: a table with one row per aspect above.
+```
