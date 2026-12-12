@@ -24,3 +24,21 @@ $env:HTTPS_PROXY
 ```
 
 如果显示 `http://rb-proxy-de.bosch.com:8080`，这就是双击 `.bat` 时程序拿到的代理（会出现 407）。
+
+## 3. 第 1 步两行都没有结果时：查 VS Code
+
+在出现 `(thesis)` 的 VS Code 终端里运行（第一行先切到你平时打开的项目文件夹，路径不对就改一下）：
+
+```powershell
+cd "C:\Users\wdu4fe\Documents\Python_Projects"
+Get-ChildItem Env: | Where-Object Name -match 'proxy'
+Select-String -Path "$env:APPDATA\Code\User\settings.json" -Pattern "proxy" -ErrorAction SilentlyContinue
+Select-String -Path ".vscode\settings.json", ".env" -Pattern "proxy" -ErrorAction SilentlyContinue
+"User:    " + [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "User")
+"Machine: " + [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Machine")
+```
+
+- 第 2 行：这个终端里所有代理变量。
+- 第 3 行有 `127.0.0.1:3128`：写在 VS Code 的用户设置里（例如 `terminal.integrated.env.windows`）。
+- 第 4 行有 `127.0.0.1:3128`：写在项目的 `.vscode\settings.json` 或项目的 `.env` 里，VS Code 打开终端时会带上。
+- 第 3、4 行都没有，而 `User`/`Machine` 是 `rb-proxy`：VS Code 很可能还带着它启动时的旧值。把 VS Code 完全关掉（包括所有窗口）再打开，然后重新运行第 2 行看看是否变了。
