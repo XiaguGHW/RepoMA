@@ -230,6 +230,33 @@ more tiny request with a schema and reports "Structured output: native",
 "refused by Farm" or "accepted, but the reply was not the requested JSON".
 `WORKBENCH_STRUCTURED_OUTPUT=0` in `.env` switches it off.
 
+### Batch classification (thesis scripts rebuilt)
+
+`batch_classification.py` classifies many Baugruppen in one run (PDF, image
+or text input) and writes the result sheet ("Sheet1") of the thesis scripts.
+`batch_requests.py` sends the requests exactly like the thesis connector (no
+streaming, no response schema, same attachments, order, parameters, retries
+and request-size reduction). Specification and the scripts' quirks:
+`docs/batch_classification_spec.md`.
+
+```powershell
+python batch_classification.py --mode pdf --input-excel input\Experiment_Dataset.xlsx `
+  --prompt-file prompts\P1.txt --model gemini-2.5-pro --runs 10
+```
+
+Options: `--mode pdf|image|text`, `--sheet-name` (Experiment_Dataset),
+`--temperature` (0.0), `--max-output-tokens` (10000), `--max-workers` (4),
+`--text-input-dir` (text mode: `<SAP-Nummer>.txt`, else `<Teamcenter>.txt`),
+`--all-rows` / `--exclude-prompt-engineering` (default: rows with
+prompt_engineering = yes), `--max-rows`, `--runs N` (one file per run,
+`_runNN` in the name), `--resume <result.xlsx>` (sends only rows that are
+empty or ERROR), `--output-dir` (outputs; log in `outputs/logs`). The key and
+proxy come from `.env` like the Workbench.
+
+Deliberate differences from the scripts: real line breaks in every mode, an
+empty name is sent empty (not "nan"), request errors are "ERROR: ..." instead
+of SUCCESS, no evaluation sheets (evaluation follows as a separate step).
+
 ### Evidence labels
 
 Citations name the exact source. A file inside a subfolder of the selected

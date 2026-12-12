@@ -127,6 +127,24 @@ status card says so. To return to the bundled prices, delete the saved page.
 
 Never share or commit `.env`.
 
+## 6a. Batch classification (command line)
+
+Classifies all selected Baugruppen of an Excel dataset and writes one result
+file per run, like the thesis scripts. In a terminal in this folder (with the
+same Python as the program):
+
+```powershell
+python batch_classification.py --mode pdf --input-excel "C:\...\Experiment_Dataset.xlsx" `
+  --prompt-file "C:\...\prompts\P1.txt" --model gemini-2.5-pro --runs 1
+```
+
+- `--mode image` reads the images in each Data_Folder_Path; `--mode text`
+  needs `--text-input-dir` (one `<SAP-Nummer>.txt` per Baugruppe).
+- `--runs 10` repeats the whole run ten times (one file per run).
+- If a run stops, `--resume <result file>` continues it; finished rows are
+  not sent again.
+- Results go to `outputs\`, the log to `outputs\logs\`.
+
 ## 7. Common problems
 
 First look at the start window or `AI_Bot_State/logs/assistant.log`: it shows the technical cause of every failed request (for example a proxy that refuses the connection), without keys or document content.

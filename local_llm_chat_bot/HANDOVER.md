@@ -95,6 +95,13 @@ evidence list and all uncertainties sit in a collapsed "Details" section. The
 Markdown export lists the same fields. Results without these fields (older
 chats, older replies) remain valid and show their evidence list instead.
 
+Batch classification: `batch_classification.py` (rows, discovery, prompts,
+reduction stages, parsing, Sheet1, runs, resume, CLI) and `batch_requests.py`
+(requests identical to the thesis connector). It does not use the Workbench
+call layer on purpose. Spec, quirks and decisions:
+`docs/batch_classification_spec.md`. Tests: `tests/test_batch_classification.py`
+(mock Farm; PDF cases need PyMuPDF).
+
 ## 4. Settings and switches (`.env`)
 
 Required: `BOSCH_FARM_SUBSCRIPTION_KEY`; optional `BOSCH_FARM_BASE_URL`.

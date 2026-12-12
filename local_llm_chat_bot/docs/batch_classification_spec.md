@@ -251,3 +251,15 @@ Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis
 - All three modes send the user prompt with real line breaks (also PDF; the literal "\n" of the PDF script is not reproduced; the user expects no effect on results). No separate compatibility mode for this.
 - All BGs have both Benennung values; an empty cell is sent as an empty string (not "nan").
 - Everything else in the requests stays identical to the scripts.
+
+## Implementation notes (batch_classification.py / batch_requests.py)
+- Pages_Sent_Status: the stage messages are joined with "; " when several stages apply (the summary does not say how the scripts combine them) — to be checked in the comparison run.
+- Request errors ("HTTP error ...", "Error: ...", "Error after ...") → Processing_Status "ERROR: <text>"; the scripts parsed an error body {"error": ...} as SUCCESS.
+- requests merges X-SESSION-ID and X-Session-ID into one header (as in the scripts).
+- Code-fence stripping uses the correct `\s*` in every mode (the double backslash of the PDF/text scripts never matched; the brace step gave the same result).
+- canonicalize_label_collection splits on real separators only (not on "n" / backslash).
+
+## Verification on the company PC
+Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs and image folders, run the old script and the new tool with the same model, prompt and temperature 0, then compare:
+- identical: File_Count, Files_Used, Pages_Sent_Status (deterministic);
+- nearly identical: Predicted_Label (Gemini, temperature 0).

@@ -21,7 +21,8 @@ REQUIRED = {
     "Bosch_Assembly_Assistant.bat",
     "workbench_i18n.json",
 }
-ENTRY_POINT = "chat_workbench.py"
+# The Workbench and the batch classification command line tool.
+ENTRY_POINTS = ("chat_workbench.py", "batch_classification.py")
 
 
 def package_files() -> list[str]:
@@ -56,9 +57,9 @@ class PackageManifest(unittest.TestCase):
                 self.assertNotIn(".env/", relative)
 
     def test_python_files_are_exactly_what_the_workbench_imports(self):
-        """Every local module the Workbench imports is shipped, and nothing else."""
+        """Every local module the Workbench or the batch tool imports is shipped, and nothing else."""
         local = {path.stem for path in APP.glob("*.py")}
-        needed, todo = set(), [ENTRY_POINT[:-3]]
+        needed, todo = set(), [entry[:-3] for entry in ENTRY_POINTS]
         while todo:
             module = todo.pop()
             if module in needed:
