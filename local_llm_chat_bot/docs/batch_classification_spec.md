@@ -237,3 +237,12 @@ Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis
 - Several classifiers side by side (e.g. Human experts, Gemini 2.5 Pro, Claude Haiku 4.5), header "mean of 10 runs, n = ...".
 - Colours: correct = blue (dark on the unambiguous diagonal, light for accepted classes of ambiguous rows, even when the value is 0); misclassified = orange (dark from 1.0, light below 1.0); 0 outside accepted cells has no fill.
 - Implied accuracy: a prediction is correct when it lies in the accepted-label set.
+- Confirmed by the user: abbreviations MAS = Multi-Achs-System (Gantry), RU = Rotationseinheit, RO = Roboter, GR = Greifer, LU = Lineareinheit, CU = Umsetzeinheit / Kombinierte Einheit, NC = Keine der verfügbaren Klassen.
+- Repeated runs: the thesis stability experiment ran every model 10 times; the program lets the user set the number of runs per model.
+- No human-annotator block.
+- Evaluation output: Excel (coloured) and image.
+
+## Implementation plan
+1. Batch classification (PDF / image / text): requests identical to the thesis scripts (own request builder replicating the thesis connector: no streaming, no response schema, same attachments, order, parameters, reduction stages, retries); output Sheet1 only, same columns and formatting; N runs per model (one Sheet1 per run, run number in the file name); resume of unfinished rows.
+2. Ground-truth editor: import Experiment_Dataset.xlsx, editable table (Ground Truth, Weitere zulässige Ground Truth, Register) with class drop-downs, named versions (R1, R2, R3, ...), change log, export.
+3. Evaluation: result tables (several runs, several models) × ground-truth version → accuracy (prediction in accepted set; strict as extra), the supervisor's matrix format (unambiguous / ambiguous blocks, normalised per assembly, mean of runs, models side by side), Excel with colours and PNG.
