@@ -228,3 +228,12 @@ Not affected: Strict_Primary_Status, strict accuracies (D6, rows 11/13/15), clas
 - Split bug in canonicalize_label_collection affects register-M alternative labels (and possible classes).
 - PDF prompt sends literal "\n"; empty name cells become "nan".
 - Which dataset file and models were actually used.
+
+## Target evaluation format (supervisor's confusion matrix, photo 2026-12-12)
+Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis uses R1/R2/R3 ground-truth versions).
+- Columns = predicted class, abbreviated: MAS (Multi-Achs-System / Gantry), RU (Rotationseinheit), RO (Roboter), GR (Greifer), LU (Lineareinheit), CU (Combined unit = Umsetzeinheit / Kombinierte Einheit), NC (Keine der verfügbaren Klassen). Mapping to be confirmed.
+- Rows = reference, in two blocks: UNAMBIGUOUS (one accepted class, same order) and AMBIGUOUS (one row per accepted-label set, e.g. {MAS, CU}, {RU, GR}, {LU, CU}).
+- Values normalised per assembly: each assembly contributes 1 in total, split over the predicted classes (human: share of annotators; LLM: mean of N runs). Row sum = number of assemblies with that reference.
+- Several classifiers side by side (e.g. Human experts, Gemini 2.5 Pro, Claude Haiku 4.5), header "mean of 10 runs, n = ...".
+- Colours: correct = blue (dark on the unambiguous diagonal, light for accepted classes of ambiguous rows, even when the value is 0); misclassified = orange (dark from 1.0, light below 1.0); 0 outside accepted cells has no fill.
+- Implied accuracy: a prediction is correct when it lies in the accepted-label set.
