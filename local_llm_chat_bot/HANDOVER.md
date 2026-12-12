@@ -102,6 +102,14 @@ Time limits: `WORKBENCH_*_TIMEOUT_SECONDS`, `WORKBENCH_MAX_ATTEMPTS`,
 `WORKBENCH_RETRY_BACKOFF_SECONDS` (table in `README.md`). State folder:
 `WORKBENCH_STATE_DIR` (default `AI_Bot_State` next to the program).
 
+Proxy: Windows on Bosch PCs often sets `HTTPS_PROXY` to `rb-proxy-de.bosch.com:8080`,
+which answers 407 to Python (it needs Windows authentication). The RB Local Proxy
+Manager runs Px on `127.0.0.1:3128` (and starts VS Code with it). `WORKBENCH_PROXY`
+in `.env` sets this program's proxy explicitly. Without it, the first 407 makes the
+connector check Px (`LOCAL_PX_ADDRESS`); if it listens, that request is sent once
+more through Px and the rest of the run uses it (`switch_to_local_proxy` in
+`llm_connector_with_prompt_caching.py`, one warning in the log).
+
 Two switches, **on by default** (`=0` in `.env` turns one off), both read per request:
 
 | Switch | Effect | Fallback |

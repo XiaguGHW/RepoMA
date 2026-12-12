@@ -191,6 +191,12 @@ at a proxy that needs Windows authentication (model test: `407 Proxy
 authentication required`) while a local authenticating proxy (e.g.
 `http://127.0.0.1:3128`) works. The start window shows which proxy is used.
 
+Without `WORKBENCH_PROXY`, a 407 from the configured proxy makes the program
+check the local Px proxy of the RB Local Proxy Manager (`127.0.0.1:3128`). If
+it runs, the request is sent once more through it and the rest of the run
+uses it (one log line says so). Nothing changes when Px does not run, when
+Px itself answers 407, or when `WORKBENCH_PROXY` is set.
+
 ### Gemini/Claude streaming (on by default)
 
 Every Gemini and Claude request goes to

@@ -19,7 +19,9 @@ never leave it except the excerpts sent to the selected Farm model.
    BOSCH_FARM_SUBSCRIPTION_KEY=...
    # Only if your Farm address differs from the default:
    # BOSCH_FARM_BASE_URL=https://aoai-farm.bosch-temp.com/api
-   # Only if the model test fails with "407 Proxy authentication required":
+   # Usually not needed: after "407 Proxy authentication required" the program
+   # switches to the local Px proxy (RB Local Proxy Manager, 127.0.0.1:3128)
+   # by itself when it runs. Only for another proxy:
    # WORKBENCH_PROXY=http://127.0.0.1:3128
    ```
 

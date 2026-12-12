@@ -13,6 +13,9 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import socket
+import urllib.request
+
 import requests
 from request_runtime import RequestControl, RequestStopped, ResponseLimitExceeded
 from workbench_i18n import UIMessage
@@ -111,6 +114,59 @@ def connection_setup_timeout(error: BaseException, elapsed: float, connect_timeo
     return abs(reported - connect_timeout) < 0.01 and elapsed < connect_timeout + margin
 
 
+
+# Bosch PCs: Windows often sets HTTPS_PROXY to the company proxy, which needs
+# Windows authentication (HTTP 407 for Python), while the RB Local Proxy
+# Manager runs Px on this address and authenticates for every program.
+LOCAL_PX_ADDRESS = ("127.0.0.1", 3128)
+_local_proxy: dict[str, str] = {}  # {"url": LOCAL_PX} once switched, for the rest of the run
+
+
+def local_proxy() -> str | None:
+    """The local Px proxy once a 407 switched this program to it."""
+    return _local_proxy.get("url")
+
+
+def proxy_auth_refused(exc: BaseException) -> bool:
+    seen: BaseException | None = exc
+    for _ in range(6):  # requests/httpx/openai wrap the proxy error a few levels deep
+        if seen is None:
+            return False
+        if "407" in str(seen):
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
+
+
+def local_px_url() -> str:
+    return "http://%s:%d" % LOCAL_PX_ADDRESS
+
+
+def local_px_listening(timeout: float = 0.5) -> bool:
+    try:
+        with socket.create_connection(LOCAL_PX_ADDRESS, timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def switch_to_local_proxy(exc: BaseException) -> bool:
+    """After HTTP 407 from the configured proxy, use the local Px proxy if it
+    runs: not when WORKBENCH_PROXY was chosen or Px itself answered 407."""
+    if local_proxy() or os.environ.get("WORKBENCH_PROXY", "").strip() or not proxy_auth_refused(exc):
+        return False
+    px = local_px_url()
+    configured = urllib.request.getproxies()
+    configured_url = configured.get("https") or configured.get("http") or ""
+    host, port = LOCAL_PX_ADDRESS
+    if f"{host}:{port}" in configured_url or not local_px_listening():
+        return False
+    _local_proxy["url"] = px
+    logging.warning("Proxy %s needs authentication (HTTP 407); using the local Px proxy %s for the rest of this run. "
+                    "Set WORKBENCH_PROXY in .env to choose a proxy yourself.", configured_url or "(system)", px)
+    return True
+
+
 class LLMConnector:
     """One small interface for Bosch Farm Gemini, Claude and OpenAI-style models."""
 
@@ -130,6 +186,7 @@ class LLMConnector:
         self.usage_attempts: list[dict] = []
         self.request_control = None
         self._stream_rejected = False
+        self._proxy_switched = False  # This call switched to the local Px proxy and is sent once more.
         self._schema_rejected = False  # This model/endpoint refused a response schema once.
         self._eager_rejected = False  # Claude endpoint refused eager_input_streaming once.
         self.last_status: int | None = None  # HTTP status of the last refused request
@@ -355,6 +412,18 @@ class LLMConnector:
 
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config, *,
                      stream=False, event_handler=None, thinking="auto", schema=None):
+        self._proxy_switched = False
+        call = lambda: self._call_openai_once(file_paths, user_prompt, system_prompt, generation_config,  # noqa: E731
+                                              stream=stream, event_handler=event_handler, thinking=thinking,
+                                              schema=schema)
+        answer = call()
+        if self._proxy_switched:
+            self._proxy_switched = False
+            answer = call()
+        return answer
+
+    def _call_openai_once(self, file_paths, user_prompt, system_prompt, generation_config, *,
+                          stream=False, event_handler=None, thinking="auto", schema=None):
         if not _OPENAI_AVAILABLE:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
@@ -364,7 +433,16 @@ class LLMConnector:
         headers = self._get_common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         # SDK-hidden retries cannot be reconciled with the request ledger.
-        client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, max_retries=0)
+        from openai import _base_client
+        transport = getattr(_base_client, "httpx2", None) or _base_client.httpx
+        proxy = local_proxy()
+        extra: dict[str, Any] = {}
+        if proxy:
+            try:
+                extra["http_client"] = transport.Client(proxy=proxy)
+            except TypeError:  # httpx before 0.26
+                extra["http_client"] = transport.Client(proxies=proxy)
+        client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, max_retries=0, **extra)
         content = [{"type": "text", "text": user_prompt}]
         for fp in file_paths:
             for b64 in self._file_to_openai_images(fp):
@@ -376,8 +454,6 @@ class LLMConnector:
         config = generation_config or {}
         reasoning = name.startswith(("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1"))
         tokens = int(config.get("maxOutputTokens", 8192))
-        from openai import _base_client
-        transport = getattr(_base_client, "httpx2", None) or _base_client.httpx
         control = self._control
 
         def bound_response(response):
@@ -516,6 +592,9 @@ class LLMConnector:
         except Exception as exc:
             from release_safety import safe_error
             self._record_error_usage(exc)
+            if switch_to_local_proxy(exc):
+                self._proxy_switched = True
+                return "Error: proxy authentication"
             status = getattr(exc, "status_code", None)
             self.last_status = status if isinstance(status, int) else None
             self._control.check()
@@ -786,6 +865,16 @@ class LLMConnector:
                     time.monotonic() - started, usage.get("input_tokens", "?"), usage.get("output_tokens", "?"))
 
     def _http_post(self, url: str, headers: dict, payload: dict, extractor, *, stream_parser=None) -> str:
+        """POST; after a 407 from the configured proxy that switched to the
+        local Px proxy, the request is sent once more through it."""
+        self._proxy_switched = False
+        answer = self._http_post_attempts(url, headers, payload, extractor, stream_parser=stream_parser)
+        if self._proxy_switched:
+            self._proxy_switched = False
+            answer = self._http_post_attempts(url, headers, payload, extractor, stream_parser=stream_parser)
+        return answer
+
+    def _http_post_attempts(self, url: str, headers: dict, payload: dict, extractor, *, stream_parser=None) -> str:
         """POST with retries before generation.  ``stream_parser`` turns the
         server-sent events of a successful streamed response into the reply
         shape ``extractor`` expects (errors keep the complete-response path)."""
@@ -801,8 +890,10 @@ class LLMConnector:
                 # Gemini/Claude return nothing until generation has finished:
                 # wait for a complete response, not for a streaming chunk gap.
                 connect_timeout, read_timeout = self._control.timeouts(complete=True)
+                proxy = local_proxy()
                 response = requests.post(url, headers=headers, data=json.dumps(payload),
-                                         timeout=(connect_timeout, read_timeout), stream=True)
+                                         timeout=(connect_timeout, read_timeout), stream=True,
+                                         proxies={"http": proxy, "https": proxy} if proxy else None)
                 if stream_parser is not None and response.ok:
                     reply = stream_parser(self._sse_events(response))
                     self.last_response_model = reply.get("modelVersion") or reply.get("model")
@@ -840,6 +931,9 @@ class LLMConnector:
                     self._log_outcome(endpoint, started, answer)
                     return answer
                 detail = reply.get("error", reply) if isinstance(reply, dict) else reply
+                if response.status_code == 407 and switch_to_local_proxy(RuntimeError("HTTP 407")):
+                    self._proxy_switched = True
+                    return "Error: HTTP 407 (proxy authentication)"
                 if response.status_code in retryable and attempt < attempts:
                     logging.warning("Farm %s %s: HTTP %s on attempt %d/%d, retrying: %s", self.model_name, endpoint,
                                     response.status_code, attempt, attempts, str(detail)[:500])
@@ -851,6 +945,9 @@ class LLMConnector:
                 return f"HTTP error {response.status_code}"
             except requests.exceptions.ConnectionError as exc:
                 # Includes ConnectTimeout: the provider never received the request.
+                if switch_to_local_proxy(exc):
+                    self._proxy_switched = True
+                    return f"Error: {type(exc).__name__} (proxy authentication)"
                 logging.warning("Farm %s %s: attempt %d/%d failed: %s: %s", self.model_name, endpoint, attempt, attempts,
                                 type(exc).__name__, exc)
                 self._control.check()
