@@ -73,3 +73,21 @@ Get-ChildItem Env: | Where-Object Name -match 'proxy'
 
 - 也显示 `127.0.0.1:3128`：所有 PowerShell 窗口都有，来源是上面的 profile。
 - 显示 `rb-proxy`：只有 VS Code 里有，来源是 VS Code 的启动方式或某个扩展。
+
+## 6. 只有 VS Code 终端是 127.0.0.1:3128：哪个扩展、哪个程序
+
+1. 在 VS Code 终端标签 `powershell` 旁边的 ⚠ 图标上停一下鼠标（或点开）：会写出哪些扩展改了这个终端的环境变量。
+2. 在任意 PowerShell 里查是哪个程序在 3128 端口上：
+
+```powershell
+Get-NetTCPConnection -LocalPort 3128 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess } | Select-Object Id, ProcessName, Path | Format-List
+```
+
+3. 把 VS Code 完全关掉，再在普通 PowerShell 里运行：
+
+```powershell
+Test-NetConnection 127.0.0.1 -Port 3128 -InformationLevel Quiet
+```
+
+- `True`：本地代理不依赖 VS Code，程序双击启动随时能用。
+- `False`：本地代理是 VS Code（某个扩展）开的；VS Code 关着时，程序的模型连接会失败。
