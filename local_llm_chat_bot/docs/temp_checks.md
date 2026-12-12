@@ -59,10 +59,11 @@ Select-String -Path ".vscode\settings.json", ".env" -Pattern "proxy" -ErrorActio
 
 ```powershell
 $PROFILE | Select-Object AllUsersAllHosts, AllUsersCurrentHost, CurrentUserAllHosts, CurrentUserCurrentHost | Format-List
-Select-String -Path $PROFILE.AllUsersAllHosts, $PROFILE.AllUsersCurrentHost, $PROFILE.CurrentUserAllHosts, $PROFILE.CurrentUserCurrentHost -Pattern "proxy" -ErrorAction SilentlyContinue
+$PROFILE.AllUsersAllHosts, $PROFILE.AllUsersCurrentHost, $PROFILE.CurrentUserAllHosts, $PROFILE.CurrentUserCurrentHost | Where-Object { Test-Path $_ } | ForEach-Object { "== $_"; Select-String -Path $_ -Pattern "proxy" }
 ```
 
-- 第 2 行有结果：代理是 PowerShell 每次启动时由这个 profile 文件设置的（只对 PowerShell 窗口有效，双击 `.bat` 不经过它）。
+- 第 2 行只列出存在的 profile 文件（`== 路径`），下面跟着其中含 proxy 的行。什么都不显示：四个 profile 文件都不存在。
+- 有含 proxy 的行：代理是 PowerShell 每次启动时由这个 profile 文件设置的（只对 PowerShell 窗口有效，双击 `.bat` 不经过它）。
 
 再打开一个普通的 PowerShell（开始菜单，不用 VS Code），运行：
 
