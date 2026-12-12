@@ -27,10 +27,10 @@ $env:HTTPS_PROXY
 
 ## 3. 第 1 步两行都没有结果时：查 VS Code
 
-在出现 `(thesis)` 的 VS Code 终端里运行（第一行先切到你平时打开的项目文件夹，路径不对就改一下）：
+在 VS Code 里新开一个终端（它会从 VS Code 打开的那个文件夹开始，不用 `cd`），像平时一样出现 `(thesis)` 后运行：
 
 ```powershell
-cd "C:\Users\wdu4fe\Documents\Python_Projects"
+Get-Location
 Get-ChildItem Env: | Where-Object Name -match 'proxy'
 Select-String -Path "$env:APPDATA\Code\User\settings.json" -Pattern "proxy" -ErrorAction SilentlyContinue
 Select-String -Path ".vscode\settings.json", ".env" -Pattern "proxy" -ErrorAction SilentlyContinue
@@ -38,7 +38,17 @@ Select-String -Path ".vscode\settings.json", ".env" -Pattern "proxy" -ErrorActio
 "Machine: " + [Environment]::GetEnvironmentVariable("HTTPS_PROXY", "Machine")
 ```
 
+- 第 1 行：VS Code 打开的文件夹（第 4 行就在这里找 `.vscode\settings.json` 和 `.env`）。
 - 第 2 行：这个终端里所有代理变量。
 - 第 3 行有 `127.0.0.1:3128`：写在 VS Code 的用户设置里（例如 `terminal.integrated.env.windows`）。
 - 第 4 行有 `127.0.0.1:3128`：写在项目的 `.vscode\settings.json` 或项目的 `.env` 里，VS Code 打开终端时会带上。
 - 第 3、4 行都没有，而 `User`/`Machine` 是 `rb-proxy`：VS Code 很可能还带着它启动时的旧值。把 VS Code 完全关掉（包括所有窗口）再打开，然后重新运行第 2 行看看是否变了。
+
+## 4. VS Code 是什么时候启动的
+
+```powershell
+(Get-Process Code | Sort-Object StartTime | Select-Object -First 1).StartTime
+```
+
+- 几天前或更早：VS Code 一直开着，终端里的 `127.0.0.1:3128` 是它启动时的旧值；关掉 VS Code 或重启电脑后，终端可能也会拿到 `rb-proxy`（407）。
+- 最近（例如今天开机后）：VS Code 每次启动都会拿到 `127.0.0.1:3128`，来源是 VS Code 的启动方式。
