@@ -219,6 +219,7 @@ Not affected: Strict_Primary_Status, strict accuracies (D6, rows 11/13/15), clas
 ## Answers from the user
 - Both dataset files hold the same 129 BGs (115 + 14); labels differ slightly, but accuracy in the thesis is computed separately per R1/R2/R3, so the choice of file does not matter.
 - Models mainly used: Gemini Pro, Gemini Flash, GPT and DeepSeek (no Claude) → the Claude temperature issue does not apply. GPT-5.x and deepseek-r1 count as reasoning models: no temperature is sent (provider default), max_completion_tokens instead of max_tokens.
+- Thesis accuracies: R1, R2, R3 are different ground-truth versions; the accuracy per version is computed from the raw result table (Predicted_Label) outside the scripts' evaluation sheets. The script's evaluation sheets (and the label split bug in them) are therefore not the source of the thesis numbers.
 - Text mode uses --text-input-dir (mode A): one folder with one txt per BG (`<SAP-Nummer>.txt`, fallback `<Teamcenter>.txt`) holding all its information → the files[0] issue of mode B does not apply.
 
 ## Open points for the user
