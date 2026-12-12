@@ -3,7 +3,7 @@
 Source: the user's Gemini 4 Carbon summary of the three runner scripts and
 `llm_connector_with_prompt_caching.py` (photographed), plus source photos of
 the inline prompts. Prompt files P1..P4 are photographed separately.
-Status: in progress (section 12 dependencies and section 13 still to come).
+Status: Gemini summary complete (sections 1-13); prompt files P1..P4 still to be photographed.
 
 ## 1.1 Scripts
 - `run_prompt_development_with_prompt_caching.py` = PDF mode: BGs from Excel dataset; `.pdf` found recursively in each item's Data_Folder_Path; 3-stage PDF page truncation/dropping on oversized requests; concurrent execution; atomic Excel checkpointing; 4-sheet evaluation report; standalone re-evaluation of an existing result workbook.
@@ -184,6 +184,29 @@ full_question = (
 - connector logs image compression sizes, raw sizes, Claude cache monitor (Input Tokens | Output Tokens | New Write | Cache Hit), PDF trimming, HTTP retries.
 - Token_Usage_JSON holds only the LAST call of a row (oversized retries not summed); no cost calculation.
 - tqdm(as_completed(futures), total=len(pending_tasks), desc="Classifying BGs") (silent without tqdm); final print f"\\nDone: {result_path.resolve()}" / f"\\nEvaluation sheet updated: {...}" (literal \\n).
+
+## 12. Dependencies
+- stdlib (__future__.annotations, argparse, ast, base64, concurrent.futures, datetime, io, json, logging, math, mimetypes, os, pathlib, re, sys, tempfile, threading, time, uuid); connector uses `str | None` at runtime without __future__ → Python >= 3.10.
+- pandas (pd.NA, read_excel dtype=str, to_excel openpyxl, crosstab), openpyxl, scikit-learn (classification_report output_dict, zero_division=0): required in all runners.
+- requests (connector, Gemini/Claude); Pillow lazily in `_read_and_optimize_file` (Image.Resampling.LANCZOS, Pillow >= 9.1).
+- PyMuPDF (fitz): optional try/except; required for PDF page counting/truncation in the PDF script (`write_short_pdf` raises ImportError), OpenAI PDF→image and Claude >= 4 MB trimming; unused in image script.
+- openai (SDK v1.x) optional, only for the openai family; python-dotenv and tqdm optional with no-op fallbacks.
+
+## 13. Differences between the scripts (PDF | Image | Text)
+- default --input-excel: Experiment_Dataset.xlsx | classification_experiment_dataset_v2.xlsx | classification_experiment_dataset_v2.xlsx
+- default --max-output-tokens: 8192 | 4096 | 4096; extra CLI: – | – | --text-input-dir
+- output file name: nachlauf_..._pdf_only | ..._image_only | ..._text_only
+- user prompt: literal "\\n", "beigefügten technischen Dateien" | real newlines, same text | real newlines, text block, "bereitgestellten technischen Informationen"
+- extensions .pdf | .png/.jpg/.jpeg | .txt; discovery sorted rglob | groups + natural_sort_key | SAP/Teamcenter or files[0]
+- skip message: "SKIPPED: no supported PDF/image files" | "SKIPPED: no supported image files" | "SKIPPED: Text file {sap_nummer}.txt not found" (A) / "SKIPPED: no text files found" (B)
+- too-large patterns: 6 | 12 | 2; reduction: 3-stage fitz+tempfile | 3-stage list slicing | none ("ERROR: HTTP 413 - Text content is too large.")
+- connector call: ask_about_files(sent_files) | ask_about_files(sent_files) | ask_about_files([])
+- code-fence regex: `\\s*` (double) | `\s*` (single) | `\\s*` (double)
+- possible-class keys: 3 | 3 | 4 (+alternative_classes)
+- File_Count: number of .pdf | number of original images | 1 (dir) or number of .txt
+- Pages_Sent_Status default: "Full Document" | "Full Document" (folder wording) | "Text Document Only"
+- script-specific imports: tempfile, fitz | tempfile, fitz (unused), math (unused) | none of these
+- everything else (row filtering, canonicalisation, concurrency, checkpoint locking, all 4 sheet layouts) identical.
 
 ## Impact of the split bug (canonicalize_label_collection)
 Affected (register M rows whose "Weitere zulässige Ground Truth" contains a class name with a lowercase n — Lineareinheit, Gantry, Umsetzeinheit, Rotationseinheit, Keine der verfügbaren Klassen; "Umsetzeinheit/Kombinierte Einheit" is special-cased and fine):
