@@ -216,6 +216,10 @@ Affected (register M rows whose "Weitere zulässige Ground Truth" contains a cla
 - parse_possible_classes (model's possible classes) also loses those names → M alternative reported.
 Not affected: Strict_Primary_Status, strict accuracies (D6, rows 11/13/15), class-wise table, confusion matrices 1 and 2, Confidence table 1 and 3a.
 
+## Answers from the user
+- Both dataset files hold the same 129 BGs (115 + 14); labels differ slightly, but accuracy in the thesis is computed separately per R1/R2/R3, so the choice of file does not matter.
+- Models mainly used: Gemini Pro, Gemini Flash, GPT and DeepSeek (no Claude) → the Claude temperature issue does not apply. GPT-5.x and deepseek-r1 count as reasoning models: no temperature is sent (provider default), max_completion_tokens instead of max_tokens.
+
 ## Open points for the user
 - Class-wise Accuracy denominator includes non-evaluable rows; table 3b can overwrite 3a (> 13 rows); Token_Usage_JSON only the last call.
 - Claude got no temperature at 0.0 (provider default); opus-4/sonnet-4/sonnet-5 never get one.
