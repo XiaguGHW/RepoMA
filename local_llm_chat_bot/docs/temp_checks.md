@@ -52,3 +52,23 @@ Select-String -Path ".vscode\settings.json", ".env" -Pattern "proxy" -ErrorActio
 
 - 几天前或更早：VS Code 一直开着，终端里的 `127.0.0.1:3128` 是它启动时的旧值；关掉 VS Code 或重启电脑后，终端可能也会拿到 `rb-proxy`（407）。
 - 最近（例如今天开机后）：VS Code 每次启动都会拿到 `127.0.0.1:3128`，来源是 VS Code 的启动方式。
+
+## 5. VS Code 是最近启动的：127.0.0.1:3128 是谁设置的
+
+先在 VS Code 终端（`(thesis)` 那个）里运行，查 PowerShell 启动脚本（profile）里有没有代理：
+
+```powershell
+$PROFILE | Select-Object AllUsersAllHosts, AllUsersCurrentHost, CurrentUserAllHosts, CurrentUserCurrentHost | Format-List
+Select-String -Path $PROFILE.AllUsersAllHosts, $PROFILE.AllUsersCurrentHost, $PROFILE.CurrentUserAllHosts, $PROFILE.CurrentUserCurrentHost -Pattern "proxy" -ErrorAction SilentlyContinue
+```
+
+- 第 2 行有结果：代理是 PowerShell 每次启动时由这个 profile 文件设置的（只对 PowerShell 窗口有效，双击 `.bat` 不经过它）。
+
+再打开一个普通的 PowerShell（开始菜单，不用 VS Code），运行：
+
+```powershell
+Get-ChildItem Env: | Where-Object Name -match 'proxy'
+```
+
+- 也显示 `127.0.0.1:3128`：所有 PowerShell 窗口都有，来源是上面的 profile。
+- 显示 `rb-proxy`：只有 VS Code 里有，来源是 VS Code 的启动方式或某个扩展。
