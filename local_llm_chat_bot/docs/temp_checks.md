@@ -92,22 +92,24 @@ Test-NetConnection 127.0.0.1 -Port 3128 -InformationLevel Quiet
 - `True`：本地代理不依赖 VS Code，程序双击启动随时能用。
 - `False`：本地代理是 VS Code（某个扩展）开的；VS Code 关着时，程序的模型连接会失败。
 
-## 7. Prompt für Gemini: drei Batch-Skripte zusammenfassen
+## 7. 给 Gemini 的提示词：总结三个批量分类脚本
 
-把三个脚本和它们用到的 prompt 文件、配置文件一起交给 Gemini，然后粘贴下面的提示词。输出按编号分段，每段拍一张照片；prompt 原文太长时，直接拍 prompt 文件本身也可以。
+一次性交给 Gemini：三个批量脚本、四个 prompt 文件、LLM connector 脚本（还有它们读取的配置文件，如果有）。然后粘贴下面的提示词。输出按编号分段，每段拍一张照片；prompt 原文太长时，直接拍 prompt 文件本身也可以。
 
 ```text
-You get three Python batch-classification scripts (PDF input, text input, image input) plus the prompt and config files they use. Another developer must rebuild exactly the same behaviour and the same Excel output in a different program WITHOUT seeing the code. Write a precise technical specification in English, in numbered sections exactly as below. Rules: copy every prompt text, column header, sheet name, constant, regex, file pattern and default value VERBATIM in code blocks (do not paraphrase or shorten them); write "NOT IN CODE" when something is not defined; write "UNCLEAR" with the line number when you are unsure; replace API keys, passwords and internal hostnames with <REDACTED>. Describe the three scripts side by side and state every difference between them explicitly.
+You get: three Python batch-classification scripts (PDF input, text input, image input), four prompt files, and the LLM connector script they all use (plus any config files). Another developer must rebuild exactly the same behaviour and the same Excel output in a different program WITHOUT seeing the code. Write a precise technical specification in English, in numbered sections exactly as below. Rules: copy every prompt text, column header, sheet name, constant, regex, file pattern and default value VERBATIM in code blocks (do not paraphrase or shorten); write "NOT IN CODE" when something is not defined; write "UNCLEAR" with file name and line number when you are unsure; replace API keys, passwords and internal hostnames with <REDACTED>. Describe the three scripts side by side and state every difference between them explicitly.
 
-1. Overview: purpose of each script, command-line arguments and their defaults, config constants, environment variables, input and output paths.
-2. Input discovery: folder structure expected, what counts as one item (one Baugruppe / one file / one folder), file extensions and filename patterns, sorting order, files that are skipped, how already processed items are detected (resume/skip).
-3. Preprocessing per mode: PDF (sent as file or as text? page limits, page selection, rendering to images, DPI, size limits), text (extraction library, encoding, truncation length, cleaning), image (formats, resizing, compression, maximum number of images). Exact numbers.
-4. Classification rules / Codebook: which file, how it is loaded and inserted into the prompt (full text or excerpt), list of allowed class names and how it is built.
-5. Prompts: the exact system prompt and user prompt templates VERBATIM, every placeholder, and how each placeholder is filled. Few-shot examples if any.
-6. Model call: the connector class and method, model name, temperature, max output tokens, thinking setting, response schema or JSON mode, number of calls per item, retries and waits, timeouts, parallelism, delays between calls, caching.
-7. Output parsing: the expected model answer format, how it is parsed (JSON keys, regex), validation against the allowed classes, what happens on parse failure or invalid label (retry, default value, error text).
-8. Excel output: file name pattern, sheet names, ALL column headers in exact order, and for each column what it contains and how it is computed; one row per what; formatting (column widths, wrap, colours, freeze panes, filters, number formats); summary or statistics sheets; whether an existing file is appended to or replaced; how errors appear in the sheet.
-9. Logging and costs: log files, token usage or cost columns, progress output.
-10. Dependencies: imported packages and any version-specific behaviour.
-11. Differences between the three scripts: a table with one row per aspect above.
+1. Overview: file name and purpose of each script, command-line arguments and defaults, config constants, environment variables, input and output paths.
+2. Prompt files: for each of the four prompt files its file name, which script(s) load it, how it is loaded (encoding, whole file or parts), and what role it plays (system prompt, user prompt template, codebook/rules, examples, other). Then the full text of each file VERBATIM.
+3. Input discovery: folder structure expected, what counts as one item (one Baugruppe / one file / one folder), file extensions and filename patterns, sorting order, files that are skipped, how already processed items are detected (resume/skip).
+4. Preprocessing per mode: PDF (sent as file or as text? page limits, page selection, rendering to images, DPI, size limits), text (extraction library, encoding, truncation length, cleaning), image (formats, resizing, compression, maximum number of images). Exact numbers.
+5. Classification rules / Codebook: which file, how it is inserted into the prompt (full text or excerpt), the list of allowed class names and how it is built.
+6. Prompt assembly: the exact final system prompt and user prompt per script, every placeholder and how it is filled, order of text, files and images in the request.
+7. LLM connector: class and functions the scripts call with their exact arguments; per model family (Gemini, Claude, OpenAI-compatible) the endpoint path, request payload structure, how files and images are attached (base64 inline, MIME types, size limits), default generation settings (temperature, max output tokens, thinking/reasoning, top_p), prompt caching, streaming, response schema or JSON mode, how the answer text is extracted, retries/waits/timeouts, token usage and cost recording, error return values.
+8. Model call per item: model name(s), overrides of the connector defaults, number of calls per item, parallelism, delays between calls.
+9. Output parsing: expected answer format, how it is parsed (JSON keys, regex), validation against the allowed classes, behaviour on parse failure or invalid label (retry, default value, error text).
+10. Excel output: file name pattern, sheet names, ALL column headers in exact order, what each column contains and how it is computed, one row per what, formatting (widths, wrap, colours, freeze panes, filters, number formats), summary/statistics sheets, append or replace, how errors appear.
+11. Logging and costs: log files, token/cost columns, progress output.
+12. Dependencies: imported packages and any version-specific behaviour.
+13. Differences between the three scripts: a table with one row per aspect above.
 ```
