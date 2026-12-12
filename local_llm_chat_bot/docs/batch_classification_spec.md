@@ -219,11 +219,11 @@ Not affected: Strict_Primary_Status, strict accuracies (D6, rows 11/13/15), clas
 ## Answers from the user
 - Both dataset files hold the same 129 BGs (115 + 14); labels differ slightly, but accuracy in the thesis is computed separately per R1/R2/R3, so the choice of file does not matter.
 - Models mainly used: Gemini Pro, Gemini Flash, GPT and DeepSeek (no Claude) → the Claude temperature issue does not apply. GPT-5.x and deepseek-r1 count as reasoning models: no temperature is sent (provider default), max_completion_tokens instead of max_tokens.
+- Text mode uses --text-input-dir (mode A): one folder with one txt per BG (`<SAP-Nummer>.txt`, fallback `<Teamcenter>.txt`) holding all its information → the files[0] issue of mode B does not apply.
 
 ## Open points for the user
 - Class-wise Accuracy denominator includes non-evaluable rows; table 3b can overwrite 3a (> 13 rows); Token_Usage_JSON only the last call.
 - Claude got no temperature at 0.0 (provider default); opus-4/sonnet-4/sonnet-5 never get one.
 - Split bug in canonicalize_label_collection affects register-M alternative labels (and possible classes).
 - PDF prompt sends literal "\n"; empty name cells become "nan".
-- Text mode B reads only the first txt.
 - Which dataset file and models were actually used.
