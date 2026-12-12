@@ -3,7 +3,7 @@
 Source: the user's Gemini 4 Carbon summary of the three runner scripts and
 `llm_connector_with_prompt_caching.py` (photographed), plus source photos of
 the inline prompts. Prompt files P1..P4 are photographed separately.
-Status: in progress (sections 10.4 onwards still to come).
+Status: in progress (section 12 dependencies and section 13 still to come).
 
 ## 1.1 Scripts
 - `run_prompt_development_with_prompt_caching.py` = PDF mode: BGs from Excel dataset; `.pdf` found recursively in each item's Data_Folder_Path; 3-stage PDF page truncation/dropping on oversized requests; concurrent execution; atomic Excel checkpointing; 4-sheet evaluation report; standalone re-evaluation of an existing result workbook.
@@ -153,7 +153,48 @@ full_question = (
 - rows with Processing_Status notna; evaluate-existing: missing Register → "E1", missing "Weitere zulässige Ground Truth" → "".
 - accepted_labels = {canonical_primary}; if register == "M": add canonicalize_label_collection(Weitere zulässige Ground Truth) — the split bug applies here.
 
+- Strict_Primary_Status: CORRECT if canonical_prediction == canonical_primary else INCORRECT (both non-empty; otherwise NOT_EVALUABLE: ...).
+- Accepted_Set_Status: CORRECT if canonical_prediction in accepted_labels else INCORRECT (or NOT_EVALUABLE).
+- M_Alternative_Reported: NA unless register == "M" and accepted_labels - {primary} non-empty; then bool(parsed_possible_classes & (accepted_labels - {canonical_prediction})).
+- evaluable: Strict_Primary_Status in CORRECT/INCORRECT.
+- Layout: A1:G1 merged "Prompt Development Evaluation" fill 1F4E78, Font(white, bold, size 14).
+  - A3 "Run Information" (fill D9EAF7, bold); A4..B7: "Prompt configuration" | first selected Prompt_Config (or ""); "Model" | Run_Model (or ""); "Session ID (Caching)" | Session_ID (or "N/A"); "Selected BGs for evaluation" | len(selected).
+  - D3 "Strict primary-label result (all cases)"; D4..E6: "Evaluable records" | n; "Strict correct predictions" | count (bold, fill C6EFCE); "Strict primary-label accuracy" | ratio (None if 0) "0.0%".
+  - A9 "Regime-aware result"; A10..B20 (row 19 blank; ratios "0.0%", zero denominator "N/A", row 20 None when evaluable 0): "E1 cases" | f"{len(e1_evaluable)} / {len(e1_cases)}"; "E1 strict accuracy"; "E2 cases"; "E2 strict accuracy"; "M cases"; "M strict primary-label accuracy"; "M accepted-label-set accuracy"; "M cases with explicit alternative" | f"{len(m_with_alternatives)}"; "M alternative reported rate" | f"{m_alt_reported_count} / {len(m_with_alternatives)}" (or "N/A"); blank; "All cases accepted-label-set accuracy" | all_accepted_correct / evaluable_count.
+  - A23 "Class-wise result (Strict primary-label)"; row 24 A..G (fill 2F75B5 white bold centred wrapped) ("Class", "Ground Truth rows", "Correct predictions", "Accuracy", "Precision", "Recall", "F1-Score"); rows 25..31 per CANONICAL_CLASS_ORDER; D = class_correct / len(class_cases) (denominator includes non-evaluable rows of that GT class; None if 0) "0.0%"; E..G from sklearn classification_report(labels=list(CANONICAL_CLASS_ORDER), output_dict=True, zero_division=0) on evaluable rows (None if none) "0.00".
+  - A34 "Case-by-case comparison"; row 35 A..N: "SAP-Nummer", "Teamcenter", "Register", "Ground Truth Primary", "Weitere zulaessige Ground Truth", "Accepted Labels", "Predicted Label", "Strict Primary Status", "Accepted Set Status", "M Alternative Reported", "Possible Classes If Ambiguous", "Processing Status", "JSON Parse Status", "Confidence Percent"; rows 36+ Alignment(vertical="top", wrap_text=True); Accepted Labels = sorted, " | "; H CORRECT fill C6EFCE / INCORRECT FFC7CE; I CORRECT E2F0D9 / INCORRECT FFD9D9; N numeric format '0"%"'.
+  - widths A..N [20, 20, 10, 30, 30, 30, 30, 22, 22, 24, 32, 24, 20, 20]; freeze "A36"; auto_filter f"A35:N{35 + len(case_frame)}" if rows.
+### 10.5 Confusion_Matrix
+- A1 "Confusion Matrix & Acceptance Summary" (1F4E78 white bold 14); no evaluable → A3 "No evaluable data available." and stop.
+- A3 "1. Strict primary-label confusion matrix (all evaluable cases)" fill D9EAF7; A5 "GT \\ Predicted" (text GT \\ Predicted, two backslashes) bold; B5:H5 and A6:A12 class names fill 2F75B5 white bold (B5:H5 centred wrapped); B6:H12 pd.crosstab reindexed fill_value=0, centred; diagonal fill C6EFCE bold, off-diagonal F2F4F7.
+- A16 "2. E1+E2 strict confusion matrix (unambiguous cases only)"; if Register in E1/E2 rows exist: A18 label, headers B18:H18 and A19:A25, counts B19:H25, same styling.
+- K3 "3. M acceptance summary table" (D9EAF7); K4 "(ambiguous 'M' cases)" italic; if M evaluable, K6..L11: "Total evaluable M cases" | m_total; "Strict-primary correct" | m_strict_correct; "Accepted primary label" | m_accepted_primary; "Accepted alternative label" | ((Accepted_Set_Status == "CORRECT") & (Strict_Primary_Status == "INCORRECT")).sum(); "Not in accepted-label set" | (Accepted_Set_Status == "INCORRECT").sum(); "Accepted-label-set accuracy" | (m_accepted_primary + m_accepted_alt) / m_total "0.0%".
+- columns A..T width 24.
+### 10.6 Confidence_Analysis
+- A1 "Confidence Analysis" (1F4E78 white bold 14); empty or no Confidence_Percent → A3 "No confidence data available.".
+- distribution tables, headers ["Metric", "CORRECT Predictions", "INCORRECT Predictions"] (2F75B5 white bold); rows +2..+7 "Count", "Mean", "Std Dev" (pandas std ddof=1), "Min", "Median", "Max"; non-count '0.0"%"', NaN → None.
+  - row 3 "1. Strict primary-label confidence distribution" (split by Strict_Primary_Status).
+  - row 14 "2. M accepted-label-set confidence distribution" (Register M, split by Accepted_Set_Status).
+- high-confidence errors (Confidence_Percent > 85, sorted desc), headers ["SAP-Nummer", "Register", "Ground Truth", "Predicted Label", "Confidence"], '0"%"'; none → "None found." at start_row + 2:
+  - row 25 "3a. Strict high-confidence errors (>85%)"
+  - row 40 "3b. M accepted-set high-confidence errors (>85%)" (fixed row: overwrites 3a when 3a has more than 13 rows).
+- columns A..E width 28.
+## 11. Logging
+- output_dir/"logs"/f"prompt_dev_{%Y%m%d_%H%M%S}.log"; level INFO; format "%(asctime)s - %(levelname)s - %(message)s"; FileHandler(utf-8) + StreamHandler(sys.stdout), force=True.
+- connector logs image compression sizes, raw sizes, Claude cache monitor (Input Tokens | Output Tokens | New Write | Cache Hit), PDF trimming, HTTP retries.
+- Token_Usage_JSON holds only the LAST call of a row (oversized retries not summed); no cost calculation.
+- tqdm(as_completed(futures), total=len(pending_tasks), desc="Classifying BGs") (silent without tqdm); final print f"\\nDone: {result_path.resolve()}" / f"\\nEvaluation sheet updated: {...}" (literal \\n).
+
+## Impact of the split bug (canonicalize_label_collection)
+Affected (register M rows whose "Weitere zulässige Ground Truth" contains a class name with a lowercase n — Lineareinheit, Gantry, Umsetzeinheit, Rotationseinheit, Keine der verfügbaren Klassen; "Umsetzeinheit/Kombinierte Einheit" is special-cased and fine):
+- Prompt_Evaluation: Accepted Labels, Accepted Set Status, M Alternative Reported (case table); row 16 "M accepted-label-set accuracy", row 17 "M cases with explicit alternative", row 18 "M alternative reported rate", row 20 "All cases accepted-label-set accuracy".
+- Confusion_Matrix table 3 rows 9..11 (accepted alternative, not in set, accepted-label-set accuracy).
+- Confidence_Analysis table 2 and 3b.
+- parse_possible_classes (model's possible classes) also loses those names → M alternative reported.
+Not affected: Strict_Primary_Status, strict accuracies (D6, rows 11/13/15), class-wise table, confusion matrices 1 and 2, Confidence table 1 and 3a.
+
 ## Open points for the user
+- Class-wise Accuracy denominator includes non-evaluable rows; table 3b can overwrite 3a (> 13 rows); Token_Usage_JSON only the last call.
 - Claude got no temperature at 0.0 (provider default); opus-4/sonnet-4/sonnet-5 never get one.
 - Split bug in canonicalize_label_collection affects register-M alternative labels (and possible classes).
 - PDF prompt sends literal "\n"; empty name cells become "nan".
