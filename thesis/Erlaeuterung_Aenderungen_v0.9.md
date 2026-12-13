@@ -1,12 +1,37 @@
 # v0.3 修改逐条讲解
 
-对应文件：`MA_Duanni_Wang_v0.8.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
+对应文件：`MA_Duanni_Wang_v0.9.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
 页码按 v0.1 目录估算（修订后可能前后差一页）；行号在 Word 里会随排版变化，所以用“第几段、哪句话”来定位。编号 = Jonas 批注序号（见 `Kommentare_Jonas_MA_v0.1.md`）。
 批注前的字母：P = 不够精确（Präzision），R = 拼写（Rechtschreibung），其余见 Jonas 的缩写表。
 
 ---
 
+## 第 4 章之前
+
+### 1 · 缩写表（约第 VIII 页）
+- **Jonas**：„FN, FP?“ —— 中文：缩写表里缺 FN、FP。
+- **怎么改**：在 CAD 后面加两行：FN = False Negative，FP = False Positive（修订模式）。
+- **回复**：„korrigiert: FN und FP ergänzt“ —— 中文：已补上 FN 和 FP。
+
+### 2、11 · 第 1–3 章 / 2.1 节
+- **Jonas**：2：„Would also be valuable to have chapter 1–3“；11：„Currently open“ —— 中文：第 1–3 章最好也有；2.1 节目前还空着。
+- **回复**：2：„Kapitel 1–3 werden noch ergänzt.“；11：„Abschnitt 2.1 wird noch ergänzt.“ —— 中文：之后会补上。
+
 ## 第 4 章
+
+### 10 · 4.1 Assembly Dataset（约第 5 页），Table 4.1 后那段第 1 句
+- **原文**：„Prior to the workshops, each of the 199 assemblies was assigned an initial class label based on its designation and documentation in Teamcenter and a manual preliminary review.“
+- **Jonas**：„Wie genau? … Hier fehlt dir die Möglichkeit, auf das Codebook zu referenzieren.“ —— 中文：具体怎么分的？
+- **怎么改**：在这句后面加：„For the primary set, these labels were provided with the dataset; for the supplementary set, they were assigned by the author and in most cases match the class indicated by the designation.“
+- **改完的意思**：主数据集拿到时已经带有类别；补充数据集是你自己分的，大多与名称所指的类别一致。
+- **回复**：„korrigiert: Herkunft der initialen Labels ergänzt. Der Primärdatensatz lag bereits klassifiziert vor, die ergänzten Baugruppen habe ich selbst zugeordnet, meist passend zur Benennung.“
+
+### 14 · 4.2.1 Classes（约第 7 页），Combined unit 那段
+- **原文**：„It thereby differs from the Multi-axis system (Gantry), which provides a freely addressable workspace, and from the Robot …“
+- **Jonas**：„Nur qualitativ, aber nicht explizit abgegrenzt. Was ist der Gantry-Test konkret?“ —— 中文：只是定性描述，没有明确划界。Gantry 测试具体是什么？
+- **怎么改**：段中加一句：„An assembly is assigned to Multi-axis system (Gantry) only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).“
+- **改完的意思**：按 Codebook 写出三条标准：轴互相正交、至少两条水平轴（X、Y）、X 轴两侧导向（门架/桥式）。
+- **回复**：„korrigiert: Gantry-Test mit den drei Kriterien aus dem Codebook ergänzt“
 
 ### 6 · 4.1 Assembly Dataset（约第 4–5 页），第 3 段第 4 句
 - **原文**：„This variation reflects the conditions under which assemblies are **retrieved** in engineering practice …“
@@ -192,6 +217,20 @@
 
 ## 回复的写法
 统一用 korrigiert: 开头，简短，不加不必要的引号和括号。
+
+## 第 5 章（只回复）
+### 34 · 5.2，Bootstrap 那段
+- **Jonas**：BCa 是否合适？F1 抽样时某类没被抽到会出现除以 0，怎么处理？
+- **回复**：„BCa wird jetzt verwendet, die Werte sind neu berechnet. Text und Werte in Kapitel 5 passe ich noch an, die 0-Teilung bei F1 kläre ich dabei mit.“ —— 中文：现在用 BCa，数值已重算；第 5 章正文和数值之后再改，F1 除零问题届时一起处理。
+
+### 55 · 5.7 错误分析，0804EN7325
+- **Jonas**：Gantry 也可以只有 2 条轴（他猜这里是 X–Z）。
+- **回复**：„Richtig: Laut Codebook reichen zwei Achsen, wenn beide horizontal sind (X, Y); eine vertikale Achse ist optional. Ich prüfe die Achsanordnung von 0804EN7325 und präzisiere den Satz.“ —— 中文：对，按 Codebook 两条轴也可以，只要都是水平的（X、Y），竖直轴可有可无。我会核对这个 BG 的轴布置并改准这句话。
+- **待办**：查 0804EN7325 的两条轴是否都水平，再改正文。
+
+## 待你提供的信息
+- 4：除 Germany、China、Turkey 外还有哪些国家
+- 8：五张 CAD 截图是否都输入 LLM（图片输入逻辑：按每个 BG 的全部图片整体确定）
 
 ## 图的更新（v0.6–v0.8）
 - 图 4.2：类名小写；Gantry 菱形改成问句 „Case B: Gantry test passed?“ + 三条标准（X, Y 定义），分支 yes/no；Case A 同格式。源文件 `thesis/figures/fig_4_2_decision_flowchart.dot`
