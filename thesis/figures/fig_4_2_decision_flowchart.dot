@@ -14,20 +14,20 @@ digraph G {
     <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10" COLOR="#9FB3CF">
       <TR><TD BORDER="0" COLSPAN="4"><B>Step 3</B>  Determine class from R and T</TD></TR>
       <TR><TD BGCOLOR="#F4F6F9"></TD><TD BGCOLOR="#F4F6F9"><B>T ≥ 2</B></TD><TD BGCOLOR="#F4F6F9"><B>T = 1</B></TD><TD BGCOLOR="#F4F6F9"><B>T = 0</B></TD></TR>
-      <TR><TD BGCOLOR="#F4F6F9"><B>R ≥ 2</B></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined Unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined Unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Robot</B></FONT></TD></TR>
-      <TR><TD BGCOLOR="#F4F6F9"><B>R = 1</B></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined Unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined Unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Rotary Unit</B></FONT></TD></TR>
-      <TR><TD BGCOLOR="#F4F6F9"><B>R = 0</B></TD><TD PORT="b" BGCOLOR="white"><FONT COLOR="#555555"><I>Case B</I></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Linear Unit</B></FONT></TD><TD PORT="a" BGCOLOR="white"><FONT COLOR="#555555"><I>Case A</I></FONT></TD></TR>
+      <TR><TD BGCOLOR="#F4F6F9"><B>R ≥ 2</B></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Robot</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#F4F6F9"><B>R = 1</B></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Combined unit</B></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Rotary unit</B></FONT></TD></TR>
+      <TR><TD BGCOLOR="#F4F6F9"><B>R = 0</B></TD><TD PORT="b" BGCOLOR="white"><FONT COLOR="#555555"><I>Case B</I></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Linear unit</B></FONT></TD><TD PORT="a" BGCOLOR="white"><FONT COLOR="#555555"><I>Case A</I></FONT></TD></TR>
     </TABLE>>];
 
   qa [shape=diamond, margin="0.03,0.03", label="Case A\nGripping function?"];
   qb [shape=diamond, margin="0.02,0.02", fontsize=13, label="Case B  Gantry test\n(a) orthogonal axes\n(b) ≥ 2 horizontal axes\n(c) X-axis guided\non both sides"];
 
   node [shape=box, style="filled", fillcolor="#DCE6F2", color="#9FB3CF", fontcolor="#1F4E8C", margin="0.18,0.1", width=1.9, height=0.65];
-  none1  [label=<<B>None of the<BR/>Available Classes</B>>];
+  none1  [label=<<B>None of the<BR/>available classes</B>>];
   grip   [label=<<B>Gripper</B>>];
-  none2  [label=<<B>None of the<BR/>Available Classes</B>>];
-  gantry [label=<<B>Multi-Axis System<BR/>(Gantry)</B>>];
-  comb   [label=<<B>Combined Unit</B>>];
+  none2  [label=<<B>None of the<BR/>available classes</B>>];
+  gantry [label=<<B>Multi-axis system<BR/>(Gantry)</B>>];
+  comb   [label=<<B>Combined unit</B>>];
 
   start -> s1 -> s2 -> d1;
   d1 -> none1 [label="  no"];
