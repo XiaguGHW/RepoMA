@@ -1,6 +1,6 @@
 # v0.3 修改逐条讲解
 
-对应文件：`MA_Duanni_Wang_v0.4.docx`（与 v0.3 内容相同，只是回复按你的习惯改了，并补了第 19 条的回复）。
+对应文件：`MA_Duanni_Wang_v0.5.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
 页码按 v0.1 目录估算（修订后可能前后差一页）；行号在 Word 里会随排版变化，所以用“第几段、哪句话”来定位。编号 = Jonas 批注序号（见 `Kommentare_Jonas_MA_v0.1.md`）。
 批注前的字母：P = 不够精确（Präzision），R = 拼写（Rechtschreibung），其余见 Jonas 的缩写表。
 
@@ -85,8 +85,9 @@
 
   图 4.1 是图片，没有改。
 - **改完的意思**：类名写法统一，和 Paper 一致。
-- **回复**：„korrigiert: Klassennamen wie im Paper, nur das erste Wort groß“
-  - 中文：已改，类名按 Paper 的写法，只有首个单词大写。
+- **回复**：„korrigiert: Klassennamen durchgehend wie im Paper“
+  - 中文：已改，类名全文统一按 Paper 的写法。
+- **修订显示**：只有这一处（Available → available、Classes → classes）保留修订标记；其余 70 多处类名已直接改好，不显示修订，避免太乱。
 
 - **待确认**：Paper 里第 7 类叫 „None of the classes“，论文里叫 „None of the available classes“，要不要统一，可以问 Jonas。
 
