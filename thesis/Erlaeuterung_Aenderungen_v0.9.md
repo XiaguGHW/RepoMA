@@ -46,7 +46,7 @@
 - **Jonas**：„In welchem Kontext: Ground Truth Bildung, Labeling der Menschen, LLM Labeling?“
   - 中文：这里说“每个 BG 只归入一个类别”，指的是哪种情境？建立参考答案、人工标注，还是 LLM 标注？（三者情况不同。）
 - **怎么改**（你自己改的，我在 v0.3 里照样做了）：整段改为
-  > Following the concept of main function introduced in Section 2.1, the classification scheme comprises seven classes defined by the dominant main function, that is, the purpose for which the assembly exists in the process: six classes for handling functions and one for assemblies that fall outside them (Figure 4.1, Table 4.2). Apart from the gripper, the handling classes are mainly distinguished by … motion sequence. To compose the dataset, each assembly was initially assigned to one class (N in Figure 4.1); the reference labels were established later in the review.
+  > Following the concept of main function introduced in Section 2.1, the classification scheme comprises seven classes defined by the dominant main function, that is, the purpose for which the assembly exists in the process: six classes for handling functions and one for assemblies that fall outside them (Figure 4.1, Table 4.2). Apart from the gripper, the handling classes are mainly distinguished by … motion sequence. N in Figure 4.1 denotes the number of assemblies initially assigned to each class in the dataset (Section 4.2). [r16，调整顺序后改写；原为 „To compose the dataset, each assembly was initially assigned to one class (N in Figure 4.1); the reference labels were established later in the review.“]
 - **改完的意思**：
   - 第一句只说“分类体系有七个类别，按主功能定义”，不再笼统地说每个 BG 只有一个类别。
   - 原来第二句（六类 + 一类）合并进第一句，避免重复。
