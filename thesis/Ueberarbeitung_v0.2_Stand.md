@@ -40,6 +40,12 @@ Basis: v0.2 aus Runde 1 + Duannis Absatz 4.2.1 nachgebildet (ohne Tippfehler).
 - 19: Klassennamen wie im ICED-Paper (nur erstes Wort groß): Linear unit, Rotary unit, Combined unit, Multi-axis system, None of the available classes – 74 Buchstaben im Überarbeitungsmodus. Bilder (Abb. 4.1) nicht geändert. ICED-Paper nennt Klasse 7 „None of the classes“ – mit Jonas klären.
 - Codebook (Anhang A, deutsch, Version 2) liegt nur in der MA-Datei, nicht im Repo (Repo öffentlich).
 
+## Duannis Stil für Antworten an Jonas (13.12.)
+- kurz, Einstieg „korrigiert: …“ (statt „Umgesetzt: …“), z. B. „korrigiert: mainly distinguished“
+- keine Zusatzsätze wie „Satz entsprechend umformuliert“, keine Abbildungsverweise in der Antwort, wenn nicht nötig
+- Antwort zu 12 (final, von Duanni): „Gemeint war die initiale Einteilung beim Zusammenstellen des Datensatzes. Laut Codebook vergeben die Teilnehmenden eine Klasse, bei Mehrdeutigkeit optional eine Zweitwahl; das LLM gibt eine Hauptklasse aus, optional Alternativklassen bei Mehrdeutigkeit (kaum genutzt). Die Referenzlabels entstanden erst im Review.“
+- Duanni bearbeitet v0.3 lokal weiter → vor der nächsten Skript-Runde ihre aktuelle Datei hochladen lassen
+
 ## Nächste Schritte
 1. Kapitel 4 Struktur: Klassen/Codebook vor Datensatz (9, 10), Datensatz als ein Ganzes (3), Systemvorstellung (7), Gantry-Test konkret (14); Entwurf 4.2 (`thesis/Entwurf_4.2_Codebook_Decision_Logic.md`) einarbeiten
 2. Kapitel 5: alle Zahlen auf R3 / 185 BG / 10 Läufe / BCa; gelb markierte Stellen (13 Stück, u. a. E1 117/E2 47/M 35 → R3, Bootstrap-Beschreibung, 10.6 pp, paired bootstrap test, 2.5–6.8 %, Holm)
