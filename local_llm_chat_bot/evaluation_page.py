@@ -1,7 +1,9 @@
-"""Evaluation page of the Workbench: ground-truth versions and evaluation runs.
+"""Experiments page of the Workbench: batch classification, ground-truth versions, evaluation.
 
-Served at ``/evaluation`` (``static/evaluation.html``).  Data lives in the
-program state folder::
+Served at ``/evaluation`` (``static/evaluation.html``).  Batch classification
+runs ``batch_classification.run_batch`` in a background thread (one job at a
+time; result files go to the chosen output folder, default ``outputs``).  Data
+lives in the program state folder::
 
     AI_Bot_State/evaluation/ground_truth/<version>.json   rows + change log
     AI_Bot_State/evaluation/draws/                        bootstrap draws (reused)
@@ -14,9 +16,12 @@ only when a page action needs it, so the chat starts without it.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import tempfile
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -33,11 +38,14 @@ CLASS_NAMES = ("Lineareinheit", "Rotationseinheit", "Greifer", "Multi-Achs-Syste
 
 router = APIRouter()
 _state_home: Callable[[], Path] = lambda: Path.cwd() / "AI_Bot_State"  # noqa: E731
+_farm: Callable[[], tuple[str, str]] | None = None
 
 
-def configure(state_home: Callable[[], Path]) -> None:
-    global _state_home
+def configure(state_home: Callable[[], Path], farm: Callable[[], tuple[str, str]] | None = None) -> None:
+    """state_home: the program state folder; farm: returns (key, base URL) from the active .env."""
+    global _state_home, _farm
     _state_home = state_home
+    _farm = farm
 
 
 def folder(*parts: str) -> Path:
@@ -299,3 +307,198 @@ def result_file(run: str, name: str) -> FileResponse:
     if not path.is_file():
         raise HTTPException(404, "File not found.")
     return FileResponse(path, filename=name)
+
+
+# -- batch classification ---------------------------------------------------------
+
+BATCH_CONNECTOR: Any = None  # tests replace the Farm connector class here
+LOG_LINES = 400
+
+
+class BatchLog(logging.Handler):
+    """Collects the log lines of the batch modules for the page (and the run's log file)."""
+
+    def __init__(self, sink: list[str], path: Path | None = None):
+        super().__init__(logging.INFO)
+        self.sink = sink
+        self.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s", "%H:%M:%S"))
+        self.file = path.open("a", encoding="utf-8") if path else None
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if Path(record.pathname).stem not in ("batch_classification", "batch_requests",
+                                              "llm_connector_with_prompt_caching"):
+            return
+        line = self.format(record)
+        self.sink.append(line)
+        del self.sink[:-LOG_LINES]
+        if self.file:
+            self.file.write(line + "\n")
+            self.file.flush()
+
+    def close(self) -> None:
+        if self.file:
+            self.file.close()
+        super().close()
+
+
+class BatchState:
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.thread: threading.Thread | None = None
+        self.stop = threading.Event()
+        self.data: dict[str, Any] = {"status": "idle"}
+
+    def snapshot(self) -> dict[str, Any]:
+        with self.lock:
+            data = json.loads(json.dumps(self.data, default=str))
+        if data.get("started"):
+            end = data.get("finished_at") or time.time()
+            data["elapsed"] = round(end - data["started"], 1)
+        return data
+
+    def update(self, **values: Any) -> None:
+        with self.lock:
+            self.data.update(values)
+
+
+BATCH = BatchState()
+
+
+class BatchRequest(BaseModel):
+    mode: str
+    input_excel: str
+    sheet_name: str = "Experiment_Dataset"
+    prompt_file: str
+    model: str
+    temperature: float = 0.0
+    max_output_tokens: int = 10000
+    output_dir: str = ""
+    max_rows: int | None = None
+    max_workers: int = 4
+    selection: str = "all"
+    retry_rounds: int = 2
+    text_input_dir: str = ""
+    runs: int = 1
+    resume: str = ""
+
+
+def _path(value: str, label: str, kind: str = "file") -> Path:
+    path = Path((value or "").strip().strip('"')).expanduser()
+    if not str(value or "").strip():
+        raise HTTPException(400, f"{label}: missing.")
+    if kind == "file" and not path.is_file():
+        raise HTTPException(400, f"{label}: file not found: {path}")
+    if kind == "dir" and not path.is_dir():
+        raise HTTPException(400, f"{label}: folder not found: {path}")
+    return path
+
+
+def batch_job(request: BatchRequest) -> Any:
+    import batch_classification as bc
+    if request.mode not in bc.MODES:
+        raise HTTPException(400, f"mode: one of {', '.join(bc.MODES)}")
+    if request.selection not in bc.SELECTIONS:
+        raise HTTPException(400, "selection: all, prompt_engineering or exclude_prompt_engineering")
+    if not request.model.strip() or not re.fullmatch(r"[A-Za-z0-9._@:/-]{1,120}", request.model.strip()):
+        raise HTTPException(400, "Model: enter the Farm model ID.")
+    if not 1 <= request.runs <= 100 or not 1 <= request.max_workers <= 16 or not 0 <= request.retry_rounds <= 5 \
+            or not 1 <= request.max_output_tokens <= 64000 or (request.max_rows is not None and request.max_rows < 1):
+        raise HTTPException(400, "Runs 1-100, parallel requests 1-16, retry rounds 0-5, output tokens 1-64000.")
+    if _farm is None:
+        raise HTTPException(503, "Farm settings are not available.")
+    try:
+        key, base_url = _farm()
+    except Exception as exc:  # missing key, unreadable .env, invalid endpoint
+        raise HTTPException(400, str(exc) or type(exc).__name__) from exc
+    connector = BATCH_CONNECTOR
+    if connector is None:
+        from batch_requests import BatchConnector as connector
+    output_dir = Path(request.output_dir.strip().strip('"')).expanduser() if request.output_dir.strip() \
+        else bc.APP_DIR / "outputs"
+    job = bc.BatchJob(
+        mode=request.mode, input_excel=_path(request.input_excel, "Dataset Excel"),
+        prompt_file=_path(request.prompt_file, "Prompt file"), model=request.model.strip(),
+        sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
+        max_output_tokens=request.max_output_tokens, output_dir=output_dir, max_rows=request.max_rows,
+        max_workers=request.max_workers, selection=request.selection, retry_rounds=request.retry_rounds,
+        text_input_dir=_path(request.text_input_dir, "Text folder", "dir") if request.mode == "text" else None,
+        runs=request.runs, resume=_path(request.resume, "Resume file") if request.resume.strip() else None,
+        api_key=key, connector_factory=lambda model, api_key, session_id=None: connector(
+            model, api_key, session_id=session_id, base_url=base_url))
+    try:
+        job.validate()
+        bc.select_rows(bc.load_dataset(job.input_excel, job.sheet_name), job.selection, job.max_rows)
+    except (ValueError, OSError, KeyError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return job
+
+
+def _run_batch(job: Any) -> None:
+    import batch_classification as bc
+    lines: list[str] = []
+    job.output_dir.mkdir(parents=True, exist_ok=True)
+    (job.output_dir / "logs").mkdir(exist_ok=True)
+    handler = BatchLog(lines, job.output_dir / "logs" / f"prompt_dev_{datetime.now():%Y%m%d_%H%M%S}.log")
+    root = logging.getLogger()
+    old_level = root.level
+    root.addHandler(handler)
+    if root.level > logging.INFO or root.level == logging.NOTSET:
+        root.setLevel(logging.INFO)
+    BATCH.update(log=lines)
+    missing: list[dict[str, Any]] = []
+
+    def progress(run: int, done: int, total: int) -> None:
+        BATCH.update(run=run, done=done, total=total)
+
+    def on_missing(run: int, path: Path, rows: list[dict[str, Any]]) -> None:
+        missing.extend(dict(run=run, file=path.name, sap=bc.clean_cell_text(row.get("SAP-Nummer")),
+                            teamcenter=bc.clean_cell_text(row.get("Teamcenter")),
+                            folder=bc.clean_cell_text(row.get("Data_Folder_Path")),
+                            status=bc.clean_cell_text(row.get("Processing_Status")) or "not classified")
+                       for row in rows)
+        BATCH.update(missing=list(missing))
+
+    try:
+        paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing)
+        BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths])
+    except Exception as exc:  # shown on the page; details in the log
+        logging.getLogger(bc.__name__).exception("Batch classification failed")
+        BATCH.update(status="error", error=f"{type(exc).__name__}: {exc}")
+    finally:
+        BATCH.update(finished_at=time.time(), log=list(lines))
+        root.removeHandler(handler)
+        root.setLevel(old_level)
+        handler.close()
+
+
+@router.post("/api/batch/start")
+def batch_start(request: BatchRequest) -> dict[str, Any]:
+    with BATCH.lock:
+        if BATCH.thread is not None and BATCH.thread.is_alive():
+            raise HTTPException(409, "A batch classification is running; stop it or wait.")
+    job = batch_job(request)
+    with BATCH.lock:
+        if BATCH.thread is not None and BATCH.thread.is_alive():
+            raise HTTPException(409, "A batch classification is running; stop it or wait.")
+        BATCH.stop.clear()
+        BATCH.data = dict(status="running", started=time.time(), run=1, runs=job.runs, done=0, total=0,
+                          model=job.model, mode=job.mode, output_dir=str(job.output_dir), files=[], missing=[],
+                          log=[], error="")
+        BATCH.thread = threading.Thread(target=_run_batch, args=(job,), name="batch-classification", daemon=True)
+        BATCH.thread.start()
+    return BATCH.snapshot()
+
+
+@router.get("/api/batch/status")
+def batch_status() -> dict[str, Any]:
+    return BATCH.snapshot()
+
+
+@router.post("/api/batch/stop")
+def batch_stop() -> dict[str, Any]:
+    with BATCH.lock:
+        running = BATCH.thread is not None and BATCH.thread.is_alive()
+        if running:
+            BATCH.stop.set()
+            BATCH.data["status"] = "stopping"
+    return BATCH.snapshot()

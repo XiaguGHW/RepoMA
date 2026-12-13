@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import io
+import json
 import shutil
 import subprocess
 import sys
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from openpyxl import load_workbook
 
@@ -19,7 +23,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import chat_workbench as w  # noqa: E402
 import evaluation as ev  # noqa: E402
+import evaluation_page as ep  # noqa: E402
 from fixture_support import FixtureEnvironment  # noqa: E402
+from test_batch_classification import write_dataset, write_image  # noqa: E402
 from test_evaluation import G, L, R, write_gt, write_run  # noqa: E402
 
 
@@ -143,6 +149,120 @@ class EvaluationPage(unittest.TestCase):
         subprocess.run(["node", "--check"], input=script, text=True, check=True, capture_output=True)
         for language in ("en", "de", "zh"):
             self.assertIn(f"\n{language}:{{", "\n" + script.split("const T={", 1)[1])
+
+
+
+class FakeFarm:
+    """Stands in for batch_requests.BatchConnector."""
+    calls: list[tuple[str, str, str | None, str | None]] = []
+    delay = 0.0
+    gate: threading.Event | None = None
+
+    def __init__(self, model, api_key, session_id=None, base_url=None):
+        self.model, self.key, self.session, self.base = model, api_key, session_id, base_url
+
+    def ask_about_files(self, file_paths, question, system_prompt=None, generation_config=None):
+        FakeFarm.calls.append((self.model, self.key, self.session, self.base))
+        if FakeFarm.gate is not None:
+            FakeFarm.gate.wait(10)
+        time.sleep(FakeFarm.delay)
+        return json.dumps({"class_label": "Greifer", "reasoning": "jaws", "confidence_percent": 80})
+
+    def get_last_token_usage(self):
+        return {"input_tokens": 3, "output_tokens": 2, "total_tokens": 5}
+
+
+class BatchPage(unittest.TestCase):
+    def setUp(self):
+        self.fixture = FixtureEnvironment().__enter__()
+        self.addCleanup(self.fixture.__exit__, None, None, None)
+        self.client = TestClient(w.app, raise_server_exceptions=False)
+        self.addCleanup(self.client.close)
+        self.tmp = self.fixture.root
+        FakeFarm.calls, FakeFarm.delay, FakeFarm.gate = [], 0.0, None
+        for patcher in (mock.patch.object(ep, "BATCH_CONNECTOR", FakeFarm),
+                        mock.patch.object(ep, "BATCH", ep.BatchState()),
+                        mock.patch.object(ep, "_farm", lambda: ("page-key", "http://farm.test/api"))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.addCleanup(self.wait_idle)
+        rows = []
+        for number in range(1, 4):
+            folder = self.tmp / f"BG{number}"
+            if number < 3:
+                write_image(folder / "foto.png")
+            rows.append({"SAP-Nummer": str(number), "Teamcenter": f"AS{number}", "Data_Folder_Path": str(folder)})
+        write_dataset(self.tmp / "dataset.xlsx", rows)
+        (self.tmp / "P1.txt").write_text("Classify the Baugruppe.", encoding="utf-8")
+        self.body = {"mode": "image", "input_excel": str(self.tmp / "dataset.xlsx"),
+                     "prompt_file": str(self.tmp / "P1.txt"), "model": "gemini-2.5-pro",
+                     "output_dir": str(self.tmp / "out"), "max_workers": 1, "runs": 2}
+
+    def wait_idle(self):
+        thread = ep.BATCH.thread
+        if thread is not None:
+            ep.BATCH.stop.set()
+            if FakeFarm.gate is not None:
+                FakeFarm.gate.set()
+            thread.join(10)
+
+    def wait(self, statuses=("done", "stopped", "error"), timeout=20.0):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            state = self.client.get("/api/batch/status").json()
+            if state["status"] in statuses:
+                return state
+            time.sleep(0.05)
+        self.fail(f"batch did not finish: {state}")
+
+    def test_farm_settings_come_from_the_active_env(self):
+        key, base = w.batch_farm_settings()
+        self.assertEqual(key, "offline-fixture-only")
+        self.assertTrue(base.startswith("http://127.0.0.1:"))
+
+    def test_runs_report_progress_missing_folders_and_files(self):
+        self.assertEqual(self.client.get("/api/batch/status").json()["status"], "idle")
+        started = self.client.post("/api/batch/start", json=self.body)
+        self.assertEqual(started.status_code, 200, started.text)
+        state = self.wait()
+        self.assertEqual(state["status"], "done", state)
+        self.assertEqual((state["run"], state["runs"], state["done"], state["total"]), (2, 2, 3, 3))
+        self.assertEqual(len(state["files"]), 2)
+        self.assertEqual(len(FakeFarm.calls), 4)
+        self.assertEqual({(c[1], c[3]) for c in FakeFarm.calls}, {("page-key", "http://farm.test/api")})
+        self.assertEqual([(m["run"], m["sap"], m["folder"]) for m in state["missing"]],
+                         [(1, "3", str(self.tmp / "BG3")), (2, "3", str(self.tmp / "BG3"))])
+        self.assertTrue(any("Run 1/2" in line for line in state["log"]))
+        book = load_workbook(state["files"][0])
+        sheet = book["Sheet1"]
+        header = [c.value for c in sheet[1]]
+        self.assertEqual(sheet.cell(row=2, column=header.index("Predicted_Label") + 1).value, "Greifer")
+        self.assertIn("Missing_Labels", book.sheetnames)
+        self.assertTrue(list((self.tmp / "out" / "logs").glob("prompt_dev_*.log")))
+
+    def test_invalid_input_is_refused(self):
+        for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Prompt file"),
+                             ({"mode": "text"}, "Text folder"), ({"model": "bad model!"}, "Model"),
+                             ({"runs": 0}, "Runs"), ({"mode": "video"}, "mode"),
+                             ({"resume": str(self.tmp / "dataset.xlsx")}, "--runs 1"),
+                             ({"sheet_name": "Other"}, "Other")):
+            response = self.client.post("/api/batch/start", json={**self.body, **change})
+            self.assertEqual(response.status_code, 400, (change, response.text))
+            self.assertIn(text, response.json()["detail"])
+        with mock.patch.object(ep, "_farm", side_effect=OSError("BOSCH_FARM_SUBSCRIPTION_KEY missing")):
+            response = self.client.post("/api/batch/start", json=self.body)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("SUBSCRIPTION_KEY", response.json()["detail"])
+
+    def test_stop_and_one_job_at_a_time(self):
+        FakeFarm.gate = threading.Event()
+        self.assertEqual(self.client.post("/api/batch/start", json={**self.body, "runs": 3}).status_code, 200)
+        self.assertEqual(self.client.post("/api/batch/start", json=self.body).status_code, 409)
+        self.assertEqual(self.client.post("/api/batch/stop", json={}).json()["status"], "stopping")
+        FakeFarm.gate.set()
+        state = self.wait()
+        self.assertEqual(state["status"], "stopped")
+        self.assertEqual(len(state["files"]), 1)
 
 
 if __name__ == "__main__":

@@ -1416,6 +1416,48 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(info.value.suggested_filename, "Evaluation_R2.xlsx")
         self.completed("figure and Excel downloaded")
 
+    def test_batch_classification_page_runs_and_hands_files_to_the_evaluation(self):
+        import evaluation_page as ep
+        from test_batch_classification import write_dataset, write_image
+        from test_evaluation_page import FakeFarm
+        FakeFarm.calls, FakeFarm.delay, FakeFarm.gate = [], 0.05, None
+        for patcher in (patch.object(ep, "BATCH_CONNECTOR", FakeFarm), patch.object(ep, "BATCH", ep.BatchState()),
+                        patch.object(ep, "_farm", lambda: ("browser-key", "http://farm.test/api"))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        rows = []
+        for number in range(1, 4):
+            folder = self.f.root / f"BG{number}"
+            if number < 3:
+                write_image(folder / "foto.png")
+            rows.append({"SAP-Nummer": str(number), "Data_Folder_Path": str(folder)})
+        write_dataset(self.f.root / "dataset.xlsx", rows)
+        (self.f.root / "P1.txt").write_text("Classify.", encoding="utf-8")
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("typeof startBatch === 'function'")
+        self.page.select_option("#lang", "en")
+        self.page.click("#tab_batch")
+        self.page.fill("#b_excel", str(self.f.root / "dataset.xlsx"))
+        self.page.select_option("#b_mode", "image")
+        self.assertFalse(self.page.locator("#b_textdir").is_visible())
+        self.page.fill("#b_prompt", str(self.f.root / "P1.txt"))
+        self.page.fill("#b_model", "gemini-2.5-flash")
+        self.page.fill("#b_out", str(self.f.root / "out"))
+        self.page.fill("#b_runs", "2")
+        self.page.fill("#b_workers", "1")
+        self.page.click("#b_start")
+        self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
+                                    timeout=30000)
+        status = self.page.locator("#batchstatus").inner_text()
+        self.assertIn("Run 2/2: 3/3 Baugruppen", status)
+        self.assertIn(str(self.f.root / "BG3"), status)
+        self.assertEqual({c[0] for c in FakeFarm.calls}, {"gemini-2.5-flash"})
+        self.completed("batch finished with the missing folder listed")
+        self.page.click('button[onclick="batchToEvaluation()"]')
+        self.assertTrue(self.page.locator("#panel_eval").is_visible())
+        self.assertEqual(self.page.locator("#paths li").count(), 2)
+        self.completed("result files handed to the evaluation")
+
 class RecordedResult(unittest.TextTestResult):
     def addFailure(self, test, err):
         super().addFailure(test, err)

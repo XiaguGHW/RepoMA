@@ -283,3 +283,8 @@ Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs an
 ## Evaluation page (2026-12-13)
 - `/evaluation`, linked from the top bar. Ground-truth versions are JSON files in `AI_Bot_State/evaluation/ground_truth/` (rows + issues + log); import from R1.md/Excel, edit class / further allowed / excluded, save with log entries (time, BG, before, after, note), save as new version, delete (two clicks), export .md (R1.md columns) or .xlsx (+ sheet Changes).
 - Evaluation: version + result paths + options (abbreviations DE/EN, matrix, statistic, stratify, grouping); "Check files" shows groups, batches, runs and empty predictions with folder; "Evaluate" writes `AI_Bot_State/evaluation/results/<time>_<version>/` and shows overview, SVG figure (PNG/SVG download in the browser, no new dependency), runs, stability, checks and file links. Draws are kept in `AI_Bot_State/evaluation/draws/` and reused.
+
+## Batch classification page (2026-12-13)
+- Tab "Batch classification" on `/evaluation`: form with every CLI option; `/api/batch/start|status|stop`; one job at a time (409 otherwise); background thread runs `run_batch` with the page's stop event; key and endpoint from the active `.env` (`batch_farm_settings`, read without changing the environment); log of the batch modules shown on the page and written to `<output>/logs/prompt_dev_<time>.log`.
+- Stop: no new requests, running ones finish, cancelled rows stay open (no further runs); the result file can be continued (`resume`).
+- Missing labels after the retry rounds are listed per run with SAP, Teamcenter, folder and status; "Evaluate these files" adds the result files to the evaluation tab.

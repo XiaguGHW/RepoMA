@@ -793,6 +793,8 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
             with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, job.max_workers)) as pool:
                 futures = {pool.submit(process_row, selected[index], settings): index for index in indexes}
                 for future in concurrent.futures.as_completed(futures):
+                    if future.cancelled():  # stopped before it started; the row stays open for --resume
+                        continue
                     index = futures[future]
                     frame[index].update(future.result(), Retry_Round=retry_round)
                     writer.write()

@@ -103,7 +103,7 @@ except ImportError as exc:
 app = FastAPI(title="Bosch Assembly Assistant", docs_url=None, redoc_url=None)
 # Evaluation page (/evaluation): ground-truth versions and evaluation runs, data in AI_Bot_State/evaluation.
 app.include_router(evaluation_router)
-configure_evaluation_page(lambda: app_state_home())
+configure_evaluation_page(lambda: app_state_home(), lambda: batch_farm_settings())
 # LOCK serializes requests that change the session or its context, and the
 # short moment in which a model task captures that context.  It is never held
 # while a model call runs: the model slot (MODEL_SLOT) marks a running task, and
@@ -2536,6 +2536,13 @@ def effective_env_file(override: str = '') -> tuple[Path, bool]:
             raise StartupError('startup.env_unreadable', path=override) from None
     active_path = ACTIVE.get('env_file')
     return (Path(active_path), bool(ACTIVE.get('env_explicit'))) if active_path else (STARTUP_CONFIG.env_file, STARTUP_CONFIG.env_explicit)
+
+
+def batch_farm_settings() -> tuple[str, str]:
+    """Key and endpoint for the batch classification page, read from the active .env without changing it."""
+    env_file, explicit = effective_env_file()
+    settings = FARM_ENVIRONMENT.peek(env_file, dotenv_values, explicit=explicit)
+    return settings.key, validate_farm_endpoint(env_file, settings.values)
 
 
 def validate_farm_endpoint(path: Path, env: dict[str, str] | None = None) -> str:
