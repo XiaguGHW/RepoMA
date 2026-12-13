@@ -325,7 +325,8 @@ async function init(){
   try{batch=await api('/api/batch/status');renderBatch();if(['running','stopping'].includes(batch.status))pollBatch()}catch(e){}
   $('labels').addEventListener('change',()=>{renderRows();saveOptions()});
   $('evalversion').addEventListener('change',()=>{store('evalversion',$('evalversion').value);lastScan=null;renderScan();updateRunButton()});
-  try{await loadVersions()}catch(e){msg('gtmsg',e.message,'error')}}
+  try{await loadVersions()}catch(e){msg('gtmsg',e.message,'error')}
+  window.evaluationReady=true}
 init();
 </script>
 </body></html>
