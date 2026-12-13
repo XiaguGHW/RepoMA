@@ -45,7 +45,14 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any, Iterable, Sequence
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError as exc:  # numpy is not part of a plain Python installation
+    _HINT = ("The evaluation needs the Python package numpy (listed in requirements.txt). Install it into this "
+             f'Python environment:\n  "{sys.executable}" -m pip install numpy')
+    if __name__ == "__main__":
+        sys.exit(_HINT)
+    raise ImportError(_HINT) from exc
 
 B, SEED = 2000, 42
 TOL = 1e-10
