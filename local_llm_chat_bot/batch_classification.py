@@ -7,9 +7,13 @@ answer parsing and result sheet ("Sheet1").  Differences on purpose:
 * all modes send the user prompt with real line breaks;
 * an empty name cell is sent as an empty string (not "nan");
 * a run can be repeated N times (one result file per run) and resumed;
+* all rows are classified by default (no prompt_engineering column needed);
 * a request error (HTTP error / connection error) is marked "ERROR: ..."
-  (the scripts marked an error with a JSON body as SUCCESS) and is
-  classified again on resume;
+  (the scripts marked an error with a JSON body as SUCCESS);
+* a row without a predicted label is sent again automatically, up to
+  ``--retry-rounds`` (default 2) extra rounds after each run and again on
+  resume; rows still without a label are listed with their folder path
+  in the sheet "Missing_Labels" and on the console;
 * the scripts' three evaluation sheets are not produced (evaluation is a
   separate step against an editable ground-truth version).
 
@@ -85,7 +89,8 @@ MIN_PAGES = 4
 OUTPUT_COLUMNS = (
     "Predicted_Label", "Reasoning", "Confidence_Percent", "Possible_Classes_If_Ambiguous", "Processing_Status",
     "JSON_Parse_Status", "Files_Used", "Pages_Sent_Status", "Session_ID", "File_Count", "Prompt_Config",
-    "Prompt_File", "Raw_Model_Response", "Run_Model", "Run_Timestamp", "Temperature", "Token_Usage_JSON",
+    "Prompt_File", "Raw_Model_Response", "Retry_Round", "Run_Model", "Run_Timestamp", "Temperature",
+    "Token_Usage_JSON",
 )
 PREFERRED_ORDER = (
     "prompt_engineering", "SAP-Nummer", "Teamcenter", "Benennung (E)", "Benennung (D)", "Ground Truth", "Register",
@@ -104,7 +109,10 @@ COLUMN_WIDTHS = {
     "JSON_Parse_Status": 20, "Files_Used": 55, "Session_ID": 38,
 }
 HEADER_FILL, RESULT_FILL, TECHNICAL_FILL = "1F4E78", "2F75B5", "7F8C8D"
-DONE_STATUSES = ("SUCCESS", "CHECK:", "SKIPPED:")
+DEFAULT_RETRY_ROUNDS = 2
+MISSING_SHEET = "Missing_Labels"
+MISSING_COLUMNS = ("SAP-Nummer", "Teamcenter", "Benennung (D)", "Benennung (E)", "Data_Folder_Path",
+                   "Processing_Status", "Retry_Round")
 # Error strings the connector returns instead of an answer (see batch_requests).
 REQUEST_ERROR_PREFIXES = ("HTTP error ", "Error: ", "Error after ")
 
@@ -273,16 +281,27 @@ def find_column(columns: Iterable[str], expected: str) -> str:
     raise ValueError(f"Column '{expected}' is missing. Available: {list(columns)}")
 
 
-def select_rows(dataset: Dataset, selection: str = "prompt_engineering",
+SELECTIONS = ("all", "prompt_engineering", "exclude_prompt_engineering")
+
+
+def select_rows(dataset: Dataset, selection: str = "all",
                 max_rows: int | None = None) -> list[dict[str, Any]]:
-    """selection: "prompt_engineering" (default), "exclude_prompt_engineering" or "all"."""
-    column = find_column(dataset.columns, "prompt_engineering")
+    """selection: "all" (default), "prompt_engineering" or "exclude_prompt_engineering".
+
+    Only the two prompt_engineering selections need that column."""
+    if selection not in SELECTIONS:
+        raise ValueError(f"selection must be one of {SELECTIONS}")
     find_column(dataset.columns, "Data_Folder_Path")
-    def is_pe(row: dict[str, Any]) -> bool:
-        return clean_cell_text(row.get(column)).casefold() == "yes"
     if selection == "all":
         rows = list(dataset.rows)
-    elif selection == "exclude_prompt_engineering":
+        if not rows:
+            raise ValueError("No rows found for processing.")
+        return rows[:max_rows] if max_rows else rows
+    column = find_column(dataset.columns, "prompt_engineering")
+
+    def is_pe(row: dict[str, Any]) -> bool:
+        return clean_cell_text(row.get(column)).casefold() == "yes"
+    if selection == "exclude_prompt_engineering":
         rows = [row for row in dataset.rows if not is_pe(row)]
     else:
         rows = [row for row in dataset.rows if is_pe(row)]
@@ -564,8 +583,10 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             # The scripts parsed an error body like {"error": ...} as a successful answer.
             result["Processing_Status"] = f"ERROR: {str(response)[:500]}"
             parse_status, payload = "", None
-        elif payload:
+        elif payload and clean_cell_text(json_value(payload, "class_label", "class")):
             result["Processing_Status"] = "SUCCESS"
+        elif payload:
+            result["Processing_Status"] = "CHECK: answer has no class label"
         else:
             result["Processing_Status"] = "CHECK: invalid JSON response"
         result.update(
@@ -613,6 +634,7 @@ class ResultWriter:
         self.path = path
         self.columns = ordered_columns(list(input_columns) + list(OUTPUT_COLUMNS))
         self.rows = rows
+        self.missing: list[dict[str, Any]] = []
         self.lock = threading.Lock()
 
     def write(self) -> None:
@@ -637,6 +659,18 @@ class ResultWriter:
                     sheet.column_dimensions[get_column_letter(index)].width = COLUMN_WIDTHS[name]
             sheet.freeze_panes = "A2"
             sheet.auto_filter.ref = sheet.dimensions
+            if self.missing:
+                extra = workbook.create_sheet(MISSING_SHEET)
+                extra.append(list(MISSING_COLUMNS))
+                for row in self.missing:
+                    extra.append([_excel_value(row.get(column)) for column in MISSING_COLUMNS])
+                for index, name in enumerate(MISSING_COLUMNS, start=1):
+                    cell = extra.cell(row=1, column=index)
+                    cell.fill = PatternFill("solid", fgColor=HEADER_FILL)
+                    cell.font = header_font
+                    extra.column_dimensions[get_column_letter(index)].width = \
+                        {"Data_Folder_Path": 70, "Processing_Status": 45}.get(name, 18)
+                extra.freeze_panes = "A2"
             temp = self.path.with_suffix(f".tmp{os.getpid()}{self.path.suffix}")
             workbook.save(temp)
             os.replace(temp, self.path)
@@ -647,15 +681,27 @@ def row_key(row: dict[str, Any]) -> tuple[str, str, str]:
             clean_cell_text(row.get("Data_Folder_Path")))
 
 
+def needs_request(row: dict[str, Any]) -> bool:
+    """True while a row has no predicted label and sending it again can help.
+
+    Not sent again: rows without input files ("SKIPPED: ...") and requests that
+    stay too large after every reduction step."""
+    if clean_cell_text(row.get("Predicted_Label")):
+        return False
+    if clean_cell_text(row.get("Processing_Status")).startswith("SKIPPED:"):
+        return False
+    return clean_cell_text(row.get("JSON_Parse_Status")) != "REQUEST_TOO_LARGE"
+
+
+def missing_label_rows(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Rows that still have no predicted label (for the user to check)."""
+    return [row for row in rows if not clean_cell_text(row.get("Predicted_Label"))]
+
+
 def load_finished_rows(path: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
-    """Rows of an earlier result file that need no new request (success, invalid answer, skipped)."""
+    """Rows of an earlier result file that need no new request."""
     dataset = load_dataset(path, "Sheet1")
-    finished = {}
-    for row in dataset.rows:
-        status = clean_cell_text(row.get("Processing_Status"))
-        if status.startswith(DONE_STATUSES):
-            finished[row_key(row)] = row
-    return finished
+    return {row_key(row): row for row in dataset.rows if not needs_request(row)}
 
 
 # -- run --------------------------------------------------------------------
@@ -672,7 +718,8 @@ class BatchJob:
     output_dir: Path = field(default_factory=lambda: APP_DIR / "outputs")
     max_rows: int | None = None
     max_workers: int = DEFAULT_MAX_WORKERS
-    selection: str = "prompt_engineering"
+    selection: str = "all"
+    retry_rounds: int = DEFAULT_RETRY_ROUNDS
     text_input_dir: Path | None = None
     runs: int = 1
     session_id: str | None = None
@@ -687,6 +734,8 @@ class BatchJob:
             raise ValueError("--temperature must be between 0 and 2.")
         if self.runs < 1:
             raise ValueError("--runs must be at least 1.")
+        if self.retry_rounds < 0:
+            raise ValueError("--retry-rounds must be 0 or more.")
         if self.resume is not None and self.runs != 1:
             raise ValueError("--resume continues one result file; use --runs 1.")
         if not self.api_key:
@@ -701,8 +750,12 @@ def output_path(job: BatchJob, timestamp: str, run: int) -> Path:
 
 
 def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = None,
-              stop: threading.Event | None = None) -> list[Path]:
-    """Run the job; returns the result files (one per run).  ``progress(run, done, total)``."""
+              stop: threading.Event | None = None,
+              on_missing: Callable[[int, Path, list[dict[str, Any]]], None] | None = None) -> list[Path]:
+    """Run the job; returns the result files (one per run).
+
+    ``progress(run, done, total)``; ``on_missing(run, path, rows)`` gets the rows
+    that still have no predicted label after the retry rounds."""
     job.validate()
     system_prompt = read_prompt(job.prompt_file)
     dataset = load_dataset(job.input_excel, job.sheet_name)
@@ -734,18 +787,45 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
         done = len(frame) - len(pending)
         if progress:
             progress(run, done, len(frame))
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, job.max_workers)) as pool:
-            futures = {pool.submit(process_row, selected[index], settings): index for index in pending}
-            for future in concurrent.futures.as_completed(futures):
-                index = futures[future]
-                frame[index].update(future.result())
-                writer.write()
-                done += 1
-                if progress:
-                    progress(run, done, len(frame))
-                if stop is not None and stop.is_set():
-                    for other in futures:
-                        other.cancel()
+
+        def classify(indexes: list[int], retry_round: int) -> None:
+            nonlocal done
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, job.max_workers)) as pool:
+                futures = {pool.submit(process_row, selected[index], settings): index for index in indexes}
+                for future in concurrent.futures.as_completed(futures):
+                    index = futures[future]
+                    frame[index].update(future.result(), Retry_Round=retry_round)
+                    writer.write()
+                    if retry_round == 0:
+                        done += 1
+                        if progress:
+                            progress(run, done, len(frame))
+                    if stop is not None and stop.is_set():
+                        for other in futures:
+                            other.cancel()
+
+        classify(pending, 0)
+        for retry_round in range(1, job.retry_rounds + 1):
+            if stop is not None and stop.is_set():
+                break
+            again = [index for index, row in enumerate(frame) if needs_request(row)]
+            if not again:
+                break
+            logging.info("Run %d: retry round %d/%d for %d rows without a label", run, retry_round,
+                         job.retry_rounds, len(again))
+            classify(again, retry_round)
+        missing = missing_label_rows(frame)
+        if missing:
+            writer.missing = missing
+            writer.write()
+            logging.warning("Run %d: %d Baugruppen still without a predicted label (sheet %s in %s)", run,
+                            len(missing), MISSING_SHEET, path)
+            for row in missing:
+                logging.warning("  SAP %s | %s | %s", clean_cell_text(row.get("SAP-Nummer")),
+                                clean_cell_text(row.get("Data_Folder_Path")),
+                                clean_cell_text(row.get("Processing_Status")) or "not classified")
+            if on_missing:
+                on_missing(run, path, missing)
         results.append(path)
         if stop is not None and stop.is_set():
             break
@@ -766,8 +846,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-workers", type=int, default=DEFAULT_MAX_WORKERS)
     parser.add_argument("--text-input-dir", type=Path)
     rows = parser.add_mutually_exclusive_group()
-    rows.add_argument("--all-rows", action="store_true")
+    rows.add_argument("--all-rows", action="store_true", help="classify every row (default)")
+    rows.add_argument("--prompt-engineering-only", action="store_true",
+                      help="only rows with prompt_engineering = yes")
     rows.add_argument("--exclude-prompt-engineering", action="store_true")
+    parser.add_argument("--retry-rounds", type=int, default=DEFAULT_RETRY_ROUNDS,
+                        help="extra rounds for rows without a predicted label (default 2)")
     parser.add_argument("--runs", type=int, default=1, help="repeat the whole run N times (one file per run)")
     parser.add_argument("--session-id")
     parser.add_argument("--resume", type=Path, help="continue an earlier result file (rows not yet done)")
@@ -787,15 +871,23 @@ def main(argv: list[str] | None = None) -> int:
         mode=args.mode, input_excel=args.input_excel, prompt_file=args.prompt_file, model=args.model,
         sheet_name=args.sheet_name, temperature=args.temperature, max_output_tokens=args.max_output_tokens,
         output_dir=args.output_dir, max_rows=args.max_rows, max_workers=args.max_workers,
-        selection="all" if args.all_rows else "exclude_prompt_engineering" if args.exclude_prompt_engineering
-        else "prompt_engineering",
+        selection="prompt_engineering" if args.prompt_engineering_only
+        else "exclude_prompt_engineering" if args.exclude_prompt_engineering else "all",
+        retry_rounds=args.retry_rounds,
         text_input_dir=args.text_input_dir, runs=args.runs, session_id=args.session_id, resume=args.resume,
         api_key=os.environ.get("BOSCH_FARM_SUBSCRIPTION_KEY", "").strip())
 
     def show(run: int, done: int, total: int) -> None:
         print(f"\rRun {run}/{job.runs}: {done}/{total} Baugruppen", end="", flush=True)
 
-    paths = run_batch(job, progress=show)
+    def missing(run: int, path: Path, rows: list[dict[str, Any]]) -> None:
+        print(f"\nRun {run}: {len(rows)} Baugruppen still without a predicted label - please check "
+              f"(sheet {MISSING_SHEET} in {path.name}):")
+        for row in rows:
+            print(f"  SAP {clean_cell_text(row.get('SAP-Nummer'))} | {clean_cell_text(row.get('Data_Folder_Path'))}"
+                  f" | {clean_cell_text(row.get('Processing_Status')) or 'not classified'}")
+
+    paths = run_batch(job, progress=show, on_missing=missing)
     print()
     for path in paths:
         print(f"Done: {path.resolve()}")

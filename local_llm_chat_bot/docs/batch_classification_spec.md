@@ -259,6 +259,12 @@ Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis
 - Code-fence stripping uses the correct `\s*` in every mode (the double backslash of the PDF/text scripts never matched; the brace step gave the same result).
 - canonicalize_label_collection splits on real separators only (not on "n" / backslash).
 
+## Decisions (2026-12-13)
+- Future datasets have no prompt_engineering BGs: all rows are classified by default; the prompt_engineering column is only needed for `--prompt-engineering-only` / `--exclude-prompt-engineering`.
+- Empty Predicted_Label: after each run, rows without a label are sent again automatically, at most 2 extra rounds (`--retry-rounds`, column Retry_Round = round of the last request). Not sent again: "SKIPPED: ..." (no input files) and requests still too large after all reduction steps. `--resume` sends every row without a label.
+- A parsed answer without class_label is "CHECK: answer has no class label" (the scripts wrote SUCCESS with an empty label).
+- Rows still without a label are listed for the user with SAP-Nummer, Teamcenter, names, Data_Folder_Path, Processing_Status, Retry_Round: sheet "Missing_Labels" in the result file, console and log. Evaluation keeps the thesis rule (missing prediction is left out of that run, "fehlt" column) and warns before computing.
+
 ## Verification on the company PC
 Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs and image folders, run the old script and the new tool with the same model, prompt and temperature 0, then compare:
 - identical: File_Count, Files_Used, Pages_Sent_Status (deterministic);
