@@ -250,6 +250,11 @@
 - **回复**：„korrigiert: Reihenfolge geändert, Klassen und Codebook stehen jetzt vor dem Datensatz.“
 - **注意**：在 Word 里全选后按 F9 更新目录、图表目录。
 
+### 7 · 4.2 Teamcenter/DFC 那段（r17，评论 35）
+- **Jonas**：„S: Einführungen wie diese stehen eher vor dem Ergebnisteil“ —— 这类系统介绍应放在结果部分之前。
+- **处理**：暂不移动；写第 3 章时移到 3.2 Situation Analysis，4.2 只留数据来源一句，4.1.2 中 Teamcenter/DFC 改为引用 Section 3.2。
+- **回复**：„Wird in Kapitel 3.2 (Situationsanalyse) verschoben, sobald das Kapitel geschrieben ist.“ —— 第 3 章写好后移到 3.2（现状分析）。
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
