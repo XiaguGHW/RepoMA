@@ -28,14 +28,14 @@ examples = [
     {"name": "Articulated robot", "initial": "Robot", "votes": ["Robot (3/3)"],
      "finding": "Unanimous classification; label consistent with the codebook",
      "allowed": "{Robot}", "regime": "E1"},
-    {"name": "Mounting part", "initial": "None of the Available Classes",
-     "votes": ["None of the Available Classes (2/3)", "Gripper (1/3)"],
+    {"name": "Mounting part", "initial": "None of the available classes",
+     "votes": ["None of the available classes (2/3)", "Gripper (1/3)"],
      "finding": "Dissenting vote not supported: no gripping function (R = 0, T = 0)",
-     "allowed": "{None of the Available Classes}", "regime": "E2"},
-    {"name": "Lifting unit", "initial": "Linear Unit",
-     "votes": ["Linear Unit (2/3)", "Combined\u00a0Unit (1/3)"],
+     "allowed": "{None of the available classes}", "regime": "E2"},
+    {"name": "Lifting unit", "initial": "Linear unit",
+     "votes": ["Linear unit (2/3)", "Combined\u00a0unit (1/3)"],
      "finding": "Secondary rotary component; both classes consistent with the codebook",
-     "allowed": "{Linear Unit, Combined\u00a0Unit}", "regime": "M"},
+     "allowed": "{Linear unit, Combined\u00a0unit}", "regime": "M"},
 ]
 
 _fonts = {}
