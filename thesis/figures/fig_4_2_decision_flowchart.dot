@@ -19,8 +19,8 @@ digraph G {
       <TR><TD BGCOLOR="#F4F6F9"><B>R = 0</B></TD><TD PORT="b" BGCOLOR="white"><FONT COLOR="#555555"><I>Case B</I></FONT></TD><TD BGCOLOR="#DCE6F2"><FONT COLOR="#1F4E8C"><B>Linear unit</B></FONT></TD><TD PORT="a" BGCOLOR="white"><FONT COLOR="#555555"><I>Case A</I></FONT></TD></TR>
     </TABLE>>];
 
-  qa [shape=diamond, margin="0.03,0.03", label="Case A\nGripping function?"];
-  qb [shape=diamond, margin="0.02,0.02", fontsize=13, label="Case B  Gantry test\n(a) orthogonal axes\n(b) ≥ 2 horizontal axes\n(c) X-axis guided\non both sides"];
+  qa [shape=diamond, margin="0.03,0.03", label="Case A:\nGripping function?"];
+  qb [shape=diamond, margin="0.05,0.12", label=<Case B:<BR/>Gantry test passed?<BR/><FONT POINT-SIZE="12" COLOR="#555555">(a) axes orthogonal<BR/>(b) ≥ 2 horizontal axes (X, Y)<BR/>(c) X-axis guided on both sides</FONT>>];
 
   node [shape=box, style="filled", fillcolor="#DCE6F2", color="#9FB3CF", fontcolor="#1F4E8C", margin="0.18,0.1", width=1.9, height=0.65];
   none1  [label=<<B>None of the<BR/>available classes</B>>];
@@ -36,8 +36,8 @@ digraph G {
   table:b:s -> qb;
   qa -> grip [label=" yes"];
   qa -> none2 [label=" no"];
-  qb -> gantry [label=" all yes"];
-  qb -> comb [label=" any no"];
+  qb -> gantry [label=" yes"];
+  qb -> comb [label=" no"];
   {rank=same; d1; none1}
   {rank=same; gantry; comb; grip; none2}
   edge [style=invis]; gantry -> comb -> grip -> none2;
