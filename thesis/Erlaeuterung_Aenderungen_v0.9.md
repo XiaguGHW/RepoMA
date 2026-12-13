@@ -239,6 +239,11 @@
 - **修改**：4.1 开头改为 „The assemblies were compiled and classified in labeling workshops in two batches of 129 and 70 assemblies, both subject to the same documentation requirements. The dataset provides a common test basis …“；删掉 „with the primary set used for the main experiments and the supplementary set for additional experiments“。第 4 章其余处 primary/supplementary set 改为 first/second batch 或 the two batches；表 4.1 列名改为 Batch 1 / Batch 2。5.1 里定义：the remaining 115 assemblies of the first batch, hereafter the primary set, and the 70 assemblies of the second batch, hereafter the supplementary set（第 5 章其余沿用这两个名称）。
 - **回复**：„korrigiert: Datensatz als 199 BG beschrieben, die in zwei Schüben klassifiziert wurden. Die Aufteilung nach Verwendung (14 für das Prompt Engineering, 115 für die Auswahl, 185 für die finale Evaluation) erkläre ich in Kapitel 5.“
 
+### 9c · 4.1，„main assemblies and subassemblies“（r13）
+- **Jonas**：„Welcher Anteil wovon? Was ist der Unterschied zwischen beiden?“ —— 两者各占多少？区别是什么？
+- **修改**：改为 „The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG“。
+- **回复**：„korrigiert: Unterscheidung entfernt. Für die Klassifikation spielt die Ebene keine Rolle, entscheidend ist die Hauptfunktion der Baugruppe.“ —— 已删去区分；分类与层级无关，取决于 BG 的主功能。
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
