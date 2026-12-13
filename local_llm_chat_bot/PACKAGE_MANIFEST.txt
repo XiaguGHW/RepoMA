@@ -4,6 +4,8 @@
 # path per line, sorted. Do not add tests, runtime state, caches, or .env files.
 Bosch_Assembly_Assistant.bat
 README_Bosch_Assembly_Assistant.md
+batch_classification.py
+batch_requests.py
 chat_workbench.py
 code_chat_agent.py
 llm_connector_with_prompt_caching.py
