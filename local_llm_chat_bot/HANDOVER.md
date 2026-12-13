@@ -108,6 +108,11 @@ bootstrap draws, BCa, metrics, confusion matrices, Excel, SVG, CLI) ports
 agreed generalisations (spec section "Evaluation"). Parity test:
 `tests/test_evaluation_parity.py` (needs pandas and the scripts folder);
 other cases: `tests/test_evaluation.py`. Uses numpy (same draws as the thesis).
+Evaluation page: `evaluation_page.py` (router included by `chat_workbench.py`,
+imports `evaluation` only per request so the chat starts without numpy) and
+`static/evaluation.html` (own small zh/en/de text table, not the main catalog).
+Tests: `tests/test_evaluation_page.py`, browser test
+`test_evaluation_page_edits_ground_truth_and_exports_the_figure`.
 
 ## 4. Settings and switches (`.env`)
 

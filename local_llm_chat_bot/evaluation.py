@@ -257,21 +257,28 @@ def _table_rows(path: Path) -> list[dict[str, Any]]:
             if row and any(not is_empty(cell) for cell in row)]
 
 
-def load_gt(path: Path | str, name: str | None = None) -> GroundTruth:
-    """Ground truth from a Markdown table (R1.md) or Excel file: SAP-Nummer, Teamcenter, Ground Truth,
-    Weitere zulässige Ground Truth; rows marked "yes" in prompt_engineering / Label-Konfiguration are excluded."""
+def gt_name_from_path(path: Path | str) -> str:
+    found = re.match(r"(R\d+)", Path(path).stem, re.I)
+    return found.group(1).upper() if found else Path(path).stem
+
+
+def gt_rows(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
+    """Rows of a ground-truth file (R1.md or Excel) for evaluation and the editor.
+
+    Each row: key, sap, teamcenter, name, register, primary (canonical class or "" when not recognised),
+    raw (the file's Ground Truth text), allowed (classes in CLASSES order), excluded (prompt_engineering /
+    Label-Konfiguration = yes).  Later duplicates replace earlier rows (as in the thesis)."""
     path = Path(path)
-    if not name:
-        found = re.match(r"(R\d+)", path.stem, re.I)
-        name = found.group(1).upper() if found else path.stem
-    gt = GroundTruth(name)
     rows = _table_rows(path)
     columns = list(rows[0]) if rows else []
     col = dict(sap=find_col(columns, contains=["sap"]), tc=find_col(columns, contains=["teamcenter"]),
                gt=find_col(columns, exact="Ground Truth"), alt=find_col(columns, contains=["weitere"]),
-               pe=find_col(columns, contains=["prompt"]) or find_col(columns, contains=["konfig"]))
+               pe=find_col(columns, contains=["prompt"]) or find_col(columns, contains=["konfig"]),
+               register=find_col(columns, exact="Register"), name=find_col(columns, contains=["benennung"]))
     if not col["gt"] or not (col["sap"] or col["tc"]):
         raise ValueError(f"{path.name}: columns SAP-Nummer/Teamcenter and Ground Truth are needed ({columns})")
+    out: dict[str, dict[str, Any]] = {}
+    issues: list[str] = []
     for row in rows:
         sap = row.get(col["sap"]) if col["sap"] else None
         teamcenter = row.get(col["tc"]) if col["tc"] else None
@@ -280,20 +287,84 @@ def load_gt(path: Path | str, name: str | None = None) -> GroundTruth:
         elif not is_empty(teamcenter):
             key = "TC:" + str(teamcenter).strip()
         else:
-            gt.issues.append(f"GT row without SAP-Nummer/Teamcenter: {row}")
+            issues.append(f"GT row without SAP-Nummer/Teamcenter: {row}")
             continue
-        if col["pe"] and str(row.get(col["pe"]) or "").strip().lower() == "yes":
-            gt.excluded.add(key)
-            continue
-        primary = canon(row.get(col["gt"]))
-        if primary is None or primary.startswith(INVALID):
-            gt.issues.append(f"GT label not recognised: {key}: {row.get(col['gt'])}")
-            continue
+        excluded = bool(col["pe"]) and str(row.get(col["pe"] or "") or "").strip().lower() == "yes"
+        raw = "" if is_empty(row.get(col["gt"])) else str(row.get(col["gt"])).strip()
+        primary = canon(raw) or ""
+        if primary.startswith(INVALID):
+            primary = ""
+        if not primary and not excluded:
+            issues.append(f"GT label not recognised: {key}: {raw}")
         others = row.get(col["alt"]) if col["alt"] else ""
         alts = {canon(part.strip()) for part in re.split(r"[,;\n|]", str(others or "")) if part.strip()}
-        allowed = frozenset({primary} | {a for a in alts if a and not a.startswith(INVALID)})
-        gt.add(key, primary, allowed, "" if is_empty(teamcenter) else str(teamcenter).strip())
+        allowed = {primary} | {a for a in alts if a and not a.startswith(INVALID)} if primary else set()
+        if key in out:
+            issues.append(f"GT row repeated, last one used: {key}")
+            del out[key]
+        out[key] = dict(key=key, sap="" if is_empty(sap) else clean_sap(sap),
+                        teamcenter="" if is_empty(teamcenter) else str(teamcenter).strip(),
+                        name="" if not col["name"] or is_empty(row.get(col["name"])) else str(row.get(col["name"])),
+                        register="" if not col["register"] or is_empty(row.get(col["register"]))
+                        else str(row.get(col["register"])).strip(),
+                        primary=primary, raw=raw, allowed=[c for c in CLASSES if c in allowed], excluded=excluded)
+    return list(out.values()), issues
+
+
+def gt_from_rows(name: str, rows: Iterable[dict[str, Any]], issues: Iterable[str] = ()) -> GroundTruth:
+    gt = GroundTruth(name, issues=list(issues))
+    for row in rows:
+        if row.get("excluded"):
+            gt.excluded.add(row["key"])
+        elif row.get("primary") in CLASSES:
+            allowed = frozenset(c for c in row.get("allowed", []) if c in CLASSES) | {row["primary"]}
+            gt.add(row["key"], row["primary"], allowed, row.get("teamcenter", ""))
     return gt
+
+
+def load_gt(path: Path | str, name: str | None = None) -> GroundTruth:
+    """Ground truth from a Markdown table (R1.md) or Excel file: SAP-Nummer, Teamcenter, Ground Truth,
+    Weitere zulässige Ground Truth; rows marked "yes" in prompt_engineering / Label-Konfiguration are excluded."""
+    rows, issues = gt_rows(path)
+    return gt_from_rows(name or gt_name_from_path(path), rows, issues)
+
+
+GT_MD_HEAD = ("SAP-Nummer", "Teamcenter", "Ground Truth", "Register", "Weitere zulässige Ground Truth (nur bei M)",
+              "Label-Konfiguration")
+
+
+def gt_table(rows: Iterable[dict[str, Any]]) -> list[list[str]]:
+    """Rows in the R1.md column order (for Markdown and Excel export)."""
+    return [[row.get("sap", ""), row.get("teamcenter", ""), row.get("primary") or row.get("raw", ""),
+             row.get("register", ""), ", ".join(c for c in row.get("allowed", []) if c != row.get("primary")),
+             "yes" if row.get("excluded") else ""] for row in rows]
+
+
+def gt_markdown(name: str, rows: Iterable[dict[str, Any]], log: Iterable[dict[str, Any]] = ()) -> str:
+    lines = [f"# Ground Truth {name}", "", "| " + " | ".join(GT_MD_HEAD) + " |",
+             "|" + "|".join("---" for _ in GT_MD_HEAD) + "|"]
+    lines += ["| " + " | ".join(cell.replace("|", "/") for cell in cells) + " |" for cells in gt_table(rows)]
+    log = list(log)
+    if log:
+        lines += ["", "## Änderungen / Changes", ""]
+        lines += [f"- {e.get('time', '')} {e.get('key', '')}: {e.get('before', '')} → {e.get('after', '')}"
+                  + (f" ({e['note']})" if e.get("note") else "") for e in log if e.get("action") == "edit"]
+    return "\n".join(lines) + "\n"
+
+
+def write_gt_excel(path: Path, name: str, rows: Iterable[dict[str, Any]], log: Iterable[dict[str, Any]] = ()) -> Path:
+    from openpyxl import Workbook
+    book = Workbook()
+    ws = book.active
+    ws.title = re.sub(r"[\[\]:*?/\\]", "_", name)[:31] or "Ground Truth"
+    _table(ws, list(GT_MD_HEAD), gt_table(rows), widths={1: 16, 2: 16, 3: 30, 4: 10, 5: 50, 6: 18})
+    log = [e for e in log if e.get("action") == "edit"]
+    if log:
+        _table(book.create_sheet("Changes"), ["Time", "Baugruppe", "Before", "After", "Note"],
+               [[e.get("time", ""), e.get("key", ""), e.get("before", ""), e.get("after", ""), e.get("note", "")]
+                for e in log], widths={1: 20, 2: 16, 3: 40, 4: 40, 5: 40})
+    book.save(path)
+    return path
 
 
 # -- result files ---------------------------------------------------------------
@@ -1010,6 +1081,46 @@ def _scope_rows(group: Group, res: dict[str, Any]) -> list[tuple[str, Batch | No
     return rows
 
 
+def run_rows(gt: GroundTruth, groups: list[Group]) -> list[list[Any]]:
+    """One row per result file: group, batch, file, rows, valid, empty, unrecognised, accuracy all /
+    unambiguous / ambiguous, macro F1 (unambiguous)."""
+    rows = []
+    for group in groups:
+        for b, batch in enumerate(group.batches, start=1):
+            for f in batch.files:
+                accs, f1 = run_accuracy(gt, f.predictions)
+                rows.append([group.name, b, f.path.name, len(f.keys), len(f.predictions), len(f.empty),
+                             len(f.invalid), *accs, f1])
+    return rows
+
+
+def stability_rows(gt: GroundTruth, groups: list[Group]) -> list[list[Any]]:
+    """Baugruppen whose prediction changes between runs: group, key, name, allowed, k/n correct, predictions."""
+    rows = []
+    for group in groups:
+        names = {k: v for batch in group.batches for f in batch.files for k, v in f.names.items()}
+        for key, preds in group.predictions_per_bg().items():
+            valid = [p for p in preds if p is not None]
+            distinct = sorted(set(valid), key=lambda p: (-valid.count(p), p))
+            if len(distinct) < 2:
+                continue
+            correct = sum(gt.correct(key, p) for p in valid)
+            rows.append([group.name, key, names.get(key, ""), ", ".join(sorted(gt.labels[key][1])),
+                         f"{correct}/{len(valid)}", "; ".join(f"{p} ×{valid.count(p)}" for p in distinct)])
+    return rows
+
+
+def checks_rows(gt: GroundTruth, groups: list[Group], issues: list[dict[str, Any]]) -> list[list[Any]]:
+    """Ground-truth problems, group notes and file issues: group, type, BG, file, detail, folder, status."""
+    rows: list[list[Any]] = [["", "gt", "", "", note, "", ""] for note in gt.issues]
+    for group in groups:
+        rows += [[group.name, "note", "", "", note, "", ""] for note in group.notes]
+    for issue in issues:
+        rows.append([issue.get("group", ""), issue.get("type", ""), issue.get("bg", ""), issue.get("file", ""),
+                     issue.get("detail", ""), issue.get("folder", ""), issue.get("status", "")])
+    return rows
+
+
 def write_excel(path: Path, gt: GroundTruth, groups: list[Group], results: dict[str, dict[str, Any]],
                 issues: list[dict[str, Any]], labels: str = "en", matrix: str = "mean") -> Path:
     from openpyxl import Workbook
@@ -1067,39 +1178,18 @@ def write_excel(path: Path, gt: GroundTruth, groups: list[Group], results: dict[
     _table(book.create_sheet(t["values"]), head_v, values,
            {i: "0.0000" for i in range(7, 17) if i != 8}, {1: 40, 2: 22})
 
-    runs_rows = []
-    for group in groups:
-        for b, batch in enumerate(group.batches, start=1):
-            for f in batch.files:
-                accs, f1 = run_accuracy(gt, f.predictions)
-                runs_rows.append([group.name, b, f.path.name, len(f.keys), len(f.predictions), len(f.empty),
-                                  len(f.invalid), *accs, f1])
+    runs_rows = run_rows(gt, groups)
     _table(book.create_sheet(t["runs"]),
            [t["group"], t["batch"], t["file"], t["rows"], t["valid"], t["empty"], t["invalid"], t["all"],
             t["unambiguous"], t["ambiguous"], f"{t['macro']}: {t['f1']}"], runs_rows,
            {i: "0.0%" for i in (8, 9, 10, 11)}, {1: 40, 3: 60})
 
-    stab = []
-    for group in groups:
-        names = {k: v for batch in group.batches for f in batch.files for k, v in f.names.items()}
-        for key, preds in group.predictions_per_bg().items():
-            valid = [p for p in preds if p is not None]
-            distinct = sorted(set(valid), key=lambda p: (-valid.count(p), p))
-            if len(distinct) < 2:
-                continue
-            correct = sum(gt.correct(key, p) for p in valid)
-            stab.append([group.name, key, names.get(key, ""), ", ".join(sorted(gt.labels[key][1])),
-                         f"{correct}/{len(valid)}", "; ".join(f"{p} ×{valid.count(p)}" for p in distinct)])
+    stab = stability_rows(gt, groups)
     _table(book.create_sheet(t["stability"]),
            [t["group"], t["bg"], t["name"], t["allowed"], t["correct_runs"], t["predictions"]], stab,
            widths={1: 40, 2: 16, 3: 30, 4: 40, 6: 70})
 
-    check_rows = [["", "", "", "", note, "", ""] for note in gt.issues]
-    for group in groups:
-        check_rows += [[group.name, "", "", "", note, "", ""] for note in group.notes]
-    for issue in issues:
-        check_rows.append([issue.get("group", ""), issue.get("type", ""), issue.get("bg", ""), issue.get("file", ""),
-                           issue.get("detail", ""), issue.get("folder", ""), issue.get("status", "")])
+    check_rows = checks_rows(gt, groups, issues)
     _table(book.create_sheet(t["checks"]),
            [t["group"], t["type"], t["bg"], t["file"], t["detail"], t["folder"], t["status"]], check_rows,
            widths={1: 30, 2: 14, 3: 16, 4: 50, 5: 50, 6: 60, 7: 40})
@@ -1230,40 +1320,112 @@ class Evaluation:
     files: dict[str, Path] = field(default_factory=dict)
 
 
-def evaluate(gt: GroundTruth, result_paths: Iterable[Path | str], out_dir: Path | str | None = None,
-             group_by: Sequence[str] = ("model", "prompt", "mode"), statistic: str = "auto",
-             stratify: bool = True, labels: str = "en", matrix: str = "mean", sheet: str = "Sheet1") -> Evaluation:
+@dataclass
+class Scan:
+    files: list[ResultFile]
+    groups: list[Group]
+    issues: list[dict[str, Any]]
+
+
+def scan_results(gt: GroundTruth, result_paths: Iterable[Path | str],
+                 group_by: Sequence[str] = ("model", "prompt", "mode"), statistic: str = "auto",
+                 sheet: str = "Sheet1") -> Scan:
+    """Read the result files and form groups and batches (no bootstrap yet)."""
     issues: list[dict[str, Any]] = []
     files = []
     for path in find_result_files(result_paths):
-        f = read_result_file(path, gt, issues, sheet)
+        try:
+            f = read_result_file(path, gt, issues, sheet)
+        except Exception as exc:  # a broken or locked workbook must not stop the others
+            issues.append(dict(type="skipped", file=path.name, detail=f"{type(exc).__name__}: {exc}"))
+            continue
         if f is None:
             issues.append(dict(type="skipped", file=path.name, detail="no SAP/Teamcenter + Predicted_Label rows "
                                                                     "matching the ground truth"))
         else:
             files.append(f)
-    if not files:
-        raise ValueError("No result files with Baugruppen of the ground truth found.")
-    groups = build_groups(files, group_by, statistic)
+    groups = build_groups(files, group_by, statistic) if files else []
     by_file = {f.path.name: g.name for g in groups for b in g.batches for f in b.files}
     for issue in issues:
         issue.setdefault("group", by_file.get(issue.get("file", ""), ""))
+    return Scan(files, groups, issues)
+
+
+def evaluate(gt: GroundTruth, result_paths: Iterable[Path | str], out_dir: Path | str | None = None,
+             group_by: Sequence[str] = ("model", "prompt", "mode"), statistic: str = "auto",
+             stratify: bool = True, labels: str = "en", matrix: str = "mean", sheet: str = "Sheet1",
+             draws_dir: Path | str | None = None, scan: Scan | None = None) -> Evaluation:
+    scan = scan or scan_results(gt, result_paths, group_by, statistic, sheet)
+    if not scan.files:
+        raise ValueError("No result files with Baugruppen of the ground truth found.")
+    groups, issues = scan.groups, scan.issues
     out = Path(out_dir) if out_dir else Path.cwd()
-    draws = get_draws(strata_for(groups, stratify), out, gt.name)
+    draws = get_draws(strata_for(groups, stratify), Path(draws_dir) if draws_dir else out, gt.name)
     results = {g.name: evaluate_group(gt, g, draws) for g in groups}
     evaluation = Evaluation(gt, groups, results, issues, draws)
     if out_dir is not None:
         evaluation.files["excel"] = write_excel(out / f"Evaluation_{gt.name}.xlsx", gt, groups, results, issues,
                                                 labels, matrix)
-        panels = [dict(title=g.name, predictions=g.predictions_per_bg(), result=results[g.name]["overall"],
-                       runs=(results[g.name]["overall"] or {}).get("all", {}).get("runs")) for g in groups]
         svg = out / f"Evaluation_{gt.name}_confusion.svg"
-        svg.write_text(confusion_svg(gt, panels, labels, total=matrix == "sum"), encoding="utf-8")
+        svg.write_text(evaluation_svg(evaluation, labels, total=matrix == "sum"), encoding="utf-8")
         evaluation.files["svg"] = svg
         evaluation.files["bootstrap"] = write_bootstrap_values(out / f"Bootstrap_Werte_{gt.name}.csv", gt, groups,
                                                                results, draws)
         evaluation.files["draws"] = draws.path or out
     return evaluation
+
+
+def evaluation_svg(evaluation: Evaluation, labels: str = "en", total: bool = False) -> str:
+    panels = [dict(title=g.name, predictions=g.predictions_per_bg(), result=evaluation.results[g.name]["overall"],
+                   runs=(evaluation.results[g.name]["overall"] or {}).get("all", {}).get("runs"))
+              for g in evaluation.groups]
+    return confusion_svg(evaluation.gt, panels, labels, total)
+
+
+def _json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _json(v) for k, v in value.items() if k != "boots"}
+    if isinstance(value, (list, tuple)):
+        return [_json(v) for v in value]
+    return _clean(value)
+
+
+def summary(evaluation: Evaluation, labels: str = "en", total: bool = False) -> dict[str, Any]:
+    """Everything the evaluation page shows, JSON-ready (NaN -> null)."""
+    gt = evaluation.gt
+    groups = []
+    for group in evaluation.groups:
+        res = evaluation.results[group.name]
+        scopes = []
+        for scope, batch, r in _scope_rows(group, res):
+            if r:
+                scopes.append(dict(scope=scope, n_bg=len(batch.keys) if batch else len(group.keys),
+                                   runs=r["all"]["runs"], statistic=r["all"]["statistic"],
+                                   subsets={w: _json(r[w]) for w in SUBSETS}))
+        groups.append(dict(name=group.name, statistic=group.statistic, notes=group.notes,
+                           batches=[dict(n_bg=len(b.keys), runs=len(b.files), files=[f.path.name for f in b.files])
+                                    for b in group.batches], scopes=scopes))
+    return _json(dict(gt=gt.name, n_gt=len(gt.labels), groups=groups, runs=run_rows(gt, evaluation.groups),
+                      stability=stability_rows(gt, evaluation.groups),
+                      checks=checks_rows(gt, evaluation.groups, evaluation.issues),
+                      svg=evaluation_svg(evaluation, labels, total),
+                      draws=dict(strata=[len(s) for s in evaluation.draws.strata], b=int(evaluation.draws.D.shape[0]),
+                                 file=evaluation.draws.path.name if evaluation.draws.path else "")))
+
+
+def scan_summary(scan: Scan) -> dict[str, Any]:
+    """What the page shows before the evaluation: groups, batches, runs and missing predictions."""
+    count = {kind: sum(1 for i in scan.issues if i.get("type") == kind) for kind in
+             ("empty", "invalid", "duplicate", "not_in_gt", "skipped")}
+    return dict(groups=[dict(name=g.name, statistic=g.statistic, notes=g.notes,
+                             batches=[dict(n_bg=len(b.keys), runs=len(b.files), files=[f.path.name for f in b.files])
+                                      for b in g.batches]) for g in scan.groups],
+                files=len(scan.files), counts=count,
+                empty=[dict(group=i.get("group", ""), file=i.get("file", ""), bg=i.get("bg", ""),
+                            folder=i.get("folder", ""), status=i.get("status", ""))
+                       for i in scan.issues if i.get("type") == "empty"],
+                skipped=[dict(file=i.get("file", ""), detail=i.get("detail", ""))
+                         for i in scan.issues if i.get("type") == "skipped"])
 
 
 def _pct(value: float) -> str:

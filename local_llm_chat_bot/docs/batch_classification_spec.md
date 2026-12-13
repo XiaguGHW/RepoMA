@@ -279,3 +279,7 @@ Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs an
 - Statistic: per run (merged run i of every batch) if all batches have the same run count and no Baugruppe is in two batches; else per BG (share of correct runs, mean over Baugruppen; macro values pooled over runs; SD empty). Per-batch results always per run.
 - Confusion matrix: each Baugruppe counts 1, split over its runs (= mean per run; KM_) or summed (KMS_); figure in the supervisor's colours (dark blue unambiguous correct, light blue allowed, orange ≥ 1, light orange < 1).
 - numpy added to requirements.txt (same random draws as the thesis); pandas only in requirements-dev.txt for the parity test.
+
+## Evaluation page (2026-12-13)
+- `/evaluation`, linked from the top bar. Ground-truth versions are JSON files in `AI_Bot_State/evaluation/ground_truth/` (rows + issues + log); import from R1.md/Excel, edit class / further allowed / excluded, save with log entries (time, BG, before, after, note), save as new version, delete (two clicks), export .md (R1.md columns) or .xlsx (+ sheet Changes).
+- Evaluation: version + result paths + options (abbreviations DE/EN, matrix, statistic, stratify, grouping); "Check files" shows groups, batches, runs and empty predictions with folder; "Evaluate" writes `AI_Bot_State/evaluation/results/<time>_<version>/` and shows overview, SVG figure (PNG/SVG download in the browser, no new dependency), runs, stability, checks and file links. Draws are kept in `AI_Bot_State/evaluation/draws/` and reused.

@@ -287,6 +287,21 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
   (all 2000 values) and `Bootstrap_Ziehungen_<GT>_<n>BG_<hash>.csv` (draws,
   reused next time). `--labels en` (MAS, RU, ...) or `de` (LE, RE, ...).
 
+### Evaluation page
+
+The top bar link "Evaluation" opens `/evaluation` (`evaluation_page.py`,
+`static/evaluation.html`), the same calculations with a page:
+
+- Ground truth: import R1.md or an Excel file as a named version, change the
+  class, further allowed labels or exclusion per Baugruppe, save (change log
+  with time, before, after, note) or save as a new version, export `.md`
+  (R1.md format) or `.xlsx`.
+- Evaluation: choose a version and result files or folders, check the files
+  first (groups, batches, runs, empty predictions with their folder), then
+  evaluate: overview, figure (download SVG or PNG, drawn in the browser),
+  runs, stability, checks, Excel and bootstrap CSV.
+- Data: `AI_Bot_State/evaluation/` (`ground_truth/`, `draws/`, `results/`).
+
 ### Evidence labels
 
 Citations name the exact source. A file inside a subfolder of the selected
