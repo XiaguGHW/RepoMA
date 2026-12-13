@@ -255,6 +255,11 @@
 - **处理**：暂不移动；写第 3 章时移到 3.2 Situation Analysis，4.2 只留数据来源一句，4.1.2 中 Teamcenter/DFC 改为引用 Section 3.2。
 - **回复**：„Wird in Kapitel 3.2 (Situationsanalyse) verschoben, sobald das Kapitel geschrieben ist.“ —— 第 3 章写好后移到 3.2（现状分析）。
 
+### 10b · 4.2 初始标签引用 Codebook + 章引言（r18，评论 39）
+- **修改 1**：„… was assigned an initial class label according to the classes of the codebook (Section 4.1.1), based on its designation …“ —— 初始标签按 Codebook 的类别（4.1.1）给出。
+- **修改 2**（章引言）：„First, the codebook that defines the functional classes is presented, followed by the assembly dataset.“ —— 先介绍定义类别的 Codebook，然后是数据集。
+- **回复（更新原回复）**：„korrigiert: Verweis auf die Klassen des Codebooks und Herkunft der initialen Labels ergänzt. Der erste Schub lag bereits klassifiziert vor, die Baugruppen des zweiten Schubs habe ich selbst zugeordnet, meist passend zur Benennung.“ —— 已补充对 Codebook 类别的引用和初始标签来源。第一批原本就已分类，第二批是我自己分的，大多和名称一致。
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
