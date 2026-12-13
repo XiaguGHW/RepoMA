@@ -244,6 +244,12 @@
 - **修改**：改为 „The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG“。
 - **回复**：„korrigiert: Unterscheidung entfernt. Für die Klassifikation spielt die Ebene keine Rolle, entscheidend ist die Hauptfunktion der Baugruppe.“ —— 已删去区分；分类与层级无关，取决于 BG 的主功能。
 
+### 9 · 第 4 章顺序（r14，评论 37，未用修订标记）
+- **Jonas**：„Ich würde erst die Klassen und das Codebook erklären, bevor du den Datensatz erklärst.“ —— 先讲类别和 Codebook，再讲数据集。
+- **修改（直接改，不显示修订）**：原 4.2 Classification Scheme and Codebook 移到前面成为 4.1（4.1.1 Classes、4.1.2 Decision Logic），原 4.1 Assembly Dataset 成为 4.2。表号互换：表 4.1 = Classes of the codebook，表 4.2 = Distribution of assemblies by functional class；正文引用随之改为 Table 4.1/4.2、Section 4.1、Section 4.1.2；章引言改为 „First, the codebook defining the functional classes and the assembly dataset are presented.“ 图号不变。
+- **回复**：„korrigiert: Reihenfolge geändert, Klassen und Codebook stehen jetzt vor dem Datensatz.“
+- **注意**：在 Word 里全选后按 F9 更新目录、图表目录。
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
