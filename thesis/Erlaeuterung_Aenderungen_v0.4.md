@@ -1,6 +1,6 @@
 # v0.3 修改逐条讲解
 
-对应文件：`MA_Duanni_Wang_v0.3.docx`。
+对应文件：`MA_Duanni_Wang_v0.4.docx`（与 v0.3 内容相同，只是回复按你的习惯改了，并补了第 19 条的回复）。
 页码按 v0.1 目录估算（修订后可能前后差一页）；行号在 Word 里会随排版变化，所以用“第几段、哪句话”来定位。编号 = Jonas 批注序号（见 `Kommentare_Jonas_MA_v0.1.md`）。
 批注前的字母：P = 不够精确（Präzision），R = 拼写（Rechtschreibung），其余见 Jonas 的缩写表。
 
@@ -14,9 +14,8 @@
   - 中文：应该用 documented（被记录/归档），而不是 retrieved（被检索/调取）。
 - **怎么改**：retrieved → **documented**
 - **改完的意思**：资料多少不一，反映的是工程实践中 BG 被**记录归档**的真实情况。
-- **回复**：„Umgesetzt: „documented“.“
-  - 中文：已修改为 documented。
-
+- **回复**：„korrigiert: documented“
+  - 中文：已改为 documented。
 ### 12 · 4.2.1 Classes（约第 6 页），第 1 段第 1 句
 - **原文**：„Following the concept of main function introduced in Section 2.1, each assembly is assigned to **exactly one class** according to its dominant main function …“
 - **Jonas**：„In welchem Kontext: Ground Truth Bildung, Labeling der Menschen, LLM Labeling?“
@@ -45,9 +44,8 @@
   - 中文：不够精确。这里的“分类”指什么？Workshop 里人的分类，还是建立参考答案时的分类？
 - **怎么改**：→ „**The codebook prescribes** a fixed sequence of steps for classification.“
 - **改完的意思**：明确这是 **Codebook 规定**的步骤，不是在描述参与者实际怎么做（我们并不知道他们实际怎么做）。
-- **回复**：„Umgesetzt: Der Ablauf ist jetzt als Vorgabe des Codebooks formuliert.“
-  - 中文：已修改，现在写成 Codebook 规定的流程。
-
+- **回复**：„korrigiert: als Vorgabe des Codebooks formuliert“
+  - 中文：已改，写成 Codebook 规定的流程。
 ### 16 · 4.2.2 Decision Logic（约第 8 页），第 1 段第 3 句
 - **原文**：„**Unless the image clearly shows the motion sequence**, the designation and image must be supplemented by at least one additional source …“
 - **Jonas**：„P: … Wer bewertet, ob image clear ist? Auch bezieht es sich nicht nur auf die motion sequence, sondern z.B. auf Aktoren oder Gantry-Kriterium.“
@@ -56,27 +54,24 @@
 - **改完的意思**：
   - 判断者明确了：是**分类者本人**。
   - 依据保持 Codebook 原文（Codebook 只写了“除非从图片能毫无疑问地看出运动过程”），所以没有加执行器、Gantry。
-- **回复**：„Umgesetzt: Die Einschätzung liegt bei der klassifizierenden Person („Unless the classifier can recognize …“). Das Kriterium bleibt wie im Codebook der Bewegungsablauf.“
-  - 中文：已修改，判断在于分类者本人。标准与 Codebook 一致，仍是运动过程。
-
+- **回复**：„korrigiert: Die Einschätzung liegt bei der klassifizierenden Person. Das Kriterium bleibt wie im Codebook der Bewegungsablauf.“
+  - 中文：已改，判断在于分类者本人。标准与 Codebook 一致，仍是运动过程。
 ### 17 · 4.2.2 Decision Logic（约第 8 页），第 2 段第 1 句
 - **原文**：„Second, **the actuators are counted**.“
 - **Jonas**：„P: Das könntest du nur für die Bildung der Ground Truth benennen … wie genau die Teilnehmer vorgegangen sind, können wir nicht sagen … Wenn du dich auf den Inhalt des Codebooks beziehst, also die Regeln, müsstest du es anders formulieren.“
   - 中文：只有建立参考答案时，你才能这样说。参与者具体怎么做的，我们说不准（我们只拿到标签和附加信息），即使很可能，也不代表他们真的数了执行器。如果你说的是 Codebook 的规则，就要换个说法。
 - **怎么改**：→ „Second, **the codebook requires the actuators to be counted**.“
 - **改完的意思**：第二步是 Codebook **要求**对执行器计数，而不是声称参与者确实这样做了。
-- **回复**：„Umgesetzt: als Regel des Codebooks formuliert, nicht als Beschreibung des tatsächlichen Vorgehens der Teilnehmenden.“
-  - 中文：已修改，写成 Codebook 的规则，而不是参与者的实际做法。
-
+- **回复**：„korrigiert: als Regel des Codebooks formuliert, nicht als tatsächliches Vorgehen der Teilnehmenden“
+  - 中文：已改，写成 Codebook 的规则，而不是参与者的实际做法。
 ### 18 · 4.2.2 Decision Logic（约第 8–9 页），第 3 段第 2 句
 - **原文**：„If the main function is **not a handling function**, the assembly is assigned to None of the Available Classes.“
 - **Jonas**：„P: not determined by the class definition. Wir können nicht ausschließen, dass die Klassendefinitionen alle denkbaren handling functions beinhalten …“
   - 中文：应写成“不在类别定义范围内”。我们不能保证类别定义涵盖了所有搬运功能，而且某样东西（例如传送带）算不算搬运单元也见仁见智。
 - **怎么改**：→ „If the main function is **not covered by any of the class definitions**, …“
 - **改完的意思**：第 7 类是“不符合任何类别定义”的 BG，而不是“非搬运功能”的 BG。
-- **回复**：„Umgesetzt: „not covered by any of the class definitions“.“
-  - 中文：已修改为 not covered by any of the class definitions。
-
+- **回复**：„korrigiert: not covered by any of the class definitions“
+  - 中文：已改为 not covered by any of the class definitions。
 ### 19 · 4.2.2 Decision Logic（约第 9 页），同一段：类名
 - **原文**：„None of the **A**vailable Classes“
 - **Jonas**：„R“
@@ -90,7 +85,9 @@
 
   图 4.1 是图片，没有改。
 - **改完的意思**：类名写法统一，和 Paper 一致。
-- **回复**：暂无（这条我没写回复，你可以加：„korrigiert: Klassennamen wie im Paper klein geschrieben“）。
+- **回复**：„korrigiert: Klassennamen wie im Paper, nur das erste Wort groß“
+  - 中文：已改，类名按 Paper 的写法，只有首个单词大写。
+
 - **待确认**：Paper 里第 7 类叫 „None of the classes“，论文里叫 „None of the available classes“，要不要统一，可以问 Jonas。
 
 ### 21 · 4.2.2 Decision Logic（约第 9 页），图 4.2 标题
@@ -100,9 +97,8 @@
 - **怎么改**：→ „Figure 4.2: **Codebook** classification decision flowchart“
 - **改完的意思**：这张流程图画的是 Codebook 的规则，不是参与者的实际做法。
 - **注意**：图目录要在 Word 里右键 → „Felder aktualisieren“ 才会跟着变。
-- **回复**：„Umgesetzt: „Codebook classification decision flowchart“.“
-  - 中文：已修改。
-
+- **回复**：„korrigiert: Codebook classification decision flowchart“
+  - 中文：已改为 Codebook classification decision flowchart。
 ### 22 · 4.2.2 Decision Logic（约第 9 页），第 4 段末尾
 - **原文**（段末）：„… since its kinematics are no longer exclusively rotary. Appendix A contains the full codebook and all borderline cases.“
 - **Jonas**：„Veraltet? Ich meine, hier lassen wir ja Mehrdeutigkeit zu, oder?“
@@ -110,27 +106,24 @@
 - **怎么改**：在 „Appendix A contains …“ 前加一句：
   > The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1).
 - **改完的意思**：Codebook 要求每个 BG 给一个类别，有歧义时可另选第二个；文档支持多个类别时，参考答案允许多个标签（见 4.5.1）。这样把 Codebook 的规则和参考答案的多义分开说清楚了。
-- **回复**：„Umgesetzt: Satz ergänzt. Das Codebook verlangt eine Klasse (bei Mehrdeutigkeit optional eine Zweitwahl); die Referenz lässt mehrere Labels zu, wenn die Dokumentation mehrere Klassen stützt (Abschnitt 4.5.1).“
-  - 中文：已修改，补了一句。Codebook 要求一个类别（有歧义时可选第二选择）；文档支持多个类别时，参考答案允许多个标签（4.5.1 节）。
-
+- **回复**：„korrigiert: Satz ergänzt. Laut Codebook eine Klasse, bei Mehrdeutigkeit optional eine Zweitwahl; die Referenz lässt mehrere Labels zu, wenn die Dokumentation mehrere Klassen stützt.“
+  - 中文：已改，补了一句。按 Codebook 给一个类别，有歧义时可选第二选择；文档支持多个类别时，参考答案允许多个标签。
 ### 23 · 4.3 Workshop Design and Implementation（约第 10 页），第 2 段
 - **原文**：„… participants began by spending approximately ten minutes reading the codebook. **They** then classified the assemblies individually …“
 - **Jonas**：„Vorher: Fragen zum Schema beantwortet und Beispiele besprochen.“
   - 中文：在那之前，还回答了关于分类体系的问题，并讨论了例子。（少写了一步。）
 - **怎么改**：在 „They then classified …“ 前加：„Open questions about the classification scheme were then answered and examples were discussed.“
 - **改完的意思**：先读 Codebook → 答疑、讨论例子 → 再各自分类。
-- **回复**：„Umgesetzt: Schritt ergänzt.“
-  - 中文：已修改，补上了这一步。
-
+- **回复**：„korrigiert: Schritt ergänzt“
+  - 中文：已改，补上了这一步。
 ### 25 · 4.4 Evaluation Procedure（约第 11–12 页），α 那段第 3 句
 - **原文**：„… restricting the calculation to E1 and E2 tends to raise α**; the value for all assemblies is therefore reported for comparison**.“
 - **Jonas**：„Very worthy detail“
   - 中文：这个细节很有价值（是表扬，不是要改）。
 - **怎么改**：保留“只算 E1/E2 会抬高 α”这个说明；删掉后半句“因此也报告全部 BG 的值作对照”，因为第 27 条要求删掉包含 M 的 α。
 - **改完的意思**：只说明这个偏差，不再报告包含 M 的 α。
-- **回复**：„Den Teilsatz zum Wert für alle Baugruppen habe ich gestrichen (siehe Kommentar unten zu „Irrelevant“), die Erklärung selbst bleibt.“
-  - 中文：关于全部 BG 那个值的半句删掉了（见下面“Irrelevant”那条），这个说明本身保留。
-
+- **回复**：„korrigiert: Teilsatz zum Wert für alle Baugruppen gestrichen, siehe Kommentar unten. Die Erklärung selbst bleibt.“
+  - 中文：已改，删掉了关于全部 BG 那个值的半句（见下一条批注），这个说明本身保留。
 ### 27 · 4.5.2 Inter-Annotator Agreement（约第 13 页），第 1 段第 3–4 句
 - **原文**：„Including regime M in the analysis of the full dataset yielded an α of 0.751 … The difference between the two values reflects the exclusion of the assemblies whose classification remained ambiguous after the review.“
 - **Jonas**：„Irrelevant, as ambiguity cannot be captured.“
@@ -138,17 +131,16 @@
 - **怎么改**：这两句都删掉。
 - **改完的意思**：只报告 E1/E2 上的 α。
 - **注意**：0.806 还是旧数字，之后要换成 R3 的值（人工 α = 0.779，158 个单义 BG）。
-- **回复**：„Umgesetzt: Satz und Vergleich gestrichen. Die α-Werte aktualisiere ich noch auf R3.“
-  - 中文：已修改，这句和对比都删了。α 的数值之后还会更新为 R3 的结果。
-
+- **回复**：„korrigiert: Satz und Vergleich gestrichen. Die α-Werte werden noch auf R3 aktualisiert.“
+  - 中文：已改，这句和对比都删了。α 的数值之后还会更新为 R3 的结果。
 ### 29 · 4.6 Implications for the LLM Evaluation（约第 14 页），第 1 段末句
 - **原文**：„… and a human baseline for the time required.“
 - **Jonas**：„And for the human performance on the task“
   - 中文：还要加上：也提供了人在这个任务上表现的基线。
 - **怎么改**：→ „… a human baseline for the time required **and for the classification performance**.“
 - **改完的意思**：Workshop 既提供了人工耗时的基线，也提供了人工分类表现的基线。
-- **回复**：„Umgesetzt.“
-  - 中文：已修改。
+- **回复**：„korrigiert“
+  - 中文：已改。
 
 ---
 
@@ -174,19 +166,18 @@
 - **改完的意思**：
   - 能设温度的模型都设为 0，GPT-5.5 只能用默认温度。
   - 每个回答除了类别，还包含用到的数据和判断理由。
-- **回复**：„Umgesetzt: Satz zur Temperatur angepasst (GPT-5.5 erlaubt nur die Standard-Temperatur). Außerdem ergänzt, dass jede Antwort neben der Klasse die verwendeten Daten und eine Begründung enthält.“
-  - 中文：已修改：温度那句调整了（GPT-5.5 只允许默认温度）。另外补充了每个回答除类别外还包含用到的数据和判断理由。
-
+- **回复**：„korrigiert: Temperatur angepasst, GPT-5.5 erlaubt nur die Standard-Temperatur. Außerdem ergänzt, dass jede Antwort neben der Klasse die verwendeten Daten und eine Begründung enthält.“
+  - 中文：已改：温度调整了，GPT-5.5 只允许默认温度。另外补充了每个回答除类别外还包含用到的数据和判断理由。
 ### 37 · 5.4 Input Representation（约第 19 页），图片输入错误分析那段第 2 句
 - **原文**：„The reasoning of these classifications **points to two causes** that occurred only with this representation.“
 - **Jonas**：„Gut, aber zu scharf formuliert. Es ist wahrscheinlich, aber nicht erwiesen, dass dies die Ursache ist.“
   - 中文：写得好，但说得太绝对。这很可能是原因，但没有被证明。
 - **怎么改**：→ „The reasoning of these classifications **suggests two likely causes** …“
 - **改完的意思**：从推理理由看，**可能**有两个原因（不再说成确定的结论）。
-- **回复**：„Umgesetzt: vorsichtiger formuliert („suggests two likely causes“).“
-  - 中文：已修改，措辞更谨慎了。
+- **回复**：„korrigiert: vorsichtiger formuliert“
+  - 中文：已改，措辞更谨慎。
 
 ---
 
 ## 回复的写法
-你习惯的写法是 „korrigiert: …“ 加简短说明。上面还写着 „Umgesetzt: …“ 的回复，可以按你的习惯改。
+统一用 korrigiert: 开头，简短，不加不必要的引号和括号。
