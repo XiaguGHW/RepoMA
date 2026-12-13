@@ -260,6 +260,10 @@
 - **修改 2**（章引言）：„First, the codebook that defines the functional classes is presented, followed by the assembly dataset.“ —— 先介绍定义类别的 Codebook，然后是数据集。
 - **回复（更新原回复）**：„korrigiert: Verweis auf die Klassen des Codebooks und Herkunft der initialen Labels ergänzt. Der erste Schub lag bereits klassifiziert vor, die Baugruppen des zweiten Schubs habe ich selbst zugeordnet, meist passend zur Benennung.“ —— 已补充对 Codebook 类别的引用和初始标签来源。第一批原本就已分类，第二批是我自己分的，大多和名称一致。
 
+### 4.2 段落顺序（r19）
+- 初始标签那段 „Prior to the workshops …“ 移到表 4.2 那段之前（未用修订标记）。
+- 表 4.2 那句改为 „Table 4.2 shows the distribution of these initial labels across the seven classes.“（修订标记）—— 表 4.2 统计的是初始标签。
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
