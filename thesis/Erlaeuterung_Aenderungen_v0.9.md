@@ -234,6 +234,11 @@
 - **修改 2**（同一段，Tesseract 引用之后，v0.11 缩短）：新增 „In the image representation, if a request exceeded the size limit, multi-page documents were truncated; the pages actually sent were logged.“ —— 图片模式下，请求超出大小限制时，多页文档会被截短；实际发送的页数有记录。
 - **回复**：„korrigiert: in Abschnitt 5.4 ergänzt. Die fünf Screenshots wurden in allen drei Repräsentationen verwendet: in der PDF-Repräsentation als PDF, in der Bild-Repräsentation als Bilder in derselben Anfrage, in der Text-Repräsentation per OCR, wobei dort kaum Text entsteht.“ —— 中文：已在 5.4 补充。五张截图三种模式都用了：PDF 模式里是 PDF，图片模式里和其他图片在同一个请求里，文本模式里经过 OCR，但几乎提取不出文字。
 
+### 9b · 4.1 数据集，Jonas 评论 „Etwas umständlich partitioniert …“（r12）
+- **Jonas**：分得有点繁琐；交代一次这些 BG 分两批分类后，直接说 199 个 BG 即可。
+- **修改**：4.1 开头改为 „The assemblies were compiled and classified in labeling workshops in two batches of 129 and 70 assemblies, both subject to the same documentation requirements. The dataset provides a common test basis …“；删掉 „with the primary set used for the main experiments and the supplementary set for additional experiments“。第 4 章其余处 primary/supplementary set 改为 first/second batch 或 the two batches；表 4.1 列名改为 Batch 1 / Batch 2。5.1 里定义：the remaining 115 assemblies of the first batch, hereafter the primary set, and the 70 assemblies of the second batch, hereafter the supplementary set（第 5 章其余沿用这两个名称）。
+- **回复**：„korrigiert: Datensatz als 199 BG beschrieben, die in zwei Schüben klassifiziert wurden. Die Aufteilung nach Verwendung (14 für das Prompt Engineering, 115 für die Auswahl, 185 für die finale Evaluation) erkläre ich in Kapitel 5.“
+
 ## 待你提供的信息
 - 4：除 Germany、China、Turkey 外还有哪些国家
 
