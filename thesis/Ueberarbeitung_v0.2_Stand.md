@@ -24,11 +24,21 @@ Kommentar-Nummern wie in `thesis/Kommentare_Jonas_MA_v0.1.md`. Jonas' Abkürzung
 
 Antwort an Jonas: „Gemeint war die initiale Einteilung beim Zusammenstellen des Datensatzes (N in Abb. 4.1). Die Referenzlabels entstanden erst im Review. Satz entsprechend umformuliert.“
 
-Noch zu korrigieren im Absatz: „compse“ → „compose“; Leerzeichen „them (Figure“.
+(In v0.3 korrekt übernommen.)
 
 ### Offen aus Runde 1/2
 - 19 (R = Rechtschreibung): „None of the Available Classes“ → „None of the available classes“ (11 Stellen); evtl. alle Klassennamen wie im ICED-Paper („Combined unit“) – mit Jonas klären
 - 1 FN/FP: kommen im Text nicht vor → nichts ändern
+
+## Runde 3 (13.12., per Skript → `MA_Duanni_Wang_v0.3.docx`)
+Basis: v0.2 aus Runde 1 + Duannis Absatz 4.2.1 nachgebildet (ohne Tippfehler).
+- 12: Absatz 4.2.1 wie oben; Antwort ergänzt: Codebook = eine Klasse + optionale Zweitwahl; LLM = Hauptklasse + optional Alternativklassen (kaum genutzt); Referenz erst im Review
+- 16: an Codebook angepasst: „Unless the classifier can recognize the motion sequence unambiguously from the image“ (Codebook nennt nur den Bewegungsablauf)
+- 22: „The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1).“
+- 32: bleibt (Klasse + verwendete Daten + Begründung, von Duanni bestätigt)
+- Kap. 5 Ausgabeformat (Vorexperiment L1–L4): „required“ statt „requested“, „and an assessment of ambiguity“, Schlusssatz: Alternativklassen optional, kaum genutzt, nicht ausgewertet. (Finales Format = L1: Pflicht nur Hauptklasse; L2–L4 erzwangen Alternativen/Mehrdeutigkeit.)
+- 19: Klassennamen wie im ICED-Paper (nur erstes Wort groß): Linear unit, Rotary unit, Combined unit, Multi-axis system, None of the available classes – 74 Buchstaben im Überarbeitungsmodus. Bilder (Abb. 4.1) nicht geändert. ICED-Paper nennt Klasse 7 „None of the classes“ – mit Jonas klären.
+- Codebook (Anhang A, deutsch, Version 2) liegt nur in der MA-Datei, nicht im Repo (Repo öffentlich).
 
 ## Nächste Schritte
 1. Kapitel 4 Struktur: Klassen/Codebook vor Datensatz (9, 10), Datensatz als ein Ganzes (3), Systemvorstellung (7), Gantry-Test konkret (14); Entwurf 4.2 (`thesis/Entwurf_4.2_Codebook_Decision_Logic.md`) einarbeiten
