@@ -269,3 +269,13 @@ Replaces the scripts' sheets 2-4 (user: their calculation is suspect; the thesis
 Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs and image folders, run the old script and the new tool with the same model, prompt and temperature 0, then compare:
 - identical: File_Count, Files_Used, Pages_Sent_Status (deterministic);
 - nearly identical: Predicted_Label (Gemini, temperature 0).
+
+## Evaluation (implemented 2026-12-13, evaluation.py)
+- Port of evaluate_r1.py + bootstrap_common.py; the parity test evaluates synthetic predictions for the real R1 Baugruppen with both and requires identical numbers (n, runs, mean, SD, BCa and percentile CI, mean per BG, macro P/R/F1, all 2000 bootstrap values), identical draws and identical confusion matrices.
+- Ground truth: R1.md or Excel; prompt_engineering / Label-Konfiguration = yes rows are excluded (old ground truths); matching by SAP (spaces, Excel ".0", leading zeros), else Teamcenter.
+- Result files: identification + Predicted_Label only; empty → left out of that run (check row with Data_Folder_Path and Processing_Status); unrecognised → wrong; duplicate → first row; prompt_engineering = yes rows skipped.
+- Groups: Run_Model + Prompt_Config + mode (file name `_<mode>_only`), `--group-by`. Batches: files with the same Baugruppen (a file with a subset joins that batch, note); batch order largest first, runs sorted by file name.
+- Strata of the shared draws: Baugruppen in exactly the same batches (over all groups) form one stratum, largest first, keys sorted; draws `default_rng(42).integers` per stratum (= thesis draws for 115 + 70). `--no-stratify`: one stratum. Draws file per GT + Baugruppen set, reused when it matches.
+- Statistic: per run (merged run i of every batch) if all batches have the same run count and no Baugruppe is in two batches; else per BG (share of correct runs, mean over Baugruppen; macro values pooled over runs; SD empty). Per-batch results always per run.
+- Confusion matrix: each Baugruppe counts 1, split over its runs (= mean per run; KM_) or summed (KMS_); figure in the supervisor's colours (dark blue unambiguous correct, light blue allowed, orange ≥ 1, light orange < 1).
+- numpy added to requirements.txt (same random draws as the thesis); pandas only in requirements-dev.txt for the parity test.

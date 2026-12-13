@@ -22,7 +22,7 @@ REQUIRED = {
     "workbench_i18n.json",
 }
 # The Workbench and the batch classification command line tool.
-ENTRY_POINTS = ("chat_workbench.py", "batch_classification.py")
+ENTRY_POINTS = ("chat_workbench.py", "batch_classification.py", "evaluation.py")
 
 
 def package_files() -> list[str]:

@@ -102,6 +102,13 @@ call layer on purpose. Spec, quirks and decisions:
 `docs/batch_classification_spec.md`. Tests: `tests/test_batch_classification.py`
 (mock Farm; PDF cases need PyMuPDF).
 
+Evaluation: `evaluation.py` (ground truth, result files, groups and batches,
+bootstrap draws, BCa, metrics, confusion matrices, Excel, SVG, CLI) ports
+`scripts/17_pdf_metrics/evaluate_r1.py` + `bootstrap_common.py` with the
+agreed generalisations (spec section "Evaluation"). Parity test:
+`tests/test_evaluation_parity.py` (needs pandas and the scripts folder);
+other cases: `tests/test_evaluation.py`. Uses numpy (same draws as the thesis).
+
 ## 4. Settings and switches (`.env`)
 
 Required: `BOSCH_FARM_SUBSCRIPTION_KEY`; optional `BOSCH_FARM_BASE_URL`.

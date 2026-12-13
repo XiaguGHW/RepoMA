@@ -151,6 +151,20 @@ python batch_classification.py --mode pdf --input-excel "C:\...\Experiment_Datas
   not sent again.
 - Results go to `outputs\`, the log to `outputs\logs\`.
 
+## 6b. Evaluation (command line)
+
+```powershell
+python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\...\Auswertung_R1" --labels de
+```
+
+- `--gt`: ground truth as Markdown table (R1.md) or Excel file.
+- `--results`: result files or folders (all `.xlsx` inside are read).
+- Runs of the same model, prompt and input mode are evaluated together.
+- Output folder: Excel with all numbers and confusion matrices, an SVG
+  figure, the bootstrap values and the bootstrap draws.
+- Empty predictions are listed with their folder: re-run them first with
+  `batch_classification.py --resume <result file>`.
+
 ## 7. Common problems
 
 First look at the start window or `AI_Bot_State/logs/assistant.log`: it shows the technical cause of every failed request (for example a proxy that refuses the connection), without keys or document content.
