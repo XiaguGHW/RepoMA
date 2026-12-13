@@ -177,11 +177,16 @@ class Discovery(BatchBase):
             {"prompt_engineering": "no", "SAP-Nummer": 2, "Data_Folder_Path": "b"},
             {"prompt_engineering": None, "SAP-Nummer": 3, "Data_Folder_Path": "c"}])
         data = bc.load_dataset(self.tmp / "d.xlsx")
-        self.assertEqual([r["SAP-Nummer"] for r in bc.select_rows(data)], ["1"])
+        self.assertEqual([r["SAP-Nummer"] for r in bc.select_rows(data)], ["1", "2", "3"])  # default: all
+        self.assertEqual([r["SAP-Nummer"] for r in bc.select_rows(data, "prompt_engineering")], ["1"])
         self.assertEqual([r["SAP-Nummer"] for r in bc.select_rows(data, "exclude_prompt_engineering")], ["2", "3"])
         self.assertEqual(len(bc.select_rows(data, "all", max_rows=2)), 2)
         with self.assertRaisesRegex(ValueError, "Column 'Data_Folder_Path' is missing"):
             bc.select_rows(bc.Dataset(["prompt_engineering"], []))
+        plain = bc.Dataset(["SAP-Nummer", "Data_Folder_Path"], [{"SAP-Nummer": "9", "Data_Folder_Path": "x"}])
+        self.assertEqual(len(bc.select_rows(plain)), 1)  # no prompt_engineering column needed
+        with self.assertRaisesRegex(ValueError, "Column 'prompt_engineering' is missing"):
+            bc.select_rows(plain, "prompt_engineering")
 
 
 class ImageRun(BatchBase):
@@ -213,7 +218,8 @@ class ImageRun(BatchBase):
         header = [cell.value for cell in sheet[1]]
         self.assertEqual(header[:17], list(bc.PREFERRED_ORDER))
         self.assertEqual(header[17:], sorted(["Data_Folder_Path", "Extra", "File_Count", "Prompt_Config",
-                                              "Prompt_File", "Raw_Model_Response", "Run_Model", "Run_Timestamp",
+                                              "Prompt_File", "Raw_Model_Response", "Retry_Round", "Run_Model",
+                                              "Run_Timestamp",
                                               "Temperature", "Token_Usage_JSON"]))
         values = {name: sheet.cell(row=2, column=i + 1).value for i, name in enumerate(header)}
         self.assertEqual(values["Predicted_Label"], "Gantry")
@@ -233,6 +239,9 @@ class ImageRun(BatchBase):
                          "2F75B5")
         self.assertEqual(sheet.column_dimensions["J"].width, 55)  # Reasoning
         self.assertTrue(paths[0].name.startswith("prompt_development_P1_gemini-2.5-pro_image_only_"))
+        missing = load_workbook(paths[0])["Missing_Labels"]
+        self.assertEqual([c.value for c in missing[2]][:1] + [c.value for c in missing[2]][4:6],
+                         ["4712", str(self.tmp / "missing"), "SKIPPED: no supported image files"])
 
     def test_oversized_request_steps_down_like_the_script(self):
         folder = self.tmp / "Big"
@@ -300,17 +309,51 @@ class ImageRun(BatchBase):
         self.assertEqual(len(sessions), 2)  # one session per run, shared by its rows
 
         Farm.calls, Farm.replies = [], [(400, {"error": {"message": "bad"}}), (200, GEMINI_OK)]
-        first = bc.run_batch(self.job())[0]
+        first = bc.run_batch(self.job(retry_rounds=0))[0]
         statuses = [load_workbook(first)["Sheet1"].cell(row=r, column=13).value for r in (2, 3)]
         self.assertEqual(sorted(statuses), ['ERROR: HTTP error 400: {"error": {"message": "bad"}}', "SUCCESS"])
         Farm.calls, Farm.replies = [], [(200, {"candidates": [{"content": {"parts": [{"text": "no json"}]}}]})]
-        bc.run_batch(self.job(resume=first))
+        bc.run_batch(self.job(resume=first, retry_rounds=0))
         self.assertEqual(len(Farm.calls), 1)  # only the failed row is sent again
         statuses = [load_workbook(first)["Sheet1"].cell(row=r, column=13).value for r in (2, 3)]
         self.assertEqual(sorted(statuses), ["CHECK: invalid JSON response", "SUCCESS"])
         Farm.calls = []
+        bc.run_batch(self.job(resume=first, retry_rounds=0))
+        self.assertEqual(len(Farm.calls), 1)  # a row without a label is sent again
+        statuses = [load_workbook(first)["Sheet1"].cell(row=r, column=13).value for r in (2, 3)]
+        self.assertEqual(statuses, ["SUCCESS", "SUCCESS"])
+        self.assertNotIn("Missing_Labels", load_workbook(first).sheetnames)
+        Farm.calls = []
         bc.run_batch(self.job(resume=first))
-        self.assertEqual(len(Farm.calls), 0)  # invalid answers and successes are not repeated
+        self.assertEqual(len(Farm.calls), 0)  # rows with a label are never repeated
+
+    def test_retry_rounds_and_missing_list(self):
+        folder = self.bg_folder()
+        write_dataset(self.tmp / "dataset.xlsx", [
+            {"SAP-Nummer": 1, "Data_Folder_Path": str(folder)},
+            {"SAP-Nummer": 2, "Data_Folder_Path": str(folder)},
+            {"SAP-Nummer": 3, "Data_Folder_Path": str(self.tmp / "empty")}])
+        no_json = (200, {"candidates": [{"content": {"parts": [{"text": "no json"}]}}]})
+        no_label = (200, {"candidates": [{"content": {"parts": [{"text": json.dumps({"reasoning": "?"})}]}}]})
+        Farm.replies = [(400, {"error": {"message": "bad"}}), no_json,   # first pass: rows 1, 2
+                        no_json, (200, GEMINI_OK),                       # retry round 1: rows 1, 2
+                        no_label]                                        # retry round 2: row 1
+        reported = []
+        path = bc.run_batch(self.job(), on_missing=lambda run, p, rows: reported.append((run, rows)))[0]
+        self.assertEqual(len(Farm.calls), 5)
+        book = load_workbook(path)
+        sheet = book["Sheet1"]
+        header = [cell.value for cell in sheet[1]]
+        rows = [{name: sheet.cell(row=r, column=i + 1).value for i, name in enumerate(header)} for r in (2, 3, 4)]
+        self.assertEqual([(r["Processing_Status"], r["Retry_Round"]) for r in rows],
+                         [("CHECK: answer has no class label", 2), ("SUCCESS", 1),
+                          ("SKIPPED: no supported image files", 0)])
+        self.assertEqual([(run, [row["SAP-Nummer"] for row in missing]) for run, missing in reported],
+                         [(1, ["1", "3"])])
+        missing = [[cell.value for cell in row] for row in book["Missing_Labels"].iter_rows()]
+        self.assertEqual(missing[0], list(bc.MISSING_COLUMNS))
+        self.assertEqual([(m[0], m[4], m[6]) for m in missing[1:]],
+                         [("1", str(folder), 2), ("3", str(self.tmp / "empty"), 0)])
 
     def test_retry_and_error_strings(self):
         connector = br.BatchConnector("gemini-2.5-flash", "secret", session_id="s1")

@@ -247,15 +247,21 @@ python batch_classification.py --mode pdf --input-excel input\Experiment_Dataset
 Options: `--mode pdf|image|text`, `--sheet-name` (Experiment_Dataset),
 `--temperature` (0.0), `--max-output-tokens` (10000), `--max-workers` (4),
 `--text-input-dir` (text mode: `<SAP-Nummer>.txt`, else `<Teamcenter>.txt`),
-`--all-rows` / `--exclude-prompt-engineering` (default: rows with
-prompt_engineering = yes), `--max-rows`, `--runs N` (one file per run,
-`_runNN` in the name), `--resume <result.xlsx>` (sends only rows that are
-empty or ERROR), `--output-dir` (outputs; log in `outputs/logs`). The key and
-proxy come from `.env` like the Workbench.
+all rows by default (`--prompt-engineering-only` / `--exclude-prompt-engineering`
+need the prompt_engineering column), `--max-rows`, `--runs N` (one file per run,
+`_runNN` in the name), `--retry-rounds` (2: rows without a predicted label are
+sent again after each run), `--resume <result.xlsx>` (sends only rows without a
+label), `--output-dir` (outputs; log in `outputs/logs`). The key and proxy come
+from `.env` like the Workbench.
+
+Rows still without a label after the retry rounds (request error, invalid
+answer, no input files, too large) are listed with SAP number, folder path and
+status in the sheet `Missing_Labels` of the result file and on the console.
 
 Deliberate differences from the scripts: real line breaks in every mode, an
 empty name is sent empty (not "nan"), request errors are "ERROR: ..." instead
-of SUCCESS, no evaluation sheets (evaluation follows as a separate step).
+of SUCCESS, an answer without a class label is "CHECK: answer has no class
+label", automatic retry rounds, no evaluation sheets (evaluation follows as a separate step).
 
 ### Evidence labels
 

@@ -141,7 +141,13 @@ python batch_classification.py --mode pdf --input-excel "C:\...\Experiment_Datas
 - `--mode image` reads the images in each Data_Folder_Path; `--mode text`
   needs `--text-input-dir` (one `<SAP-Nummer>.txt` per Baugruppe).
 - `--runs 10` repeats the whole run ten times (one file per run).
-- If a run stops, `--resume <result file>` continues it; finished rows are
+- All rows of the Excel file are classified.
+- A Baugruppe without a predicted label (for example a Farm error) is sent
+  again automatically, up to 2 extra rounds (`--retry-rounds`).
+- Baugruppen still without a label are listed at the end with their folder
+  path, and in the sheet `Missing_Labels` of the result file: check these
+  folders, then run `--resume <result file>`.
+- If a run stops, `--resume <result file>` continues it; rows with a label are
   not sent again.
 - Results go to `outputs\`, the log to `outputs\logs\`.
 
