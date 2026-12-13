@@ -1,6 +1,6 @@
 # v0.3 修改逐条讲解
 
-对应文件：`MA_Duanni_Wang_v0.5.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
+对应文件：`MA_Duanni_Wang_v0.8.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
 页码按 v0.1 目录估算（修订后可能前后差一页）；行号在 Word 里会随排版变化，所以用“第几段、哪句话”来定位。编号 = Jonas 批注序号（见 `Kommentare_Jonas_MA_v0.1.md`）。
 批注前的字母：P = 不够精确（Präzision），R = 拼写（Rechtschreibung），其余见 Jonas 的缩写表。
 
@@ -90,6 +90,16 @@
 - **修订显示**：只有这一处（Available → available、Classes → classes）保留修订标记；其余 70 多处类名已直接改好，不显示修订，避免太乱。
 
 - **待确认**：Paper 里第 7 类叫 „None of the classes“，论文里叫 „None of the available classes“，要不要统一，可以问 Jonas。
+
+### 20 · 4.2.2 Decision Logic，图 4.2（KI 声明）
+- **Jonas**：„KI-Unterstützung bei Abb. bitte transparent machen (Erklärung zur KI-Unterstützung am Dokumentende)“
+  - 中文：请把图的 AI 辅助写明，放在文末的 AI 辅助声明里。
+- **怎么改**：文末原来的德语声明（只提 ChatGPT/Gemini 改语言）换成英语：
+  > Declaration on AI Assistance
+  > Claude (Anthropic) and Google Gemini were used for language improvement and translation as well as for creating and laying out the figures. Claude was also used to generate Python code for the LLM experiments and the data analysis. All AI-generated content was reviewed by the author.
+- **改完的意思**：Claude 和 Gemini 用于语言润色、翻译以及图的制作和排版；Claude 还用于生成实验和数据分析的 Python 代码；所有 AI 生成内容都经作者检查。
+- **回复**：„korrigiert: KI-Unterstützung bei den Abbildungen in der Erklärung am Dokumentende ergänzt“
+  - 中文：已改，文末声明里补上了图的 AI 辅助。
 
 ### 21 · 4.2.2 Decision Logic（约第 9 页），图 4.2 标题
 - **原文**：„Figure 4.2: Classification decision flowchart“
@@ -182,3 +192,9 @@
 
 ## 回复的写法
 统一用 korrigiert: 开头，简短，不加不必要的引号和括号。
+
+## 图的更新（v0.6–v0.8）
+- 图 4.2：类名小写；Gantry 菱形改成问句 „Case B: Gantry test passed?“ + 三条标准（X, Y 定义），分支 yes/no；Case A 同格式。源文件 `thesis/figures/fig_4_2_decision_flowchart.dot`
+- 图 4.4：类名小写。论文里的版本含 BG 图片（不在 repo，repo 是公开的），所以只替换了变动的单元格文字；脚本 `thesis/figures/make_fig_4_4.py` 已更新
+- 图 4.1：类名仍是大写，源文件不在 repo，需要自己改
+- 换图不显示为修订
