@@ -287,10 +287,18 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
   (all 2000 values) and `Bootstrap_Ziehungen_<GT>_<n>BG_<hash>.csv` (draws,
   reused next time). `--labels en` (MAS, RU, ...) or `de` (LE, RE, ...).
 
-### Evaluation page
+### Batch & evaluation page
 
-The top bar link "Evaluation" opens `/evaluation` (`evaluation_page.py`,
-`static/evaluation.html`), the same calculations with a page:
+The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
+`static/evaluation.html`) with three tabs:
+
+- Batch classification: the options of `batch_classification.py` in a form
+  (dataset Excel, sheet, input mode, text folder, prompt file, model, output
+  folder, resume file, runs, temperature, output tokens, parallel requests,
+  retry rounds, max rows, row selection). One job at a time in a background
+  thread; progress, stop, log, Baugruppen without a label with their folder,
+  result files (continue one, or hand all to the evaluation). Key, endpoint
+  and proxy come from the active `.env` like the chat.
 
 - Ground truth: import R1.md or an Excel file as a named version, change the
   class, further allowed labels or exclusion per Baugruppe, save (change log

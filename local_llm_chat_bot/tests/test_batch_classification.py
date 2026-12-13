@@ -514,5 +514,38 @@ class OpenAIRequests(BatchBase):
         self.assertEqual(captured[5]["extra_query"], {})
 
 
+class StopBatch(unittest.TestCase):
+    def test_stop_keeps_finished_rows_and_lists_the_rest(self):
+        tmp = Path(tempfile.mkdtemp(prefix="batch stop "))
+        rows = []
+        for number in range(1, 6):
+            write_image(tmp / f"BG{number}" / "a.png")
+            rows.append({"SAP-Nummer": str(number), "Data_Folder_Path": str(tmp / f"BG{number}")})
+        write_dataset(tmp / "dataset.xlsx", rows)
+        (tmp / "P1.txt").write_text("Classify.", encoding="utf-8")
+        stop = threading.Event()
+
+        class Connector:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def ask_about_files(self, *args, **kwargs):
+                stop.set()  # the user presses Stop during the first request
+                return json.dumps(ANSWER)
+
+            def get_last_token_usage(self):
+                return None
+
+        job = bc.BatchJob(mode="image", input_excel=tmp / "dataset.xlsx", prompt_file=tmp / "P1.txt", model="m",
+                          output_dir=tmp / "out", api_key="k", max_workers=1, runs=3, connector_factory=Connector)
+        missing = []
+        paths = bc.run_batch(job, stop=stop, on_missing=lambda run, path, rows: missing.extend(rows))
+        self.assertEqual(len(paths), 1)  # no further runs after a stop
+        labels = [row.get("Predicted_Label") for row in bc.load_dataset(paths[0], "Sheet1").rows]
+        self.assertTrue(labels[0])
+        self.assertEqual(len(missing), labels.count(None))
+        self.assertGreater(len(missing), 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -165,9 +165,16 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
 - Empty predictions are listed with their folder: re-run them first with
   `batch_classification.py --resume <result file>`.
 
-## 6c. Evaluation page
+## 6c. Batch & evaluation page
 
-Click **Evaluation** in the top bar (opens in a new tab).
+Click **Batch & evaluation** in the top bar (opens in a new tab).
+
+0. **Batch classification**: choose the dataset Excel, input (PDF, image or
+   text), prompt file and model, set the runs and click Start. The progress,
+   the log and the Baugruppen still without a label (with their folder) are
+   shown; Stop ends after the current requests. "Continue" next to a result
+   file sends only its rows without a label; "Evaluate these files" opens the
+   evaluation with the new files.
 
 1. **Ground truth**: under "Import a ground truth" choose R1.md or an Excel
    file and import it. Change a class with the drop-down, click further labels
