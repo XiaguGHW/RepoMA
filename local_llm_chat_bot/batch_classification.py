@@ -790,13 +790,19 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
 
         def classify(indexes: list[int], retry_round: int) -> None:
             nonlocal done
+            def classify_row(index: int) -> dict[str, Any] | None:
+                if stop is not None and stop.is_set():
+                    return None  # stopped before this row started; it stays open for --resume
+                return process_row(selected[index], settings)
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, job.max_workers)) as pool:
-                futures = {pool.submit(process_row, selected[index], settings): index for index in indexes}
+                futures = {pool.submit(classify_row, index): index for index in indexes}
                 for future in concurrent.futures.as_completed(futures):
-                    if future.cancelled():  # stopped before it started; the row stays open for --resume
+                    result = None if future.cancelled() else future.result()
+                    if result is None:
                         continue
                     index = futures[future]
-                    frame[index].update(future.result(), Retry_Round=retry_round)
+                    frame[index].update(result, Retry_Round=retry_round)
                     writer.write()
                     if retry_round == 0:
                         done += 1
