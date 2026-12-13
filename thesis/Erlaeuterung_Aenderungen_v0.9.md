@@ -231,7 +231,7 @@
 ### 8 · 4.1 数据集，“five CAD screenshots”（v0.10）
 - **Jonas**：„All inserted into LLMs?“ —— 这些截图都输入给 LLM 了吗？
 - **修改 1**（5.4 Input Representation）：„The PDF representation contains all PDF files**, including the CAD screenshots converted to PDF**, …“ —— PDF 模式包含全部 PDF，截图也转成了 PDF。
-- **修改 2**（同一段，Tesseract 引用之后）：新增 „In the image representation, all images of an assembly were sent in a single request, each scaled to at most 2,048 pixels on its longest side. If a request exceeded the size limit, documents with more than ten pages were first truncated to ten pages, then the largest documents were reduced to four pages, and finally the largest document was omitted; the pages actually sent were logged.“ —— 图片模式下一个 BG 的全部图片一次发送，每张最长边 ≤ 2048 像素；超限时先把超过 10 页的文档截到 10 页，再把最大的文档减到 4 页，最后去掉最大的文档；实际发送页数有记录。
+- **修改 2**（同一段，Tesseract 引用之后，v0.11 缩短）：新增 „In the image representation, if a request exceeded the size limit, multi-page documents were truncated; the pages actually sent were logged.“ —— 图片模式下，请求超出大小限制时，多页文档会被截短；实际发送的页数有记录。
 - **回复**：„korrigiert: in Abschnitt 5.4 ergänzt. Die fünf Screenshots wurden in allen drei Repräsentationen verwendet: in der PDF-Repräsentation als PDF, in der Bild-Repräsentation als Bilder in derselben Anfrage, in der Text-Repräsentation per OCR, wobei dort kaum Text entsteht.“ —— 中文：已在 5.4 补充。五张截图三种模式都用了：PDF 模式里是 PDF，图片模式里和其他图片在同一个请求里，文本模式里经过 OCR，但几乎提取不出文字。
 
 ## 待你提供的信息
