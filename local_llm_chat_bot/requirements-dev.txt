@@ -3,3 +3,5 @@ httpx==0.28.1
 playwright==1.51.0
 ruff==0.17.2
 mypy==1.15.0
+# parity test: evaluation.py against the thesis scripts (scripts/17_pdf_metrics)
+pandas>=2.0

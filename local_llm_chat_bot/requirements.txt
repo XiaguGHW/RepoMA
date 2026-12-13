@@ -5,6 +5,7 @@ PyMuPDF>=1.23
 Pillow>=10.0
 pytesseract>=0.3.10
 openpyxl>=3.1
+numpy>=1.26
 python-docx>=1.1
 fastapi>=0.115
 uvicorn>=0.30

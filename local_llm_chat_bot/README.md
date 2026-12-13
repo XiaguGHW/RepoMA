@@ -263,6 +263,30 @@ empty name is sent empty (not "nan"), request errors are "ERROR: ..." instead
 of SUCCESS, an answer without a class label is "CHECK: answer has no class
 label", automatic retry rounds, no evaluation sheets (evaluation follows as a separate step).
 
+### Evaluation (thesis evaluation ported)
+
+`evaluation.py` evaluates result files against a ground-truth version (R1.md
+or an Excel file with SAP-Nummer, Teamcenter, Ground Truth, Weitere zulässige
+Ground Truth) and gives the numbers of `scripts/17_pdf_metrics/evaluate_r1.py`
+(`tests/test_evaluation_parity.py` compares every value).
+
+```powershell
+python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\...\Auswertung_R1" --labels de
+```
+
+- Groups: Run_Model + Prompt_Config + input mode (`--group-by`, e.g.
+  `model,prompt,mode,folder`). Batches: result files with the same
+  Baugruppen; several batches give one overall result plus one per batch,
+  from the same stratified bootstrap draws (`--no-stratify` to switch off).
+- Statistic: per run (thesis) when all batches have the same run count,
+  otherwise per BG (`--statistic auto|per-run|per-bg`).
+- Output: `Evaluation_<GT>.xlsx` (overview, values with percentile CI, runs,
+  stability, checks with empty predictions and their folder, confusion
+  matrices `KM_`/`KMS_` via `--matrix mean|sum|both|none`),
+  `Evaluation_<GT>_confusion.svg` (supervisor style), `Bootstrap_Werte_<GT>.csv`
+  (all 2000 values) and `Bootstrap_Ziehungen_<GT>_<n>BG_<hash>.csv` (draws,
+  reused next time). `--labels en` (MAS, RU, ...) or `de` (LE, RE, ...).
+
 ### Evidence labels
 
 Citations name the exact source. A file inside a subfolder of the selected
