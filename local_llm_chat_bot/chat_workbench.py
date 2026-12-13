@@ -89,6 +89,7 @@ try:
                                         decode_text_bytes, material_role_label, MAX_CHUNKS_PER_DOCUMENT)
     from llm_connector_with_prompt_caching import LLMConnector, farm_base_url, farm_streaming_enabled
     from workbench_logging import network_summary, setup_logging
+    from evaluation_page import router as evaluation_router, configure as configure_evaluation_page
     from request_runtime import (RequestControl, RequestStopped, RequestCancelled, RequestTimedOut,
                                  ResponseLimitExceeded, AnswerPreview, looks_like_action)
 except ImportError as exc:
@@ -100,6 +101,9 @@ except ImportError as exc:
 
 
 app = FastAPI(title="Bosch Assembly Assistant", docs_url=None, redoc_url=None)
+# Evaluation page (/evaluation): ground-truth versions and evaluation runs, data in AI_Bot_State/evaluation.
+app.include_router(evaluation_router)
+configure_evaluation_page(lambda: app_state_home())
 # LOCK serializes requests that change the session or its context, and the
 # short moment in which a model task captures that context.  It is never held
 # while a model call runs: the model slot (MODEL_SLOT) marks a running task, and

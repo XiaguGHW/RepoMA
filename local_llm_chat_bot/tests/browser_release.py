@@ -1355,6 +1355,67 @@ class BrowserRelease(unittest.TestCase):
         self.language("de")
         self.assertIn("Seite 2", self.page.locator(".codebook-workspace .card.error").inner_text())
 
+    def test_evaluation_page_edits_ground_truth_and_exports_the_figure(self):
+        from test_evaluation import G, L, R, write_gt, write_run
+        gt_file = write_gt(self.f.root / "R2_gt.xlsx")
+        results = self.f.root / "results"
+        write_run(results / "prompt_development_P1_gemini-2.5-pro_image_only_run01.xlsx",
+                  {"0804AA0001": G, "0804AA0002": L, "0804AA0003": "", "TC:AS5": R})
+        write_run(results / "prompt_development_P1_gemini-2.5-pro_image_only_run02.xlsx",
+                  {"0804AA0001": R, "0804AA0002": L, "0804AA0003": G, "TC:AS5": L})
+        link = self.page.locator("#evaluationlink")
+        self.assertEqual(link.get_attribute("href"), "/evaluation")
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("typeof runEvaluation === 'function' && document.getElementById('importbox').open")
+        self.page.select_option("#lang", "en")
+        self.page.fill("#importpath", str(gt_file))
+        self.page.click("#t_import_go")
+        self.page.wait_for_function("document.getElementById('gtmsg').textContent.includes('R2')")
+        self.assertIn("6 Baugruppen", self.page.locator("#versioninfo").inner_text())
+        self.completed("ground truth imported")
+
+        self.page.fill("#search", "0804AA0001")
+        self.assertEqual(self.page.locator("#rows tr").count(), 1)
+        self.page.select_option('select[data-key="0804AA0001"]', R)
+        self.page.click('.chip[data-key="0804AA0001"][data-class="Greifer"]')
+        self.assertIn("1 unsaved", self.page.locator("#rowcount").inner_text())
+        self.page.fill("#note", "browser check")
+        self.page.click("#savebutton")
+        self.page.wait_for_function("document.getElementById('savemsg').textContent.includes('Saved')")
+        self.page.click("#t_log")
+        self.assertIn("browser check", self.page.locator("#log").text_content())
+        self.assertIn("Roboter (+ Greifer)", self.page.locator("#log").text_content())
+        self.completed("ground truth edited and logged")
+
+        self.page.click("#tab_eval")
+        self.page.fill("#pathinput", str(results))
+        self.page.click("#t_add")
+        self.page.select_option("#labels", "de")
+        self.page.click("#t_scan")
+        self.page.wait_for_function("document.getElementById('scanresult').textContent.includes('0804AA0003')")
+        self.assertIn("D:\\0804AA0003", self.page.locator("#scanresult").inner_text())
+        self.assertEqual(self.page.locator("#runbutton").inner_text(), "Evaluate anyway")
+        self.page.click("#runbutton")
+        self.page.wait_for_selector("#figure svg", timeout=60000)
+        overview = self.page.locator("#evalresult").inner_text()
+        self.assertIn("gemini-2.5-pro | P1 | image", overview)
+        self.assertIn("LE = Lineareinheit", self.page.locator("#figure").inner_text())
+        self.completed("evaluation shown")
+
+        for handler, suffix in (("downloadPng()", ".png"), ("downloadSvg()", ".svg")):
+            with self.page.expect_download() as info:
+                self.page.click(f'button[onclick="{handler}"]')
+            download = info.value
+            self.assertEqual(download.suggested_filename, "Evaluation_R2_confusion" + suffix)
+            target = OUTPUT / download.suggested_filename
+            download.save_as(target)
+            self.assertGreater(target.stat().st_size, 2000)
+        self.assertEqual((OUTPUT / "Evaluation_R2_confusion.png").read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        with self.page.expect_download() as info:
+            self.page.locator("#evalresult a").first.click()
+        self.assertEqual(info.value.suggested_filename, "Evaluation_R2.xlsx")
+        self.completed("figure and Excel downloaded")
+
 class RecordedResult(unittest.TextTestResult):
     def addFailure(self, test, err):
         super().addFailure(test, err)

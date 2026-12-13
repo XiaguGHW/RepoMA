@@ -18,7 +18,8 @@ const STATIC_ELEMENT_BINDINGS=[
   ['.welcome .eyebrow','welcome.eyebrow'],['.welcome h1','welcome.title'],
   ['.welcome p','welcome.description'],['.welcome .row button','welcome.choose_folder','▣\u00a0 '],
   ['.welcome .row button.ghost','welcome.manage_rules','▤\u00a0 '],
-  ['#contextpanel > .context-title','context.title']
+  ['#contextpanel > .context-title','context.title'],
+  ['#evaluationlink','evaluation.open']
 ];
 function t(key,variables={}){
   const template=(I18N[uiLanguage]||I18N.zh)[key];

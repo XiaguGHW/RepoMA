@@ -9,6 +9,7 @@ batch_requests.py
 chat_workbench.py
 code_chat_agent.py
 evaluation.py
+evaluation_page.py
 llm_connector_with_prompt_caching.py
 local_document_library.py
 model_pricing.json
@@ -16,6 +17,7 @@ price_page.py
 release_safety.py
 request_runtime.py
 requirements.txt
+static/evaluation.html
 static/workbench.css
 static/workbench.html
 static/workbench.js

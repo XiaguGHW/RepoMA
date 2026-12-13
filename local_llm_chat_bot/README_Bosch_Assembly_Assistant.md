@@ -165,6 +165,20 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
 - Empty predictions are listed with their folder: re-run them first with
   `batch_classification.py --resume <result file>`.
 
+## 6c. Evaluation page
+
+Click **Evaluation** in the top bar (opens in a new tab).
+
+1. **Ground truth**: under "Import a ground truth" choose R1.md or an Excel
+   file and import it. Change a class with the drop-down, click further labels
+   to allow them, tick "Excluded" to leave a Baugruppe out. Save, or save as a
+   new version (e.g. "R2"). Every change is in the change log. Export as .md
+   or .xlsx.
+2. **Evaluation**: choose the version, add result folders or files, click
+   "Check files". Empty predictions are listed with their folder; re-run them
+   first with `--resume` if possible. Then click "Evaluate". Download the
+   figure as PNG or SVG and the Excel file below the results.
+
 ## 7. Common problems
 
 First look at the start window or `AI_Bot_State/logs/assistant.log`: it shows the technical cause of every failed request (for example a proxy that refuses the connection), without keys or document content.
