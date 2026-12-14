@@ -226,3 +226,7 @@ mypy silently skips them) and, if the program needs them, to
   unchanged requests with `tools/request_log_compare.py`.
 - Optional long-term memory across chats (after the thesis evaluation, behind
   a switch that is off during evaluation).
+
+Themes: colours are CSS variables (`--c-<hex>` / `--c-<r>-<g>-<b>-<alpha>`) with a dark and a light value at the top of
+`static/workbench.css` (evaluation page: its own block in `static/evaluation.html`). New colours: add a variable with both
+values instead of a literal colour. White text on accent buttons stays a literal `#fff`.

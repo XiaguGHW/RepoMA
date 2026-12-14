@@ -1355,6 +1355,28 @@ class BrowserRelease(unittest.TestCase):
         self.language("de")
         self.assertIn("Seite 2", self.page.locator(".codebook-workspace .card.error").inner_text())
 
+    def test_light_and_dark_theme_switch_and_persist(self):
+        def background():
+            return self.page.evaluate("getComputedStyle(document.body).backgroundColor")
+        self.assertEqual(self.page.evaluate("document.documentElement.dataset.theme"), "dark")
+        dark = background()
+        self.page.select_option("#themepicker", "light")
+        self.assertEqual(self.page.evaluate("document.documentElement.dataset.theme"), "light")
+        self.assertNotEqual(background(), dark)
+        self.assertEqual(background(), "rgb(239, 241, 242)")
+        self.page.reload()
+        self.page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+        self.assertEqual(self.page.locator("#themepicker").input_value(), "light")
+        options = self.page.locator("#themepicker option").all_inner_texts()
+        self.assertNotIn("浅色", options)
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.assertEqual(self.page.evaluate("document.documentElement.dataset.theme"), "light")
+        self.page.go_back()
+        self.page.select_option("#themepicker", "dark")
+        self.assertEqual(background(), dark)
+        self.completed("theme switch")
+
     def test_evaluation_page_edits_ground_truth_and_exports_the_figure(self):
         from test_evaluation import G, L, R, write_gt, write_run
         gt_file = write_gt(self.f.root / "R2_gt.xlsx")
