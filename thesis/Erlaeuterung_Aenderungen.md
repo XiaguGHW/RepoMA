@@ -1,6 +1,6 @@
 # 论文修改逐条讲解（按当前章节顺序）
 
-对应文件：`MA_Duanni_Wang_v0.2_r21.docx`（发给 Jonas 时改名为 v0.2）。
+对应文件：`MA_Duanni_Wang_v0.2_r22.docx`（发给 Jonas 时改名为 v0.2）。
 顺序 = 文档里从前到后的顺序（第 4 章已调整为先 Codebook、后数据集）。
 每处都写：原文 → 改后 → 改后的中文意思 → 改了什么；有 Jonas 评论的再写评论和回复（附中文）。
 “修订”= Word 里显示为修订标记；“直接改”= 不显示修订。
@@ -58,6 +58,10 @@
   **回复（你自己改写的）**：„Gemeint war die initiale Einteilung beim Zusammenstellen des Datensatzes. Laut Codebook vergeben die Teilnehmenden eine Klasse, bei Mehrdeutigkeit optional eine Zweitwahl; das LLM gibt eine Hauptklasse aus, optional Alternativklassen bei Mehrdeutigkeit (kaum genutzt). Die Referenzlabels entstanden erst im Review.“ —— 指的是汇编数据集时的初始分类。按 Codebook，参与者给一个类，有歧义时可选填第二选择；LLM 输出一个主类，有歧义时可选输出备选类（几乎没用到）。参考标签是后来在 review 中确定的。
 - **Jonas 评论 44**：„P: mainly distinguished – es gibt auch weitere Kriterien“ —— 不够精确：应写“主要按……区分”，因为还有其他标准。
   **回复**：„korrigiert: mainly distinguished“ —— 已改为 mainly distinguished。
+
+### 4.1.1 图 4.1 和表 4.1 的排版（直接改，r22）
+- **问题**：图 4.1 和表 4.1 紧挨着，中间有三个空段落，表格被分页拆成两半，页面中间留下大片空白。
+- **改了什么**：Combined unit 和 None of the available classes 这两段移到图 4.1 和表 4.1 之间；删掉三个空段落；表 4.1 设为不跨页拆分（整张表放在同一页）。现在是：第 1 段 → 图 4.1 → 两段说明 → 表 4.1 和注释 → 4.1.2。文字内容没有改。
 
 ### 4.1.1 Classes，Combined unit 那段（修订）
 - **新增句**：An assembly is assigned to Multi-axis system (Gantry) only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).
