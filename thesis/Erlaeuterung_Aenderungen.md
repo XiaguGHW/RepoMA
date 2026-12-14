@@ -1,6 +1,6 @@
-# v0.3 修改逐条讲解
+# 论文修改逐条讲解
 
-对应文件：`MA_Duanni_Wang_v0.9.docx`（内容同 v0.4；类名只在第 19 条那处保留修订标记，其余已直接改好）。
+对应文件：最新为 `MA_Duanni_Wang_v0.2_r21.docx`（发给 Jonas 时改名为 v0.2）。类名只在第 19 条那处保留修订标记；第 4 章顺序调整未用修订标记。各条后注明是哪一轮（r12 等）改的。
 页码按 v0.1 目录估算（修订后可能前后差一页）；行号在 Word 里会随排版变化，所以用“第几段、哪句话”来定位。编号 = Jonas 批注序号（见 `Kommentare_Jonas_MA_v0.1.md`）。
 批注前的字母：P = 不够精确（Präzision），R = 拼写（Rechtschreibung），其余见 Jonas 的缩写表。
 
@@ -11,7 +11,7 @@
 ### 1 · 缩写表（约第 VIII 页）
 - **Jonas**：„FN, FP?“ —— 中文：缩写表里缺 FN、FP。
 - **怎么改**：在 CAD 后面加两行：FN = False Negative，FP = False Positive（修订模式）。
-- **回复**：„korrigiert: FN und FP ergänzt“ —— 中文：已补上 FN 和 FP。
+- **回复**：„FN und FP ergänzt“（r21 按你在 Word 里的改法） —— 中文：已补上 FN 和 FP。
 
 ### 2、11 · 第 1–3 章 / 2.1 节
 - **Jonas**：2：„Would also be valuable to have chapter 1–3“；11：„Currently open“ —— 中文：第 1–3 章最好也有；2.1 节目前还空着。
