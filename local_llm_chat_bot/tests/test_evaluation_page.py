@@ -145,8 +145,10 @@ class EvaluationPage(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js required for JavaScript checks")
     def test_page_script_syntax(self):
         page = (HERE.parent / "static" / "evaluation.html").read_text(encoding="utf-8")
-        script = page.split("<script>", 1)[1].split("</script>", 1)[0]
-        subprocess.run(["node", "--check"], input=script, text=True, check=True, capture_output=True)
+        scripts = [part.split("</script>", 1)[0] for part in page.split("<script>")[1:]]
+        for code in scripts:  # theme set-up in <head>, page code at the end
+            subprocess.run(["node", "--check"], input=code, text=True, check=True, capture_output=True)
+        script = max(scripts, key=len)
         for language in ("en", "de", "zh"):
             self.assertIn(f"\n{language}:{{", "\n" + script.split("const T={", 1)[1])
 
