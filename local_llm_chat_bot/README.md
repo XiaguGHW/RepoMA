@@ -295,7 +295,8 @@ The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
 - Batch classification: the options of `batch_classification.py` in a form
   (dataset Excel, sheet, input mode, text folder, prompt file, model, output
   folder, resume file, runs, temperature, output tokens, parallel requests,
-  retry rounds, max rows, row selection). One job at a time in a background
+  max. re-runs of rows without a label, max rows; the page always classifies all
+  rows, the prompt_engineering selection stays in the CLI). One job at a time in a background
   thread; progress, stop, log, Baugruppen without a label with their folder,
   result files (continue one, or hand all to the evaluation). Key, endpoint
   and proxy come from the active `.env` like the chat.
