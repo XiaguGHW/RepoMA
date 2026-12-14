@@ -1,6 +1,6 @@
 # 论文修改逐条讲解（按当前章节顺序）
 
-对应文件：`MA_Duanni_Wang_v0.2_r23.docx`（发给 Jonas 时改名为 v0.2）。
+对应文件：`MA_Duanni_Wang_v0.2_r25.docx`（发给 Jonas 时改名为 v0.2）。
 顺序 = 文档里从前到后的顺序（第 4 章已调整为先 Codebook、后数据集）。
 每处都写：原文 → 改后 → 改后的中文意思 → 改了什么；有 Jonas 评论的再写评论和回复（附中文）。
 “修订”= Word 里显示为修订标记；“直接改”= 不显示修订。
@@ -69,6 +69,11 @@
 - **改了什么**：把 Codebook 里 Gantry 测试的三条标准写进正文。
 - **Jonas 评论 47**：„Nur qualitativ, aber nicht explizit abgegrenzt. Was ist der Gantry-Test konkret?“ —— 只是定性描述，没有明确界定。Gantry 测试具体是什么？
   **回复**：„korrigiert: Gantry-Test mit den drei Kriterien aus dem Codebook ergänzt“ —— 已补上 Codebook 里 Gantry 测试的三条标准。
+
+### 4.1.2 标题（修订，r25）
+- **原文**：Decision Logic → **改后**：Codebook Decision Logic
+- **中文**：Codebook 的决策逻辑。
+- **改了什么**：标题点明这是 Codebook 规定的逻辑，不是参与者的实际做法；和图 4.2 标题 „Codebook classification decision flowchart“ 写法一致。
 
 ### 4.1.2 Decision Logic，第 1 段（修订）
 - **原文**：Classification follows a fixed sequence of steps. … Unless the image clearly shows the motion sequence, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC, such as …
