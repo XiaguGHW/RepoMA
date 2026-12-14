@@ -770,7 +770,11 @@
       "rulews.delete_confirm": "删除当前已准备的分类规则（包括锁定状态）吗？原始规则文件和已完成的聊天记录不会被删除。删除后需要重新准备规则才能分类。",
       "rulews.delete_success": "分类规则已删除。",
       "rulejob.panel.draft_ready": "已准备，待审阅锁定：{name}。",
-      "evaluation.open": "批量与评估"
+      "evaluation.open": "批量与评估",
+      "theme.label": "颜色主题",
+      "theme.dark": "深色",
+      "theme.light": "浅色",
+      "theme.system": "跟随系统"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1542,7 +1546,11 @@
       "rulews.delete_confirm": "Delete the currently prepared classification rules (including the lock)? The original rule file and completed chat history are not deleted. Rules must be prepared again before classifying.",
       "rulews.delete_success": "Classification rules deleted.",
       "rulejob.panel.draft_ready": "Prepared, waiting for review and lock: {name}.",
-      "evaluation.open": "Batch & evaluation"
+      "evaluation.open": "Batch & evaluation",
+      "theme.label": "Colour theme",
+      "theme.dark": "Dark",
+      "theme.light": "Light",
+      "theme.system": "System"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2314,7 +2322,11 @@
       "rulews.delete_confirm": "Aktuell vorbereitete Klassifikationsregeln (einschließlich Sperre) löschen? Die ursprüngliche Regeldatei und abgeschlossene Chats werden nicht gelöscht. Vor dem Klassifizieren müssen Regeln erneut vorbereitet werden.",
       "rulews.delete_success": "Klassifikationsregeln gelöscht.",
       "rulejob.panel.draft_ready": "Vorbereitet, Prüfung und Sperre ausstehend: {name}.",
-      "evaluation.open": "Batch & Auswertung"
+      "evaluation.open": "Batch & Auswertung",
+      "theme.label": "Farbschema",
+      "theme.dark": "Dunkel",
+      "theme.light": "Hell",
+      "theme.system": "Wie System"
     }
   },
   "legacy_keys": {
@@ -2448,6 +2460,9 @@
     "仅在装配体分析完成后可导出。": "export.assembly_unavailable",
     "PDF / Excel / PNG，或装配体文件夹": "materials.target_placeholder",
     "装配体分析导出": "export.assembly",
-    "批量与评估": "evaluation.open"
+    "批量与评估": "evaluation.open",
+    "深色": "theme.dark",
+    "浅色": "theme.light",
+    "跟随系统": "theme.system"
   }
 }

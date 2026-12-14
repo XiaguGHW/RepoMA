@@ -287,6 +287,16 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
   (all 2000 values) and `Bootstrap_Ziehungen_<GT>_<n>BG_<hash>.csv` (draws,
   reused next time). `--labels en` (MAS, RU, ...) or `de` (LE, RE, ...).
 
+### Colour themes
+
+Dark (default), light or "System" in the top bar next to the language. Every
+colour is a CSS variable (`--c-…`, defined at the top of `static/workbench.css`
+for `:root` and `html[data-theme="light"]`); the accents follow the Bosch
+palette (blue #007BC0, turquoise #18837E, green #00884A, red #ED0007 only for
+errors) and a thin Bosch colour bar sits on top of the page. The choice is
+stored in the browser (`workbench.theme`) and also used by the evaluation page;
+confusion-matrix figures stay white.
+
 ### Batch & evaluation page
 
 The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
