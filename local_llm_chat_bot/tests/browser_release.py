@@ -504,7 +504,7 @@ class BrowserRelease(unittest.TestCase):
         self.button('openCompareDrawer()').click()
         self.page.select_option('#cmpsel0', 'gemini-2.5-pro')
         self.button('addCompareModel()').click()
-        self.page.select_option('#cmpsel1', 'gemini-2.5-flash')
+        self.page.select_option('#cmpsel1', 'gemini-3.5-flash-lite')
         self.button('compareModels()').click()
         self.page.locator('.comparison-grid .answer').first.wait_for()
         self.assertIn('Unknown', self.page.locator('.comparison-grid').inner_text())
