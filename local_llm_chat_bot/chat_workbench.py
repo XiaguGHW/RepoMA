@@ -89,6 +89,7 @@ try:
                                         decode_text_bytes, material_role_label, MAX_CHUNKS_PER_DOCUMENT)
     from llm_connector_with_prompt_caching import LLMConnector, farm_base_url, farm_streaming_enabled
     from workbench_logging import network_summary, setup_logging
+    import farm_models
     from evaluation_page import router as evaluation_router, configure as configure_evaluation_page
     from request_runtime import (RequestControl, RequestStopped, RequestCancelled, RequestTimedOut,
                                  ResponseLimitExceeded, AnswerPreview, looks_like_action)
@@ -130,12 +131,16 @@ UNCHECKED_PAGE_PATHS = {"/api/setup", "/api/session/open", "/api/session/new", "
 
 # Retain existing local settings/sessions made by early workbench releases,
 # while never sending their obsolete dotted Farm IDs to the endpoint again.
-MODEL_ID_MIGRATIONS = {"claude-haiku-5.5": "claude-haiku-5-5"}
+MODEL_ID_MIGRATIONS = {"claude-haiku-5.5": "claude-haiku-5-5",
+                       "llama-3.3-70b-instruct-maas": "llama-3.3-70b-instruct"}  # Farm moved Llama to Azure
 
 
 def canonical_model_id(value: Any) -> str:
-    model = str(value or "").strip().lower()
-    return MODEL_ID_MIGRATIONS.get(model, model)
+    """Lower-case model ID; a hand-written request model after "=" keeps its case (vLLM names are case-sensitive)."""
+    head, equals, request = str(value or "").strip().partition("=")
+    model = head.strip().lower()
+    model = MODEL_ID_MIGRATIONS.get(model, model)
+    return f"{model}={request.strip()}" if equals and request.strip() else model
 
 
 APP_NAME = "Bosch_Assembly_Assistant"
@@ -2633,6 +2638,12 @@ def setup(request: Setup):
 
 @app.get("/api/status")
 def status(): return status_data(session())
+
+
+@app.get("/api/models")
+def model_menu():
+    """Model menus grouped by maker, from farm_models.json (re-read when the file changes)."""
+    return {"groups": farm_models.menu(), "updated": farm_models.load_table().get("updated", "")}
 
 
 @app.post("/api/model")

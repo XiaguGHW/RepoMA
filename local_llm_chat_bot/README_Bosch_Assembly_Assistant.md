@@ -25,14 +25,17 @@ Python or Anaconda) and installs the packages through Px.
    BOSCH_FARM_SUBSCRIPTION_KEY=...
    # Only if your Farm address differs from the default:
    # BOSCH_FARM_BASE_URL=https://aoai-farm.bosch-temp.com/api
-   # Usually not needed: after "407 Proxy authentication required" the program
-   # switches to the local Px proxy (RB Local Proxy Manager, 127.0.0.1:3128)
-   # by itself when it runs. Only for another proxy:
+   # Usually not needed: when the local Px proxy (RB Local Proxy Manager,
+   # 127.0.0.1:3128) runs, the program uses it by itself. Only for another
+   # proxy, or "direct" on a network without proxy:
    # WORKBENCH_PROXY=http://127.0.0.1:3128
+   # WORKBENCH_PROXY=direct
    ```
 
    `WORKBENCH_PROXY` is the proxy this program uses, even if Windows sets
    another one (for example the company proxy, which needs authentication).
+   The model list is `farm_models.json`; models that are not listed can be
+   typed under "Other model" (see README).
    Use the local proxy your other Python tools use; `echo $env:HTTPS_PROXY`
    in a terminal where they work shows it.
 

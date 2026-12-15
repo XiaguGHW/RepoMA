@@ -15,6 +15,9 @@ from typing import Any
 
 import socket
 import urllib.request
+from urllib.parse import urlsplit
+
+import farm_models
 
 import requests
 from request_runtime import RequestControl, RequestStopped, ResponseLimitExceeded
@@ -119,12 +122,92 @@ def connection_setup_timeout(error: BaseException, elapsed: float, connect_timeo
 # Windows authentication (HTTP 407 for Python), while the RB Local Proxy
 # Manager runs Px on this address and authenticates for every program.
 LOCAL_PX_ADDRESS = ("127.0.0.1", 3128)
-_local_proxy: dict[str, str] = {}  # {"url": LOCAL_PX} once switched, for the rest of the run
+_local_proxy: dict[str, str] = {}  # {"checked": "1", "url": LOCAL_PX}: decided once per run
+DIRECT_WORDS = ("direct", "none", "off")
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def farm_openai_base_url(base: str, model: str) -> str:
+    """OpenAI-compatible Farm endpoint of a model (farm_models.json / Model Endpoint Reference)."""
+    return farm_models.resolve(model).openai_base_url(base)
+
+
+def proxy_setting() -> str:
+    """WORKBENCH_PROXY from .env (or the environment), stripped."""
+    return os.environ.get("WORKBENCH_PROXY", "").strip()
+
+
+def proxy_is_direct(value: str | None = None) -> bool:
+    """WORKBENCH_PROXY=direct: connect without any proxy."""
+    return (proxy_setting() if value is None else value.strip()).lower() in DIRECT_WORDS
+
+
+def system_proxy_url() -> str:
+    """HTTPS/HTTP proxy from the environment or (Windows) the registry; '' if none."""
+    configured = urllib.request.getproxies()
+    return configured.get("https") or configured.get("http") or ""
+
+
+def is_local_address(url: str) -> bool:
+    host = urlsplit(url if "://" in url else "http://" + url).hostname or ""
+    return host.lower() in LOCAL_HOSTS
 
 
 def local_proxy() -> str | None:
-    """The local Px proxy once a 407 switched this program to it."""
+    """The local Px/cntlm proxy this run uses for Farm calls, or None.
+
+    Decided on the first call: nothing in WORKBENCH_PROXY, no system proxy on
+    this computer, but 127.0.0.1:3128 accepts connections -> use it from the
+    start (a PAC-configured PC never sees HTTP 407, so waiting for one does
+    not work).  A 407 later can still switch to it (switch_to_local_proxy).
+    """
+    if "checked" not in _local_proxy:
+        _local_proxy["checked"] = "1"
+        if not proxy_setting() and not is_local_address(system_proxy_url()) and local_px_listening():
+            _local_proxy["url"] = local_px_url()
+            logging.warning("Local proxy %s is running; using it for Farm calls. Set WORKBENCH_PROXY in .env "
+                            "(an address, or 'direct') to choose yourself.", _local_proxy["url"])
     return _local_proxy.get("url")
+
+
+def farm_proxy() -> str | None:
+    """Proxy for Farm calls: '' = direct (WORKBENCH_PROXY=direct), an address, or None = environment/system."""
+    setting = proxy_setting()
+    if proxy_is_direct(setting):
+        return ""
+    return setting or local_proxy()
+
+
+def requests_proxies() -> dict[str, str] | None:
+    """``proxies=`` for requests; empty strings keep requests from adding the environment proxy."""
+    proxy = farm_proxy()
+    return None if proxy is None else {"http": proxy, "https": proxy}
+
+
+def httpx_client(transport: Any) -> Any | None:
+    """An httpx client for the OpenAI SDK when this program picks the proxy, else None (SDK default)."""
+    proxy = farm_proxy()
+    if proxy is None:
+        return None
+    if proxy == "":
+        return transport.Client(trust_env=False)
+    try:
+        return transport.Client(proxy=proxy)
+    except TypeError:  # httpx before 0.26
+        return transport.Client(proxies=proxy)
+
+
+def active_proxy_is_local() -> bool:
+    proxy = farm_proxy()
+    return bool(proxy) and is_local_address(proxy or "") or (proxy is None and is_local_address(system_proxy_url()))
+
+
+def local_proxy_hint(what: str) -> None:
+    """Log what to check when a call through a local proxy fails (502/504, timeout, no connection)."""
+    if active_proxy_is_local():
+        logging.warning("%s through the local proxy %s. Check the VPN / company network and that the proxy "
+                        "(Px / RB Local Proxy Manager) is running; on a network without proxy set "
+                        "WORKBENCH_PROXY=direct in .env.", what, farm_proxy() or system_proxy_url())
 
 
 def proxy_auth_refused(exc: BaseException) -> bool:
@@ -153,11 +236,10 @@ def local_px_listening(timeout: float = 0.5) -> bool:
 def switch_to_local_proxy(exc: BaseException) -> bool:
     """After HTTP 407 from the configured proxy, use the local Px proxy if it
     runs: not when WORKBENCH_PROXY was chosen or Px itself answered 407."""
-    if local_proxy() or os.environ.get("WORKBENCH_PROXY", "").strip() or not proxy_auth_refused(exc):
+    if local_proxy() or proxy_setting() or not proxy_auth_refused(exc):
         return False
     px = local_px_url()
-    configured = urllib.request.getproxies()
-    configured_url = configured.get("https") or configured.get("http") or ""
+    configured_url = system_proxy_url()
     host, port = LOCAL_PX_ADDRESS
     if f"{host}:{port}" in configured_url or not local_px_listening():
         return False
@@ -190,19 +272,14 @@ class LLMConnector:
         self._schema_rejected = False  # This model/endpoint refused a response schema once.
         self._eager_rejected = False  # Claude endpoint refused eager_input_streaming once.
         self.last_status: int | None = None  # HTTP status of the last refused request
-        self._family = self._detect_family(model_name)
+        self._farm = farm_models.resolve(model_name)  # endpoint, path and request name (farm_models.json)
+        self._family = self._farm.family
         logging.info("LLMConnector ready: model=%s, family=%s, session_id=%s", model_name, self._family, session_id)
 
     @staticmethod
     def _detect_family(model_name: str) -> str:
-        name = model_name.lower()
-        if name.startswith("gemini") or "gemini" in name:
-            return "gemini"
-        if name.startswith("claude") or "claude" in name:
-            return "claude"
-        if (name.startswith(("gpt", "o1", "o3", "llama", "glm", "deepseek")) or "openai-" in name):
-            return "openai"
-        raise ValueError("Cannot determine model family from %r. Supported: gemini, claude, gpt, o1, o3, llama, glm, deepseek." % model_name)
+        """gemini, claude or openai; ValueError for a model the Farm table and name rules cannot place."""
+        return farm_models.resolve(model_name).family
 
     def analyze_documents(self, file_paths: list, user_prompt: str, system_prompt: str | None = None,
                           generation_config: dict | None = None, *, stream: bool = False,
@@ -303,7 +380,7 @@ class LLMConnector:
 
     def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None,
                      stream=False, event_handler=None):
-        model_url = f"{self._farm_base()}/google/v1/publishers/google/models/{self.model_name}"
+        model_url = f"{self._farm_base()}/google/v1/publishers/google/models/{self._farm.path_id}"
         url = f"{model_url}:generateContent"
         headers = self._get_common_headers()
         headers.update({"genaiplatform-farm-subscription-key": self.api_key, "Content-Type": "application/json"})
@@ -334,7 +411,7 @@ class LLMConnector:
 
     def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config, *, schema=None,
                      stream=False, event_handler=None):
-        model_url = f"{self._farm_base()}/google/v1/publishers/anthropic/models/{self.model_name}"
+        model_url = f"{self._farm_base()}/google/v1/publishers/anthropic/models/{self._farm.path_id}"
         url = f"{model_url}:rawPredict"
         session = self.session_id or f"caching_session_{uuid.uuid4().hex[:12]}"
         self.session_id = session
@@ -428,20 +505,16 @@ class LLMConnector:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
         base = self._farm_base()
-        base_url = (f"{base}/google/v1/endpoints/{self.model_name}/openai" if ("glm" in name or "-oss" in name)
-                    else f"{base}/openai/deployments/{self.model_name}")
+        base_url = self._farm.openai_base_url(base)
         headers = self._get_common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         # SDK-hidden retries cannot be reconciled with the request ledger.
         from openai import _base_client
         transport = getattr(_base_client, "httpx2", None) or _base_client.httpx
-        proxy = local_proxy()
         extra: dict[str, Any] = {}
-        if proxy:
-            try:
-                extra["http_client"] = transport.Client(proxy=proxy)
-            except TypeError:  # httpx before 0.26
-                extra["http_client"] = transport.Client(proxies=proxy)
+        http_client = httpx_client(transport)
+        if http_client is not None:
+            extra["http_client"] = http_client
         client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, max_retries=0, **extra)
         content = [{"type": "text", "text": user_prompt}]
         for fp in file_paths:
@@ -482,8 +555,9 @@ class LLMConnector:
         use_stream = bool(stream and not self._stream_rejected)
         # Streams are bounded by chunk silence; a full response by its total wait.
         connect, read = self._control.timeouts(complete=not use_stream)
-        kwargs = {"model": self.model_name, "messages": messages, "timeout": transport.Timeout(read, connect=connect),
-                  "extra_query": {"api-version": "2024-08-01-preview"} if "openai" in base_url else {}}
+        kwargs = {"model": self._farm.request_model, "messages": messages,
+                  "timeout": transport.Timeout(read, connect=connect),
+                  "extra_query": {"api-version": "2024-08-01-preview"} if self._farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = tokens
         if config.get("temperature") is not None and not reasoning:
             kwargs["temperature"] = config["temperature"]
@@ -890,10 +964,9 @@ class LLMConnector:
                 # Gemini/Claude return nothing until generation has finished:
                 # wait for a complete response, not for a streaming chunk gap.
                 connect_timeout, read_timeout = self._control.timeouts(complete=True)
-                proxy = local_proxy()
                 response = requests.post(url, headers=headers, data=json.dumps(payload),
                                          timeout=(connect_timeout, read_timeout), stream=True,
-                                         proxies={"http": proxy, "https": proxy} if proxy else None)
+                                         proxies=requests_proxies())
                 if stream_parser is not None and response.ok:
                     reply = stream_parser(self._sse_events(response))
                     self.last_response_model = reply.get("modelVersion") or reply.get("model")
@@ -942,6 +1015,8 @@ class LLMConnector:
                 logging.error("Farm %s %s: HTTP %s after %.1f s: %s", self.model_name, endpoint, response.status_code,
                               time.monotonic() - started, str(detail)[:500])
                 self.last_status = response.status_code
+                if response.status_code in (502, 504):
+                    local_proxy_hint(f"HTTP {response.status_code}")
                 return f"HTTP error {response.status_code}"
             except requests.exceptions.ConnectionError as exc:
                 # Includes ConnectTimeout: the provider never received the request.
@@ -952,6 +1027,7 @@ class LLMConnector:
                                 type(exc).__name__, exc)
                 self._control.check()
                 if attempt == attempts:
+                    local_proxy_hint(f"No connection ({type(exc).__name__})")
                     return f"Error after {attempts} attempts: {type(exc).__name__}"
                 self._control.pause(self._control.policy.backoff * 2 ** (attempt - 1))
             except requests.exceptions.Timeout as exc:
@@ -964,6 +1040,7 @@ class LLMConnector:
                     # as ReadTimeout after the *connect* timeout.  The request
                     # was never sent, so it is retried like a connection error.
                     if attempt == attempts:
+                        local_proxy_hint("Connection setup timed out")
                         return (f"Error after {attempts} attempts: ConnectTimeout (connection or proxy tunnel "
                                 f"setup took longer than {connect_timeout:g} s). Increase "
                                 "WORKBENCH_CONNECT_TIMEOUT_SECONDS if the network proxy is slow.")

@@ -463,7 +463,7 @@
       "model.option_pro": "Gemini 2.5 Pro（复杂文档）",
       "model.option_flash": "Gemini 2.5 Flash（均衡）",
       "model.other": "其他：手动输入 Model ID…",
-      "model.id_placeholder": "粘贴准确的 Bosch Farm Model ID",
+      "model.id_placeholder": "Bosch Farm Model ID；表外模型可写 vllm:模型ID=请求名",
       "actions.confirm": "确定",
       "compare.description": "同一问题、同一份已确认的 BG 证据；选择 2–4 个模型进行顺序对比。结果只显示在当前页面，不写入会话。",
       "actions.rename_full": "重命名",
@@ -774,7 +774,11 @@
       "theme.label": "颜色主题",
       "theme.dark": "深色",
       "theme.light": "浅色",
-      "theme.system": "跟随系统"
+      "theme.system": "跟随系统",
+      "model.group_anthropic": "Anthropic（Claude）",
+      "model.group_google": "Google（Gemini）",
+      "model.group_openai": "OpenAI（GPT）",
+      "model.group_open": "开源模型（DeepSeek、Llama、Qwen、GLM）"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1239,7 +1243,7 @@
       "model.option_pro": "Gemini 2.5 Pro (complex documents)",
       "model.option_flash": "Gemini 2.5 Flash (balanced)",
       "model.other": "Other: enter Model ID…",
-      "model.id_placeholder": "Paste the exact Bosch Farm Model ID",
+      "model.id_placeholder": "Bosch Farm model ID; other models: vllm:model-id=RequestName",
       "actions.confirm": "Confirm",
       "compare.description": "Same question and confirmed BG evidence; select 2–4 models for a sequential comparison. Results are not written to the chat history.",
       "actions.rename_full": "Rename",
@@ -1550,7 +1554,11 @@
       "theme.label": "Colour theme",
       "theme.dark": "Dark",
       "theme.light": "Light",
-      "theme.system": "System"
+      "theme.system": "System",
+      "model.group_anthropic": "Anthropic (Claude)",
+      "model.group_google": "Google (Gemini)",
+      "model.group_openai": "OpenAI (GPT)",
+      "model.group_open": "Open models (DeepSeek, Llama, Qwen, GLM)"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2015,7 +2023,7 @@
       "model.option_pro": "Gemini 2.5 Pro (komplexe Dokumente)",
       "model.option_flash": "Gemini 2.5 Flash (ausgewogen)",
       "model.other": "Andere: Model-ID eingeben…",
-      "model.id_placeholder": "Exakte Bosch-Farm-Model-ID einfügen",
+      "model.id_placeholder": "Bosch-Farm-Modell-ID; andere Modelle: vllm:modell-id=AnfrageName",
       "actions.confirm": "Bestätigen",
       "compare.description": "Gleiche Frage und bestätigte BG-Evidenz: 2–4 Modelle nacheinander vergleichen. Die Ergebnisse werden nicht in den Chatverlauf geschrieben.",
       "actions.rename_full": "Umbenennen",
@@ -2326,7 +2334,11 @@
       "theme.label": "Farbschema",
       "theme.dark": "Dunkel",
       "theme.light": "Hell",
-      "theme.system": "Wie System"
+      "theme.system": "Wie System",
+      "model.group_anthropic": "Anthropic (Claude)",
+      "model.group_google": "Google (Gemini)",
+      "model.group_openai": "OpenAI (GPT)",
+      "model.group_open": "Offene Modelle (DeepSeek, Llama, Qwen, GLM)"
     }
   },
   "legacy_keys": {
