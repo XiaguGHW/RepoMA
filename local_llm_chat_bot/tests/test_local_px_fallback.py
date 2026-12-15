@@ -188,6 +188,9 @@ class LocalPxFallback(unittest.TestCase):
 
     def test_px_is_preferred_over_the_company_proxy_from_the_start(self):
         self.start_fresh()
+        # The mock company proxy runs on 127.0.0.1; the real one is remote.
+        with mock.patch.object(connector_module, "system_proxy_url", return_value="http://rb-proxy-de.bosch.com:8080"):
+            self.assertEqual(connector_module.local_proxy(), connector_module.local_px_url())
         self.assertEqual(self.ask("gpt-5-mini"), "pong")
         self.assertEqual((CompanyProxy.hits, Px.hits), (0, 1))
 
