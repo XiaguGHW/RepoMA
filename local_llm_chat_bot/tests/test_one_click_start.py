@@ -106,6 +106,29 @@ class Launcher(unittest.TestCase):
     def test_offers_a_private_environment_when_nothing_is_found(self):
         self.assertIn("-m venv", self.text)
         self.assertIn("-m pip install -r", self.text)
+        self.assertIn('call :anypython "%%~R\\python.exe"', self.text)  # also Anaconda that is not on PATH
+        self.assertIn("pyvenv.cfg", self.text)  # a .venv made from conda gets the conda DLL folders
+
+    def test_checks_px_and_installs_through_it(self):
+        for needle in ("Connect('127.0.0.1', 3128)", 'set "PIP_PROXY=%PX%"', "choice /c RCQ", "WORKBENCH_PROXY="):
+            self.assertIn(needle, self.text)
+
+    def test_messages_in_three_languages(self):
+        import re
+        keys = set(re.findall(r"call :(?:say|get) (\w+)", self.text))
+        path = Path(w.__file__).parent / "launcher_messages.txt"
+        self.assertIn("launcher_messages.txt", self.text)
+        self.assertIn("chcp 65001", self.text)
+        found: dict[str, set[str]] = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                name, text = line.split("=", 1)
+                language, key = name.split(".", 1)
+                found.setdefault(key, set()).add(language)
+                self.assertFalse(set(text) & set('%!^&|<>"'), line)  # safe inside the batch file
+        self.assertEqual(set(found), keys)
+        for key, languages in found.items():
+            self.assertEqual(languages, {"de", "en", "zh"}, key)
 
 
 if __name__ == "__main__":

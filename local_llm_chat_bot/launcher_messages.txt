@@ -1,0 +1,55 @@
+# Messages of Bosch_Assembly_Assistant.bat - UTF-8, one line per message: <language>.<key>=<text>
+de.searching=Suche eine Python-Umgebung mit den benötigten Paketen...
+en.searching=Looking for a Python environment with the required packages...
+zh.searching=正在查找已安装所需软件包的 Python 环境…
+de.px_ok=Proxy: Px läuft (127.0.0.1:3128).
+en.px_ok=Proxy: Px is running (127.0.0.1:3128).
+zh.px_ok=代理：Px 正在运行（127.0.0.1:3128）。
+de.px_missing_1=Px (RB Local Proxy Manager) läuft nicht.
+en.px_missing_1=Px (RB Local Proxy Manager) is not running.
+zh.px_missing_1=Px（RB Local Proxy Manager）没有运行。
+de.px_missing_2=Ohne Px lehnt der Bosch-Proxy Python ab: Anfragen an Bosch Farm und das Installieren von Paketen schlagen fehl (Fehler 407).
+en.px_missing_2=Without Px the Bosch proxy refuses Python: Bosch Farm requests and installing packages fail (error 407).
+zh.px_missing_2=没有 Px，公司代理会拒绝 Python：Bosch Farm 请求和安装软件包都会失败（错误 407）。
+de.px_missing_3=Bitte RB Local Proxy Manager starten und dann R drücken.
+en.px_missing_3=Please start RB Local Proxy Manager, then press R.
+zh.px_missing_3=请先启动 RB Local Proxy Manager，然后按 R。
+de.px_choice=R = erneut prüfen, C = ohne Px fortfahren, Q = beenden
+en.px_choice=R = check again, C = continue without Px, Q = quit
+zh.px_choice=R = 重新检查，C = 不用 Px 继续，Q = 退出
+de.using=Verwendetes Python:
+en.using=Using Python:
+zh.using=使用的 Python：
+de.keep_open=Der Browser öffnet sich automatisch. Dieses Fenster offen lassen; wenn es geschlossen wird, endet das Programm.
+en.keep_open=The browser opens automatically. Keep this window open; closing it stops the program.
+zh.keep_open=浏览器会自动打开。请保持此窗口开着，关闭它程序就会停止。
+de.start_failed=Der Bosch Assembly Assistant konnte nicht starten. Siehe die Meldung oben.
+en.start_failed=The Bosch Assembly Assistant could not start. See the message above.
+zh.start_failed=Bosch Assembly Assistant 无法启动，请查看上面的提示。
+de.none_found=Keine Python-Umgebung mit den benötigten Paketen gefunden.
+en.none_found=No Python environment with the required packages was found.
+zh.none_found=没有找到装好所需软件包的 Python 环境。
+de.option_a=  A) Wenn Sie schon eine Umgebung verwenden, starten Sie diese Datei einmal aus deren Eingabeaufforderung:
+en.option_a=  A) If you already use an environment, start this file once from its prompt:
+zh.option_a=  A) 如果你已经有自己的环境，请在该环境的命令行里运行一次本文件：
+de.option_a_2=     Sie wird für jeden späteren Doppelklick gemerkt.
+en.option_a_2=     It is remembered for every later double-click.
+zh.option_a_2=     之后每次双击都会自动使用这个环境。
+de.option_b=  B) Oder dieses Fenster legt jetzt eine eigene Umgebung (.venv) in diesem Ordner an
+en.option_b=  B) Or let this window create a private environment (.venv) in this folder now
+zh.option_b=  B) 或者现在由本窗口在此文件夹里新建一个独立环境（.venv），
+de.option_b_2=     und installiert die Pakete aus requirements.txt (braucht Internet über Px, einige Minuten).
+en.option_b_2=     and install the packages from requirements.txt (needs internet through Px, a few minutes).
+zh.option_b_2=     并安装 requirements.txt 里的软件包（需要通过 Px 上网，约需几分钟）。
+de.create_question=.venv anlegen und Pakete jetzt installieren (Y = ja, N = nein)
+en.create_question=Create .venv and install the packages now (Y = yes, N = no)
+zh.create_question=现在新建 .venv 并安装软件包吗（Y = 是，N = 否）
+de.no_python3=Kein Python 3 gefunden. Bitte zuerst Python 3.10 oder neuer (oder Anaconda) installieren und dann erneut starten.
+en.no_python3=No Python 3 was found. Install Python 3.10 or newer (or Anaconda) first, then start again.
+zh.no_python3=没有找到 Python 3。请先安装 Python 3.10 或更新版本（或 Anaconda），然后重新启动。
+de.installing=Lege .venv an und installiere die Pakete...
+en.installing=Creating .venv and installing the packages...
+zh.installing=正在新建 .venv 并安装软件包…
+de.install_without_px=Hinweis: Px läuft nicht, das Herunterladen der Pakete kann mit Fehler 407 scheitern.
+en.install_without_px=Note: Px is not running; downloading the packages may fail with error 407.
+zh.install_without_px=注意：Px 没有运行，下载软件包可能会因错误 407 失败。
