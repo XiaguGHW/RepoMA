@@ -6,7 +6,6 @@ never leave it except the excerpts sent to the selected Farm model.
 
 ## 1. One-time setup
 
-
 Short version for a Bosch PC: start **RB Local Proxy Manager**, put the `.env`
 (step 3) into this folder and double-click `Bosch_Assembly_Assistant.bat`. If
 no suitable Python is found, answer **Y**: it creates a `.venv` here (from
