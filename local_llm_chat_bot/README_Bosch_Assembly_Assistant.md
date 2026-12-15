@@ -6,11 +6,17 @@ never leave it except the excerpts sent to the selected Farm model.
 
 ## 1. One-time setup
 
-1. Python 3.10 or newer (a conda environment is fine).
-2. Install the packages into that Python, from this folder:
+Short version for a Bosch PC: start **RB Local Proxy Manager**, put the `.env`
+(step 3) into this folder and double-click `Bosch_Assembly_Assistant.bat`. If
+no suitable Python is found, answer **Y**: it creates a `.venv` here (from
+Python or Anaconda) and installs the packages through Px.
+
+1. Python 3.10 or newer (a conda environment or Anaconda is fine).
+2. Install the packages into that Python, from this folder (on a Bosch PC with
+   RB Local Proxy Manager running; the launcher does this for a new `.venv`):
 
    ```powershell
-   python -m pip install -r requirements.txt
+   python -m pip install --proxy http://127.0.0.1:3128 -r requirements.txt
    ```
 
 3. Put your Farm key into a file named `.env` in this folder:
@@ -43,8 +49,17 @@ choose: rules, materials, chats, model and language of the last session are
 restored. Keep the black window open; closing it stops the program.
 Double-clicking again while it runs only opens the page.
 
+Before that it checks that Px (RB Local Proxy Manager, 127.0.0.1:3128) runs:
+without it the Bosch proxy refuses Python (error 407) for Farm requests and
+package downloads. If Px is missing it asks: R = check again after starting
+RB Local Proxy Manager, C = continue without Px, Q = quit. No check when
+`WORKBENCH_PROXY` is set in `.env`. The window messages are German, English or
+Chinese (the program's language, else the Windows language;
+`launcher_messages.txt`).
+
 If no suitable Python is found, the window offers to create a private `.venv`
-here and install `requirements.txt` once.
+here and install `requirements.txt` once, through Px. The `.venv` can be made
+from Python on PATH, the `py` launcher or an Anaconda/Miniconda installation.
 
 Desktop icon: right-click `Bosch_Assembly_Assistant.bat` → *Send to* → *Desktop
 (create shortcut)*. Options for the shortcut target or the command line:
