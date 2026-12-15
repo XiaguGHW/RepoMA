@@ -778,7 +778,16 @@
       "model.group_anthropic": "Anthropic（Claude）",
       "model.group_google": "Google（Gemini）",
       "model.group_openai": "OpenAI（GPT）",
-      "model.group_open": "开源模型（DeepSeek、Llama、Qwen、GLM）"
+      "model.group_open": "开源模型（DeepSeek、Llama、Qwen、GLM）",
+      "usage.table_model": "模型",
+      "usage.table_requests": "请求",
+      "usage.table_new_input": "新输入",
+      "usage.table_cache_write": "缓存写入",
+      "usage.table_cache_read": "缓存读取",
+      "usage.table_output": "输出",
+      "usage.table_cost": "费用",
+      "usage.table_total": "合计",
+      "usage.table_note": "输入总数 = 新输入 + 缓存写入 + 缓存读取。Bosch 价格表没有缓存价格，所以“+ ?”表示缓存部分未计价。"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1558,7 +1567,16 @@
       "model.group_anthropic": "Anthropic (Claude)",
       "model.group_google": "Google (Gemini)",
       "model.group_openai": "OpenAI (GPT)",
-      "model.group_open": "Open models (DeepSeek, Llama, Qwen, GLM)"
+      "model.group_open": "Open models (DeepSeek, Llama, Qwen, GLM)",
+      "usage.table_model": "Model",
+      "usage.table_requests": "Requests",
+      "usage.table_new_input": "New input",
+      "usage.table_cache_write": "Cache write",
+      "usage.table_cache_read": "Cache read",
+      "usage.table_output": "Output",
+      "usage.table_cost": "Cost",
+      "usage.table_total": "Total",
+      "usage.table_note": "Total input = new input + cache write + cache read. The Bosch price list has no cache prices: “+ ?” means the cache part is not priced."
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2338,7 +2356,16 @@
       "model.group_anthropic": "Anthropic (Claude)",
       "model.group_google": "Google (Gemini)",
       "model.group_openai": "OpenAI (GPT)",
-      "model.group_open": "Offene Modelle (DeepSeek, Llama, Qwen, GLM)"
+      "model.group_open": "Offene Modelle (DeepSeek, Llama, Qwen, GLM)",
+      "usage.table_model": "Modell",
+      "usage.table_requests": "Anfragen",
+      "usage.table_new_input": "Neue Eingabe",
+      "usage.table_cache_write": "Cache schreiben",
+      "usage.table_cache_read": "Cache lesen",
+      "usage.table_output": "Ausgabe",
+      "usage.table_cost": "Kosten",
+      "usage.table_total": "Gesamt",
+      "usage.table_note": "Eingabe gesamt = neue Eingabe + Cache schreiben + Cache lesen. Die Bosch-Preisliste nennt keine Cache-Preise: „+ ?“ heißt, der Cache-Anteil ist nicht bepreist."
     }
   },
   "legacy_keys": {

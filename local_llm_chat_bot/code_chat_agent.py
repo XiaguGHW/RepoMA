@@ -532,8 +532,29 @@ class ProjectState:
             else:
                 detail["model_requests"] = detail.get("model_requests", 0) + 1
         aggregate["cost_complete"] = not aggregate["unpriced_requests"]
+        self._note_model_usage(aggregate, model, usage, estimate)
         self.save()
         return estimate
+
+    @staticmethod
+    def _note_model_usage(aggregate: dict, model: str, usage: dict, estimate: dict | None) -> None:
+        """Per-model token types and cost, for the session table (new input, cache write/read, output)."""
+        row = aggregate.setdefault("by_model", {}).setdefault(str(model or "unknown"), {
+            "requests": 0, "uncached_input": 0, "cache_write": 0, "cache_read": 0, "output": 0,
+            "known_cost_usd": 0.0, "unpriced_requests": 0, "usage_missing_requests": 0, "unpriced_tokens": {}})
+        row["requests"] += 1
+        if not usage["usage_complete"]:
+            row["usage_missing_requests"] += 1
+        for field, key in (("uncached_input", "uncached_input_tokens"), ("cache_write", "cache_creation_input_tokens"),
+                           ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens")):
+            row[field] += usage.get(key) or 0
+        cost = (estimate or {}).get("cost_usd")
+        known = cost if cost is not None else (estimate or {}).get("known_cost_usd")
+        row["known_cost_usd"] = float(Decimal(str(row["known_cost_usd"])) + Decimal(str(known or 0)))
+        if cost is None:
+            row["unpriced_requests"] += 1
+            for kind, count in ((estimate or {}).get("unpriced_tokens") or {}).items():
+                row["unpriced_tokens"][kind] = row["unpriced_tokens"].get(kind, 0) + count
 
 
 def symbols(text: str) -> list[str]:

@@ -488,6 +488,7 @@ def status_data(data: Session) -> dict[str, Any]:
         "cost_complete": not usage.get("unpriced_requests"),
         "unpriced_requests": usage.get("unpriced_requests", 0),
         "unpriced_detail": usage.get("unpriced_detail", {}),
+        "usage_by_model": usage.get("by_model", {}),
         "pricing_source": getattr(data.get("pricing"), "source", {"kind": "bundled"}),
         "data_folder": str(app_state_home()),
         "bg_context": state.data.get("bg_context"),
