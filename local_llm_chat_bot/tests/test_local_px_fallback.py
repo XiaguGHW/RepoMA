@@ -40,7 +40,7 @@ class Farm(BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length", 0)))
         Farm.calls.append(self.path)
-        body = json.dumps(OPENAI_REPLY if "/openai/" in self.path else GEMINI_REPLY).encode()
+        body = json.dumps(OPENAI_REPLY if "/openai/" in self.path or "/openapi/" in self.path else GEMINI_REPLY).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -138,6 +138,12 @@ class LocalPxFallback(unittest.TestCase):
         self.assertEqual(self.ask("gpt-4o"), "pong")
         self.assertEqual((CompanyProxy.hits, Px.hits), (1, 1))
         self.assertIn("/openai/deployments/gpt-4o/chat/completions", Farm.calls[0])
+
+    def test_model_as_a_service_models_use_the_openapi_endpoint(self):
+        for model in ("deepseek-r1-0528-maas", "llama-3.3-70b-instruct-maas", "glm-5-maas"):
+            Farm.calls = []
+            self.assertEqual(self.ask(model), "pong")
+            self.assertIn(f"/api/google/v1/endpoints/{model}/openapi/chat/completions", Farm.calls[0])
 
     def test_no_switch_without_px(self):
         connector_module.LOCAL_PX_ADDRESS = ("127.0.0.1", 9)  # nothing listens; restored by the patcher

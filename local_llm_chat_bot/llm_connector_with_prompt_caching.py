@@ -428,8 +428,13 @@ class LLMConnector:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
         base = self._farm_base()
-        base_url = (f"{base}/google/v1/endpoints/{self.model_name}/openai" if ("glm" in name or "-oss" in name)
-                    else f"{base}/openai/deployments/{self.model_name}")
+        if "glm" in name or "-maas" in name or "-oss" in name:
+            # Vertex model-as-a-service models (GLM, DeepSeek, Llama, ...): OpenAI-compatible "openapi" endpoint,
+            # as in the thesis connector (batch_requests.py); /openai/deployments answers 404 for them.
+            model_id = self.model_name.split("/")[-1]
+            base_url = f"{base}/google/v1/endpoints/{model_id}/openapi"
+        else:
+            base_url = f"{base}/openai/deployments/{self.model_name}"
         headers = self._get_common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         # SDK-hidden retries cannot be reconciled with the request ledger.
