@@ -4,7 +4,6 @@
 # path per line, sorted. Do not add tests, runtime state, caches, or .env files.
 Bosch_Assembly_Assistant.bat
 README_Bosch_Assembly_Assistant.md
-SETUP_NEW_PC.md
 batch_classification.py
 batch_requests.py
 chat_workbench.py
