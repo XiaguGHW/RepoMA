@@ -23,7 +23,7 @@ from typing import Any
 
 import requests
 
-from llm_connector_with_prompt_caching import farm_base_url, local_proxy, switch_to_local_proxy
+from llm_connector_with_prompt_caching import farm_base_url, farm_openai_base_url, local_proxy, switch_to_local_proxy
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -50,11 +50,11 @@ def detect_family(model_name: str) -> str:
     if name.startswith("claude") or "claude" in name:
         return "claude"
     if (name.startswith("gpt") or name.startswith("o1") or name.startswith("o3") or "openai-" in name
-            or "llama" in name or "glm" in name or "deepseek" in name):
+            or "llama" in name or "glm" in name or "deepseek" in name or "qwen" in name):
         return "openai"
     raise ValueError(
         f"Cannot determine model family from '{model_name}'. "
-        "Supported prefixes: gemini-, claude-, gpt-, o1-, o3-, llama-, glm-, deepseek-")
+        "Supported prefixes: gemini-, claude-, gpt-, o1-, o3-, llama-, glm-, deepseek-, qwen-")
 
 
 def _proxies() -> dict[str, str] | None:
@@ -257,11 +257,9 @@ class BatchConnector:
         except ImportError:
             return "Error: 'openai' package not installed - run: pip install openai"
         name = self.model_name.lower()
-        if "glm" in name or "-maas" in name:
-            model_id = self.model_name.split("/")[-1] if "/" in self.model_name else self.model_name
-            base_url = f"{self.base_url}/google/v1/endpoints/{model_id}/openapi"
-        else:
-            base_url = f"{self.base_url}/openai/deployments/{self.model_name}"
+        # Same routing as the chat (Model Endpoint Reference); the thesis scripts sent glm to the Vertex
+        # openapi endpoint, which the Farm no longer offers for GLM.
+        base_url = farm_openai_base_url(self.base_url, self.model_name)
         headers = self._common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         config = generation_config or {}

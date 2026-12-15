@@ -40,7 +40,7 @@ class Farm(BaseHTTPRequestHandler):
     def do_POST(self):
         self.rfile.read(int(self.headers.get("Content-Length", 0)))
         Farm.calls.append(self.path)
-        body = json.dumps(OPENAI_REPLY if "/openai/" in self.path or "/openapi/" in self.path else GEMINI_REPLY).encode()
+        body = json.dumps(OPENAI_REPLY if "/chat/completions" in self.path else GEMINI_REPLY).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -139,11 +139,16 @@ class LocalPxFallback(unittest.TestCase):
         self.assertEqual((CompanyProxy.hits, Px.hits), (1, 1))
         self.assertIn("/openai/deployments/gpt-4o/chat/completions", Farm.calls[0])
 
-    def test_model_as_a_service_models_use_the_openapi_endpoint(self):
-        for model in ("deepseek-r1-0528-maas", "llama-3.3-70b-instruct-maas", "glm-5-maas"):
+    def test_endpoint_per_model_family(self):
+        for model, path in (("llama-3.3-70b-instruct-maas", "/google/v1/endpoints/llama-3.3-70b-instruct-maas/openapi"),
+                            ("meta/llama-3.3-70b-instruct-maas", "/google/v1/endpoints/llama-3.3-70b-instruct-maas/openapi"),
+                            ("glm-5.2", "/providers/bosch/msp/glm-5.2/v1"),
+                            ("qwen3.8-27b", "/providers/bosch/msp/qwen3.8-27b/v1"),
+                            ("gpt-5-mini", "/openai/deployments/gpt-5-mini")):
             Farm.calls = []
             self.assertEqual(self.ask(model), "pong")
-            self.assertIn(f"/api/google/v1/endpoints/{model}/openapi/chat/completions", Farm.calls[0])
+            self.assertTrue(Farm.calls[0].startswith(f"/api{path}/chat/completions"), (model, Farm.calls[0]))
+            self.assertEqual("api-version=" in Farm.calls[0], path.startswith("/openai/"), Farm.calls[0])
 
     def test_no_switch_without_px(self):
         connector_module.LOCAL_PX_ADDRESS = ("127.0.0.1", 9)  # nothing listens; restored by the patcher

@@ -122,6 +122,28 @@ LOCAL_PX_ADDRESS = ("127.0.0.1", 3128)
 _local_proxy: dict[str, str] = {}  # {"url": LOCAL_PX} once switched, for the rest of the run
 
 
+def farm_openai_base_url(base: str, model: str) -> str:
+    """OpenAI-compatible Farm endpoint for a model (Bosch Model Farm "Model Endpoint Reference"):
+
+    #3 Vertex AI (OpenAI-compatible), model-as-a-service IDs (``...-maas``, ``...-oss``, e.g. Llama 3.3 70B):
+       {base}/google/v1/endpoints/{model_id}/openapi
+    #6 vLLM (OpenAI-compatible), Bosch-hosted GLM and Qwen models:
+       {base}/providers/bosch/msp/{model_id}/v1
+    #1 Azure OpenAI, everything else (GPT, o-series, DeepSeek V4, ...):
+       {base}/openai/deployments/{model}
+    The SDK appends /chat/completions."""
+    name = model.lower()
+    model_id = model.split("/")[-1]
+    if "-maas" in name or "-oss" in name:
+        return f"{base}/google/v1/endpoints/{model_id}/openapi"
+    if name.startswith(VLLM_PREFIXES):
+        return f"{base}/providers/bosch/msp/{model_id}/v1"
+    return f"{base}/openai/deployments/{model}"
+
+
+VLLM_PREFIXES = ("glm", "qwen")
+
+
 def local_proxy() -> str | None:
     """The local Px proxy once a 407 switched this program to it."""
     return _local_proxy.get("url")
@@ -200,9 +222,10 @@ class LLMConnector:
             return "gemini"
         if name.startswith("claude") or "claude" in name:
             return "claude"
-        if (name.startswith(("gpt", "o1", "o3", "llama", "glm", "deepseek")) or "openai-" in name):
+        if (name.startswith(("gpt", "o1", "o3", "llama", "glm", "deepseek", "qwen")) or "openai-" in name
+                or name.endswith("-maas")):
             return "openai"
-        raise ValueError("Cannot determine model family from %r. Supported: gemini, claude, gpt, o1, o3, llama, glm, deepseek." % model_name)
+        raise ValueError("Cannot determine model family from %r. Supported: gemini, claude, gpt, o1, o3, llama, glm, deepseek, qwen, *-maas." % model_name)
 
     def analyze_documents(self, file_paths: list, user_prompt: str, system_prompt: str | None = None,
                           generation_config: dict | None = None, *, stream: bool = False,
@@ -428,13 +451,7 @@ class LLMConnector:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
         base = self._farm_base()
-        if "glm" in name or "-maas" in name or "-oss" in name:
-            # Vertex model-as-a-service models (GLM, DeepSeek, Llama, ...): OpenAI-compatible "openapi" endpoint,
-            # as in the thesis connector (batch_requests.py); /openai/deployments answers 404 for them.
-            model_id = self.model_name.split("/")[-1]
-            base_url = f"{base}/google/v1/endpoints/{model_id}/openapi"
-        else:
-            base_url = f"{base}/openai/deployments/{self.model_name}"
+        base_url = farm_openai_base_url(base, self.model_name)
         headers = self._get_common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         # SDK-hidden retries cannot be reconciled with the request ledger.
