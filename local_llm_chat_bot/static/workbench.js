@@ -768,8 +768,10 @@ async function clearSummaryCaches(){if(!await appConfirm(t('cache.clear_confirm'
 // Session tokens per model and type: new input, cache write, cache read, output, cost.
 function usageTableHTML(rows){let names=Object.keys(rows||{});if(!names.length)return '';
   let sum={requests:0,uncached_input:0,cache_write:0,cache_read:0,output:0,known_cost_usd:0,unpriced_requests:0,usage_missing_requests:0};
-  let cost=r=>r.usage_missing_requests?'?':'$'+Number(r.known_cost_usd||0).toFixed(4)+(r.unpriced_requests?' + ?':'');
-  let line=(name,r,strong)=>{let cells=[esc(name),r.requests,usageNumber(r.uncached_input),usageNumber(r.cache_write),usageNumber(r.cache_read),usageNumber(r.output),cost(r)];
+  let cost=r=>'$'+Number(r.known_cost_usd||0).toFixed(4)+(r.unpriced_requests?' + ?':'');
+  // A request without usage data: the known sum plus " + ?" instead of a too small number.
+  let n=(r,k)=>usageNumber(r[k])+(r.usage_missing_requests?' + ?':'');
+  let line=(name,r,strong)=>{let cells=[esc(name),r.requests,n(r,'uncached_input'),n(r,'cache_write'),n(r,'cache_read'),n(r,'output'),cost(r)];
     return '<tr>'+cells.map((c,i)=>'<td'+(i?' class="num"':'')+'>'+(strong?'<b>'+c+'</b>':c)+'</td>').join('')+'</tr>'};
   let body=names.map(name=>{let r=rows[name];for(let k in sum)sum[k]+=Number(r[k]||0);return line(name,r,false)}).join('');
   if(names.length>1)body+=line(t('usage.table_total'),sum,true);
