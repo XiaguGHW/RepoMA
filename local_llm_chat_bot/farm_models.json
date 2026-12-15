@@ -1,0 +1,236 @@
+{
+  "_comment": "Bosch Model Farm models shown in the model menus. Source: Confluence FARM 'Model Endpoint Reference' (2026-12-15). endpoint: vertex = #2 Vertex AI (Gemini/Claude), azure = #1 Azure OpenAI (path openai/deployments/{id}), vertex-openai = #3 Vertex AI OpenAI-compatible (path google/v1/endpoints/{id}/openapi, body model publisher/id), vllm = #6 vLLM (path providers/bosch/msp/{id}/v1). model = the case-sensitive 'model' value of the request body when it differs from id. Edit this file when the Farm changes; models not listed can be entered by hand.",
+  "updated": "2026-12-15",
+  "groups": [
+    {
+      "group": "anthropic",
+      "label": "Anthropic (Claude)",
+      "models": [
+        {
+          "id": "claude-haiku-5-5",
+          "label": "Claude Haiku 5.5",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "label": "Claude Sonnet 5.5",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-opus-5-5",
+          "label": "Claude Opus 5.5",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-opus-5",
+          "label": "Claude Opus 5",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-sonnet-5",
+          "label": "Claude Sonnet 5",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-opus-4-8",
+          "label": "Claude Opus 4.8",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-opus-4-7",
+          "label": "Claude Opus 4.7",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-opus-4-6",
+          "label": "Claude Opus 4.6",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "label": "Claude Sonnet 4.6",
+          "endpoint": "vertex",
+          "publisher": "anthropic"
+        }
+      ]
+    },
+    {
+      "group": "google",
+      "label": "Google (Gemini)",
+      "models": [
+        {
+          "id": "gemini-4-carbon",
+          "label": "Gemini 4 Carbon",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-4-argon",
+          "label": "Gemini 4 Argon",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-4-neon",
+          "label": "Gemini 4 Neon",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-4-hydrogen",
+          "label": "Gemini 4 Hydrogen",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-3.7-flash",
+          "label": "Gemini 3.7 Flash",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-3.6-flash",
+          "label": "Gemini 3.6 Flash",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-3.5-flash",
+          "label": "Gemini 3.5 Flash",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-3.5-flash-lite",
+          "label": "Gemini 3.5 Flash-Lite",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-3.1-flash-lite",
+          "label": "Gemini 3.1 Flash-Lite",
+          "endpoint": "vertex",
+          "publisher": "google"
+        },
+        {
+          "id": "gemini-2.5-pro",
+          "label": "Gemini 2.5 Pro",
+          "endpoint": "vertex",
+          "publisher": "google"
+        }
+      ]
+    },
+    {
+      "group": "openai",
+      "label": "OpenAI (GPT)",
+      "models": [
+        {
+          "id": "gpt-6-astra-2026-09-03",
+          "label": "GPT-6 Astra",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-6-sol-2026-09-22",
+          "label": "GPT-6 Sol",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-6-luna-2026-09-22",
+          "label": "GPT-6 Luna",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.6-sol-2026-07-09",
+          "label": "GPT-5.6 Sol",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.6-terra-2026-07-09",
+          "label": "GPT-5.6 Terra",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.6-luna-2026-07-09",
+          "label": "GPT-5.6 Luna",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.5-2026-04-24",
+          "label": "GPT-5.5",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.4-2026-03-05",
+          "label": "GPT-5.4",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.4-mini-2026-03-17",
+          "label": "GPT-5.4 mini",
+          "endpoint": "azure"
+        },
+        {
+          "id": "gpt-5.4-nano-2026-03-17",
+          "label": "GPT-5.4 nano",
+          "endpoint": "azure"
+        }
+      ]
+    },
+    {
+      "group": "open",
+      "label": "Open models (DeepSeek, Llama, Qwen, GLM)",
+      "models": [
+        {
+          "id": "deepseek-v4-pro-2026-04-23",
+          "label": "DeepSeek-V4-Pro",
+          "endpoint": "azure"
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "label": "DeepSeek-V4.1-Flash",
+          "endpoint": "vllm",
+          "model": "DeepSeek-V4.1-Flash"
+        },
+        {
+          "id": "deepseek-v4-flash",
+          "label": "DeepSeek-V4-Flash",
+          "endpoint": "vllm",
+          "model": "DeepSeek-V4-Flash-0731"
+        },
+        {
+          "id": "llama-3.3-70b-instruct",
+          "label": "Llama 3.3 70B",
+          "endpoint": "azure",
+          "model": "llama-3.3-70B-instruct",
+          "path_id": "llama-3.3-70B-instruct"
+        },
+        {
+          "id": "qwen3.8-27b",
+          "label": "Qwen3.8-27B",
+          "endpoint": "vllm",
+          "model": "Qwen-38-27B"
+        },
+        {
+          "id": "glm-5.3-flash",
+          "label": "GLM-5.3-Flash",
+          "endpoint": "vllm",
+          "model": "GLM-5.3-Flash"
+        },
+        {
+          "id": "glm-5.2",
+          "label": "GLM-5.2",
+          "endpoint": "vllm",
+          "model": "zai-glm-52"
+        }
+      ]
+    }
+  ]
+}

@@ -127,10 +127,16 @@ Time limits: `WORKBENCH_*_TIMEOUT_SECONDS`, `WORKBENCH_MAX_ATTEMPTS`,
 Proxy: Windows on Bosch PCs often sets `HTTPS_PROXY` to `rb-proxy-de.bosch.com:8080`,
 which answers 407 to Python (it needs Windows authentication). The RB Local Proxy
 Manager runs Px on `127.0.0.1:3128` (and starts VS Code with it). `WORKBENCH_PROXY`
-in `.env` sets this program's proxy explicitly. Without it, the first 407 makes the
-connector check Px (`LOCAL_PX_ADDRESS`); if it listens, that request is sent once
-more through Px and the rest of the run uses it (`switch_to_local_proxy` in
-`llm_connector_with_prompt_caching.py`, one warning in the log).
+in `.env` sets this program's proxy explicitly (`direct` = none). Without it, and
+without a system proxy on localhost, `local_proxy()` probes Px (`LOCAL_PX_ADDRESS`)
+once and uses it from the first request (`farm_proxy()` / `requests_proxies()` /
+`httpx_client()` in `llm_connector_with_prompt_caching.py`, shared by the batch
+connector). A 407 later still switches to Px (`switch_to_local_proxy`).
+`local_proxy_hint()` logs what to check after 502/504/no connection via a local proxy.
+
+Models: `farm_models.py` + `farm_models.json` (endpoint, URL ID, request name,
+menu group per model; `resolve()` also takes `<endpoint>:<id>=<request name>`).
+`/api/models` serves the grouped menu to both pages.
 
 Two switches, **on by default** (`=0` in `.env` turns one off), both read per request:
 

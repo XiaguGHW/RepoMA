@@ -191,11 +191,32 @@ at a proxy that needs Windows authentication (model test: `407 Proxy
 authentication required`) while a local authenticating proxy (e.g.
 `http://127.0.0.1:3128`) works. The start window shows which proxy is used.
 
-Without `WORKBENCH_PROXY`, a 407 from the configured proxy makes the program
-check the local Px proxy of the RB Local Proxy Manager (`127.0.0.1:3128`). If
-it runs, the request is sent once more through it and the rest of the run
-uses it (one log line says so). Nothing changes when Px does not run, when
-Px itself answers 407, or when `WORKBENCH_PROXY` is set.
+Order in which the proxy for Farm calls is chosen (once per run):
+
+1. `WORKBENCH_PROXY` in `.env`: that address; `WORKBENCH_PROXY=direct` means
+   no proxy at all (also not the one Windows sets).
+2. A system `HTTPS_PROXY` that already points to this computer
+   (`127.0.0.1`/`localhost`, any port): kept.
+3. The local Px proxy of the RB Local Proxy Manager (`127.0.0.1:3128`)
+   accepts connections: used from the first request (one log line says so).
+   PCs with a PAC script never get a 407, so waiting for one does not work.
+4. Otherwise the system proxy, or a direct connection.
+
+If Px starts later, a 407 from the company proxy still switches to it for the
+rest of the run. HTTP 502/504, timeouts or no connection through a local proxy
+log a hint: check VPN / company network, or set `WORKBENCH_PROXY=direct`.
+
+### Models (`farm_models.json`)
+
+The model menus (chat, comparison, batch) and both connectors read
+`farm_models.json`: per maker group (Anthropic, Google, OpenAI, open models)
+the model ID, label and Farm endpoint (`vertex`, `azure`, `vertex-openai`,
+`vllm`), plus where needed the URL ID (`path_id`) and the request name
+(`model`, case-sensitive on vLLM). The Farm list changes often: edit the
+file (it is read again when it changes) or choose "Other model" and type
+`<endpoint>:<id>=<request name>`, e.g. `vllm:glm-5.4=GLM-5.4`. Unlisted IDs
+are placed by name (gemini/claude → Vertex, `-maas`/`-oss` → Vertex
+OpenAI-compatible, glm/qwen → vLLM, gpt/o1/o3/llama/deepseek → Azure).
 
 ### Gemini/Claude streaming (on by default)
 

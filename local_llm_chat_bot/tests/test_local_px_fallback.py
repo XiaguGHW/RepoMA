@@ -122,6 +122,12 @@ class LocalPxFallback(unittest.TestCase):
         self.addCleanup(address.stop)
         connector_module._local_proxy.clear()
         self.addCleanup(connector_module._local_proxy.clear)
+        # These tests cover the 407 fallback: Px was not running when the run started.
+        connector_module._local_proxy["checked"] = "1"
+
+    def start_fresh(self):
+        """A new run: the proxy is chosen again on the first call."""
+        connector_module._local_proxy.clear()
 
     def ask(self, model="gemini-2.5-flash"):
         return LLMConnector(model, "test-key", base_url=self.base).analyze_documents([], "ping")
@@ -168,6 +174,50 @@ class LocalPxFallback(unittest.TestCase):
         os.environ.update({"HTTP_PROXY": px, "HTTPS_PROXY": px})
         self.assertIn("407", self.ask())
         self.assertEqual(CompanyProxy.hits, 1)
+
+    def test_running_px_is_used_from_the_start(self):
+        """PAC-configured PC: no system proxy, so no 407 ever comes; Px is used because it listens."""
+        for name in ("HTTP_PROXY", "HTTPS_PROXY"):
+            os.environ.pop(name)
+        self.start_fresh()
+        with mock.patch.object(connector_module.urllib.request, "getproxies", return_value={}), \
+                self.assertLogs(level="WARNING") as logs:
+            self.assertEqual(self.ask(), "pong")
+        self.assertEqual((CompanyProxy.hits, Px.hits), (0, 1))
+        self.assertTrue(any("Local proxy" in line for line in logs.output))
+
+    def test_px_is_preferred_over_the_company_proxy_from_the_start(self):
+        self.start_fresh()
+        self.assertEqual(self.ask("gpt-5-mini"), "pong")
+        self.assertEqual((CompanyProxy.hits, Px.hits), (0, 1))
+
+    def test_system_proxy_on_this_computer_is_kept(self):
+        """HTTPS_PROXY already points to a proxy on this PC (any port): use it, do not probe 3128."""
+        local = f"http://localhost:{self.px.server_port}"
+        os.environ.update({"HTTP_PROXY": local, "HTTPS_PROXY": local})
+        self.start_fresh()
+        with mock.patch.object(connector_module, "local_px_listening", side_effect=AssertionError("probed")):
+            self.assertIsNone(connector_module.local_proxy())
+            self.assertEqual(self.ask(), "pong")
+        self.assertEqual(Px.hits, 1)
+
+    def test_workbench_proxy_direct_uses_no_proxy(self):
+        os.environ["WORKBENCH_PROXY"] = "direct"
+        self.start_fresh()
+        self.assertEqual(connector_module.farm_proxy(), "")
+        self.assertEqual(connector_module.requests_proxies(), {"http": "", "https": ""})
+        for model in ("gemini-2.5-flash", "gpt-5-mini"):
+            self.assertEqual(self.ask(model), "pong")
+        self.assertEqual((CompanyProxy.hits, Px.hits, len(Farm.calls)), (0, 0, 2))
+
+    def test_hint_after_bad_gateway_through_local_proxy(self):
+        with self.assertLogs(level="WARNING") as logs:
+            os.environ["WORKBENCH_PROXY"] = "http://127.0.0.1:3128"
+            connector_module.local_proxy_hint("HTTP 502")
+        self.assertTrue(any("WORKBENCH_PROXY=direct" in line for line in logs.output))
+        os.environ["WORKBENCH_PROXY"] = "http://proxy.example:8080"
+        with self.assertNoLogs(level="WARNING"):
+            connector_module.local_proxy_hint("HTTP 502")
 
     def test_proxy_error_chain_is_recognised(self):
         try:

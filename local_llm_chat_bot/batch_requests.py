@@ -23,7 +23,8 @@ from typing import Any
 
 import requests
 
-from llm_connector_with_prompt_caching import farm_base_url, farm_openai_base_url, local_proxy, switch_to_local_proxy
+import farm_models
+from llm_connector_with_prompt_caching import farm_base_url, farm_proxy, httpx_client, local_proxy_hint, requests_proxies, switch_to_local_proxy
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -39,28 +40,24 @@ OPENAI_PDF_PAGES = 4
 RENDER_DPI = 150
 CLAUDE_MAX_TOKENS_CAP = 32000
 CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
-OPENAI_REASONING_PREFIXES = ("gpt-5", "o1", "o3", "deepseek-r1")
+OPENAI_REASONING_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1")
 OPENAI_API_VERSION = "2024-08-01-preview"
 
 
 def detect_family(model_name: str) -> str:
-    name = model_name.lower()
-    if name.startswith("gemini") or "gemini" in name:
-        return "gemini"
-    if name.startswith("claude") or "claude" in name:
-        return "claude"
-    if (name.startswith("gpt") or name.startswith("o1") or name.startswith("o3") or "openai-" in name
-            or "llama" in name or "glm" in name or "deepseek" in name or "qwen" in name):
-        return "openai"
-    raise ValueError(
-        f"Cannot determine model family from '{model_name}'. "
-        "Supported prefixes: gemini-, claude-, gpt-, o1-, o3-, llama-, glm-, deepseek-, qwen-")
+    """gemini, claude or openai, from farm_models.json or the model name."""
+    try:
+        return farm_models.resolve(model_name).family
+    except ValueError:
+        raise ValueError(
+            f"Cannot determine model family from '{model_name}'. "
+            "Supported prefixes: gemini-, claude-, gpt-, o1-, o3-, llama-, glm-, deepseek-, qwen-, *-maas "
+            "(or an entry in farm_models.json)") from None
 
 
 def _proxies() -> dict[str, str] | None:
-    """WORKBENCH_PROXY, or the local Px proxy after a 407; else the environment."""
-    proxy = os.environ.get("WORKBENCH_PROXY", "").strip() or local_proxy()
-    return {"http": proxy, "https": proxy} if proxy else None
+    """Same proxy choice as the chat: WORKBENCH_PROXY (or direct), local Px, else the environment."""
+    return requests_proxies()
 
 
 def _fitz() -> Any:
@@ -81,6 +78,7 @@ class BatchConnector:
         self.session_id = session_id
         self.base_url = (base_url or farm_base_url()).rstrip("/")
         self.family = detect_family(model_name)
+        self.farm = farm_models.resolve(model_name)
         self.last_usage: dict[str, Any] | None = None
         self._optimized_cache: dict[str, tuple[bytes, str]] = {}
 
@@ -209,7 +207,7 @@ class BatchConnector:
         return {"X-SESSION-ID": str(self.session_id)} if self.session_id else {}
 
     def _call_gemini(self, file_paths, user_prompt, system_prompt, generation_config) -> str:
-        url = f"{self.base_url}/google/v1/publishers/google/models/{self.model_name}:generateContent"
+        url = f"{self.base_url}/google/v1/publishers/google/models/{self.farm.path_id}:generateContent"
         headers = self._common_headers()
         headers.update({"genaiplatform-farm-subscription-key": self.api_key, "Content-Type": "application/json"})
         parts = [part for part in (self._file_to_gemini_part(path) for path in file_paths) if part]
@@ -222,7 +220,7 @@ class BatchConnector:
         return self._http_post(url, headers, payload, self._extract_gemini_text)
 
     def _call_claude(self, file_paths, user_prompt, system_prompt, generation_config) -> str:
-        url = f"{self.base_url}/google/v1/publishers/anthropic/models/{self.model_name}:rawPredict"
+        url = f"{self.base_url}/google/v1/publishers/anthropic/models/{self.farm.path_id}:rawPredict"
         headers = self._common_headers()
         current_session = self.session_id
         if not current_session or current_session == "None":
@@ -257,9 +255,9 @@ class BatchConnector:
         except ImportError:
             return "Error: 'openai' package not installed - run: pip install openai"
         name = self.model_name.lower()
-        # Same routing as the chat (Model Endpoint Reference); the thesis scripts sent glm to the Vertex
+        # Same routing as the chat (farm_models.json); the thesis scripts sent glm to the Vertex
         # openapi endpoint, which the Farm no longer offers for GLM.
-        base_url = farm_openai_base_url(self.base_url, self.model_name)
+        base_url = self.farm.openai_base_url(self.base_url)
         headers = self._common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         config = generation_config or {}
@@ -274,20 +272,17 @@ class BatchConnector:
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": content})
-        kwargs: dict[str, Any] = {"model": self.model_name, "messages": messages, "timeout": HTTP_TIMEOUT_SECONDS,
-                                  "extra_query": {"api-version": OPENAI_API_VERSION} if "openai" in base_url else {}}
+        kwargs: dict[str, Any] = {"model": self.farm.request_model, "messages": messages,
+                                  "timeout": HTTP_TIMEOUT_SECONDS,
+                                  "extra_query": {"api-version": OPENAI_API_VERSION} if self.farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
         if temperature is not None and not reasoning:
             kwargs["temperature"] = temperature
         for _ in range(2):  # the second pass only after switching to the local Px proxy
-            proxy = os.environ.get("WORKBENCH_PROXY", "").strip() or local_proxy()
             extra: dict[str, Any] = {}
-            if proxy:
+            if farm_proxy() is not None:  # this program picks the proxy (or none); else the SDK default
                 import httpx
-                try:
-                    extra["http_client"] = httpx.Client(proxy=proxy)
-                except TypeError:  # httpx before 0.26
-                    extra["http_client"] = httpx.Client(proxies=proxy)
+                extra["http_client"] = httpx_client(httpx)
             client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, **extra)
             try:
                 result = client.chat.completions.create(**kwargs)
@@ -331,6 +326,7 @@ class BatchConnector:
                     time.sleep(2 ** attempt)
                     attempt += 1
                     continue
+                local_proxy_hint(f"No connection ({type(exc).__name__})")
                 return f"Error after {MAX_ATTEMPTS} attempts: {exc}"
             except Exception as exc:
                 return f"Error: {exc}"
@@ -348,6 +344,8 @@ class BatchConnector:
                 time.sleep(2 ** attempt)
                 attempt += 1
                 continue
+            if response.status_code in (502, 504):
+                local_proxy_hint(f"HTTP {response.status_code}")
             try:
                 error_details = response.json()
                 return f"HTTP error {response.status_code}: {json.dumps(error_details, ensure_ascii=False)}"

@@ -79,7 +79,7 @@ pre.log{background:var(--c-0f172a);border:1px solid var(--c-283750);border-radiu
    <label id="t_b_mode"></label><div class="row"><select id="b_mode" style="width:auto" onchange="batchModeChanged()"><option value="pdf">PDF</option><option value="image">Image</option><option value="text">Text</option></select></div>
    <label id="t_b_textdir" class="textonly"></label><div class="row textonly"><input id="b_textdir" placeholder="…\texts"><button class="ghost" onclick="pickBatch('folder','b_textdir')" data-t="choose_folder"></button></div>
    <label id="t_b_prompt"></label><div class="row"><input id="b_prompt" placeholder="…\P3.txt"><button class="ghost" onclick="pickBatch('file','b_prompt')" data-t="choose"></button></div>
-   <label id="t_b_model"></label><div class="row"><input id="b_model" list="b_models" value="gemini-2.5-pro" style="max-width:320px"><datalist id="b_models"><option value="gemini-2.5-pro"><option value="gemini-2.5-flash"><option value="gemini-3.5-flash-lite"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="deepseek-r1-0528-maas"><option value="gpt-5"><option value="llama-3.3-70b-instruct-maas"><option value="glm-5-maas"></datalist></div>
+   <label id="t_b_model"></label><div class="row"><input id="b_model" list="b_models" value="gemini-2.5-pro" style="max-width:320px"><datalist id="b_models"><option value="gemini-2.5-pro"><option value="claude-haiku-5-5"></datalist></div>
    <label id="t_b_out"></label><div class="row"><input id="b_out"><button class="ghost" onclick="pickBatch('folder','b_out')" data-t="choose_folder"></button></div>
    <label id="t_b_resume"></label><div class="row"><input id="b_resume"><button class="ghost" onclick="pickBatch('file','b_resume')" data-t="choose"></button></div>
   </div>
@@ -324,6 +324,7 @@ async function init(){
   if(!language){try{let s=await api('/api/settings');language=s&&s.language}catch(e){}}
   paths=load('paths',[]);setLanguage(language||'en');restoreOptions();restoreBatchForm();updateRunButton();showTab(load('tab','batch'));
   for(let id of BATCH_FIELDS)$(id).addEventListener('change',saveBatchForm);
+  try{let menu=await api('/api/models');$('b_models').innerHTML=(menu.groups||[]).flatMap(g=>g.models.map(m=>`<option value="${esc(m.id)}" label="${esc(m.label+' · '+(g.label||g.group))}">`)).join('')}catch(e){}
   try{batch=await api('/api/batch/status');renderBatch();if(['running','stopping'].includes(batch.status))pollBatch()}catch(e){}
   $('labels').addEventListener('change',()=>{renderRows();saveOptions()});
   $('evalversion').addEventListener('change',()=>{store('evalversion',$('evalversion').value);lastScan=null;renderScan();updateRunButton()});

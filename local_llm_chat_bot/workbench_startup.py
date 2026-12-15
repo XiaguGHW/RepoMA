@@ -152,6 +152,15 @@ class FarmEnvironment:
         if not proxy:
             return {}
         replaced: dict[str, str | None] = {}
+        if proxy.lower() in ('direct', 'none', 'off'):
+            # No proxy at all, also not the one Windows sets for every program.
+            for name in PROXY_VARIABLES:
+                if name in os.environ:
+                    replaced[name] = os.environ.pop(name)
+            for name in ('NO_PROXY', 'no_proxy'):
+                replaced.setdefault(name, os.environ.get(name))
+                os.environ[name] = '*'
+            return replaced
         for name in PROXY_VARIABLES:
             if name.isupper() or name in os.environ:  # lower-case only where already used
                 replaced[name] = os.environ.get(name)
