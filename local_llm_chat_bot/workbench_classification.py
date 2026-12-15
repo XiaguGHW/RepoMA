@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +145,77 @@ def classification_scope(documents, context):
     return scope
 
 
+LABEL_DASHES = re.compile(r"[\u2010-\u2015\u2212\u2E3A\u2E3B]")
+
+
+def _label_key(text: str) -> str:
+    """Comparison form of a citation label: same text up to dashes, spaces, quotes and case."""
+    text = unicodedata.normalize("NFKC", text).strip().strip("[]()\"'`“”„‘’«» ")
+    text = LABEL_DASHES.sub("-", text)
+    return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def canonicalize_citation_labels(action: dict, evidence: list[dict]) -> None:
+    """Replace near-copies of supplied labels by the exact supplied label.
+
+    Models often retype "BOM.png — image" as "BOM.png - image", drop the
+    " — image" part or wrap it in brackets.  Such a citation still names
+    exactly one supplied source, so it is corrected here instead of failing
+    the classification.  Anything that matches no supplied label, or more
+    than one, is left unchanged and the validation below rejects it.
+    """
+    classification = action.get("classification")
+    if not isinstance(classification, dict):
+        return
+    supplied = list(dict.fromkeys(item["label"] for item in evidence
+                                  if isinstance(item.get("label"), str) and item["label"]))
+    exact = set(supplied)
+    candidates: dict[str, set[str]] = {}
+    for label in supplied:
+        candidates.setdefault(_label_key(label), set()).add(label)
+    for label in supplied:  # the file name alone, when that file has a single label
+        name = re.split(r"\s+[\u2010-\u2015\u2212-]\s+", label, maxsplit=1)[0]
+        if name != label:
+            candidates.setdefault("name:" + _label_key(name), set()).add(label)
+
+    def fix(value: Any) -> Any:
+        if not isinstance(value, str) or value in exact:
+            return value
+        for key in (_label_key(value), "name:" + _label_key(value)):
+            found = candidates.get(key, set())
+            if len(found) == 1:
+                return next(iter(found))
+        # "BOM.png — image, row 5": a supplied label plus a location inside it.
+        cited = _label_key(value)
+        longer = [label for label in supplied
+                  if cited.startswith(_label_key(label)) and cited[len(_label_key(label)):][:1] in {",", ";", " ", ":", "("}]
+        if longer:
+            best = max(len(_label_key(label)) for label in longer)
+            longest = [label for label in longer if len(_label_key(label)) == best]
+            if len(longest) == 1:
+                return longest[0]
+        return value
+
+    def fix_list(value: Any) -> Any:
+        if not isinstance(value, list):
+            return value
+        return list(dict.fromkeys(fix(item) for item in value)) if all(isinstance(item, str) for item in value) else value
+
+    for key in ("evidence_labels", "bg_evidence_pages", "codebook_rule_refs"):
+        if key in classification:
+            classification[key] = fix_list(classification[key])
+    for reason in classification.get("reasons", []) if isinstance(classification.get("reasons"), list) else []:
+        if isinstance(reason, dict) and "evidence_labels" in reason:
+            reason["evidence_labels"] = fix_list(reason["evidence_labels"])
+
+
+def _unknown_labels(problem: str, labels: list, supplied: set) -> str:
+    """Name the wrong labels and the allowed ones, so a repair round can copy them."""
+    wrong = [item for item in labels if not isinstance(item, str) or item not in supplied][:5]
+    allowed = sorted(supplied)[:30]
+    return f"{problem} (not supplied: {json.dumps(wrong, ensure_ascii=False)}; supplied labels: {json.dumps(allowed, ensure_ascii=False)})"
+
+
 def validate_classification(action: dict, evidence: list[dict], codebook: str,
                             profile: dict | None = None, bg_context: dict | None = None) -> str | None:
     """Check schema, fixed labels and provenance, not engineering semantics."""
@@ -173,11 +245,14 @@ def validate_classification(action: dict, evidence: list[dict], codebook: str,
     if not isinstance(check_next, list) or len(check_next) > 3 or any(not isinstance(item, str) for item in check_next):
         return "check_next must be a list of at most 3 strings"
 
+    canonicalize_citation_labels(action, evidence)
     manifest = classification_manifest(evidence, bg_context)
     supplied = {item.get("label") for item in evidence if isinstance(item.get("label"), str)}
     labels = classification.get("evidence_labels")
-    if not isinstance(labels, list) or not labels or any(not isinstance(item, str) or item not in supplied for item in labels):
-        return "evidence_labels must copy supplied evidence labels exactly"
+    if not isinstance(labels, list) or not labels:
+        return "evidence_labels must copy supplied evidence labels exactly (none given)"
+    if any(not isinstance(item, str) or item not in supplied for item in labels):
+        return _unknown_labels("evidence_labels must copy supplied evidence labels exactly", labels, supplied)
     # Required by the prompt and the schema; a reply in the earlier shape
     # (no reasons) stays valid and is shown with its evidence list instead.
     reasons = classification.get("reasons", [{"text": "-", "evidence_labels": labels[:1]}])
