@@ -114,21 +114,21 @@ You get: three Python batch-classification scripts (PDF input, text input, image
 13. Differences between the three scripts: a table with one row per aspect above.
 ```
 
-## 8. Geht Farm auch ohne Px? (RB Local Proxy Manager vorher beenden)
+## 8. 不用 Px 能不能连上 Farm（先退出 RB Local Proxy Manager）
 
-Prüft, ob der Rechner die Farm direkt (ohne Proxy) erreicht und ob der Firmen-Proxy ohne Px eine Anmeldung verlangt.
-Im normalen PowerShell-Fenster (nicht VS Code), Px/RB Local Proxy Manager **aus**:
+检查电脑能否不经代理直接连 Farm，以及不用 Px 时公司代理是否要求登录。
+在普通 PowerShell 窗口（不是 VS Code）里运行，Px / RB Local Proxy Manager 先**关掉**：
 
 ```powershell
-# a) Direkter Weg ohne Proxy: True = Port 443 erreichbar
+# a) 不经代理直连：True = 443 端口能连上
 Test-NetConnection aoai-farm.bosch-temp.com -Port 443 | Select-Object ComputerName, RemoteAddress, TcpTestSucceeded
 
-# b) Läuft Px gerade? (True = ja)
+# b) Px 现在是否在运行（True = 在运行，应为 False）
 (Test-NetConnection 127.0.0.1 -Port 3128 -WarningAction SilentlyContinue).TcpTestSucceeded
 
-# c) Python ohne jeden Proxy (Ergebnis: Statuscode oder Fehlertext; 401/404 heißt: Verbindung klappt)
+# c) Python 完全不用代理（显示状态码 = 连上了，401/404 也算连上；报错 = 连不上）
 & "C:\Users\wdu4fe\.conda\envs\thesis\python.exe" -c "import requests; s=requests.Session(); s.trust_env=False; print(s.get('https://aoai-farm.bosch-temp.com/api', timeout=15).status_code)"
 
-# d) Python über den Firmen-Proxy ohne Px (407 = Proxy verlangt Windows-Anmeldung)
+# d) Python 不经 Px、直接用公司代理（407 = 代理要求 Windows 登录）
 & "C:\Users\wdu4fe\.conda\envs\thesis\python.exe" -c "import requests; s=requests.Session(); s.trust_env=False; print(s.get('https://aoai-farm.bosch-temp.com/api', proxies={'https':'http://rb-proxy-de.bosch.com:8080'}, timeout=15).status_code)"
 ```
