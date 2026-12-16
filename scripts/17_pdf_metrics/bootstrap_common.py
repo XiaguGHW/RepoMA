@@ -142,6 +142,49 @@ def ci_bca(boots, point, jack, alpha=0.05):
     return out[0], out[1]
 
 
+def p_bca(boots, point, jack, null=0.0):
+    """Zweiseitiger p-Wert passend zum BCa-Intervall: kleinstes alpha, bei dem das BCa-Intervall
+    den Wert `null` gerade nicht mehr enthält (Umkehrung der BCa-Quantilabbildung).
+    q0 = Anteil der Bootstrap-Werte < null bzw. ≤ null (Gleichstände mit null: der größere p-Wert gilt,
+    passend zur Regel „Grenze genau 0 = nicht signifikant“), begrenzt auf [0,5/B; 1 − 0,5/B];
+    w = Φ⁻¹(q0) − z0, v = w / (1 + a·w), z = v − z0, p = 2 · min(Φ(z), 1 − Φ(z)).
+    Damit gilt (bis auf die Interpolation der Quantile): p < 0,05  <=>  0 liegt nicht im 95-%-BCa-Intervall.
+    Fallen alle Werte auf den Punktschätzer: p = 1, wenn dieser gleich `null` ist, sonst p = 1/B."""
+    b = np.asarray(boots, float)
+    b = b[~np.isnan(b)]
+    if not len(b) or point is None or np.isnan(point):
+        return np.nan
+    B = len(b)
+    if np.all(np.abs(b - point) <= TOL):
+        return 1.0 if abs(point - null) <= TOL else 1.0 / B
+    tie = np.abs(b - null) <= TOL
+    below = np.sum((b < null) & ~tie)
+    z0, a = bca_params(b, point, jack)
+    ps = []
+    for q0 in (below / B, (below + np.sum(tie)) / B):   # Gleichstände konservativ: größerer p-Wert zählt
+        q0 = min(max(q0, 0.5 / B), 1 - 0.5 / B)
+        w = _N.inv_cdf(q0) - z0
+        den = 1 + a * w
+        if den <= 0:            # BCa-Abbildung nicht umkehrbar -> Perzentil-p-Wert
+            ps.append(2 * min(q0, 1 - q0))
+            continue
+        z = w / den - z0
+        ps.append(2 * min(_N.cdf(z), 1 - _N.cdf(z)))
+    return float(min(1.0, max(ps)))
+
+
+def holm(pvals):
+    """Holm-adjustierte p-Werte (Holm, 1979) für eine Familie von Tests; NaN bleibt NaN."""
+    p = np.asarray(pvals, float)
+    out = np.full(len(p), np.nan)
+    idx = [i for i in np.argsort(p) if not np.isnan(p[i])]
+    m, run = len(idx), 0.0
+    for r, i in enumerate(idx):
+        run = max(run, min(1.0, (m - r) * p[i]))
+        out[i] = run
+    return out
+
+
 def ci(boots):
     """Standard-KI der Tabellen: BCa, wenn Punktschätzer und Jackknife vorliegen (Boot-Objekt), sonst Perzentil."""
     if isinstance(boots, Boot) and boots.jack is not None:

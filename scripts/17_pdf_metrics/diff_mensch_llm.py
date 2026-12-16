@@ -7,6 +7,12 @@ X_b − Y_b, daraus Perzentil- und BCa-Intervall. BCa: Punktschätzer X − Y, J
 „Jackknife“ (BG fehlt in einer Spalte -> dort Punktschätzer dieser Spalte). Signifikant (5 %), wenn das
 Intervall die 0 nicht enthält (eine Grenze, die bis auf Rundung genau 0 ist, zählt als „enthält 0“). Zusätzlich die Einzelintervalle (BCa) und die Überlappung Pro vs. andere Modelle.
 
+Neu (16.12.2026): auch Differenzen zwischen den LLMs (alle Paare) und p-Werte mit Holm-Korrektur.
+p-Wert: zweiseitig, aus der Umkehrung der BCa-Abbildung (bootstrap_common.p_bca), d. h. p < 0,05 genau dann,
+wenn 0 nicht im 95-%-BCa-Intervall liegt (bis auf Grenzfälle durch die Quantil-Interpolation, die gemeldet werden).
+Holm (1979) je Familie = Art des Vergleichs × Teilmenge: LLM − Mensch (5 Tests je Teilmenge) und LLM − LLM
+(10 Tests je Teilmenge), getrennt für alle / eindeutig / mehrdeutig.
+
 Aufruf (in 00_Skripte):
   python diff_mensch_llm.py --dir "..\\05_Ergebnisse_R3" --gt-name R3 --scope 185
 """
@@ -86,30 +92,53 @@ def main(argv=None):
             lo, hi = BC.ci(b)
             plo, phi = BC.ci_perc(b)
             print(f"  {q:22s} {t:10s} {pct(b.point):>5}  BCa [{pct(lo)}; {pct(hi)}]  Perz. [{pct(plo)}; {pct(phi)}]")
-            rows.append(("Einzel", q, t, b.point, lo, hi, plo, phi, ""))
+            rows.append(("Einzel", q, t, b.point, lo, hi, plo, phi))
 
-    print(f"\nDifferenz LLM − Mensch je BG ({a.scope} BG), in Prozentpunkten; * = signifikant (0 nicht im Intervall)")
-    n_sig = {"BCa": 0, "Perz.": 0}
-    for q in models:
-        for t in subs:
-            x, y = llm.get((q, a.scope, t)), hum.get(("Mensch je BG", a.scope, t))
-            if x is None or y is None:
-                continue
+    def compare(art, pairs):
+        """pairs: [(Name, x, y)] -> Zeilen mit BCa, Perzentil, p, p_Holm (Holm je Teilmenge)."""
+        res = []
+        for name, t, x, y in pairs:
             dd = BC.diff(x, y)
             lo, hi = BC.ci(dd)
             plo, phi = BC.ci_perc(dd)
-            # Grenze genau 0 (bis auf Rundung, z. B. −4e−16) zählt als „0 im Intervall“ -> nicht signifikant
-            s_b = not (lo <= EPS and hi >= -EPS)
+            p = BC.p_bca(dd, dd.point, dd.jack)
+            s_b = not (lo <= EPS and hi >= -EPS)      # Grenze genau 0 -> nicht signifikant
             s_p = not (plo <= EPS and phi >= -EPS)
-            n_sig["BCa"] += s_b
-            n_sig["Perz."] += s_p
-            flag = "" if s_b == s_p else "  <- Signifikanz unterschiedlich!"
-            lo, hi, plo, phi = (0.0 if abs(v) < EPS else v for v in (lo, hi, plo, phi))
-            print(f"  {q:22s} {t:10s} {dd.point * 100:+6.1f}  BCa [{lo * 100:+.1f}; {hi * 100:+.1f}]{'*' if s_b else ' '}"
-                  f"  Perz. [{plo * 100:+.1f}; {phi * 100:+.1f}]{'*' if s_p else ' '}{flag}")
-            rows.append(("Differenz LLM − Mensch", q, t, dd.point, lo, hi, plo, phi,
-                         ("signifikant" if s_b else "n. s.") + ("" if s_b == s_p else " (Perzentil anders)")))
-    print(f"  signifikant: BCa {n_sig['BCa']}, Perzentil {n_sig['Perz.']} von {len(models) * len(subs)}")
+            res.append(dict(art=art, name=name, t=t, d=dd, lo=lo, hi=hi, plo=plo, phi=phi, p=p, s_b=s_b, s_p=s_p))
+        for t in subs:
+            fam = [r for r in res if r["t"] == t]
+            for r, ph in zip(fam, BC.holm([r["p"] for r in fam])):
+                r["ph"] = ph
+        return res
+
+    def show(title, res):
+        print(f"\n{title} ({a.scope} BG), in Prozentpunkten; * = 0 nicht im BCa-Intervall; "
+              f"p = BCa-p-Wert, p_Holm = Holm je Teilmenge; H = signifikant nach Holm")
+        for r in res:
+            lo, hi, plo, phi = (0.0 if abs(v) < EPS else v for v in (r["lo"], r["hi"], r["plo"], r["phi"]))
+            warn = []
+            if r["s_b"] != r["s_p"]:
+                warn.append("Perzentil anders")
+            if r["s_b"] != (r["p"] < 0.05):
+                warn.append("Grenzfall p/Intervall")
+            print(f"  {r['name']:42s} {r['t']:10s} {r['d'].point * 100:+6.1f}  BCa [{lo * 100:+.1f}; {hi * 100:+.1f}]"
+                  f"{'*' if r['s_b'] else ' '}  p {r['p']:.4f}  p_Holm {r['ph']:.4f}{' H' if r['ph'] < 0.05 else '  '}"
+                  f"{'  <- ' + ', '.join(warn) if warn else ''}")
+            rows.append((r["art"], r["name"], r["t"], r["d"].point, lo, hi, plo, phi, r["p"], r["ph"],
+                         ("signifikant" if r["s_b"] else "n. s."), ("signifikant" if r["ph"] < 0.05 else "n. s."),
+                         ", ".join(warn)))
+        for t in subs:
+            fam = [r for r in res if r["t"] == t]
+            print(f"  {t}: ohne Korrektur {sum(r['s_b'] for r in fam)}, nach Holm {sum(r['ph'] < 0.05 for r in fam)}"
+                  f" von {len(fam)} signifikant")
+
+    pairs_h = [(q, t, llm[(q, a.scope, t)], hum[("Mensch je BG", a.scope, t)]) for q in models for t in subs
+               if (q, a.scope, t) in llm and ("Mensch je BG", a.scope, t) in hum]
+    show("Differenz LLM − Mensch je BG", compare("Differenz LLM − Mensch", pairs_h))
+    pairs_l = [(f"{q1} − {q2}", t, llm[(q1, a.scope, t)], llm[(q2, a.scope, t)])
+               for i, q1 in enumerate(models) for q2 in models[i + 1:] for t in subs
+               if (q1, a.scope, t) in llm and (q2, a.scope, t) in llm]
+    show("Differenz LLM − LLM", compare("Differenz LLM − LLM", pairs_l))
 
     pro = next((m for m in models if "Pro" in m), None)
     if pro:
@@ -127,13 +156,21 @@ def main(argv=None):
     ws = wb.active
     ws.title = "Differenzen"
     ws.append(["Art", "Quelle", "Teilmenge", "Punktschätzer", "BCa 2,5 %", "BCa 97,5 %", "Perzentil 2,5 %",
-               "Perzentil 97,5 %", "Signifikanz (BCa)"])
+               "Perzentil 97,5 %", "p (BCa)", "p (Holm)", "Signifikanz ohne Korrektur", "Signifikanz nach Holm",
+               "Hinweis"])
+    num = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else float(v)  # noqa: E731
     for r in rows:
-        ws.append([r[0], r[1], r[2]] + [None if v is None or np.isnan(v) else float(v) for v in r[3:8]] + [r[8]])
+        if r[0] == "Einzel":
+            ws.append([r[0], r[1], r[2]] + [num(v) for v in r[3:8]])
+        else:
+            ws.append([r[0], r[1], r[2]] + [num(v) for v in r[3:10]] + list(r[10:13]))
     for row in ws.iter_rows(min_row=2, min_col=4, max_col=8):
         for c in row:
             c.number_format = "0.0%"
-    for col, w in zip("ABCDEFGHI", (24, 22, 12, 13, 11, 11, 14, 14, 26)):
+    for row in ws.iter_rows(min_row=2, min_col=9, max_col=10):
+        for c in row:
+            c.number_format = "0.0000"
+    for col, w in zip("ABCDEFGHIJKLM", (24, 42, 12, 13, 11, 11, 14, 14, 10, 10, 24, 22, 26)):
         ws.column_dimensions[col].width = w
     out = BC._save(wb, d / f"Differenzen_Mensch_LLM_{a.gt_name}.xlsx")
     print(f"\n-> {out}")
