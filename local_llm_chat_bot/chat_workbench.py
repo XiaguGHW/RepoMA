@@ -2909,6 +2909,9 @@ def run_model_test(request: ModelTestRequest, key: str, base_url: str):
         if structured_output_enabled():
             structured = probe_structured_output(probe)
             extra = {"structured": str(structured), "structured_message": message_payload(structured)}
+        logging.info("Model test %s ok: %s; %s; structured: %s; tokens in/out %s/%s",
+                     probe.last_response_model or model, streaming, message, extra.get("structured", "-"),
+                     usage.get("input_tokens", "-"), usage.get("output_tokens", "-"))
         return record(
             True, message, **extra,
             model=probe.last_response_model or model, answer=answer[:120], streaming=str(streaming),

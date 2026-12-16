@@ -732,19 +732,15 @@ async function loadModelStatus(){try{
   let x=await api('/api/model-tests'),r=x.tests[selectedModel()];
   let button=$('modeltestbutton');if(button)button.dataset.state=!r?'untested':r.ok?'ok':'failed';
   if(!r){setUIMessage($('modelstatus'),{message_key:'model.untested'});return}
-  setUIMessage($('modelstatus'),[{message_key:r.ok?'model.last_available':'model.last_failed'},r.tested_at,
-    ...(r.ok?['; ',r.streaming_message||{text:r.streaming||''},...(r.structured_message?['; ',r.structured_message]:[]),'; ',{message_key:'model.usage_label'},' ',
-      {message_key:r.usage_available===false?'model.usage_missing':'model.usage_returned'}]:[])],r.ok?'ok':'error');
+  setUIMessage($('modelstatus'),[{message_key:r.ok?'model.last_available':'model.last_failed'},r.tested_at],r.ok?'ok':'error');
 }catch{}}
 async function testModel(){try{
   let model=selectedModel();if(!model)throw Error(t('model.id_required'));
   setUIMessage($('modelmsg'),{message_key:'model.testing'});
   let x=await api('/api/model-test',{method:'POST',body:JSON.stringify({model})});$('startupnotice')?.remove();
-  setUIMessage($('modelmsg'),x.ok?[{message_key:'model.available'},x.model,'; ',x.streaming_message||{text:x.streaming||''},
-    ...(x.structured_message?['; ',x.structured_message]:[]),
-    {message_key:'usage.input_fragment'},String(x.input_tokens),{message_key:'usage.output_fragment'},String(x.output_tokens),
-    {message_key:'usage.token_suffix'},' ',...(x.usage_available===false?[{message_key:'usage.unavailable'}]:[])]:
-    [{message_key:'model.test_failed'},x.message_key?x:{text:x.message}],x.ok?'ok':'error');
+  // Success: only "available"; streaming, structured output and tokens stay in the log.
+   setUIMessage($('modelmsg'),x.ok?[{message_key:'model.available'},x.model]:
+     [{message_key:'model.test_failed'},x.message_key?x:{text:x.message}],x.ok?'ok':'error');
   loadModelStatus();
 }catch(e){let detail=e.uiMessage||{text:e.message};setUIMessage($('modelmsg'),detail,'error');showStartupNotice(detail)}}
 function renderDocuments(documents){lastDocumentsSnapshot=documents;$('docs').innerHTML=documents.map(d=>`<div class="card">${esc(d.name)}<br><span class="muted">${esc(roleCopy(d.material_role_label))} · ${t('scan.report.chunks',{count:d.chunks})}</span></div>`).join('')||t('materials.empty')}
@@ -1006,7 +1002,7 @@ function esc(s){let e=document.createElement('div');e.textContent=s;return e.inn
 let materialDraftDirty=false;
 // A new chat starts without the previous chat's scan report and pre-read status.
 function forgetMaterialResults(){lastScanReport=null;scannedSelection='';materialDraftDirty=false;clearResultPanels();setUIMessage($('bgstatus'),{text:''});setUIMessage($('coveragestatus'),{message_key:'coverage.auto_hint'});updateMaterialFlowButtons()}
-function clearResultPanels(){lastSourcesSnapshot=null;lastUsageSnapshot=null;lastComparison=null;lastCoverageReport=null;lastCacheAudit=null;setUIMessage($('sources'),{message_key:'evidence.none'});setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});setUIMessage($('usagedetail'),{message_key:'usage.unavailable'});setUIMessage($('coveragestatus'),{message_key:'material.updated'});}
+function clearResultPanels(){lastSourcesSnapshot=null;lastUsageSnapshot=null;lastComparison=null;lastCoverageReport=null;lastCacheAudit=null;setUIMessage($('sources'),{message_key:'evidence.none'});setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});setUIMessage($('usagedetail'),{message_key:'audit.after_request'});setUIMessage($('coveragestatus'),{message_key:'material.updated'});}
 let ruleEditState=null;
 function ruleEditorBinding(profile=lastCodebookWorkspaceProfile){
   return JSON.stringify([lastStatusSnapshot?.workspace,lastStatusSnapshot?.session_name,profile?.source_path,profile?.sha256,profile?.version]);
