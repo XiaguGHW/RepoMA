@@ -499,3 +499,9 @@ python build_review_template.py --vorlage Review_M_Regime_Template.xlsx --gt R2.
 python add_screenshots.py --quelle $ws --blatt "R1_Ground_Truth_Abb" --ziel "..\05_Ergebnisse_R2\Review_E2_E1_Template.xlsx" --out "..\05_Ergebnisse_R2\Review_E2_E1_Template_Bilder.xlsx"
 ```
 Eine Zeile je BG × Label (GT-Label + alle von Menschen/LLMs vergebenen Klassen), feste Klassenreihenfolge, Begründung = LLM-Auszug, Hilfsspalten S–AA ausgeblendet.
+
+## 16.12.2026 – Differenzen inkl. LLM-Paare, p-Werte, Holm
+```powershell
+python diff_mensch_llm.py --dir "..\05_Ergebnisse_R3" --gt-name R3 --scope 185
+```
+Details: tools/Schritte_2026-12-16_Holm.md
