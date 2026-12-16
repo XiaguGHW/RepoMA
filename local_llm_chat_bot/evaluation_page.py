@@ -30,6 +30,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+import rule_files
+
 STATIC = Path(__file__).resolve().parent / "static" / "evaluation.html"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,59}$")
 RUN = re.compile(r"^\d{8}-\d{6}(?:-\d+)?_[A-Za-z0-9 _.\-]{1,60}$")
@@ -380,6 +382,13 @@ class BatchRequest(BaseModel):
     text_input_dir: str = ""
     runs: int = 1
     resume: str = ""
+    classes: list[str] = []
+
+
+class RuleClassesRequest(BaseModel):
+    rule_file: str
+    model: str = ""
+    refresh: bool = False
 
 
 def _path(value: str, label: str, kind: str = "file") -> Path:
@@ -417,7 +426,8 @@ def batch_job(request: BatchRequest) -> Any:
         else bc.APP_DIR / "outputs"
     job = bc.BatchJob(
         mode=request.mode, input_excel=_path(request.input_excel, "Dataset Excel"),
-        prompt_file=_path(request.prompt_file, "Prompt file"), model=request.model.strip(),
+        prompt_file=_path(request.prompt_file, "Rule file"), model=request.model.strip(),
+        classes=rule_files.clean_classes(request.classes) or None,
         sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
         max_output_tokens=request.max_output_tokens, output_dir=output_dir, max_rows=request.max_rows,
         max_workers=request.max_workers, selection=request.selection, retry_rounds=request.retry_rounds,
@@ -427,6 +437,10 @@ def batch_job(request: BatchRequest) -> Any:
             model, api_key, session_id=session_id, base_url=base_url))
     try:
         job.validate()
+        rules = rule_files.read_rule_text(job.prompt_file)
+        if not rule_files.has_answer_format(rules) and not job.classes:
+            raise ValueError("Rule file has no answer format: confirm the classes first "
+                             "(find them in the rules, or type them).")
         bc.select_rows(bc.load_dataset(job.input_excel, job.sheet_name), job.selection, job.max_rows)
     except (ValueError, OSError, KeyError) as exc:
         raise HTTPException(400, str(exc)) from exc
@@ -469,6 +483,63 @@ def _run_batch(job: Any) -> None:
         root.removeHandler(handler)
         root.setLevel(old_level)
         handler.close()
+
+
+def _rule_text(value: str) -> tuple[Path, str]:
+    path = _path(value, "Rule file")
+    try:
+        return path, rule_files.read_rule_text(path)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+def _rule_info(text: str) -> dict[str, Any]:
+    tokens = rule_files.estimated_tokens(text)
+    return {"has_format": rule_files.has_answer_format(text), "tokens": tokens, "chars": len(text),
+            "long": tokens > rule_files.LONG_RULES_TOKENS}
+
+
+@router.post("/api/batch/rules")
+def rule_file_info(request: RuleClassesRequest) -> dict[str, Any]:
+    """What the page shows after choosing a rule file: format found, size, classes already known."""
+    _path_value, text = _rule_text(request.rule_file)
+    cache = _state_home() / "rule_classes" / f"{rule_files.content_key(text)}.json"
+    known: dict[str, Any] = {}
+    if cache.is_file():
+        try:
+            known = {**json.loads(cache.read_text(encoding="utf-8")), "cached": True}
+        except (OSError, ValueError):
+            known = {}
+    return {**_rule_info(text), **known}
+
+
+@router.post("/api/batch/rules/classes")
+def rule_file_classes(request: RuleClassesRequest) -> dict[str, Any]:
+    """Classes the rule file defines: one model request per file content (then cached)."""
+    _path_value, text = _rule_text(request.rule_file)
+    model = request.model.strip()
+    if not model or not re.fullmatch(r"[A-Za-z0-9._@:/=-]{1,160}", model):
+        raise HTTPException(400, "Model: enter the Farm model ID.")
+    if _farm is None:
+        raise HTTPException(503, "Farm settings are not available.")
+    try:
+        key, base_url = _farm()
+    except Exception as exc:
+        raise HTTPException(400, str(exc) or type(exc).__name__) from exc
+    connector = BATCH_CONNECTOR
+    if connector is None:
+        from batch_requests import BatchConnector as connector
+
+    def ask(system: str, question: str) -> str:
+        llm = connector(model, key, base_url=base_url)
+        return llm.ask_about_files(file_paths=[], question=question, system_prompt=system,
+                                   generation_config={"temperature": 0.0, "maxOutputTokens": 4000})
+
+    try:
+        found = rule_files.detect_classes(text, ask, _state_home() / "rule_classes", refresh=request.refresh)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {**_rule_info(text), **found}
 
 
 @router.post("/api/batch/start")
