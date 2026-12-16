@@ -79,8 +79,8 @@ pre.log{background:var(--c-0f172a);border:1px solid var(--c-283750);border-radiu
    <label id="t_b_mode"></label><div class="row"><select id="b_mode" style="width:auto" onchange="batchModeChanged()"><option value="pdf">PDF</option><option value="image">Image</option><option value="text">Text</option></select></div>
    <label id="t_b_textdir" class="textonly"></label><div class="row textonly"><input id="b_textdir" placeholder="…\texts"><button class="ghost" onclick="pickBatch('folder','b_textdir')" data-t="choose_folder"></button></div>
    <label id="t_b_prompt"></label><div class="row"><input id="b_prompt" onchange="ruleFileChanged(false)"><button class="ghost" onclick="pickBatch('file','b_prompt')" data-t="choose"></button></div>
-   <div id="b_ruleinfo" class="muted" style="margin:-4px 0 8px"></div>
-   <div id="b_classbox" style="display:none"><label id="t_b_classes"></label><div class="muted" id="t_b_classes_help" style="margin-bottom:4px"></div>
+   <span></span><div id="b_ruleinfo" class="muted"></div>
+   <label id="t_b_classes" class="classrow" style="display:none"></label><div id="b_classbox" class="classrow" style="display:none"><div class="muted" id="t_b_classes_help" style="margin-bottom:4px"></div>
    <textarea id="b_classes" rows="5" style="width:100%;max-width:520px" oninput="saveBatchForm()"></textarea>
    <div class="row"><button class="ghost" id="b_detect" onclick="detectClasses(false)" data-t="b_detect"></button><button class="ghost" id="b_redetect" onclick="detectClasses(true)" data-t="b_detect_again" style="display:none"></button></div>
    <div id="b_classnotes" class="muted"></div></div>
@@ -307,10 +307,10 @@ async function pickBatch(kind,id){try{let r=await api('/api/pick/'+kind);if(r&&r
 // Rule file: any of .txt/.md/.docx/.pdf; classes are needed only when it has no JSON answer format.
 let ruleInfo=null;
 function ruleClasses(){return $('b_classes').value.split('\n').map(x=>x.trim()).filter(Boolean)}
-function renderRuleInfo(){let box=$('b_ruleinfo');if(!ruleInfo){box.textContent='';$('b_classbox').style.display='none';return}
+function renderRuleInfo(){let box=$('b_ruleinfo');if(!ruleInfo){box.textContent='';for(let el of document.querySelectorAll('.classrow'))el.style.display='none';return}
   let parts=[t(ruleInfo.has_format?'b_rule_format':'b_rule_noformat'),t('b_rule_info',{tokens:Number(ruleInfo.tokens).toLocaleString()})];
   if(ruleInfo.long)parts.push(t('b_rule_long'));box.textContent=parts.join(' ');
-  $('b_classbox').style.display=ruleInfo.has_format?'none':'';
+  for(let el of document.querySelectorAll('.classrow'))el.style.display=ruleInfo.has_format?'none':'';
   let notes=[];if(ruleInfo.cached)notes.push(esc(t('b_cached')));
   for(let c of ruleInfo.classes||[]){if(!c.in_text)notes.push('⚠ '+esc(c.name)+': '+esc(t('b_not_in_text')))}
   if(ruleInfo.classes&&!ruleInfo.none_class)notes.push(esc(t('b_no_none')));
