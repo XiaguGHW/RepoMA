@@ -492,7 +492,9 @@ class BrowserRelease(unittest.TestCase):
         self.f.response_transform = None
         self.ask('Explain again')
         self.assertIn('Unknown', self.page.locator('#status').inner_text())
-        self.assertIn('20 / 10', self.page.locator('#status').inner_text())
+        status = self.page.locator('#status').inner_text()
+        self.assertIn('20 + ?', status)  # new input: known 20 plus the request without usage
+        self.assertIn('10 + ?', status)  # output
         self.f.response_transform = lambda response, *_: {
             key: value for key, value in response.items() if key != 'usageMetadata'
         }
