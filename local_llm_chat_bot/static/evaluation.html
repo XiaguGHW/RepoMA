@@ -177,7 +177,7 @@ async function api(url,opt={}){
   if(!r.ok){let d=data&&data.detail;throw Error(typeof d==='string'?d:(d?JSON.stringify(d):text||r.statusText))}
   return data}
 function abbrOf(name,set){let i=CLASSES.indexOf(name);return i<0?name:ABBR[set].abbr[i]}
-function classSet(){return $('labels').value==='de'?'de':'en'}
+function classSet(){if(evalScheme&&!evalScheme.thesis)return evalScheme.language||'en';return $('labels').value==='de'?'de':'en'}
 function orderedClasses(){return ABBR[classSet()].order.map(i=>CLASSES[i])}
 // Class scheme of a GT version (thesis classes or the file's own): editor lists and abbreviations.
 function applyScheme(sc){if(!sc)return;CLASSES=sc.classes.map(c=>c.name);
@@ -187,6 +187,8 @@ async function loadEvalScheme(){let name=$('evalversion').value;evalScheme=null;
   if(name){try{evalScheme=(await api('/api/eval/gt/version?name='+encodeURIComponent(name))).scheme}catch(e){}}
   renderClassPanel()}
 function labelOptions(){let sc=evalScheme;if(!sc)return;let keep=$('labels').value;
+  // Only the thesis classes have two label sets; other classes use the language of their names.
+  $('labels').closest('label').style.display=sc.thesis?'':'none';
   let list=lg=>sc.full_names?t('full_names'):sc.order[lg].map(n=>(sc.classes.find(c=>c.name===n)||{})['abbr_'+lg]).join(' ');
   $('labels').innerHTML=`<option value="en">EN: ${esc(list('en'))}</option><option value="de">DE: ${esc(list('de'))}</option>`;$('labels').value=keep||'en'}
 function renderClassPanel(){let sc=evalScheme,box=$('classpanel');if(!sc){box.style.display='none';return}box.style.display='';labelOptions();

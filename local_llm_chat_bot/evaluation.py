@@ -214,6 +214,22 @@ def auto_abbr(classes: Sequence[str]) -> dict[str, str]:
     return out
 
 
+GERMAN_HINTS = re.compile(r"[äöüß]|\b(und|mit|ohne|der|die|das|keine|für)\b|"
+                          r"(achse|teller|einheit|antrieb|greifer|klasse|sonstig|zylinder|spindel|halter|platte|"
+                          r"schlitten|förder|vorrichtung|baugruppe)", re.I)
+
+
+def figure_language(active: ClassScheme) -> str:
+    """Language of the figure texts for a scheme of its own: German when the class names are German,
+    else English (the thesis classes keep the choice on the page)."""
+    hits = sum(1 for name in active.classes if GERMAN_HINTS.search(name))
+    return "de" if hits * 2 >= len(active.classes) and hits else "en"
+
+
+def figure_labels(active: ClassScheme, requested: str) -> str:
+    return requested if active.thesis else figure_language(active)
+
+
 def scheme_from_data(data: dict[str, Any] | None) -> ClassScheme:
     """Scheme stored with a GT version: {"classes", "abbr", "full_names", "thesis"}; missing = thesis."""
     if not data:
@@ -233,7 +249,7 @@ def scheme_view(active: ClassScheme) -> dict[str, Any]:
     """For the page: classes with the abbreviation per language."""
     de, en = active.table("de"), active.table("en")
     plain = ClassScheme(active.classes, active.abbr, False, active.thesis)
-    return {"thesis": active.thesis, "full_names": active.full_names,
+    return {"thesis": active.thesis, "full_names": active.full_names, "language": figure_language(active),
             "order": {"de": list(de["order"]), "en": list(en["order"])},
             "classes": [{"name": c, "abbr_de": plain.table("de")["abbr"][c], "abbr_en": plain.table("en")["abbr"][c]}
                         for c in active.classes]}

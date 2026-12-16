@@ -327,6 +327,7 @@ def scan(request: RunRequest) -> dict[str, Any]:
 @router.post("/api/eval/run")
 def run(request: RunRequest) -> dict[str, Any]:
     ev, gt, paths, active = prepare(request)
+    request.labels = ev.figure_labels(active, request.labels)  # other classes: language of their names
     with ev.using(active):
         return _run(ev, gt, paths, request)
 
