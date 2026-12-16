@@ -195,12 +195,13 @@ def using(active: ClassScheme | None) -> Iterator[ClassScheme]:
 
 def auto_abbr(classes: Sequence[str]) -> dict[str, str]:
     """Short labels for a matrix: initials of several words (Multi-Achs-System -> MAS), else the
-    first two letters; names up to FULL_NAME_LIMIT characters stay as they are.  Unique."""
+    first two letters.  When every name has at most FULL_NAME_LIMIT characters, the names stay.  Unique."""
     out: dict[str, str] = {}
     used: set[str] = set()
+    keep = all(len(name) <= FULL_NAME_LIMIT for name in classes)
     for name in classes:
         clean = re.sub(r"\(.*?\)", " ", name).strip() or name
-        if len(name) <= FULL_NAME_LIMIT:
+        if keep:
             label = name
         else:
             words = [w for w in re.split(r"[^0-9A-Za-zÄÖÜäöüß]+", clean) if w]

@@ -40,7 +40,8 @@ class OtherClasses(unittest.TestCase):
         scheme = ev.scheme_for_gt_file(path)
         self.assertFalse(scheme.thesis)
         self.assertEqual(scheme.classes, (LA, DT, SO))
-        self.assertEqual(scheme.table("de")["abbr"], {LA: "LMR", DT: DT, SO: SO})
+        self.assertEqual(scheme.table("de")["abbr"], {LA: "LMR", DT: "DR", SO: "SO"})
+        self.assertEqual(ev.auto_abbr(("Greifer", "Roboter")), {"Greifer": "Greifer", "Roboter": "Roboter"})
         with ev.using(scheme):
             rows, issues = ev.gt_rows(path)
             self.assertEqual(issues, [])
