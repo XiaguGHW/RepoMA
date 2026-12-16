@@ -42,6 +42,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import rule_files
 from batch_requests import BatchConnector
 
 APP_DIR = Path(__file__).resolve().parent
@@ -726,6 +727,7 @@ class BatchJob:
     resume: Path | None = None
     api_key: str = ""
     connector_factory: Callable[..., Any] = BatchConnector
+    classes: list[str] | None = None  # confirmed classes; used when the rule file has no answer format
 
     def validate(self) -> None:
         if self.mode not in MODES:
@@ -757,7 +759,7 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
     ``progress(run, done, total)``; ``on_missing(run, path, rows)`` gets the rows
     that still have no predicted label after the retry rounds."""
     job.validate()
-    system_prompt = read_prompt(job.prompt_file)
+    system_prompt = rule_files.system_prompt(rule_files.read_rule_text(job.prompt_file), job.classes)
     dataset = load_dataset(job.input_excel, job.sheet_name)
     selected = select_rows(dataset, job.selection, job.max_rows)
     job.output_dir.mkdir(parents=True, exist_ok=True)
@@ -845,7 +847,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--input-excel", type=Path, required=True)
     parser.add_argument("--sheet-name", default=DEFAULT_SHEET)
-    parser.add_argument("--prompt-file", type=Path, required=True)
+    parser.add_argument("--prompt-file", "--rule-file", dest="prompt_file", type=Path, required=True,
+                        help="Rule file (.txt, .md, .docx, .pdf): the thesis prompts or a codebook.")
+    parser.add_argument("--classes", default="",
+                        help="Classes separated by ';' (needed when the rule file has no JSON answer format).")
     parser.add_argument("--model", required=True)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS)
@@ -877,6 +882,7 @@ def main(argv: list[str] | None = None) -> int:
                                                       encoding="utf-8"), logging.StreamHandler(sys.stdout)])
     job = BatchJob(
         mode=args.mode, input_excel=args.input_excel, prompt_file=args.prompt_file, model=args.model,
+        classes=rule_files.clean_classes(args.classes.split(";")) or None,
         sheet_name=args.sheet_name, temperature=args.temperature, max_output_tokens=args.max_output_tokens,
         output_dir=args.output_dir, max_rows=args.max_rows, max_workers=args.max_workers,
         selection="prompt_engineering" if args.prompt_engineering_only

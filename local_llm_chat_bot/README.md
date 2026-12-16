@@ -324,13 +324,21 @@ The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
 `static/evaluation.html`) with three tabs:
 
 - Batch classification: the options of `batch_classification.py` in a form
-  (dataset Excel, sheet, input mode, text folder, prompt file, model, output
+  (dataset Excel, sheet, input mode, text folder, rule file, model, output
   folder, resume file, runs, temperature, output tokens, parallel requests,
   max. re-runs of rows without a label, max rows; the page always classifies all
   rows, the prompt_engineering selection stays in the CLI). One job at a time in a background
   thread; progress, stop, log, Baugruppen without a label with their folder,
   result files (continue one, or hand all to the evaluation). Key, endpoint
   and proxy come from the active `.env` like the chat.
+
+  Rule file (`rule_files.py`): .txt, .md, .docx or .pdf, sent as the system
+  prompt like the thesis scripts did. A file that asks for `class_label` itself
+  (the thesis prompts P1-P4) is sent unchanged. Otherwise the page needs a class
+  list ("Find classes in the rules": one model request per file content, cached
+  in `AI_Bot_State/rule_classes/`; every name is checked against the rule text
+  and can be edited) and the program appends the JSON answer format with those
+  classes. CLI: `--rule-file` (= `--prompt-file`) and `--classes "A;B;C"`.
 
 - Ground truth: import R1.md or an Excel file as a named version, change the
   class, further allowed labels or exclusion per Baugruppe, save (change log

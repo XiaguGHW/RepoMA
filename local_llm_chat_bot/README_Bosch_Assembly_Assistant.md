@@ -188,7 +188,9 @@ python evaluation.py --gt "C:\...\R1.md" --results "C:\...\outputs" --out "C:\..
 Click **Batch & evaluation** in the top bar (opens in a new tab).
 
 0. **Batch classification**: choose the dataset Excel, input (PDF, image or
-   text), prompt file and model, set the runs and click Start. The progress,
+   text), rule file and model, set the runs and click Start. The rule file is
+   your prompt (.txt) or a codebook (.docx, .pdf, .md); for a codebook click
+   "Find classes in the rules" and check the class list first. The progress,
    the log and the Baugruppen still without a label (with their folder) are
    shown; Stop ends after the current requests. "Continue" next to a result
    file sends only its rows without a label; "Evaluate these files" opens the

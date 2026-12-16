@@ -20,6 +20,7 @@ price_page.py
 release_safety.py
 request_runtime.py
 requirements.txt
+rule_files.py
 static/evaluation.html
 static/workbench.css
 static/workbench.html

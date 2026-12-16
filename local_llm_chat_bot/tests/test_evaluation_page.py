@@ -157,6 +157,7 @@ class EvaluationPage(unittest.TestCase):
 class FakeFarm:
     """Stands in for batch_requests.BatchConnector."""
     calls: list[tuple[str, str, str | None, str | None]] = []
+    systems: list[str] = []
     delay = 0.0
     gate: threading.Event | None = None
 
@@ -165,6 +166,10 @@ class FakeFarm:
 
     def ask_about_files(self, file_paths, question, system_prompt=None, generation_config=None):
         FakeFarm.calls.append((self.model, self.key, self.session, self.base))
+        FakeFarm.systems.append(system_prompt or "")
+        if "list the classes" in (system_prompt or ""):
+            return json.dumps({"classes": [{"name": "Greifer", "quote": "Greifer: Backen"},
+                                           {"name": "Sonstiges", "quote": "Sonstiges"}], "none_class": "Sonstiges"})
         if FakeFarm.gate is not None:
             FakeFarm.gate.wait(10)
         time.sleep(FakeFarm.delay)
@@ -181,7 +186,7 @@ class BatchPage(unittest.TestCase):
         self.client = TestClient(w.app, raise_server_exceptions=False)
         self.addCleanup(self.client.close)
         self.tmp = self.fixture.root
-        FakeFarm.calls, FakeFarm.delay, FakeFarm.gate = [], 0.0, None
+        FakeFarm.calls, FakeFarm.systems, FakeFarm.delay, FakeFarm.gate = [], [], 0.0, None
         for patcher in (mock.patch.object(ep, "BATCH_CONNECTOR", FakeFarm),
                         mock.patch.object(ep, "BATCH", ep.BatchState()),
                         mock.patch.object(ep, "_farm", lambda: ("page-key", "http://farm.test/api"))):
@@ -242,8 +247,35 @@ class BatchPage(unittest.TestCase):
         self.assertIn("Missing_Labels", book.sheetnames)
         self.assertTrue(list((self.tmp / "out" / "logs").glob("prompt_dev_*.log")))
 
+    def test_codebook_rule_file_classes_and_answer_format(self):
+        codebook = self.tmp / "codebook.md"
+        codebook.write_text("Greifer: Backen greifen Teile.\nSonstiges: alles andere.", encoding="utf-8")
+        info = self.client.post("/api/batch/rules", json={"rule_file": str(codebook)}).json()
+        self.assertEqual((info["has_format"], "classes" in info), (False, False))
+        found = self.client.post("/api/batch/rules/classes",
+                                 json={"rule_file": str(codebook), "model": "gemini-2.5-pro"})
+        self.assertEqual(found.status_code, 200, found.text)
+        self.assertEqual([c["name"] for c in found.json()["classes"]], ["Greifer", "Sonstiges"])
+        info = self.client.post("/api/batch/rules", json={"rule_file": str(codebook)}).json()
+        self.assertTrue(info["cached"])  # the page shows the classes again without a request
+        self.assertEqual(len(FakeFarm.calls), 1)
+        started = self.client.post("/api/batch/start", json={**self.body, "prompt_file": str(codebook), "runs": 1,
+                                                            "classes": ["Greifer", "Sonstiges"]})
+        self.assertEqual(started.status_code, 200, started.text)
+        self.assertEqual(self.wait()["status"], "done")
+        prompt = FakeFarm.systems[-1]
+        self.assertTrue(prompt.startswith("Greifer: Backen"))
+        self.assertIn("- Sonstiges", prompt)
+        self.assertIn('"class_label"', prompt)
+        thesis = self.tmp / "P2.txt"
+        thesis.write_text('Klassen ... {"class_label": "..."}', encoding="utf-8")
+        self.assertTrue(self.client.post("/api/batch/rules", json={"rule_file": str(thesis)}).json()["has_format"])
+        bad = self.client.post("/api/batch/rules", json={"rule_file": str(self.tmp / "dataset.xlsx")})
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("Rule file", bad.json()["detail"])
+
     def test_invalid_input_is_refused(self):
-        for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Prompt file"),
+        for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Rule file"),
                              ({"mode": "text"}, "Text folder"), ({"model": "bad model!"}, "Model"),
                              ({"runs": 0}, "Runs"), ({"mode": "video"}, "mode"),
                              ({"resume": str(self.tmp / "dataset.xlsx")}, "--runs 1"),
