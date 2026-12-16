@@ -315,8 +315,10 @@ function renderRuleInfo(){let box=$('b_ruleinfo');if(!ruleInfo){box.textContent=
   for(let c of ruleInfo.classes||[]){if(!c.in_text)notes.push('⚠ '+esc(c.name)+': '+esc(t('b_not_in_text')))}
   if(ruleInfo.classes&&!ruleInfo.none_class)notes.push(esc(t('b_no_none')));
   $('b_classnotes').innerHTML=notes.join('<br>');$('b_redetect').style.display=ruleInfo.classes?'':'none'}
-async function ruleFileChanged(restoring){ruleInfo=null;if(!restoring){$('b_classes').value='';saveBatchForm()}renderRuleInfo();let file=$('b_prompt').value.trim();if(!file)return;
-  try{ruleInfo=await api('/api/batch/rules',{method:'POST',body:JSON.stringify({rule_file:file})});
+let ruleInfoFor=null;
+async function ruleFileChanged(restoring){let file=$('b_prompt').value.trim();if(ruleInfo&&file===ruleInfoFor)return;// same file again (e.g. change on blur): keep the layout
+  ruleInfo=null;ruleInfoFor=file;if(!restoring){$('b_classes').value='';saveBatchForm()}renderRuleInfo();if(!file)return;
+  try{let info=await api('/api/batch/rules',{method:'POST',body:JSON.stringify({rule_file:file})});if(file!==ruleInfoFor)return;ruleInfo=info;
     if(ruleInfo.classes&&!ruleClasses().length){$('b_classes').value=ruleInfo.classes.map(c=>c.name).join('\n');saveBatchForm()}
     renderRuleInfo()}catch(e){$('b_ruleinfo').textContent=e.message}}
 async function detectClasses(refresh){msg('batchmsg',t('b_detecting'));
