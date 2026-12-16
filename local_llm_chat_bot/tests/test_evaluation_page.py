@@ -200,7 +200,7 @@ class BatchPage(unittest.TestCase):
                 write_image(folder / "foto.png")
             rows.append({"SAP-Nummer": str(number), "Teamcenter": f"AS{number}", "Data_Folder_Path": str(folder)})
         write_dataset(self.tmp / "dataset.xlsx", rows)
-        (self.tmp / "P1.txt").write_text("Classify the Baugruppe.", encoding="utf-8")
+        (self.tmp / "P1.txt").write_text('Classify the Baugruppe. {"class_label": "..."}', encoding="utf-8")
         self.body = {"mode": "image", "input_excel": str(self.tmp / "dataset.xlsx"),
                      "prompt_file": str(self.tmp / "P1.txt"), "model": "gemini-2.5-pro",
                      "output_dir": str(self.tmp / "out"), "max_workers": 1, "runs": 2}
@@ -267,6 +267,9 @@ class BatchPage(unittest.TestCase):
         self.assertTrue(prompt.startswith("Greifer: Backen"))
         self.assertIn("- Sonstiges", prompt)
         self.assertIn('"class_label"', prompt)
+        refused = self.client.post("/api/batch/start", json={**self.body, "prompt_file": str(codebook)})
+        self.assertEqual(refused.status_code, 400)
+        self.assertIn("confirm the classes", refused.json()["detail"])
         thesis = self.tmp / "P2.txt"
         thesis.write_text('Klassen ... {"class_label": "..."}', encoding="utf-8")
         self.assertTrue(self.client.post("/api/batch/rules", json={"rule_file": str(thesis)}).json()["has_format"])

@@ -326,6 +326,7 @@ async function detectClasses(refresh){msg('batchmsg',t('b_detecting'));
 function intOrNull(id){let v=$(id).value.trim();return v===''?null:Number(v)}
 async function startBatch(){
   saveBatchForm();msg('batchmsg','');
+  if(!ruleInfo&&$('b_prompt').value.trim())await ruleFileChanged(true);
   if(ruleInfo&&!ruleInfo.has_format&&!ruleClasses().length){msg('batchmsg',t('b_classes_needed'),'error');return}
   let body={mode:$('b_mode').value,input_excel:$('b_excel').value,sheet_name:$('b_sheet').value,prompt_file:$('b_prompt').value,classes:ruleClasses(),model:$('b_model').value,temperature:Number($('b_temp').value||0),max_output_tokens:Number($('b_tokens').value||10000),output_dir:$('b_out').value,max_rows:intOrNull('b_maxrows'),max_workers:Number($('b_workers').value||4),retry_rounds:Number($('b_retry').value||0),text_input_dir:$('b_textdir').value,runs:Number($('b_runs').value||1),resume:$('b_resume').value};
   try{batch=await api('/api/batch/start',{method:'POST',body:JSON.stringify(body)});msg('batchmsg',t('b_started'),'ok');$('b_resume').value='';renderBatch();pollBatch()}catch(e){msg('batchmsg',e.message,'error')}}

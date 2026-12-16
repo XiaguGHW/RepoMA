@@ -437,7 +437,10 @@ def batch_job(request: BatchRequest) -> Any:
             model, api_key, session_id=session_id, base_url=base_url))
     try:
         job.validate()
-        rule_files.system_prompt(rule_files.read_rule_text(job.prompt_file), job.classes)
+        rules = rule_files.read_rule_text(job.prompt_file)
+        if not rule_files.has_answer_format(rules) and not job.classes:
+            raise ValueError("Rule file has no answer format: confirm the classes first "
+                             "(find them in the rules, or type them).")
         bc.select_rows(bc.load_dataset(job.input_excel, job.sheet_name), job.selection, job.max_rows)
     except (ValueError, OSError, KeyError) as exc:
         raise HTTPException(400, str(exc)) from exc
