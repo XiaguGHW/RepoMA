@@ -102,8 +102,9 @@ def main(argv=None):
             lo, hi = BC.ci(dd)
             plo, phi = BC.ci_perc(dd)
             p = BC.p_bca(dd, dd.point, dd.jack)
-            s_b = not (lo <= EPS and hi >= -EPS)      # Grenze genau 0 -> nicht signifikant
-            s_p = not (plo <= EPS and phi >= -EPS)
+            # Grenze genau 0 (bis auf Rundung) -> nicht signifikant; fehlende Werte (NaN) -> nicht signifikant
+            s_b = bool(np.isfinite(lo) and np.isfinite(hi) and not (lo <= EPS and hi >= -EPS))
+            s_p = bool(np.isfinite(plo) and np.isfinite(phi) and not (plo <= EPS and phi >= -EPS))
             res.append(dict(art=art, name=name, t=t, d=dd, lo=lo, hi=hi, plo=plo, phi=phi, p=p, s_b=s_b, s_p=s_p))
         for t in subs:
             fam = [r for r in res if r["t"] == t]
@@ -119,7 +120,7 @@ def main(argv=None):
             warn = []
             if r["s_b"] != r["s_p"]:
                 warn.append("Perzentil anders")
-            if r["s_b"] != (r["p"] < 0.05):
+            if np.isfinite(r["p"]) and r["s_b"] != (r["p"] < 0.05):
                 warn.append("Grenzfall p/Intervall")
             print(f"  {r['name']:42s} {r['t']:10s} {r['d'].point * 100:+6.1f}  BCa [{lo * 100:+.1f}; {hi * 100:+.1f}]"
                   f"{'*' if r['s_b'] else ' '}  p {r['p']:.4f}  p_Holm {r['ph']:.4f}{' H' if r['ph'] < 0.05 else '  '}"
