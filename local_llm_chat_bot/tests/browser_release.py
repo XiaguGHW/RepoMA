@@ -1477,7 +1477,15 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("document.getElementById('b_ruleinfo').textContent.includes('No answer format')")
         self.assertTrue(self.page.locator("#b_classes").is_visible())
         self.page.click("#b_start")
-        self.page.wait_for_function("document.getElementById('batchmsg').textContent.toLowerCase().includes('confirm the classes')")
+        try:
+            self.page.wait_for_function(
+                "document.getElementById('batchmsg').textContent.toLowerCase().includes('confirm the classes')",
+                timeout=10000)
+        except Exception:
+            self.fail("batchmsg: " + self.page.locator("#batchmsg").inner_text() + " | info: "
+                      + self.page.locator("#b_ruleinfo").inner_text() + " | classes: "
+                      + self.page.locator("#b_classes").input_value() + " | status: "
+                      + self.page.locator("#batchstatus").inner_text()[:200])
         # The thesis prompt brings its own answer format.
         self.page.fill("#b_prompt", str(self.f.root / "P1.txt"))
         self.page.dispatch_event("#b_prompt", "change")
