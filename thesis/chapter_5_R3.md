@@ -1,12 +1,12 @@
 # 5 Experimental Evaluation（新版草稿，R3 / 185 BG / BCa）
 
-状态：17.12.2026 开始重写。本文件替代旧的 chapter_5.md 作为第 5 章的工作稿；结构见 `Gliederung_Kapitel5_R3.md`。
-格式同其他章：英文正文后附中文。[待确认] = 需要你核对的事实；[数据] = 等你提供的数字。
-定稿后再整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
+状态：第 5 章重写的工作稿（替代旧的 chapter_5.md）；结构见 `Gliederung_Kapitel5_R3.md`。
+格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2 起为草稿。
+定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
-The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes with the cost of the classification.
+The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
 
-本章以第 4 章建立、并在实验后最终确定的参考标签为基准，评估基于 LLM 的分类。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后讨论分类的成本。
+本章以第 4 章建立、并在实验后最终确定的参考标签为基准，评估基于 LLM 的分类。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后将成本和处理时间与人工分类进行比较。
 
 ---
 
@@ -14,11 +14,9 @@ The LLM-based classification is evaluated in this chapter against the reference 
 
 ### ① 数据集与排除的 14 个 BG
 
-The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4. Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies.
+The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4. Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies. All results refer to the final reference labels described in Section 5.2.
 
-实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 P1–P4 的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。
-
-（回应 Jonas 评论 98：为什么不把这 14 个也算进去。）
+实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 P1–P4 的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。所有结果均以 5.2 节所述的最终参考标签为准。
 
 ### ② 输出格式
 
@@ -26,13 +24,24 @@ In the preliminary experiment, Gemini 2.5 Pro classified the 14 assemblies in fo
 
 预实验中，Gemini 2.5 Pro 按四种输出格式对这 14 个 BG 分类：有的只要求主类别，有的还要求备选类别和歧义判断等附加信息。只要求主类别的格式效果至少不比其他格式差。它符合 Codebook“每个 BG 给一个类别”的规则，也能直接与允许标签集比较，因此所有实验都采用这种格式。有歧义时可以选填备选类别，但很少使用，评估中也不考虑。除预测类别外，每个回答还包含所用的资料和判断理由。
 
-### ③ 配置与运行次数
+### ③ 模型、配置与运行次数
 
-Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). Each model classified all 185 assemblies once with each of the four prompt variants, using its native input representation (PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash), and once with prompt P3 in each input representation it supports. To assess the variability of the outputs, one configuration per model was run ten times, except for Claude Opus 4.8, which was run only once per configuration because of its cost: prompt P3, which contains the same codebook rules as given to the human annotators, with the input representation that the model processes natively, that is, PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash. These comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies. An overview of all configurations is given in Appendix [X].
+Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). Each model classified all 185 assemblies once with each of the four prompt variants, using its native input representation (PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash), and once with prompt P3 in each input representation it supports (Table 5.1). To assess the variability of the outputs, one configuration per model was run ten times: prompt P3, which contains the same codebook rules as given to the human annotators, with the native input representation of the model. Claude Opus 4.8 was run only once per configuration because of its cost. The comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies.
 
-共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。每个模型都用其原生输入方式（Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本），以四个 prompt 变体各对全部 185 个 BG 分类一次；并用 prompt P3 在它支持的每种输入方式下各运行一次。为评估输出的波动，每个模型选一个配置运行十次；Claude Opus 4.8 因成本较高，每个配置只运行一次：prompt 用 P3（包含与人工标注者相同的 Codebook 规则），输入用模型原生支持的格式，即 Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。所有配置的概览见附录 [X]。
+共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。每个模型都用其原生输入方式（Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本），以四个 prompt 变体各对全部 185 个 BG 分类一次；并用 prompt P3 在它支持的每种输入方式下各运行一次（表 5.1）。为评估输出的波动，每个模型选一个配置运行十次：prompt P3（包含与人工标注者相同的 Codebook 规则）加该模型的原生输入方式。Claude Opus 4.8 因成本较高，每个配置只运行一次。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。
 
-（原表 5.1 移到附录，回应评论 77；评论 99 可回复：现在所有 BG 都跑了 10 次。）
+Table 5.1: Configurations evaluated on the 185 assemblies
+
+| Model | Provider | Prompt comparison P1–P4 (one run each) | Input comparison with P3 (one run each) | Ten runs |
+| --- | --- | --- | --- | --- |
+| Gemini 2.5 Pro | Google | PDF | PDF, image, text | P3, PDF |
+| Gemini 2.5 Flash | Google | PDF | PDF, image, text | P3, PDF |
+| Claude Haiku 4.5 | Anthropic | PDF | PDF, image, text | P3, PDF |
+| Claude Opus 4.8 | Anthropic | PDF | PDF, image, text | – |
+| GPT-5.5 | OpenAI | image | image, text | P3, image |
+| DeepSeek-V4-Flash | DeepSeek | text | text | P3, text |
+
+表 5.1：在 185 个 BG 上评估的配置（列：模型 | 提供方 | prompt 比较 P1–P4（各一次）| 用 P3 的输入方式比较（各一次）| 十次运行）
 
 ### ④ 技术设置
 
@@ -40,7 +49,20 @@ A separate request was submitted for each assembly, with no information carried 
 
 每个 BG 单独提交一个请求，不带入之前请求的任何信息。所有支持该参数的模型温度都设为 0；GPT-5.5 只允许默认温度。由于 Codebook 规则为每个 BG 规定了正确类别，目标是得到最可能的输出、减少输出之间的差异，温度 0 也有助于结果复现。尽管如此，相同的请求仍可能得到不同的输出（Atil et al., 2024）。每次运行后找出返回空输出的请求并单独重发，因此每个 BG 都有一个包含七个类名之一的有效输出。一个 BG 的所有文档在一个请求中发送。文档较多的 BG 受平台请求大小限制，需要截短文档；PDF 和图片输入采用相同的做法，使两者内容相同、只有格式不同：截短多页文档（主要涉及较长的供应商目录和手册），实际发送的页数均有记录。提取出的文本较小，在所有情况下都能完整发送。每个请求的 token 用量都记录下来，用于成本分析。
 
-（17.12. 定：截短的说明只放这里，PDF 与图片同一逻辑；5.4 只保留“PDF 输入包含转成 PDF 的 CAD 截图”。文本输入不截短（文本文件都很小，17.12. 确认）。）
+### 与 Word 旧版（r25）相比的修改
+
+章首
+- 删去“先报告 prompt 和输入方式的选择（selection）”“最终配置的稳定性”“各歧义 regime 下的表现”，改为平行比较的顺序：prompt 与输入方式比较 → 重复运行的波动 → 与人工及 LLM 之间的比较 → 错误分析 → 成本与时间。
+- 参考标签改为“第 4 章建立、实验后最终确定”。
+
+5.1
+- 标题 Setup and Configurations → Experimental Design。
+- ①：14 个 BG 的用途改为“开发 prompt：输出格式预实验 + 调整 P1–P4 措辞”（原文只说预实验）；删去 primary set / supplementary set 的定义（第 5 章不再按两批分开报告）；保留“结果以 5.2 的最终参考标签为准”。
+- ②：输出格式段基本保留；“exactly one class”改为“one class”；把“回答还包含所用资料和理由”移到这一段。
+- ③：删去“各阶段依次进行、在主集上选择、主集结果可能偏乐观、用补充集检验”整段（Cawley & Talbot, 2010 的引用随之不再使用，可从参考文献删去）；改为说明每个模型做了哪些配置、哪个配置跑十次及原因、Opus 只跑一次；补一句“比较最初在 115 个上做，后扩展到 185 个”。
+- 表 5.1：旧表“实验阶段”（115 / 70 / 阶段顺序）删除，换成新表“在 185 个 BG 上评估的配置”。旧表本来按 Jonas 评论 77 要放附录，新表结构不同、篇幅小，建议留在正文；若想放附录，正文改为“(Appendix [X])”。
+- ④：截短说明合并为一句，PDF 与图片同一做法，并说明原因（内容相同、只差格式）；新增“文本都能完整发送”；新增“相同请求仍可能输出不同（Atil et al., 2024）”（原在旧 5.1 第二段）；“图片输入的截短”不再放在 5.4。
+- Jonas 评论：98（14 个 BG 的用途）、99（现在 185 个 BG 都是十次运行）、77（旧表移除）可据此回复。
 
 ---
 
