@@ -26,9 +26,9 @@ In the preliminary experiment, Gemini 2.5 Pro classified the 14 assemblies in fo
 
 ### ③ 模型、配置与运行次数
 
-Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). Each model classified all 185 assemblies once with each of the four prompt variants, using its native input representation (PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash), and once with prompt P3 in each input representation it supports (overview in Appendix [X]). To assess the variability of the outputs, one configuration per model was run ten times: prompt P3, which contains the same codebook rules as given to the human annotators, with the native input representation of the model. Claude Opus 4.8 was run only once per configuration because of its cost. The comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies.
+Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). Each model classified all 185 assemblies once with each of the four prompt variants, using its native input representation (PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash), and once with prompt P3 in each input representation it supports (overview in Table B.1). To assess the variability of the outputs, one configuration per model was run ten times: prompt P3, which contains the same codebook rules as given to the human annotators, with the native input representation of the model. Claude Opus 4.8 was run only once per configuration because of its cost. The comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies.
 
-共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。每个模型都用其原生输入方式（Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本），以四个 prompt 变体各对全部 185 个 BG 分类一次；并用 prompt P3 在它支持的每种输入方式下各运行一次（概览见附录 [X]）。为评估输出的波动，每个模型选一个配置运行十次：prompt P3（包含与人工标注者相同的 Codebook 规则）加该模型的原生输入方式。Claude Opus 4.8 因成本较高，每个配置只运行一次。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。
+共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。每个模型都用其原生输入方式（Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本），以四个 prompt 变体各对全部 185 个 BG 分类一次；并用 prompt P3 在它支持的每种输入方式下各运行一次（概览见表 B.1）。为评估输出的波动，每个模型选一个配置运行十次：prompt P3（包含与人工标注者相同的 Codebook 规则）加该模型的原生输入方式。Claude Opus 4.8 因成本较高，每个配置只运行一次。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。
 
 ### ④ 技术设置
 
@@ -47,7 +47,7 @@ A separate request was submitted for each assembly, with no information carried 
 - ①：14 个 BG 的用途改为“开发 prompt：输出格式预实验 + 调整 P1–P4 措辞”（原文只说预实验）；删去 primary set / supplementary set 的定义（第 5 章不再按两批分开报告）；保留“结果以 5.2 的最终参考标签为准”。
 - ②：输出格式段基本保留；“exactly one class”改为“one class”；把“回答还包含所用资料和理由”移到这一段。
 - ③：删去“各阶段依次进行、在主集上选择、主集结果可能偏乐观、用补充集检验”整段（Cawley & Talbot, 2010 的引用随之不再使用，可从参考文献删去）；改为说明每个模型做了哪些配置、哪个配置跑十次及原因、Opus 只跑一次；补一句“比较最初在 115 个上做，后扩展到 185 个”。
-- 表 5.1：旧表“实验阶段”（115 / 70 / 阶段顺序）删除；新的配置概览表放附录（17.12. 定，符合 Jonas 评论 77），正文写“overview in Appendix [X]”。第 5 章后面的表号依次前移。
+- 表 5.1：旧表“实验阶段”（115 / 70 / 阶段顺序）删除；新的配置概览表放附录（17.12. 定，符合 Jonas 评论 77），正文写“overview in Appendix B”。第 5 章后面的表号依次前移。
 - ④：截短说明合并为一句，PDF 与图片同一做法，并说明原因（内容相同、只差格式）；新增“文本都能完整发送”；新增“相同请求仍可能输出不同（Atil et al., 2024）”（原在旧 5.1 第二段）；“图片输入的截短”不再放在 5.4。
 - Jonas 评论：98（14 个 BG 的用途）、99（现在 185 个 BG 都是十次运行）、77（旧表移除）可据此回复。
 
@@ -84,11 +84,11 @@ Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary
 
 ### ③ 指标
 
-The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix [Y]). As most ambiguous assemblies have two allowed labels, the chance level on this subset is about twice as high, so accuracies on unambiguous and ambiguous assemblies are not directly comparable.
+The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix C). As most ambiguous assemblies have two allowed labels, the chance level on this subset is about twice as high, so accuracies on unambiguous and ambiguous assemblies are not directly comparable.
 
-主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 [Y]）。由于大多数多义 BG 有两个允许标签，这一子集上的随机水平约高出一倍，因此单义和多义 BG 上的准确率不能直接比较。
+主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 C）。由于大多数多义 BG 有两个允许标签，这一子集上的随机水平约高出一倍，因此单义和多义 BG 上的准确率不能直接比较。
 
-（回应 Jonas 评论 103：随机分类的基线；计算见附录 [Y]。）
+（回应 Jonas 评论 103：随机分类的基线；计算见附录 C。）
 
 ### ④ 统计方法
 
@@ -113,9 +113,9 @@ Differences between two configurations, or between a configuration and the human
 
 ### ① 四个变体
 
-Because prompt design can substantially affect LLM performance (Sclar et al., 2024), the amount of codebook information in the prompt was varied to examine what the models need to classify the assemblies. Four prompt variants were defined, each extending the previous one. Starting with the class names in P1, the variants successively add the class definitions in P2, the decision logic in P3 (actuator counting rules, decision table and gantry test), and examples and exceptions in the form of borderline cases in P4. All other parts of the prompt, including the output format and the instruction to base the decision on the documentation rather than on the designation alone, were identical across the variants (Appendix C). Each model was run once per variant with its native input representation.
+Because prompt design can substantially affect LLM performance (Sclar et al., 2024), the amount of codebook information in the prompt was varied to examine what the models need to classify the assemblies. Four prompt variants were defined, each extending the previous one. Starting with the class names in P1, the variants successively add the class definitions in P2, the decision logic in P3 (actuator counting rules, decision table and gantry test), and examples and exceptions in the form of borderline cases in P4. All other parts of the prompt, including the output format and the instruction to base the decision on the documentation rather than on the designation alone, were identical across the variants (Appendix D). Each model was run once per variant with its native input representation.
 
-由于 prompt 设计会明显影响 LLM 的表现（Sclar et al., 2024），本研究改变 prompt 中 Codebook 信息的多少，考察模型分类这些 BG 需要哪些信息。共定义了四个 prompt 变体，每个都在前一个的基础上扩展：P1 只有类别名称，P2 加入类别定义，P3 加入决策逻辑（执行器计数规则、决策表和 Gantry 判断），P4 再加入以边界案例形式给出的示例和例外。prompt 的其他部分在各变体中完全相同，包括输出格式，以及“依据文档而不是只依据名称做判断”的指示（附录 C）。每个模型用其原生输入方式，每个变体运行一次。
+由于 prompt 设计会明显影响 LLM 的表现（Sclar et al., 2024），本研究改变 prompt 中 Codebook 信息的多少，考察模型分类这些 BG 需要哪些信息。共定义了四个 prompt 变体，每个都在前一个的基础上扩展：P1 只有类别名称，P2 加入类别定义，P3 加入决策逻辑（执行器计数规则、决策表和 Gantry 判断），P4 再加入以边界案例形式给出的示例和例外。prompt 的其他部分在各变体中完全相同，包括输出格式，以及“依据文档而不是只依据名称做判断”的指示（附录 D）。每个模型用其原生输入方式，每个变体运行一次。
 
 ### ② 结果
 
@@ -192,7 +192,7 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 - 表 5.4 → 表 5.3；加 GPT、DeepSeek 两行和 BCa 区间。
 - ③：129 个错误 / 80 个图片 → 214 / 115；“points to” 已是 “suggests … likely causes”（评论 37）；末尾加指向 5.7 的一句（0804GE7738）。
 - 图片错误的分布（17.12. 确认）：GPT 图片输入在后 70 个 BG 上全对；按 115/185 两张表反推，115 个图片错误中 104 个在前 115 个 BG（Pro 21、Flash 26、Haiku 26、Opus 18、GPT 13），后 70 个只有 11 个（Pro 2、Flash 3、Haiku 3、Opus 3）。正文加了“104 个在前 115 个 BG 上”。快换系统和皮带传动这两个原因来自前 115 个 BG 上四个模型的推理；GPT 的 13 个图片错误没逐条看过，如有时间可抽查。
-- GPT 没有 PDF 输入（17.12. 核对脚本）：`llm_connector_with_prompt_caching.py` 用 Azure OpenAI Chat Completions（api-version 2024-08-01-preview），只发 image_url；PDF 由脚本自己用 PyMuPDF 转成页面图片，不是 Azure 转的。正文 ① 已补一句。可在附录 [X] 也注明。
+- GPT 没有 PDF 输入（17.12. 核对脚本）：`llm_connector_with_prompt_caching.py` 用 Azure OpenAI Chat Completions（api-version 2024-08-01-preview），只发 image_url；PDF 由脚本自己用 PyMuPDF 转成页面图片，不是 Azure 转的。正文 ① 已补一句。可在附录 B 也注明。
 - P3 与原生输入是同一次运行（17.12. 在 Excel“Quellen”页确认：两行 Quelle 文件名相同）。
 ---
 
@@ -257,19 +257,19 @@ Table 5.5 shows the differences between the configurations and the human annotat
 | Configuration | All | Unambiguous | Ambiguous |
 | --- | --- | --- | --- |
 | Human annotators (accuracy, %) | 89.3 [86.4; 91.7] | 88.5 [85.3; 91.2] | 94.0 [84.5; 98.2] |
-| Claude Haiku 4.5 (PDF) − human | −0.2 [−4.9; +3.9] | +1.8 [−3.4; +6.1] | −11.8 [−29.6; −2.3] † |
-| Gemini 2.5 Flash (PDF) − human | +6.4 [+3.8; +9.2] † | +6.7 [+3.7; +9.9] † | +4.5 [−0.2; +13.6] |
-| Gemini 2.5 Pro (PDF) − human | +7.8 [+5.2; +10.9] † | +8.3 [+5.3; +12.1] † | +5.2 [+1.8; +13.9] † |
-| GPT-5.5 (Image) − human | +3.3 [−0.7; +7.0] | +5.1 [+0.8; +9.3] * | −7.4 [−20.7; +0.0] |
+| Claude Haiku 4.5 (PDF) − human | −0.2 [−4.9; +3.9] | +1.8 [−3.4; +6.1] | −11.8 [−29.6; −2.3] * |
+| Gemini 2.5 Flash (PDF) − human | +6.4 [+3.8; +9.2] * | +6.7 [+3.7; +9.9] * | +4.5 [−0.2; +13.6] |
+| Gemini 2.5 Pro (PDF) − human | +7.8 [+5.2; +10.9] * | +8.3 [+5.3; +12.1] * | +5.2 [+1.8; +13.9] * |
+| GPT-5.5 (Image) − human | +3.3 [−0.7; +7.0] | +5.1 [+0.8; +9.3] | −7.4 [−20.7; +0.0] |
 | DeepSeek-V4-Flash (Text) − human | +1.8 [−2.6; +5.6] | +3.0 [−1.9; +7.1] | −5.1 [−18.7; +0.8] |
 
-Note: Mean accuracy of the configuration over ten runs minus the human accuracy; 95 % BCa intervals of the differences in brackets. * significant before correction (interval excludes zero), † significant after Holm correction within each column. Adjusted p-values in Appendix [Z].
+Note: Mean accuracy of the configuration over ten runs minus the human accuracy; 95 % BCa intervals of the differences in brackets. * significant after Holm correction within each column (adjusted p < 0.05). Unadjusted and adjusted p-values in Appendix E.
 
 ### ③ 模型之间的差异
 
-The pairwise comparisons between the five configurations are listed in Appendix [Z]. On all assemblies, the two Gemini models achieved a significantly higher accuracy than Claude Haiku 4.5 and DeepSeek-V4-Flash after the correction, by 4.5 to 8.1 percentage points. The difference between Gemini 2.5 Pro and Gemini 2.5 Flash (1.5 percentage points) was not significant, and neither were the differences among Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash. Gemini 2.5 Pro was 4.5 percentage points above GPT-5.5; this difference was significant before but not after the correction. On the unambiguous and on the ambiguous assemblies, only the difference between Gemini 2.5 Pro and Claude Haiku 4.5 remained significant after the correction.
+The pairwise comparisons between the five configurations are listed in Appendix E. On all assemblies, the two Gemini models achieved a significantly higher accuracy than Claude Haiku 4.5 and DeepSeek-V4-Flash after the correction, by 4.5 to 8.1 percentage points. The difference between Gemini 2.5 Pro and Gemini 2.5 Flash (1.5 percentage points) was not significant, and neither were the differences among Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash. Gemini 2.5 Pro was 4.5 percentage points above GPT-5.5; this difference was significant before but not after the correction. On the unambiguous and on the ambiguous assemblies, only the difference between Gemini 2.5 Pro and Claude Haiku 4.5 remained significant after the correction.
 
-五个配置之间的两两比较列在附录 [Z]。在全部 BG 上，校正后两个 Gemini 模型的准确率显著高于 Claude Haiku 4.5 和 DeepSeek-V4-Flash，高出 4.5 到 8.1 个百分点。Gemini 2.5 Pro 与 Gemini 2.5 Flash 之间（1.5 个百分点）不显著，Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 三者之间也都不显著。Gemini 2.5 Pro 比 GPT-5.5 高 4.5 个百分点，校正前显著、校正后不显著。在单义和多义 BG 上，校正后只有 Gemini 2.5 Pro 与 Claude Haiku 4.5 之间的差异仍然显著。
+五个配置之间的两两比较列在附录 E。在全部 BG 上，校正后两个 Gemini 模型的准确率显著高于 Claude Haiku 4.5 和 DeepSeek-V4-Flash，高出 4.5 到 8.1 个百分点。Gemini 2.5 Pro 与 Gemini 2.5 Flash 之间（1.5 个百分点）不显著，Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 三者之间也都不显著。Gemini 2.5 Pro 比 GPT-5.5 高 4.5 个百分点，校正前显著、校正后不显著。在单义和多义 BG 上，校正后只有 Gemini 2.5 Pro 与 Claude Haiku 4.5 之间的差异仍然显著。
 
 ### ④ 如何解读（回应评论 96）
 
@@ -281,13 +281,17 @@ The confidence intervals of the individual configurations in Table 5.4 already i
 
 - 新节。旧 5.6 Performance Across Ambiguity Regimes（E1/E2/M 表、补充集验证、strict 与 allowed 的差别、多义 BG 中预测主标签 / 其他允许标签的比例）整节删去：新指标不再有 strict，不再按 E1/E2/M 报告（评论 94、102、104、105 随之不再适用）；十次运行已覆盖 185 个 BG，补充集单独验证也不需要（评论 99）。
 - ① 人工准确率原在第 4.6 节，现放这里（第 4 章待办 8：4.6 加一句指向 5.6；评论 73、100）。新增“复核时不知标签来源，所以人工和 LLM 在同等条件下比较”。
-- ② 表 5.5 新：LLM − 人工差值（BCa 区间，* / † 标记），数字来自 diff_mensch_llm.py（16.12.）。
-- ③ LLM 两两比较：旧 5.5 的两两 bootstrap 检验段（四个配置、6 对、p = 0.042 / 0.084）改为五个配置、10 对、三个子集，Holm 按比较类型 × 子集分组。完整表放附录 [Z]（含 p 值和两处“Perzentil anders”的注）。
+- ② 表 5.5 新：LLM − 人工差值（BCa 区间，* / * 标记），数字来自 diff_mensch_llm.py（16.12.）。
+- ③ LLM 两两比较：旧 5.5 的两两 bootstrap 检验段（四个配置、6 对、p = 0.042 / 0.084）改为五个配置、10 对、三个子集，Holm 按比较类型 × 子集分组。完整表放附录 E（含 p 值和两处“Perzentil anders”的注）。
 - ④ 回应评论 96（下限更高是否意味着更有把握）：可以这样理解单个配置的区间，但比较两个配置要看差值区间；Pro−GPT 是例子。也可以把 ④ 的第一部分直接作为评论 96 的回复。
-- **待定：** 附录 [Z] 的编号（旧文有 Appendix D 作两两检验）；表 5.5 的 * / † 标记方式。
+- 附录编号（18.12. 定）：A Codebook、B 模型 / 接口 / 配置概览、C 随机基线、D Prompt P1–P4、E 两两比较。表 5.5 只用一个标记：* = Holm 校正后显著；只在校正前显著的情况（GPT 单义）只在正文说明。
 - **可选：** 多义 BG 上“预测主标签还是其他允许标签”的比例（旧表 5.6 那两行）。R3 下仍有主标签，若想保留可以再统计，但新结构里主标签不参与评估，建议不写。
 
 ---
+
+## 待办：附录编号
+- 按正文首次引用排序：A Codebook（第 4 章）、B 模型 / 接口 / 配置概览（5.1）、C 随机基线（5.2）、D Prompt P1–P4（5.3）、E 两两比较（5.6）。
+- **以后每加一个附录（如名称基线、人工时间箱线图、类别分布），都要按首次引用重新排，并改正文中所有 Appendix X / Table X.n。** 第 1–4 章若先引用某附录，它要排到前面（例如第 4 章的分布表、箱线图会排在 B 之前）。
 
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
 - 随机基线分开给出（放附录小表，正文一句引用）：全部 16.4 %（213 ÷ 1295）、单义 14.3 %（1/7）、多义 29.1 %（55 ÷ 189）。
@@ -303,9 +307,9 @@ The confidence intervals of the individual configurations in Table 5.4 already i
 
 ---
 
-## 附录 [X]（配置概览，从 5.1 移来）
+## 附录 B（配置概览，从 5.1 移来）
 
-Table [X]: Configurations evaluated on the 185 assemblies
+Table B.1: Configurations evaluated on the 185 assemblies
 
 | Model | Provider | Prompt comparison P1–P4 (one run each) | Input comparison with P3 (one run each) | Ten runs |
 | --- | --- | --- | --- | --- |
@@ -316,11 +320,11 @@ Table [X]: Configurations evaluated on the 185 assemblies
 | GPT-5.5 | OpenAI | image | image, text | P3, image |
 | DeepSeek-V4-Flash | DeepSeek | text | text | P3, text |
 
-表 [X]：在 185 个 BG 上评估的配置（列：模型 | 提供方 | prompt 比较 P1–P4（各一次）| 用 P3 的输入方式比较（各一次）| 十次运行）
+表 B.1：在 185 个 BG 上评估的配置（列：模型 | 提供方 | prompt 比较 P1–P4（各一次）| 用 P3 的输入方式比较（各一次）| 十次运行）
 
 ---
 
-## 附录 [Y]（随机基线，回应评论 103）
+## 附录 C（随机基线，回应评论 103）
 
 For a classifier that assigns one of the |C| = 7 classes uniformly at random, the probability of a correct prediction for assembly i is |A_i| / |C|, where A_i is its allowed label set. The expected accuracy of a subset G of assemblies is the mean of these probabilities:
 
@@ -328,7 +332,7 @@ E[Acc_G] = (1 / |G|) · Σ_{i ∈ G} |A_i| / |C|
 
 对于从 |C| = 7 个类别中均匀随机选一个的分类器，BG i 被判对的概率是 |A_i| / |C|，A_i 为它的允许标签集。一组 BG（G）的期望准确率就是这些概率的平均值（公式同上）。
 
-Table [Y]: Expected accuracy of random class assignment
+Table C.1: Expected accuracy of random class assignment
 
 | Assemblies | Number | Allowed labels in total | Expected accuracy |
 | --- | ---: | ---: | ---: |
@@ -336,4 +340,4 @@ Table [Y]: Expected accuracy of random class assignment
 | Ambiguous | 27 | 55 | 29.1 % |
 | All | 185 | 213 | 16.4 % |
 
-表 [Y]：随机分配类别的期望准确率（列：BG 组 | 数量 | 允许标签总数 | 期望准确率）。多义 BG 中 26 个有 2 个允许标签，1 个有 3 个。
+表 C.1：随机分配类别的期望准确率（列：BG 组 | 数量 | 允许标签总数 | 期望准确率）。多义 BG 中 26 个有 2 个允许标签，1 个有 3 个。
