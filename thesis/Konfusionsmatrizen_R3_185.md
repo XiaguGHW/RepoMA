@@ -104,9 +104,34 @@ LE Lineareinheit, RE Rotationseinheit, GR Greifer, MA Multi-axis system (Gantry)
 | {RE, SO} | 0 | 2.0 | 0 | 0 | 0 | 0 | 0 | 2 | 2.0 | 100 |
 | {MA, KE, SO} | 1.0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 
+## Menschen (Workshop) – Excel Klassen_Alpha_R3, Blatt KM_Mensch_185
+Urteile je BG auf 1 normiert (jedes Urteil zählt 1/k_i); Zeilensumme = n BG; Accuracy = Gl. (2). 1146 Urteile.
+| Referenz | LE | RE | GR | MA | RO | KE | SO | n | Urteile | korrekt | Acc | 95%-KI |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LE | 21.86 | 0 | 0 | 0.30 | 0 | 1.10 | 0.74 | 24 | 154 | 21.86 | 91.1 | [81.6; 96.9] |
+| RE | 0.27 | 17.50 | 0.20 | 0 | 0 | 0.70 | 0.33 | 19 | 114 | 17.50 | 92.1 | [84.6; 96.9] |
+| GR | 0.94 | 1.10 | 20.86 | 0 | 0 | 0.90 | 0.20 | 24 | 146 | 20.86 | 86.9 | [78.4; 92.8] |
+| MA | 0.10 | 0 | 0 | 15.40 | 0 | 0.50 | 0 | 16 | 98 | 15.40 | 96.3 | [91.9; 99.0] |
+| RO | 0 | 0 | 0 | 0 | 23.00 | 0 | 0 | 23 | 129 | 23.00 | 100 | [100.0; 100.0] |
+| KE | 4.24 | 1.60 | 0.73 | 2.36 | 0 | 15.63 | 0.44 | 25 | 182 | 15.63 | 62.5 | [52.2; 70.8] |
+| SO | 1.33 | 0 | 0 | 0 | 0 | 0 | 25.67 | 27 | 143 | 25.67 | 95.1 | [85.9; 98.7] |
+| {LE, KE} | 3.94 | 0.57 | 0 | 0 | 0 | 0.49 | 0 | 5 | 27 | 4.43 | 88.6 | |
+| {RO, KE} | 0 | 0 | 0 | 0 | 3.91 | 1.09 | 0 | 5 | 42 | 5.00 | 100 | |
+| {GR, SO} | 0 | 0 | 3.86 | 0 | 0 | 0 | 0.14 | 4 | 22 | 4.00 | 100 | |
+| {MA, KE} | 0 | 0 | 0 | 2.10 | 0 | 0.90 | 0 | 3 | 20 | 3.00 | 100 | |
+| {RE, KE} | 0.14 | 2.07 | 0 | 0 | 0 | 0.79 | 0 | 3 | 22 | 2.86 | 95.2 | |
+| {MA, SO} | 0.20 | 0 | 0 | 1.40 | 0 | 0.40 | 0 | 2 | 10 | 1.40 | 70.0 | |
+| {RE, GR} | 0 | 1.50 | 0.30 | 0 | 0 | 0.20 | 0 | 2 | 15 | 1.80 | 90.0 | |
+| {RE, SO} | 0 | 1.61 | 0 | 0 | 0 | 0.10 | 0.29 | 2 | 17 | 1.90 | 95.0 | |
+| {MA, KE, SO} | 0 | 0 | 0 | 0.40 | 0 | 0.60 | 0 | 1 | 5 | 1.00 | 100 | |
+| Summe | 33.02 | 25.96 | 25.94 | 21.96 | 26.91 | 23.38 | 27.81 | 185 | 1146 | 165.29 | 89.3 | |
+
+Geprüft 17.12.: Zeilensummen = n, korrekt = Summe der zulässigen Zellen, Spaltensumme LE, Gesamt 165.29/185 = 89.3 % (= Wiederhollaeufe-Datei 89.3); eindeutig ≈ 139.9/158 = 88.5–88.6 % (Rundung), mehrdeutig 25.39/27 = 94.0 %. Zulässigkeitsmatrix (Spalten P–V) passt zu den Mengen.
+Auffällig: KE-Recall Mensch 62.5 % (KE→LE 4.24, KE→MA 2.36, KE→RE 1.60); LLM: Pro 94.4, Flash 83.2, GPT 83.6, Haiku 72.0, DS 67.2.
+
 ## Beobachtungen (für 5.7)
 - Eindeutige BG: Kombinierte Einheit hat bei allen fünf Modellen die niedrigste oder zweitniedrigste Trefferquote (Pro 94.4, Flash 83.2, Haiku 72.0, GPT 83.6, DeepSeek 67.2 %); typische Verwechslungen KE → MA (Flash 3.5, Haiku 4.0) und KE → LE (DeepSeek 4.4, Haiku 2.0, GPT 2.0).
 - Daneben: Haiku LE → KE/SO und SO → KE (3.6); GPT und DeepSeek MA → KE und RO → SO.
 - Gripper und Robot werden von allen Modellen nahezu fehlerfrei erkannt.
 - Mehrdeutige BG: Fehler v. a. bei {LE, KE} (Haiku 62 %), {MA, SO} und {MA, KE, SO} (Haiku, DeepSeek je 0 %).
-- Menschliche Konfusionsmatrix (R3) fehlt noch.
+- Menschliche Konfusionsmatrix (R3): siehe Abschnitt Menschen oben.
