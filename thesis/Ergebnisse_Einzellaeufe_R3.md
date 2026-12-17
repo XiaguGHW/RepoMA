@@ -54,3 +54,13 @@ Summe: 45 von 50 Läufen Gantry, 5 × Kombinierte Einheit (alt, vier Konfigurati
 | GPT-5.5 | – | 13 | 6 |
 | DeepSeek-V4-Flash | – | – | 17 |
 Summe 214 Fehler, davon 115 mit Bildeingabe.
+
+## Einzelnachweis 0804GE7738 (Detail_BG_R3.xlsx, 10 Läufe, Referenz R3: mehrdeutig {Rotationseinheit, Kombinierte Einheit})
+| Modell | korrekt / 10 | Vorhersagen |
+| --- | --- | --- |
+| Gemini 2.5 Pro | 10 | 6 × Rotationseinheit, 4 × Kombinierte Einheit |
+| Gemini 2.5 Flash | 10 | 10 × Kombinierte Einheit |
+| Claude Haiku 4.5 | 10 | 10 × Rotationseinheit |
+| GPT-5.5 | 10 | 10 × Rotationseinheit |
+| DeepSeek-V4-Flash | 10 | 10 × Rotationseinheit |
+In den 10-Lauf-Konfigurationen kein Fehler mehr. Alter Text in 5.7 bezog sich auf Bildeingabe (Einzellauf) – dort Vorhersage noch prüfen.
