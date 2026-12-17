@@ -1,7 +1,7 @@
 # 5 Experimental Evaluation（新版草稿，R3 / 185 BG / BCa）
 
 状态：第 5 章重写的工作稿（替代旧的 chapter_5.md）；结构见 `Gliederung_Kapitel5_R3.md`。
-格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.5 为草稿。
+格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.6 为草稿。
 定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
 The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
@@ -200,7 +200,7 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 
 ### ① 十次运行配置的结果
 
-The configurations run ten times combine prompt P3 with the native input representation of each model (Section 5.1). Table 5.4 shows their results averaged over the ten runs, together with the standard deviation across the runs. Gemini 2.5 Pro reached the highest accuracy on all assemblies at 97.2 %, followed by Gemini 2.5 Flash at 95.7 %, GPT-5.5 at 92.6 %, DeepSeek-V4-Flash at 91.2 % and Claude Haiku 4.5 at 89.1 %. On the unambiguous assemblies, the accuracy and the macro-averaged F1 followed the same order. On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %; with only 27 assemblies, the confidence intervals on this subset are wide. Claude Opus 4.8, which was run only once, reached 97.3 % with the same prompt and input representation (Section 5.3), a level similar to that of Gemini 2.5 Pro. Because each configuration combines a specific model with a specific input representation, differences between the configurations cannot be attributed to the model or the input alone. Whether the differences are statistically significant is examined in Section 5.6.
+The configurations run ten times combine prompt P3 with the native input representation of each model (Section 5.1). Table 5.4 shows their results averaged over the ten runs, together with the standard deviation across the runs. Gemini 2.5 Pro reached the highest accuracy on all assemblies at 97.2 %, followed by Gemini 2.5 Flash at 95.7 %, GPT-5.5 at 92.6 %, DeepSeek-V4-Flash at 91.2 % and Claude Haiku 4.5 at 89.1 %. On the unambiguous assemblies, the accuracy and the macro-averaged F1 followed the same order. On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %; with only 27 assemblies, the confidence intervals on this subset are wide. Claude Opus 4.8, which was run only once, reached 97.3 % with the same prompt and input representation (Section 5.3), a level similar to that of Gemini 2.5 Pro. Because each configuration combines a specific model with a specific input representation, differences between the configurations cannot be attributed to the model or the input alone. Whether the differences are statistically significant is examined in Section 5.6, together with the comparison with the human annotators.
 
 十次运行的配置是 prompt P3 加各模型的原生输入方式（5.1 节）。表 5.4 给出十次运行的平均结果和运行之间的标准差。全部 BG 上 Gemini 2.5 Pro 准确率最高，为 97.2 %，其次是 Gemini 2.5 Flash 95.7 %、GPT-5.5 92.6 %、DeepSeek-V4-Flash 91.2 % 和 Claude Haiku 4.5 89.1 %。单义 BG 上的准确率和宏平均 F1 顺序相同。多义 BG 上两个 Gemini 模型几乎全部分对，其他三个配置在 82.2 % 到 88.9 % 之间；这一子集只有 27 个 BG，置信区间很宽。只运行一次的 Claude Opus 4.8 在相同 prompt 和输入方式下达到 97.3 %（5.3 节），与 Gemini 2.5 Pro 相当。由于每个配置都是某个模型和某种输入方式的组合，配置之间的差异不能只归因于模型或输入方式。差异是否显著在 5.6 节检验。
 
@@ -238,6 +238,57 @@ The variation between runs was small. For four configurations, the standard devi
 
 ---
 
+## 5.6 Comparison with the Human Annotators and between the Models | 与人工标注者及模型之间的比较
+
+### ① 人工标注者的准确率
+
+The 1,146 judgments of the workshop participants on the 185 assemblies were evaluated against the same reference labels as the LLMs. As the reference labels were reviewed without knowing whether a label had been assigned by humans or by LLMs (Section 5.2), both are measured on an equal footing. The human annotators reached an accuracy of 89.3 % [86.4; 91.7] on all assemblies, 88.5 % [85.3; 91.2] on the unambiguous and 94.0 % [84.5; 98.2] on the ambiguous assemblies. As in Section 5.5, the comparisons below cover the five configurations with ten runs; for each assembly, the share of correct runs of a configuration is compared with the share of admissible human judgments.
+
+研讨会参与者对 185 个 BG 共给出 1,146 个判断，用与 LLM 相同的参考标签评估。由于复核参考标签时不知道某个标签来自人工还是 LLM（5.2 节），两者是在同等条件下衡量的。人工标注者在全部 BG 上的准确率为 89.3 % [86.4; 91.7]，单义 BG 上为 88.5 % [85.3; 91.2]，多义 BG 上为 94.0 % [84.5; 98.2]。与 5.5 节一样，下面的比较涵盖五个运行十次的配置；对每个 BG，用某配置正确运行的比例与人工允许判断的比例相比较。
+
+### ② LLM 与人工的差异
+
+Table 5.5 shows the differences between the configurations and the human annotators. Gemini 2.5 Pro achieved a significantly higher accuracy than the human annotators on all assemblies (+7.8 percentage points) as well as on the unambiguous (+8.3) and the ambiguous assemblies (+5.2), and Gemini 2.5 Flash on all (+6.4) and the unambiguous assemblies (+6.7); all of these differences remained significant after the Holm correction. Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash did not differ significantly from the human annotators on all assemblies. On the unambiguous assemblies, GPT-5.5 was 5.1 percentage points above the human annotators, but this difference was significant only before the correction. On the ambiguous assemblies, these three configurations were below the human annotators by 5.1 to 11.8 percentage points; only the difference for Claude Haiku 4.5 was significant after the correction. With 27 ambiguous assemblies, the intervals on this subset are wide.
+
+表 5.5 给出各配置与人工标注者的差异。Gemini 2.5 Pro 在全部 BG（+7.8 个百分点）、单义 BG（+8.3）和多义 BG（+5.2）上的准确率都显著高于人工；Gemini 2.5 Flash 在全部 BG（+6.4）和单义 BG（+6.7）上显著更高；这些差异在 Holm 校正后仍然显著。Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 在全部 BG 上与人工没有显著差异。单义 BG 上 GPT-5.5 比人工高 5.1 个百分点，但只在校正前显著。多义 BG 上这三个配置比人工低 5.1 到 11.8 个百分点，校正后只有 Claude Haiku 4.5 的差异显著。多义 BG 只有 27 个，这一子集上的区间很宽。
+
+**Table 5.5: Difference in accuracy between the configurations and the human annotators (percentage points, 185 assemblies)**
+
+| Configuration | All | Unambiguous | Ambiguous |
+| --- | --- | --- | --- |
+| Human annotators (accuracy, %) | 89.3 [86.4; 91.7] | 88.5 [85.3; 91.2] | 94.0 [84.5; 98.2] |
+| Claude Haiku 4.5 (PDF) − human | −0.2 [−4.9; +3.9] | +1.8 [−3.4; +6.1] | −11.8 [−29.6; −2.3] † |
+| Gemini 2.5 Flash (PDF) − human | +6.4 [+3.8; +9.2] † | +6.7 [+3.7; +9.9] † | +4.5 [−0.2; +13.6] |
+| Gemini 2.5 Pro (PDF) − human | +7.8 [+5.2; +10.9] † | +8.3 [+5.3; +12.1] † | +5.2 [+1.8; +13.9] † |
+| GPT-5.5 (Image) − human | +3.3 [−0.7; +7.0] | +5.1 [+0.8; +9.3] * | −7.4 [−20.7; +0.0] |
+| DeepSeek-V4-Flash (Text) − human | +1.8 [−2.6; +5.6] | +3.0 [−1.9; +7.1] | −5.1 [−18.7; +0.8] |
+
+Note: Mean accuracy of the configuration over ten runs minus the human accuracy; 95 % BCa intervals of the differences in brackets. * significant before correction (interval excludes zero), † significant after Holm correction within each column. Adjusted p-values in Appendix [Z].
+
+### ③ 模型之间的差异
+
+The pairwise comparisons between the five configurations are listed in Appendix [Z]. On all assemblies, the two Gemini models achieved a significantly higher accuracy than Claude Haiku 4.5 and DeepSeek-V4-Flash after the correction, by 4.5 to 8.1 percentage points. The difference between Gemini 2.5 Pro and Gemini 2.5 Flash (1.5 percentage points) was not significant, and neither were the differences among Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash. Gemini 2.5 Pro was 4.5 percentage points above GPT-5.5; this difference was significant before but not after the correction. On the unambiguous and on the ambiguous assemblies, only the difference between Gemini 2.5 Pro and Claude Haiku 4.5 remained significant after the correction.
+
+五个配置之间的两两比较列在附录 [Z]。在全部 BG 上，校正后两个 Gemini 模型的准确率显著高于 Claude Haiku 4.5 和 DeepSeek-V4-Flash，高出 4.5 到 8.1 个百分点。Gemini 2.5 Pro 与 Gemini 2.5 Flash 之间（1.5 个百分点）不显著，Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 三者之间也都不显著。Gemini 2.5 Pro 比 GPT-5.5 高 4.5 个百分点，校正前显著、校正后不显著。在单义和多义 BG 上，校正后只有 Gemini 2.5 Pro 与 Claude Haiku 4.5 之间的差异仍然显著。
+
+### ④ 如何解读（回应评论 96）
+
+The confidence intervals of the individual configurations in Table 5.4 already indicate a tendency: for Gemini 2.5 Pro, the lower bound of 94.6 % means that, on comparable assemblies, an accuracy below this value is unlikely, whereas the lower bounds of the other configurations are lower. Whether one configuration is better than another, however, can only be judged from the interval of their difference, as both were evaluated on the same assemblies. For Gemini 2.5 Pro and GPT-5.5, for example, the individual intervals overlap, while the interval of the difference excludes zero before the correction. Differences that do not remain significant after the correction, such as this one, can be taken as a tendency that would need to be confirmed on a larger set of assemblies. Overall, the two Gemini models form the leading group, the other three configurations reach the level of the human annotators on all assemblies, and on the ambiguous assemblies none of the three is better than the human annotators.
+
+表 5.4 中各配置自身的置信区间已经能显示出一种趋势：Gemini 2.5 Pro 的下限为 94.6 %，意思是在类似的 BG 上准确率低于这个值的可能性很小，而其他配置的下限更低。但一个配置是否优于另一个，只能看两者差值的区间来判断，因为它们是在同一批 BG 上评估的。例如 Gemini 2.5 Pro 和 GPT-5.5 各自的区间有重叠，而差值的区间在校正前不包含 0。像这样校正后不再显著的差异，可以看作一种趋势，需要在更多 BG 上验证。总体来看，两个 Gemini 模型是领先的一组；其他三个配置在全部 BG 上达到人工水平；在多义 BG 上，这三个配置都不比人工好。
+
+### 与 Word 旧版（r25）相比的修改
+
+- 新节。旧 5.6 Performance Across Ambiguity Regimes（E1/E2/M 表、补充集验证、strict 与 allowed 的差别、多义 BG 中预测主标签 / 其他允许标签的比例）整节删去：新指标不再有 strict，不再按 E1/E2/M 报告（评论 94、102、104、105 随之不再适用）；十次运行已覆盖 185 个 BG，补充集单独验证也不需要（评论 99）。
+- ① 人工准确率原在第 4.6 节，现放这里（第 4 章待办 8：4.6 加一句指向 5.6；评论 73、100）。新增“复核时不知标签来源，所以人工和 LLM 在同等条件下比较”。
+- ② 表 5.5 新：LLM − 人工差值（BCa 区间，* / † 标记），数字来自 diff_mensch_llm.py（16.12.）。
+- ③ LLM 两两比较：旧 5.5 的两两 bootstrap 检验段（四个配置、6 对、p = 0.042 / 0.084）改为五个配置、10 对、三个子集，Holm 按比较类型 × 子集分组。完整表放附录 [Z]（含 p 值和两处“Perzentil anders”的注）。
+- ④ 回应评论 96（下限更高是否意味着更有把握）：可以这样理解单个配置的区间，但比较两个配置要看差值区间；Pro−GPT 是例子。也可以把 ④ 的第一部分直接作为评论 96 的回复。
+- **待定：** 附录 [Z] 的编号（旧文有 Appendix D 作两两检验）；表 5.5 的 * / † 标记方式。
+- **可选：** 多义 BG 上“预测主标签还是其他允许标签”的比例（旧表 5.6 那两行）。R3 下仍有主标签，若想保留可以再统计，但新结构里主标签不参与评估，建议不写。
+
+---
+
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
 - 随机基线分开给出（放附录小表，正文一句引用）：全部 16.4 %（213 ÷ 1295）、单义 14.3 %（1/7）、多义 29.1 %（55 ÷ 189）。
 - 只看名称的分类（计划 18.12. 做）：P3（加一句“只提供名称”）、单次运行、185 BG，输入只有德文和英文名称；模型：五个主模型（可加 Opus 4.8）；沿用文本输入流程，每个 BG 生成只含名称的 txt。评估：准确率（全部/单义/多义，BCa）+ 与同一模型完整文档结果的差值区间。结果放 5.4 输入方式比较或附录。
@@ -246,7 +297,7 @@ The variation between runs was small. For four configurations, the standard devi
 - ~~5.3~~：已写（17.12.）。
 - ~~5.4~~：已写（17.12.），两处待确认见 5.4 修改说明。
 - ~~5.5~~：已写草稿（18.12.），数字齐全；“不足以排名”移到 5.6 按 Holm 重写。
-- 原 5.6：“四个配置 Strict Accuracy 相差 1.4 个百分点”删去，并入 5.5。
+- ~~原 5.6~~：删去，新 5.6 为人工与模型比较（18.12. 草稿）。
 - 5.7：图 5.1 混淆矩阵 → 五个配置 + 人工（Excel KM_ 表）；0804EN7325“40 次中 38 次 Gantry”→ 50 次重数；0804GE7738 的例子按六个模型核对。
 - 5.9 小结：“四个最终配置在主集上 89.7–96.4 %”换成新数字；第 6 章、摘要统一。
 
