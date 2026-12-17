@@ -190,7 +190,7 @@ The engineers suggested a pre-classification of assemblies and standardised func
 
 工程师建议对 BG 进行预分类并提供标准化的功能描述，以提高搜索效率和相关性，并要求底层数据按功能、参数和上下文标准结构化（Fastabend et al., 2026b）。64.6 % 的工程师认为按核心功能建立 BG 的本体结构特别有用，可作为有针对性、语义一致的搜索的基础；同时，已有 BG 分类错误或不完整，是无法靠提示词搜索弥补的（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是复用的前提，这也是第 4、5 章分类方案和实验的出发点。
 
-（待确认：BMG 是否已有对自研 BG 的功能分类；若已有部分分类，④ 需改写。）
+（已确认 17.12.：BMG 目前没有对自研 BG 的功能分类，④ 可定稿。）
 
 文献（3.2）：
 - Fastabend, J., Agovic, I., Roth, D., Neumann, R., Hammer, C., & Kreimeyer, M. (2026a). How would engineers use LLMs for assembly search if they could? – An empirical study for fostering generative AI-driven design reuse in the future. Proceedings of the Design Society, 6, 2293–2302. https://doi.org/10.1017/pds.2026.10587
