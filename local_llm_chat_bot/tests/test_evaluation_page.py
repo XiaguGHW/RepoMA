@@ -142,6 +142,36 @@ class EvaluationPage(unittest.TestCase):
         self.post("/api/eval/run", {**body, "gt": "R9"}, 404)
         self.post("/api/eval/run", {**body, "results": [str(self.fixture.bg_a)]}, 400)
 
+    def test_ground_truth_with_other_classes(self):
+        from test_evaluation_classes import DT, LA, SO, write_custom_gt
+        write_custom_gt(self.root / "Team.xlsx")
+        self.post("/api/eval/gt/import", {"path": str(self.root / "Team.xlsx"), "name": "Team"})
+        version = self.client.get("/api/eval/gt/version", params={"name": "Team"}).json()
+        self.assertEqual(version["classes"], [LA, DT, SO])
+        self.assertFalse(version["scheme"]["thesis"])
+        self.assertEqual(version["scheme"]["classes"][0]["abbr_de"], "LMR")
+        thesis = self.import_gt()
+        self.assertTrue(self.client.get("/api/eval/gt/version", params={"name": thesis["name"]}).json()["scheme"]["thesis"])
+        # Abbreviations: duplicates refused; a class from the rule file can be added.
+        self.post("/api/eval/gt/classes", {"name": "Team", "abbr": {LA: "DT", DT: "DT"}}, 400)
+        saved = self.post("/api/eval/gt/classes", {"name": "Team", "abbr": {LA: "LA", DT: "DT"}, "add": ["Greifer"]})
+        self.assertEqual([c["name"] for c in saved["classes"]], [LA, DT, SO, "Greifer"])
+        self.post("/api/eval/gt/classes", {"name": thesis["name"], "add": ["Neu"]}, 400)
+        # Editor saves use the version's classes.
+        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team", "changes": [
+            {"key": "4", "primary": "Greifer", "allowed": [], "excluded": False}]})
+        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team", "changes": [
+            {"key": "4", "primary": "Lineareinheit", "allowed": [], "excluded": False}]}, 400)
+        results = self.root / "team_results"
+        write_run(results / "prompt_development_Regeln_gemini_pdf_only_1.xlsx",
+                  {"1": LA, "2": "drehteller", "3": SO, "4": "Greifer", "5": "Roboter"})
+        result = self.post("/api/eval/run", {"gt": "Team", "results": [str(results)], "labels": "de"})
+        self.assertAlmostEqual(result["groups"][0]["scopes"][0]["subsets"]["all"]["acc"], 4 / 5)
+        self.assertIn("LA = " + LA, result["svg"])
+        self.post("/api/eval/gt/classes", {"name": "Team", "full_names": True})
+        result = self.post("/api/eval/run", {"gt": "Team", "results": [str(results)], "labels": "de"})
+        self.assertNotIn("LA = ", result["svg"])
+
     @unittest.skipUnless(shutil.which("node"), "Node.js required for JavaScript checks")
     def test_page_script_syntax(self):
         page = (HERE.parent / "static" / "evaluation.html").read_text(encoding="utf-8")

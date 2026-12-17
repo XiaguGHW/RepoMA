@@ -40,10 +40,12 @@ import re
 import sys
 import unicodedata
 import warnings
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import NormalDist
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Iterator, Sequence
 
 try:
     import numpy as np
@@ -140,6 +142,166 @@ _LOOKUP.update({_norm(key): value for key, value in _SYNONYMS.items()})
 _COLLAPSED = {_collapse(key): value for key, value in _LOOKUP.items()}
 
 
+# -- class schemes ----------------------------------------------------------------
+# The thesis classes (above, with synonyms and the two abbreviation tables) are one
+# scheme; a ground truth with other class names brings its own (stored with the GT
+# version).  The active scheme is set per evaluation with ``using()``.
+
+FULL_NAME_LIMIT = 12  # longer names get an abbreviation by default
+
+
+@dataclass(frozen=True)
+class ClassScheme:
+    classes: tuple[str, ...]
+    abbr: tuple[tuple[str, str], ...] = ()  # class -> abbreviation; thesis: overrides of its tables
+    full_names: bool = False  # matrices show class names instead of abbreviations
+    thesis: bool = False
+
+    def table(self, labels: str = "de") -> dict[str, Any]:
+        """Order and labels of the matrix columns for the language ``labels``."""
+        if self.thesis:
+            base = ABBREVIATIONS["de" if labels == "de" else "en"]
+            order, abbr = base["order"], {**base["abbr"], **dict(self.abbr)}
+        else:
+            order, abbr = self.classes, {**auto_abbr(self.classes), **dict(self.abbr)}
+        if self.full_names:
+            abbr = {c: c for c in order}
+        return {"order": order, "abbr": abbr}
+
+    def lookups(self) -> tuple[dict[str, str], dict[str, str]]:
+        if self.thesis:
+            return _LOOKUP, _COLLAPSED
+        lookup = {_norm(name): name for name in self.classes}
+        return lookup, {_collapse(key): value for key, value in lookup.items() if _collapse(key)}
+
+
+THESIS_SCHEME = ClassScheme(CLASSES, thesis=True)
+_SCHEME: ContextVar[ClassScheme] = ContextVar("class_scheme", default=THESIS_SCHEME)
+
+
+def scheme() -> ClassScheme:
+    return _SCHEME.get()
+
+
+@contextmanager
+def using(active: ClassScheme | None) -> Iterator[ClassScheme]:
+    """Evaluate with this class scheme (None: the thesis classes)."""
+    token = _SCHEME.set(active or THESIS_SCHEME)
+    try:
+        yield _SCHEME.get()
+    finally:
+        _SCHEME.reset(token)
+
+
+def auto_abbr(classes: Sequence[str]) -> dict[str, str]:
+    """Short labels for a matrix: initials of several words (Multi-Achs-System -> MAS), else the
+    first two letters.  When every name has at most FULL_NAME_LIMIT characters, the names stay.  Unique."""
+    out: dict[str, str] = {}
+    used: set[str] = set()
+    keep = all(len(name) <= FULL_NAME_LIMIT for name in classes)
+    for name in classes:
+        clean = re.sub(r"\(.*?\)", " ", name).strip() or name
+        if keep:
+            label = name
+        else:
+            words = [w for w in re.split(r"[^0-9A-Za-zÄÖÜäöüß]+", clean) if w]
+            label = "".join(w[0] for w in words).upper() if len(words) > 1 else (words[0][:2] if words else name[:2]).upper()
+        candidate, number = label, 2
+        while candidate.casefold() in used:
+            candidate, number = f"{label}{number}", number + 1
+        used.add(candidate.casefold())
+        out[name] = candidate
+    return out
+
+
+GERMAN_HINTS = re.compile(r"[äöüß]|\b(und|mit|ohne|der|die|das|keine|für)\b|"
+                          r"(achse|teller|einheit|antrieb|greifer|klasse|sonstig|zylinder|spindel|halter|platte|"
+                          r"schlitten|förder|vorrichtung|baugruppe)", re.I)
+
+
+def figure_language(active: ClassScheme) -> str:
+    """Language of the figure texts for a scheme of its own: German when the class names are German,
+    else English (the thesis classes keep the choice on the page)."""
+    hits = sum(1 for name in active.classes if GERMAN_HINTS.search(name))
+    return "de" if hits * 2 >= len(active.classes) and hits else "en"
+
+
+def figure_labels(active: ClassScheme, requested: str) -> str:
+    return requested if active.thesis else figure_language(active)
+
+
+def scheme_from_data(data: dict[str, Any] | None) -> ClassScheme:
+    """Scheme stored with a GT version: {"classes", "abbr", "full_names", "thesis"}; missing = thesis."""
+    if not data:
+        return THESIS_SCHEME
+    thesis = bool(data.get("thesis")) or not data.get("classes")
+    classes = CLASSES if thesis else tuple(str(c) for c in data["classes"])
+    abbr = tuple((str(k), str(v)) for k, v in (data.get("abbr") or {}).items() if k in classes and str(v).strip())
+    return ClassScheme(classes, abbr, bool(data.get("full_names")), thesis)
+
+
+def scheme_data(active: ClassScheme) -> dict[str, Any]:
+    return {"thesis": active.thesis, "classes": [] if active.thesis else list(active.classes),
+            "abbr": dict(active.abbr), "full_names": active.full_names}
+
+
+def scheme_view(active: ClassScheme) -> dict[str, Any]:
+    """For the page: classes with the abbreviation per language."""
+    de, en = active.table("de"), active.table("en")
+    plain = ClassScheme(active.classes, active.abbr, False, active.thesis)
+    return {"thesis": active.thesis, "full_names": active.full_names, "language": figure_language(active),
+            "order": {"de": list(de["order"]), "en": list(en["order"])},
+            "classes": [{"name": c, "abbr_de": plain.table("de")["abbr"][c], "abbr_en": plain.table("en")["abbr"][c]}
+                        for c in active.classes]}
+
+
+def check_abbreviations(active: ClassScheme) -> list[str]:
+    """Problems that keep a matrix from being readable: empty or repeated labels."""
+    if active.full_names:
+        return []
+    problems = []
+    for labels in ("de", "en") if active.thesis else ("de",):
+        table = active.table(labels)
+        seen: dict[str, str] = {}
+        for c in table["order"]:
+            label = str(table["abbr"].get(c, "")).strip()
+            if not label:
+                problems.append(f"{c}: abbreviation missing")
+            elif label.casefold() in seen:
+                problems.append(f"{c}: abbreviation {label} also used for {seen[label.casefold()]}")
+            else:
+                seen[label.casefold()] = c
+    return problems
+
+
+def gt_raw_labels(path: Path | str) -> list[str]:
+    """Class names written in a GT file (Ground Truth and further allowed labels), in order of appearance."""
+    rows = _table_rows(Path(path))
+    columns = list(rows[0]) if rows else []
+    gt_col = find_col(columns, exact="Ground Truth")
+    alt_col = find_col(columns, contains=["weitere"])
+    out: list[str] = []
+    for row in rows:
+        values = [row.get(gt_col)] if gt_col else []
+        values += re.split(r"[,;\n|]", str(row.get(alt_col) or "")) if alt_col else []
+        for value in values:
+            if is_empty(value):
+                continue
+            text = re.sub(r"^\[[A-Ga-g]\]\s*", "", str(value).strip()).strip()
+            if text and _norm(text) not in {_norm(x) for x in out}:
+                out.append(text)
+    return out
+
+
+def scheme_for_gt_file(path: Path | str) -> ClassScheme:
+    """Thesis classes when every GT label is one of them (or a synonym); else the file's own classes."""
+    labels = gt_raw_labels(path)
+    with using(THESIS_SCHEME):
+        if all(is_valid(canon(label)) for label in labels):
+            return THESIS_SCHEME
+    return ClassScheme(tuple(labels))
+
+
 def is_empty(value: Any) -> bool:
     if value is None:
         return True
@@ -155,14 +317,16 @@ def canon(value: Any) -> str | None:
         return None
     text = re.sub(r"^\[[A-Ga-g]\]\s*", "", str(value).strip())
     norm = _norm(text)
-    if norm in _LOOKUP:
-        return _LOOKUP[norm]
-    if norm.startswith("keine der"):
+    active = scheme()
+    lookup, collapsed_lookup = active.lookups()
+    if norm in lookup:
+        return lookup[norm]
+    if active.thesis and norm.startswith("keine der"):
         return NONE_CLASS
     collapsed = _collapse(norm)
-    if collapsed in _COLLAPSED:
-        return _COLLAPSED[collapsed]
-    if collapsed.startswith("keineder"):
+    if collapsed and collapsed in collapsed_lookup:
+        return collapsed_lookup[collapsed]
+    if active.thesis and collapsed.startswith("keineder"):
         return NONE_CLASS
     return INVALID + text
 
@@ -307,7 +471,8 @@ def gt_rows(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
                         name="" if not col["name"] or is_empty(row.get(col["name"])) else str(row.get(col["name"])),
                         register="" if not col["register"] or is_empty(row.get(col["register"]))
                         else str(row.get(col["register"])).strip(),
-                        primary=primary, raw=raw, allowed=[c for c in CLASSES if c in allowed], excluded=excluded)
+                        primary=primary, raw=raw, allowed=[c for c in scheme().classes if c in allowed],
+                        excluded=excluded)
     return list(out.values()), issues
 
 
@@ -316,8 +481,9 @@ def gt_from_rows(name: str, rows: Iterable[dict[str, Any]], issues: Iterable[str
     for row in rows:
         if row.get("excluded"):
             gt.excluded.add(row["key"])
-        elif row.get("primary") in CLASSES:
-            allowed = frozenset(c for c in row.get("allowed", []) if c in CLASSES) | {row["primary"]}
+        elif row.get("primary") in scheme().classes:
+            classes = scheme().classes
+            allowed = frozenset(c for c in row.get("allowed", []) if c in classes) | {row["primary"]}
             gt.add(row["key"], row["primary"], allowed, row.get("teamcenter", ""))
     return gt
 
@@ -638,8 +804,8 @@ def ci(boots: Any) -> tuple[float, float]:
 
 def macro_prf(pairs: Iterable[tuple[str, str]]) -> tuple[float, float, float]:
     """Macro precision (over predicted classes), recall (over reference classes) and F1."""
-    index = {name: i for i, name in enumerate(CLASSES)}
-    size = len(CLASSES)
+    index = {name: i for i, name in enumerate(scheme().classes)}
+    size = len(index)
     gtc, pc, tp = np.zeros(size), np.zeros(size), np.zeros(size)
     for reference, prediction in pairs:
         gtc[index[reference]] += 1
@@ -864,7 +1030,7 @@ def evaluate_group(gt: GroundTruth, group: Group, draws: Draws) -> dict[str, Any
 # -- confusion matrix -------------------------------------------------------------
 
 def set_label(allowed: Iterable[str], labels: str = "de") -> str:
-    table = ABBREVIATIONS[labels]
+    table = scheme().table(labels)
     return "{" + ", ".join(table["abbr"][c] for c in table["order"] if c in allowed) + "}"
 
 
@@ -878,7 +1044,7 @@ def confusion_data(gt: GroundTruth, predictions: dict[str, list[str | None]], to
         weight = 1.0 if total else 1 / len(preds)
         primary, allowed = gt.labels[key]
         row_key = ("E", primary) if len(allowed) == 1 else ("M", allowed)
-        row = rows.setdefault(row_key, {"cnt": {c: 0.0 for c in CLASSES}, "inv": 0.0, "miss": 0.0, "n": 0,
+        row = rows.setdefault(row_key, {"cnt": {c: 0.0 for c in scheme().classes}, "inv": 0.0, "miss": 0.0, "n": 0,
                                         "correct": 0.0, "allowed": allowed})
         row["n"] += len(preds) if total else 1
         for prediction in preds:
@@ -891,7 +1057,7 @@ def confusion_data(gt: GroundTruth, predictions: dict[str, list[str | None]], to
                 row["inv"] += weight
             if gt.correct(key, prediction):
                 row["correct"] += weight
-    order = ABBREVIATIONS[labels]["order"]
+    order = scheme().table(labels)["order"]
     unambiguous = [(c, rows[("E", c)]) for c in order if ("E", c) in rows]
     ambiguous = sorted([(k[1], v) for k, v in rows.items() if k[0] == "M"],
                        key=lambda x: (-x[1]["n"], set_label(x[0], labels)))
@@ -904,7 +1070,7 @@ def class_metrics(unambiguous: list[tuple[str, dict[str, Any]]]) -> list[tuple[s
     """Per class TP, predicted, reference, precision, recall, F1 from the unambiguous rows."""
     rows = dict(unambiguous)
     out = []
-    for c in CLASSES:
+    for c in scheme().classes:
         tp = rows[c]["cnt"][c] if c in rows else 0.0
         predicted = sum(v["cnt"][c] for _, v in unambiguous)
         reference = (sum(rows[c]["cnt"].values()) + rows[c]["inv"]) if c in rows else 0.0
@@ -928,7 +1094,7 @@ def _xml(text: Any) -> str:
 def confusion_svg(gt: GroundTruth, panels: list[dict[str, Any]], labels: str = "en", total: bool = False) -> str:
     """Supervisor-style matrices side by side.  panels: {"title", "predictions", "result", "runs"}."""
     t = TEXT[labels]
-    table = ABBREVIATIONS[labels]
+    table = scheme().table(labels)
     order, abbr = table["order"], table["abbr"]
     data = [confusion_data(gt, p["predictions"], total, labels) for p in panels]
     unamb_rows = [c for c in order if any(c in dict(u) for u, _ in data)]
@@ -937,12 +1103,18 @@ def confusion_svg(gt: GroundTruth, panels: list[dict[str, Any]], labels: str = "
         for allowed, row in amb:
             amb_sizes[allowed] = max(amb_sizes.get(allowed, 0), row["n"])
     amb_rows = sorted(amb_sizes, key=lambda a: (-amb_sizes[a], set_label(a, labels)))
-    cw, ch, top = 46, 30, 118
-    label_w = max([90] + [len(set_label(a, labels)) * 9 + 30 for a in amb_rows])
+    cw, ch = 46, 30
+    longest = max(len(str(abbr[c])) for c in order)
+    slanted = longest > 4  # long column labels are written at an angle
+    top = 118 + (int(longest * 6.5) if slanted else 0)
+    unamb_w = max([len(str(abbr[c])) * 9 + 40 for c in unamb_rows] or [0])
+    label_w = max([90, unamb_w] + [len(set_label(a, labels)) * 9 + 30 for a in amb_rows])
     block_w = len(order) * cw + 40
     width = max(label_w + block_w * len(panels) + 10, 760)
     nrows = len(unamb_rows) + len(amb_rows) + (1 if unamb_rows else 0) + (1 if amb_rows else 0)
-    height = top + nrows * ch + 180
+    items = [] if scheme().full_names else [f"{abbr[c]} = {c}" for c in order]
+    legend_lines = [items[i:i + 4] for i in range(0, len(items), 4)]
+    height = top + nrows * ch + 144 + 18 * len(legend_lines)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}" font-family="Times New Roman, serif">',
            f'<rect width="{width}" height="{height}" fill="white"/>']
@@ -957,8 +1129,13 @@ def confusion_svg(gt: GroundTruth, panels: list[dict[str, Any]], labels: str = "
                    f'{_xml(panel["title"])}</text>')
         out.append(f'<text x="{cx}" y="60" font-size="16" text-anchor="middle">{_xml(sub)}</text>')
         for j, c in enumerate(order):
-            out.append(f'<text x="{x0 + j * cw + cw / 2}" y="{top - 12}" font-size="15" font-weight="bold" '
-                       f'text-anchor="middle">{abbr[c]}</text>')
+            hx = x0 + j * cw + cw / 2
+            if slanted:
+                out.append(f'<text x="{hx}" y="{top - 10}" font-size="14" font-weight="bold" text-anchor="start" '
+                           f'transform="rotate(-50 {hx} {top - 10})">{_xml(abbr[c])}</text>')
+            else:
+                out.append(f'<text x="{hx}" y="{top - 12}" font-size="15" font-weight="bold" '
+                           f'text-anchor="middle">{_xml(abbr[c])}</text>')
         rows_u, rows_a = dict(unamb), dict(amb)
         y = top
         sections: list[tuple[str, list[Any], dict[Any, Any]]] = [("U", unamb_rows, rows_u),
@@ -1011,7 +1188,7 @@ def confusion_svg(gt: GroundTruth, panels: list[dict[str, Any]], labels: str = "
                              f'{res["ci_hi"] * 100:.1f}]')
             out.append(f'<text x="{cx}" y="{y + 48}" font-size="14" text-anchor="middle" fill="#374151">'
                        f'{", ".join(parts)}</text>')
-    y = height - 96
+    y = height - 60 - 18 * len(legend_lines)
     lx = width / 2 - 240
     out.append(f'<rect x="{lx}" y="{y}" width="18" height="18" fill="#b4c3dc"/>'
                f'<rect x="{lx + 20}" y="{y}" width="18" height="18" fill="#1f3c88"/>'
@@ -1019,11 +1196,9 @@ def confusion_svg(gt: GroundTruth, panels: list[dict[str, Any]], labels: str = "
                f'<rect x="{lx + 180}" y="{y}" width="18" height="18" fill="#ecd2b2"/>'
                f'<rect x="{lx + 200}" y="{y}" width="18" height="18" fill="#c8873e"/>'
                f'<text x="{lx + 226}" y="{y + 15}" font-size="16">{_xml(t["legend_wrong"])}</text>')
-    items = [f"{abbr[c]} = {c}" for c in order]
-    out.append(f'<text x="{width / 2}" y="{height - 52}" font-size="13" text-anchor="middle">'
-               f'{_xml(" | ".join(items[:4]))}</text>')
-    out.append(f'<text x="{width / 2}" y="{height - 34}" font-size="13" text-anchor="middle">'
-               f'{_xml(" | ".join(items[4:]))}</text>')
+    for i, line in enumerate(legend_lines):
+        out.append(f'<text x="{width / 2}" y="{height - 34 - 18 * (len(legend_lines) - 1 - i)}" font-size="13" '
+                   f'text-anchor="middle">{_xml(" | ".join(line))}</text>')
     out.append(f'<text x="{width / 2}" y="{height - 12}" font-size="13" text-anchor="middle" fill="#6b7280">'
                f'{_xml(t["note_sum" if total else "note_mean"])}</text>')
     out.append("</svg>")
@@ -1215,7 +1390,7 @@ def write_confusion_sheet(ws: Any, gt: GroundTruth, group: Group, res: dict[str,
                           labels: str) -> None:
     S = _style()
     t = TEXT[labels]
-    table = ABBREVIATIONS[labels]
+    table = scheme().table(labels)
     order, abbr = table["order"], table["abbr"]
     predictions = group.predictions_per_bg()
     unamb, amb = confusion_data(gt, predictions, total, labels)
@@ -1278,8 +1453,8 @@ def write_confusion_sheet(ws: Any, gt: GroundTruth, group: Group, res: dict[str,
         if j > 4:
             cell.number_format = "0.0%"
     r += 2
-    legend = ", ".join(f"{abbr[c]} = {c}" for c in order)
-    for i, note in enumerate([legend, t["note_sum" if total else "note_mean"]]):
+    legend = "" if scheme().full_names else ", ".join(f"{abbr[c]} = {c}" for c in order)
+    for i, note in enumerate([n for n in (legend, t["note_sum" if total else "note_mean"]) if n]):
         ws.cell(r + i, 1, note).font = S["Font"](italic=True, size=9, color="595959")
     ws.freeze_panes = "B4"
 

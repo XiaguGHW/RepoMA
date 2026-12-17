@@ -35,8 +35,6 @@ import rule_files
 STATIC = Path(__file__).resolve().parent / "static" / "evaluation.html"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,59}$")
 RUN = re.compile(r"^\d{8}-\d{6}(?:-\d+)?_[A-Za-z0-9 _.\-]{1,60}$")
-CLASS_NAMES = ("Lineareinheit", "Rotationseinheit", "Greifer", "Multi-Achs-System (Gantry)", "Roboter",
-               "Kombinierte Einheit", "Keine der verfügbaren Klassen")
 
 router = APIRouter()
 _state_home: Callable[[], Path] = lambda: Path.cwd() / "AI_Bot_State"  # noqa: E731
@@ -135,8 +133,47 @@ def list_versions() -> list[dict[str, Any]]:
 @router.get("/api/eval/gt/version")
 def get_version(name: str) -> dict[str, Any]:
     data = read_version(name)
+    active = version_scheme(data)
     return dict(info=version_info(data), rows=data.get("rows", []), log=data.get("log", []),
-                issues=data.get("issues", []), classes=list(CLASS_NAMES))
+                issues=data.get("issues", []), classes=list(active.classes), scheme=engine().scheme_view(active))
+
+
+def version_scheme(data: dict[str, Any]) -> Any:
+    """Class scheme of a GT version: the thesis classes unless the version stores its own."""
+    return engine().scheme_from_data(data.get("scheme"))
+
+
+class ClassesRequest(BaseModel):
+    name: str
+    abbr: dict[str, str] = {}
+    full_names: bool = False
+    add: list[str] = []
+
+
+@router.post("/api/eval/gt/classes")
+def save_classes(request: ClassesRequest) -> dict[str, Any]:
+    """Abbreviations and matrix labels of a GT version; other class schemes can also gain classes
+    (e.g. from the rule file) that the ground truth itself does not use."""
+    ev = engine()
+    data = read_version(request.name)
+    active = version_scheme(data)
+    classes = list(active.classes)
+    if request.add:
+        if active.thesis:
+            raise HTTPException(400, "The thesis classes are fixed.")
+        for name in (str(n).strip() for n in request.add):
+            if name and ev._norm(name) not in {ev._norm(c) for c in classes}:
+                classes.append(name)
+    abbr = {} if active.thesis else {c: str(request.abbr.get(c, dict(active.abbr).get(c, ""))).strip()
+                                     for c in classes if str(request.abbr.get(c, dict(active.abbr).get(c, ""))).strip()}
+    updated = ev.ClassScheme(tuple(classes), tuple(abbr.items()), request.full_names, active.thesis)
+    problems = ev.check_abbreviations(updated)
+    if problems:
+        raise HTTPException(400, "; ".join(problems))
+    data["scheme"] = ev.scheme_data(updated)
+    data["updated"] = now()
+    write_atomic(version_path(data["name"]), data)
+    return ev.scheme_view(updated)
 
 
 class ImportRequest(BaseModel):
@@ -155,13 +192,17 @@ def import_version(request: ImportRequest) -> dict[str, Any]:
     if path.exists():
         raise HTTPException(409, f"Version {name} exists already; choose another name.")
     try:
-        rows, issues = ev.gt_rows(source)
+        active = ev.scheme_for_gt_file(source)
+        with ev.using(active):
+            rows, issues = ev.gt_rows(source)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     if not rows:
         raise HTTPException(400, f"No ground-truth rows found in {source.name}.")
     data = dict(name=name, source=str(source), created=now(), updated=now(), rows=rows, issues=issues,
                 log=[dict(time=now(), action="import", key="", before="", after=str(source), note="")])
+    if not active.thesis:
+        data["scheme"] = ev.scheme_data(active)
     write_atomic(path, data)
     return version_info(data)
 
@@ -188,19 +229,20 @@ def save_version(request: SaveRequest) -> dict[str, Any]:
         raise HTTPException(409, f"Version {name} exists already; choose another name.")
     rows = {row["key"]: row for row in data["rows"]}
     log = list(data.get("log", []))
+    class_names = version_scheme(data).classes
     if name != data["name"]:
         log.append(dict(time=now(), action="copy", key="", before=data["name"], after=name, note=request.note))
     for change in request.changes:
         row = rows.get(change.key)
         if row is None:
             raise HTTPException(400, f"Unknown Baugruppe: {change.key}")
-        if change.primary and change.primary not in CLASS_NAMES:
+        if change.primary and change.primary not in class_names:
             raise HTTPException(400, f"Unknown class: {change.primary}")
         if not change.excluded and not change.primary:
             raise HTTPException(400, f"{change.key}: choose a ground-truth class or exclude the Baugruppe.")
-        allowed = {c for c in change.allowed if c in CLASS_NAMES} | ({change.primary} if change.primary else set())
+        allowed = {c for c in change.allowed if c in class_names} | ({change.primary} if change.primary else set())
         updated = dict(row, primary=change.primary, excluded=change.excluded,
-                       allowed=[c for c in CLASS_NAMES if c in allowed])
+                       allowed=[c for c in class_names if c in allowed])
         before, after = describe(row), describe(updated)
         if before != after:
             rows[change.key] = updated
@@ -253,7 +295,7 @@ class RunRequest(BaseModel):
     matrix: str = "mean"
 
 
-def prepare(request: RunRequest) -> tuple[Any, Any, list[Path]]:
+def prepare(request: RunRequest) -> tuple[Any, Any, list[Path], Any]:
     ev = engine()
     data = read_version(request.gt)
     if not set(request.group_by) <= {"model", "prompt", "mode", "folder"}:
@@ -265,20 +307,32 @@ def prepare(request: RunRequest) -> tuple[Any, Any, list[Path]]:
     missing = [str(p) for p in paths if not p.exists()]
     if missing:
         raise HTTPException(400, "Not found: " + "; ".join(missing))
-    gt = ev.gt_from_rows(data["name"], data["rows"], data.get("issues", []))
-    return ev, gt, paths
+    active = version_scheme(data)
+    problems = ev.check_abbreviations(active)
+    if problems:
+        raise HTTPException(400, "; ".join(problems))
+    with ev.using(active):
+        gt = ev.gt_from_rows(data["name"], data["rows"], data.get("issues", []))
+    return ev, gt, paths, active
 
 
 @router.post("/api/eval/scan")
 def scan(request: RunRequest) -> dict[str, Any]:
-    ev, gt, paths = prepare(request)
-    found = ev.scan_results(gt, paths, request.group_by or ["model"], request.statistic)
-    return ev.scan_summary(found)
+    ev, gt, paths, active = prepare(request)
+    with ev.using(active):
+        found = ev.scan_results(gt, paths, request.group_by or ["model"], request.statistic)
+        return ev.scan_summary(found)
 
 
 @router.post("/api/eval/run")
 def run(request: RunRequest) -> dict[str, Any]:
-    ev, gt, paths = prepare(request)
+    ev, gt, paths, active = prepare(request)
+    request.labels = ev.figure_labels(active, request.labels)  # other classes: language of their names
+    with ev.using(active):
+        return _run(ev, gt, paths, request)
+
+
+def _run(ev: Any, gt: Any, paths: list[Path], request: RunRequest) -> dict[str, Any]:
     found = ev.scan_results(gt, paths, request.group_by or ["model"], request.statistic)
     if not found.files:
         raise HTTPException(400, "No result files with Baugruppen of this ground truth found.")
