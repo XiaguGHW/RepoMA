@@ -48,9 +48,11 @@ A separate request was submitted for each assembly, with no information carried 
 
 ### ① 实验后的参考标签复核
 
-After the LLM experiments, the reference labels were reviewed once more, starting from the reference after the workshop review (Section 4.5) [待确认：是否提及作者先做的一轮复核（R2）]. The review covered all ambiguous assemblies, all assemblies in regime E2 and those assemblies in regime E1 for which at least one configuration predicted a different class. For each of these assemblies, every label assigned by a participant or a configuration was judged by two reviewers independently as admissible or inadmissible with respect to the documentation and the codebook; disagreements were resolved by a third reviewer. Of the [382] combinations of assembly and label, the two reviewers agreed in [97.6 %], corresponding to a Krippendorff's α of [0.952] (95 % interval [0.917; 0.983]); the [nine] disagreeing cases were resolved by the third reviewer [待确认：这些数字是 185 还是 199 个 BG 的；与 ICED 一致]. All labels rated admissible form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
+After the LLM experiments, the reference labels were reviewed once more, after an initial check by the author. Every combination of an assembly and a label assigned to it, whether by a participant or by an LLM configuration, was reviewed. Two reviewers judged each combination independently as admissible or inadmissible, based on whether the label can be justified by applying the codebook rules to the documentation of the assembly. They did not know whether a label had been assigned by humans, by LLMs or by both. If both reviewers agreed, their judgment applied; otherwise, a third reviewer decided. Of the 382 combinations of assembly and label, the two reviewers agreed in 97.6 %, corresponding to a Krippendorff's α of 0.952 (95 % interval [0.917; 0.983]); the nine disagreeing cases were resolved by the third reviewer. In total, 213 labels were rated admissible and 169 inadmissible. The admissible labels form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
 
-LLM 实验之后，从工作坊复核后的参考标签（4.5 节）出发，对参考标签再次复核 [待确认]。复核范围包括所有多义 BG、所有 E2 的 BG，以及至少有一个配置预测了不同类别的 E1 BG。对每个这样的 BG，参与者或模型给出的每个标签都由两名复核者依据文档和 Codebook 独立判断为“允许”或“不允许”；意见不一致时由第三名复核者决定。在 [382] 个“BG-标签”组合中，两名复核者在 [97.6 %] 的情况下一致，对应 Krippendorff's α 为 [0.952]（95 % 区间 [0.917; 0.983]）；[9] 个不一致的情况由第三名复核者裁定。所有判为允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
+LLM 实验之后，在作者初步核对的基础上，对参考标签再次复核。每个“BG-标签”组合都经过复核，标签无论来自参与者还是 LLM 配置。两名复核者独立判断每个组合是“允许”还是“不允许”，标准是：把 Codebook 规则套用到该 BG 的文档上，这个标签能否成立。复核者不知道某个标签是人工、LLM 还是两者都给出的。两人一致即采用；不一致时由第三名复核者决定。在 382 个“BG-标签”组合中，两名复核者在 97.6 % 的情况下一致，对应 Krippendorff's α 为 0.952（95 % 区间 [0.917; 0.983]）；9 个不一致的情况由第三名复核者裁定。共有 213 个标签被判为允许，169 个为不允许。允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
+
+（382 = 185 个 BG 上出现过的不同“BG-标签”组合数；核对：允许标签 213 = 158 个单义 BG × 1 + 27 个多义 BG 的允许标签 55（26 × 2 + 1 × 3）。）
 
 ### ② 最终分布（表 5.2 新版）
 
@@ -97,7 +99,7 @@ Differences between two configurations, or between a configuration and the human
 
 ## 待处理（5.1 / 5.2）
 - 5.1 ③：确认哪些模型参与了 P1–P4 和输入方式比较、Opus 4.8 是否在 185 上跑过；附录配置表编号。
-- 5.2 ①：确认是否提作者的第一轮复核（R2）；382 / 97.6 % / α 0.952 / 9 是否就是 185 BG 的数字。
+- 5.2 ①：已定（17.12.）：R2 一句带过；所有组合都复核（同 ICED）；382 / 213 / 169 为 185 BG 的数字（213 已核对）。
 - 5.2 ②：Combined unit 在 17 个多义 BG 的允许标签中（按 R3 统计）——与 4.5.1 的 199 BG 数字区分。
 - 截图/截页说明放 5.1 ④ 还是 5.4。
 - 下一步：5.3 / 5.4 需要 185 BG 单次运行结果（P1–P4，PDF/图片/文本）。
