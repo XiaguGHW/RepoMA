@@ -160,17 +160,22 @@ When many comparisons are made, the probability that at least one of them appear
 
 ## 3.2 Situation Analysis | 现状分析
 
-### ① 文档系统（从 4.2 移来，Jonas 评论 35，已回复：第 3 章写好后移到 3.2）
+### ① 文档系统（由 4.2 改写，Jonas 评论 35）
 
-The technical information was retrieved from two systems. Teamcenter is the product lifecycle management system used to store engineering data, including CAD models and drawings. The Documentation Tool for Customers (DFC) links bills of materials and project structures from SAP and Autodesk Vault with the associated technical documentation [citation]. The system supports retrieval of drawings, 3D models and technical documents for machines, workstations and components using their identification numbers.
+Assembly data at BMG is distributed across several systems. Teamcenter serves as the product lifecycle management system in which engineering data such as CAD models and drawings are stored. The Documentation Tool for Customers (DFC) links bills of materials and project structures from SAP and Autodesk Vault with the associated technical documentation, so that drawings, 3D models and documents of machines, workstations and components can be retrieved by their identification numbers [citation]. Both systems organise the data by identification numbers and project structures rather than by the function of an assembly. Design engineers describe the resulting data landscape as fragmented, with inconsistent terminology across systems (Fastabend et al., 2026b).
 
-技术信息来自两个系统。Teamcenter 是用于存储 CAD 模型和图纸等工程数据的产品生命周期管理系统。客户文档工具（DFC）将 SAP 和 Autodesk Vault 中的物料清单、项目结构与相应的技术文档关联起来 [citation]。该系统支持通过编号检索机器、工位和组件的图纸、三维模型及技术文档。
+BMG 的 BG 数据分布在多个系统中。Teamcenter 是产品生命周期管理系统，存储 CAD 模型和图纸等工程数据。DFC 把 SAP 和 Autodesk Vault 中的物料清单、项目结构与相应的技术文档关联起来，因此可以按编号检索机器、工位和组件的图纸、3D 模型和文档 [citation]。两个系统都按编号和项目结构组织数据，而不是按 BG 的功能。设计工程师认为由此形成的数据环境是零散的，各系统之间术语也不统一（Fastabend et al., 2026b）。
 
-移过来后要做：
-- 改写成现状描述，而不是“本研究从中取数据”。
-- 4.2 只保留数据来源一句（DFC 中没有的文档从 Teamcenter 生成；每个 BG 的材料清单）。
-- 4.1.2 的 „Teamcenter or DFC (Section 4.2)“ 改为 (Section 3.2)。
-- [citation]：DFC 为内部系统，引用内部文档或删除。
+和原文（4.2）相比改了什么：
+- 主语从“本研究的技术信息来自两个系统”改成“BMG 的 BG 数据分布在多个系统中”，写的是现状，不是本研究的取数过程。
+- 新增两句：两个系统按编号和项目结构组织、不按功能；数据环境零散、术语不统一（CIRP 论文访谈结果）。这样自然引出 ② 的检索问题。
+- [citation]：DFC 为内部系统，可引用内部文档，或删除。
+
+在 Word 里移动时，4.2 中这段改为只留数据来源：
+> The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
+
+中文：BG 的文档从 Teamcenter 和 DFC 收集（见 3.2）。DFC 中没有的文档，直接根据 Teamcenter 中的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从各角度拍摄的视图）、技术图纸、物料清单和数据表。
+同时 4.1.2 的 „Teamcenter or DFC (Section 4.2)“ 改为 (Section 3.2)。
 
 ### ② 现有的检索方式
 
