@@ -61,15 +61,13 @@ After the LLM experiments, the reference labels were reviewed once more, after a
 
 LLM 实验之后，在作者初步核对的基础上，对参考标签再次复核。每个“BG-标签”组合都经过复核，标签无论来自参与者还是 LLM 配置。两名复核者独立判断每个组合是“允许”还是“不允许”，标准是：把 Codebook 规则套用到该 BG 的文档上，这个标签能否成立。复核者不知道某个标签是人工、LLM 还是两者都给出的。两人一致即采用；不一致时由第三名复核者决定。在 382 个“BG-标签”组合中，两名复核者在 97.6 % 的情况下一致，对应 Krippendorff's α 为 0.952（95 % 区间 [0.917; 0.983]）；9 个不一致的情况由第三名复核者裁定。共有 213 个标签被判为允许，169 个为不允许。允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
 
-（382 = 185 个 BG 上出现过的不同“BG-标签”组合数；核对：允许标签 213 = 158 个单义 BG × 1 + 27 个多义 BG 的允许标签 55（26 × 2 + 1 × 3）。）
+### ② 最终分布
 
-### ② 最终分布（表 5.2 新版）
+According to the final reference, 105 of the 185 assemblies fall into regime E1, 53 into E2 and 27 into M. In the following, regimes E1 and E2 are combined as unambiguous assemblies (158), since each has exactly one allowed label, and regime M forms the ambiguous assemblies (27). Table 5.1 shows their distribution across the classes. Combined unit is among the allowed labels of 17 of the 27 ambiguous assemblies; the most frequent combinations are Combined unit with Linear unit and Combined unit with Robot (five assemblies each), followed by Gripper with None of the available classes (four assemblies).
 
-According to the final reference, 105 of the 185 assemblies fall into regime E1, 53 into E2 and 27 into M. In the following, regimes E1 and E2 are combined as unambiguous assemblies (158), since each has exactly one allowed label, and regime M forms the ambiguous assemblies (27). Table 5.2 shows their distribution across the classes. Combined unit is among the allowed labels of 17 of the 27 ambiguous assemblies [待确认：按 R3 统计为 17].
+按最终参考标签，185 个 BG 中 105 个属于 E1，53 个属于 E2，27 个属于 M。下文把 E1 和 E2 合称为单义 BG（158 个），因为它们都只有一个允许标签；M 即多义 BG（27 个）。表 5.1 给出它们在各类别中的分布。27 个多义 BG 中，有 17 个的允许标签包含 Combined unit；最常见的组合是 Combined unit 与 Linear unit、Combined unit 与 Robot（各 5 个），其次是 Gripper 与 None of the available classes（4 个）。
 
-按最终参考标签，185 个 BG 中 105 个属于 E1，53 个属于 E2，27 个属于 M。下文把 E1 和 E2 合称为单义 BG（158 个），因为它们都只有一个允许标签；M 即多义 BG（27 个）。表 5.2 给出它们在各类别中的分布。27 个多义 BG 中，有 17 个的允许标签包含 Combined unit。
-
-Table 5.2: Evaluated assemblies by class and ambiguity (final reference, primary label)
+Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary label)
 
 | Class | E1 | E2 | Unambiguous | Ambiguous (M) | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -82,35 +80,34 @@ Table 5.2: Evaluated assemblies by class and ambiguity (final reference, primary
 | None of the available classes | 23 | 4 | 27 | 0 | 27 |
 | Total | 105 | 53 | 158 | 27 | 185 |
 
-（由 R3_185BG.md 统计。多义 BG 最常见的允许标签组合：Combined unit + Linear unit 5，Combined unit + Robot 5，Gripper + None 4。）
+表 5.1：按类别和歧义情况划分的评估 BG（最终参考标签，按主标签计）
 
 ### ③ 指标
 
-The main metric is the allowed-label-set accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly.
+The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, choosing one of the seven classes at random would yield an expected accuracy of 16.4 %.
 
-主要指标是允许标签集准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。
+主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个，期望准确率为 16.4 %。
 
-（回应评论 100：人和模型用同一指标；评论 94、102 随之解决：不再区分 Strict / Allowed，185 BG 上报全部指标。公式本身在 2.6。）
+（16.4 % = 213 个允许标签 ÷ (185 × 7)，即平均每个 BG 有 1.15 个允许标签，除以 7。回应 Jonas 评论 103：随机分类的基线。）
 
 ### ④ 统计方法
 
-With 185 assemblies, the results could change noticeably if other assemblies had been selected. 95 % bootstrap confidence intervals are therefore reported for the accuracies (Efron & Tibshirani, 1993). In each of 2,000 resamples, the assemblies were drawn with replacement, separately within the two batches of 115 and 70 assemblies, and each drawn assembly entered together with all its LLM predictions and human judgments. All configurations and the human annotators were evaluated on the same resamples. The intervals are bias-corrected and accelerated (BCa) intervals (Section 2.6), with the acceleration estimated by leaving out one assembly at a time; this jackknife does not take the stratification into account, which is a minor simplification. The macro-averaged metrics are reported as point estimates.
+With 185 assemblies, the results could change noticeably if other assemblies had been selected. 95 % bootstrap confidence intervals are therefore reported for all accuracies, including those of single runs (Efron & Tibshirani, 1993). In each of 2,000 resamples, the assemblies were drawn with replacement, separately within the two batches of 115 and 70 assemblies, and each drawn assembly entered together with all its LLM predictions and human judgments. All configurations and the human annotators were evaluated on the same resamples. The intervals are bias-corrected and accelerated (BCa) intervals (Section 2.6), with the acceleration estimated by leaving out one assembly at a time; this jackknife does not take the stratification into account, which is a minor simplification. The macro-averaged metrics are reported as point estimates.
 
-185 个 BG 的样本量下，如果选的是其他 BG，结果可能会明显不同。因此对准确率报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。在 2,000 次重抽样中，分别在 115 和 70 两批内有放回地抽取 BG，每个抽到的 BG 连同它的全部 LLM 预测和人工判断一起进入计算。所有配置和人工标注者都在同一组重抽样上评估。区间采用 BCa 区间（2.6 节），加速度通过每次去掉一个 BG 来估计；这个 jackknife 没有考虑分层，是一个小的简化。宏平均指标只报告点估计。
+185 个 BG 的样本量下，如果选的是其他 BG，结果可能会明显不同。因此对所有准确率（包括单次运行的）报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。在 2,000 次重抽样中，分别在 115 和 70 两批内有放回地抽取 BG，每个抽到的 BG 连同它的全部 LLM 预测和人工判断一起进入计算。所有配置和人工标注者都在同一组重抽样上评估。区间采用 BCa 区间（2.6 节），加速度通过每次去掉一个 BG 来估计；这个 jackknife 没有考虑分层，是一个小的简化。宏平均指标只报告点估计。
 
 Differences between two configurations, or between a configuration and the human annotators, were calculated in each resample on the same assemblies, and a BCa interval was formed for the differences (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference is considered significant if its 95 % interval does not contain zero. The corresponding two-sided p-values were obtained by inverting the BCa interval. To account for multiple comparisons, the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each family of comparisons, that is, for the comparisons with the human annotators and for the pairwise comparisons between the LLMs, each within all, unambiguous and ambiguous assemblies (Bender & Lange, 2001).
 
 两个配置之间、或某个配置与人工标注者之间的差异，在每次重抽样中于同一批 BG 上计算，并对差值构造 BCa 区间（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。差值的 95 % 区间不包含 0 即视为显著。对应的双侧 p 值通过反推 BCa 区间得到。为处理多重比较，p 值按比较组分别用 Holm 方法校正（Holm, 1979）：与人工标注者的比较、LLM 两两之间的比较，各自在全部、单义和多义 BG 中分组校正（Bender & Lange, 2001）。
 
-（回应评论 83：BCa、F1 不做 bootstrap 所以无除零；评论 85：校正目的写在 2.6；评论 95：共用同一组抽样。）
+### 与 Word 旧版（r25）相比的修改
 
----
-
-## 待处理（5.1 / 5.2）
-- 5.1 ③：已定（17.12.）：P1–P4 用原生输入（GPT 图片、DeepSeek 文本、其余 PDF）；Opus 4.8 每个配置只跑一次（成本）。附录配置表编号待定。
-- 5.2 ①：已定（17.12.）：R2 一句带过；所有组合都复核（同 ICED）；382 / 213 / 169 为 185 BG 的数字（213 已核对）；一致率、α 及区间沿用 ICED，不另写计算来源（17.12. 决定）。
-- 5.2 ②：Combined unit 在 17 个多义 BG 的允许标签中（按 R3 统计）——与 4.5.1 的 199 BG 数字区分。
-- 下一步：5.3 / 5.4 需要 185 BG 单次运行结果（P1–P4，PDF/图片/文本）。
+- 标题：Ground Truth Revision and Evaluation Metrics → Reference Labels, Metrics and Statistical Analysis。
+- ① 复核：旧文是作者一人复核“有配置预测出允许集之外类别的 BG”，并列出具体改动（两个主标签改动、7 个 BG 移入 M、3 个 M 改了允许集、199 个 BG 上 E1 117 / E2 47 / M 35）。新文改为 R3 的复核：所有“BG-标签”组合、两人独立盲审、第三人裁定，附一致性（382 组合、97.6 %、α 0.952、9 个分歧、213 / 169）；作者初步核对（R2）一句带过；补充主标签和单义 / 多义的确定规则。旧文中逐条列出的改动删去。
+- ② 分布：数字换成 R3、185 个 BG：E1 105 / E2 53 / M 27；E1 和 E2 合称单义（158），M 为多义（27）。表格从“主集 / 补充集 × E1/E2/M”改为“类别 × E1 / E2 / 单义 / 多义”，表号由 5.2 变为 5.1。新增多义 BG 中 Combined unit 和常见组合的说明。
+- ③ 指标：删去式 5.1–5.3（Allowed Accuracy、Allowed Precision/Recall、Strict Macro-F1）及“只报 strict F1”的说明，公式移到 2.6（评论 82）。不再区分 Allowed / Strict：准确率分全部 / 单义 / 多义；宏指标只在单义 BG 上算。新增人工按 BG 平均的准确率（评论 100）、十次运行的平均与标准差、随机基线 16.4 %（评论 103）。
+- ④ 统计：百分位区间 → BCa；新增按两批分层抽样、所有配置和人工共用同一组抽样（评论 95）、jackknife 的简化；宏指标不做 bootstrap（评论 83 的除零问题由此不存在）。差异检验：旧文为四个指标各 6 对比较的 paired bootstrap p 值 + Holm；新文为 BCa 差值区间 + 由 BCa 反推的 p 值 + Holm，按“比较类型 × 全部/单义/多义”分组（评论 85、96）。Miller (2024) 不再引用（若想保留，可放在 bootstrap 那句）。
+- 已回应 / 可回复的 Jonas 评论：82、83、85、95、100、103；94（strict F1）、102（185 只报 Accuracy）随新指标消失。
 
 ---
 
