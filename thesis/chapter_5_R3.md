@@ -234,7 +234,7 @@ The variation between runs was small. For four configurations, the standard devi
 - 稳定性段：数字更新；新增 GPT 默认温度一句。单次运行与十次平均的比较不写（18.12. 决定；若 Jonas 问 Haiku 91.9 对 89.1，见下方核对记录）。
 - 删去“结果基于用于选择的主集，5.6 合并补充集”的过渡段，以及旧 5.6 的 E1/E2/M 表和补充集验证段（现在十次运行覆盖全部 185 个 BG）。
 - stabilitaet_bg.py 结果（18.12.）：wechselnd / davon mehrdeutig / davon KE / teilweise korrekt / alle falsch — Pro 16/7/12/10/1，Flash 36/13/22/24/1，Haiku 6/2/5/5/16，GPT 11/6/8/6/10，DeepSeek 7/0/4/7/13。旧表“Assemblies with varying prediction / of which in regime M”改为两列 Varying / Always wrong；“全错”是新加的，说明 Haiku、DeepSeek、GPT 的错误多为系统性。
-- Haiku 单次 91.9 % 对十次平均 89.1 %（18.12. 核对）：vergleich_einzel_10runs.py 显示 9 个 BG 结果相反（单次对、十次错 7 个：0804BN2123、0804JL5526、0804JR9924、0804JX6656、0804LK3617、0804MB2849、TC:AS00215660；反过来 2 个：0804GA4441、0804LH9239），这些 BG 在十次运行中几乎完全一致；输入 token 数相近，原因无法确定。正文如实写一句。
+- Haiku 单次 91.9 % 对十次平均 89.1 %（18.12. 核对）：vergleich_einzel_10runs.py 显示 9 个 BG 结果相反（单次对、十次错 7 个：0804BN2123、0804JL5526、0804JR9924、0804JX6656、0804LK3617、0804MB2849、TC:AS00215660；反过来 2 个：0804GA4441、0804LH9239），这些 BG 在十次运行中几乎完全一致；输入 token 数相近，原因无法确定。正文不提（只作备查）。
 
 ---
 
