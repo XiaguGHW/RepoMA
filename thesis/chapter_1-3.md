@@ -16,7 +16,7 @@ Jonas 评论 25：„Would also be valuable, to have chapter 1–3“（已回�
 
 ### ① 复用的价值与现状
 [待写] 专用机械制造中复用已有 BG 可节省时间和成本，但很少系统地进行；项目之间的知识传递零散、不完整。
-文献：Brière-Côté et al. (2010)、Karhunen et al. (2024)、Mustonen & Harkonen (2024)、Løkkegaard et al. (2023)。
+文献：Brière-Côté et al. (2010)、Karhunen et al. (2024)、Mustonen & Harkonen (2024)、Løkkegaard et al. (2023)；约 75 % 的新零件模型基于已有设计改型（Hou et al., 2023）；CAD 检索综述 Lupinetti et al. (2019)、Ning et al. (2024)。
 
 ### ② 按主功能分类的作用
 [待写] 按主功能分类是让 BG 可检索、可复用的重要一步（Fastabend et al., 2026a）。人工分类耗时，规模大时不现实。
@@ -172,8 +172,34 @@ The technical information was retrieved from two systems. Teamcenter is the prod
 - 4.1.2 的 „Teamcenter or DFC (Section 4.2)“ 改为 (Section 3.2)。
 - [citation]：DFC 为内部系统，引用内部文档或删除。
 
-### ② 现状问题
-[待写] 复用依赖个人经验；按功能检索困难；BG 名称不一定反映功能类别。
+### ② 现有的检索方式
+
+To support the search for existing assemblies, companies use material number logics, characteristic-based classification systems and semantic naming conventions in their PDM systems (Eigner, 2021; VDI, 2016). These allow existing assemblies to be found, but restrict users to the information and syntax already formalised in the data repository (Fastabend et al., 2026a).
+
+为了支持查找已有的 BG，企业在 PDM 系统中使用物料编号规则、基于特征的分类系统和语义化命名规范（Eigner, 2021；VDI, 2016）。这些手段使已有 BG 可以被找到，但用户只能按数据库中已经形式化的信息和语法来表达需求（Fastabend et al., 2026a）。
+
+（待确认：BMG 实际用 Teamcenter / DFC 怎样搜索——按编号、名称还是项目结构。）
+
+### ③ 工程师希望怎样搜索
+
+In a survey of 92 engineers, 81 % preferred prompt-based or free-text input for assembly search queries (Fastabend et al., 2026b). A follow-up survey at BMG, in which 48 design engineers formulated 169 search prompts, showed that 83 % consider a qualitative description of the assembly function relevant for the search. None of the prompts, however, described the function explicitly; in 84 % of them it was conveyed only implicitly through the assembly designation, and the designations varied considerably between engineers (Fastabend et al., 2026a). Designations alone, however, do not reliably indicate the functional class of an assembly (Section 4.2).
+
+一项针对 92 名工程师的调查显示，81 % 的人更希望用提示词或自由文本来输入 BG 搜索请求（Fastabend et al., 2026b）。随后在 BMG 进行的调查中，48 名设计工程师写出了 169 条搜索提示词：83 % 认为对 BG 功能的定性描述对搜索很重要；但没有一条提示词明确描述功能，84 % 只通过 BG 名称间接表达功能，而且不同工程师使用的名称差异很大（Fastabend et al., 2026a）。但仅凭名称并不能可靠地判断 BG 的功能类别（见 4.2）。
+
+### ④ 对功能分类的需求
+
+Among the measures to improve assembly search, a function-based ontological structure of the assemblies was rated as particularly useful by 64.6 % of the engineers, as the basis for a targeted and semantically consistent search for specific assembly types. At the same time, the engineers pointed out that incorrect or incomplete classifications of existing assemblies cannot be compensated for by a prompt-based search (Fastabend et al., 2026a). A reliable function-based classification of the in-house assemblies is therefore a prerequisite for their reuse, which motivates the classification scheme and the experiments in Chapters 4 and 5.
+
+在改进 BG 搜索的措施中，64.6 % 的工程师认为按核心功能建立 BG 的本体结构特别有用，它是针对特定 BG 类型进行有针对性、语义一致搜索的基础。同时，工程师也指出，已有 BG 分类错误或不完整，是无法靠提示词搜索弥补的（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是复用的前提，这也是第 4、5 章分类方案和实验的出发点。
+
+（待确认：BMG 是否已有对自研 BG 的功能分类；若已有部分分类，④ 需改写。）
+
+文献（3.2）：
+- Fastabend, J., Agovic, I., Roth, D., Neumann, R., Hammer, C., & Kreimeyer, M. (2026a). How would engineers use LLMs for assembly search if they could? Proceedings of the Design Society, 6 (DESIGN 2026), 2293–2302. https://doi.org/10.1017/pds.2026.10587
+- Fastabend, J., Zheng, M., Roth, D., Neumann, R., Hammer, C., & Kreimeyer, M. (2026b). Empirical Analysis of Requirements for a CAD Assembly Search System. CIRP Design Conference, Tokyo.（92 名工程师、81 %；原文还没看到，引用前最好核对）
+- Eigner, M. (2021). System Lifecycle Management. Springer.
+- VDI 2219 (2016). Informationsverarbeitung in der Produktentwicklung.
+注意：ICED 稿里 „Fastabend et al., 2026a/b“ 指的是另外两篇，论文里编号要统一。
 
 ## 3.3 Research Approach | 研究方法
 
