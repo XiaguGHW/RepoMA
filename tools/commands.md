@@ -505,3 +505,10 @@ Eine Zeile je BG × Label (GT-Label + alle von Menschen/LLMs vergebenen Klassen)
 python diff_mensch_llm.py --dir "..\05_Ergebnisse_R3" --gt-name R3 --scope 185
 ```
 Details: tools/Schritte_2026-12-16_Holm.md
+
+## 18.12.2026 – Baugruppen mit wechselnder Vorhersage (5.5)
+Voraussetzung: `05_Ergebnisse_R3\Detail_BG_R3.xlsx` (aus detail_bg_r1.py mit R3.md).
+```powershell
+python stabilitaet_bg.py --detail "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx" --out "..\05_Ergebnisse_R3\Stabilitaet_BG_R3.xlsx"
+```
+Konsole: Tabelle je Modell (wechselnd / davon mehrdeutig / davon mit Kombinierte Einheit / teilweise korrekt / in allen Läufen falsch). Blatt „wechselnde BG“: Liste mit Vorhersagen.

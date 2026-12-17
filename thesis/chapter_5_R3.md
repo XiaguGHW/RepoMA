@@ -1,7 +1,7 @@
 # 5 Experimental Evaluation（新版草稿，R3 / 185 BG / BCa）
 
 状态：第 5 章重写的工作稿（替代旧的 chapter_5.md）；结构见 `Gliederung_Kapitel5_R3.md`。
-格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.4 为草稿。
+格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.5 为草稿。
 定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
 The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
@@ -156,9 +156,9 @@ The mean accuracy across the six models was almost the same for P3 and P4 and cl
 
 ### ① 三种输入方式
 
-The input representation specifies the form in which an assembly's documentation is provided to the model. Three representations were compared, each containing the same documentation in a different file format. The PDF representation contains all PDF files, including the CAD screenshots converted to PDF, the image representation contains the CAD screenshots, the DFC structure and the PDF pages converted to images, and the text representation consists of raw text extracted from these files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Prompt P3 was used with one run per model and supported representation; the results with the native representation are those in the P3 column of Table 5.2. GPT-5.5 was accessed via the Chat Completions interface of Azure OpenAI, which accepts images but no PDF files; its PDF documents were therefore converted to page images, so that it was run with image and text input. DeepSeek-V4-Flash was run only with text input.
+The input representation specifies the form in which an assembly's documentation is provided to the model. Three representations were compared, each containing the same documentation in a different file format. The PDF representation contains all PDF files, including the CAD screenshots converted to PDF, the image representation contains the CAD screenshots, the DFC structure and the PDF pages converted to images, and the text representation consists of raw text extracted from these files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Prompt P3 was used with one run per model and supported representation; the results with the native representation are those in the P3 column of Table 5.2. GPT-5.5 was accessed via Azure OpenAI, which processes submitted PDF files on the server side in a way that cannot be controlled; the PDF pages were therefore converted into images beforehand, so that GPT-5.5 was run with image and text input. DeepSeek-V4-Flash was run only with text input.
 
-输入方式指 BG 的文档以什么形式提供给模型。比较了三种方式，内容是同样的文档，只是文件格式不同。PDF 方式包含所有 PDF 文件，包括转成 PDF 的 CAD 截图；图片方式包含 CAD 截图、DFC 结构以及转成图片的 PDF 页面；文本方式是从这些文件中提取的纯文本，图片中的文字用开源 OCR 引擎 Tesseract 提取（Smith, 2007）。使用 prompt P3，每个模型在它支持的每种方式下运行一次；原生输入方式的结果就是表 5.2 中 P3 那一列。GPT-5.5 通过 Azure OpenAI 的 Chat Completions 接口调用，该接口接受图片但不接受 PDF 文件，因此它的 PDF 文档被转成页面图片，GPT-5.5 只有图片和文本两种输入。DeepSeek-V4-Flash 只用文本输入。
+输入方式指 BG 的文档以什么形式提供给模型。比较了三种方式，内容是同样的文档，只是文件格式不同。PDF 方式包含所有 PDF 文件，包括转成 PDF 的 CAD 截图；图片方式包含 CAD 截图、DFC 结构以及转成图片的 PDF 页面；文本方式是从这些文件中提取的纯文本，图片中的文字用开源 OCR 引擎 Tesseract 提取（Smith, 2007）。使用 prompt P3，每个模型在它支持的每种方式下运行一次；原生输入方式的结果就是表 5.2 中 P3 那一列。GPT-5.5 通过 Azure OpenAI 调用，提交的 PDF 会在服务器端以无法控制的方式处理，因此事先把 PDF 页面转成图片，GPT-5.5 只有图片和文本两种输入。DeepSeek-V4-Flash 只用文本输入。
 
 ### ② 结果
 
@@ -196,6 +196,49 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 - P3 与原生输入是同一次运行（17.12. 在 Excel“Quellen”页确认：两行 Quelle 文件名相同）。
 ---
 
+## 5.5 Repeated Runs | 重复运行
+
+### ① 十次运行配置的结果
+
+The configurations run ten times combine prompt P3 with the native input representation of each model (Section 5.1). Table 5.4 shows their results averaged over the ten runs, together with the standard deviation across the runs. Gemini 2.5 Pro reached the highest accuracy on all assemblies at 97.2 %, followed by Gemini 2.5 Flash at 95.7 %, GPT-5.5 at 92.6 %, DeepSeek-V4-Flash at 91.2 % and Claude Haiku 4.5 at 89.1 %. On the unambiguous assemblies, the accuracy and the macro-averaged F1 followed the same order. On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %; with only 27 assemblies, the confidence intervals on this subset are wide. Claude Opus 4.8, which was run only once, reached 97.3 % with the same prompt and input representation (Section 5.3), a level similar to that of Gemini 2.5 Pro. Because each configuration combines a specific model with a specific input representation, differences between the configurations cannot be attributed to the model or the input alone. Whether the differences are statistically significant is examined in Section 5.6.
+
+十次运行的配置是 prompt P3 加各模型的原生输入方式（5.1 节）。表 5.4 给出十次运行的平均结果和运行之间的标准差。全部 BG 上 Gemini 2.5 Pro 准确率最高，为 97.2 %，其次是 Gemini 2.5 Flash 95.7 %、GPT-5.5 92.6 %、DeepSeek-V4-Flash 91.2 % 和 Claude Haiku 4.5 89.1 %。单义 BG 上的准确率和宏平均 F1 顺序相同。多义 BG 上两个 Gemini 模型几乎全部分对，其他三个配置在 82.2 % 到 88.9 % 之间；这一子集只有 27 个 BG，置信区间很宽。只运行一次的 Claude Opus 4.8 在相同 prompt 和输入方式下达到 97.3 %（5.3 节），与 Gemini 2.5 Pro 相当。由于每个配置都是某个模型和某种输入方式的组合，配置之间的差异不能只归因于模型或输入方式。差异是否显著在 5.6 节检验。
+
+**Table 5.4: Results of the configurations with ten runs (P3, native input, 185 assemblies)**
+
+| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-P | Macro-R | Macro-F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 (PDF) | 89.1 ± 0.47 [84.4; 93.1] | 90.3 ± 0.43 [85.0; 94.2] | 82.2 ± 1.56 [63.8; 93.6] | 90.3 | 91.2 | 90.5 |
+| Gemini 2.5 Flash (PDF) | 95.7 ± 1.52 [93.1; 97.5] | 95.3 ± 1.77 [92.3; 97.2] | 98.5 ± 1.91 [92.2; 100.0] | 95.1 | 95.6 | 95.1 |
+| Gemini 2.5 Pro (PDF) | 97.2 ± 0.66 [94.6; 98.6] | 96.8 ± 0.73 [93.7; 98.4] | 99.3 ± 1.56 [96.0; 100.0] | 96.9 | 96.7 | 96.7 |
+| GPT-5.5 (Image) | 92.6 ± 0.63 [88.5; 95.6] | 93.7 ± 0.52 [89.3; 96.7] | 86.7 ± 1.91 [70.1; 96.5] | 94.0 | 93.3 | 93.5 |
+| DeepSeek-V4-Flash (Text) | 91.2 ± 0.51 [86.6; 94.5] | 91.6 ± 0.60 [86.6; 94.9] | 88.9 ± 0.00 [72.7; 97.0] | 91.6 | 91.3 | 91.1 |
+| Assemblies with varying prediction | [ ] | [ ] | [ ] | [ ] | [ ] | |
+
+Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points), 95 % BCa interval in brackets. Macro-averaged metrics on the unambiguous assemblies, point estimates.
+（最后一行“预测有变化的 BG 数”待 stabilitaet_bg.py 结果；可能改成每列一个配置的转置表，或放进正文。）
+
+### ② 运行之间的波动
+
+The variation between runs was small. For four configurations, the standard deviation of the accuracy on all assemblies was between 0.47 and 0.66 percentage points, corresponding to about one assembly; for Gemini 2.5 Flash it was 1.52 percentage points, or about three assemblies. Although GPT-5.5 was run with its default temperature, its variation was similar to that of the configurations run at a temperature of 0. In all cases, the standard deviation was considerably smaller than the width of the confidence intervals (4.0 to 8.7 percentage points), which reflects the uncertainty due to the selection of the assemblies. [Between X and Y] assemblies received different classes across the ten runs; [Z] of them were ambiguous, and most had Combined unit as an allowed label or as one of the predictions. The single runs in Sections 5.3 and 5.4 deviated from the ten-run means by less than one percentage point for four configurations, while the single run of Claude Haiku 4.5 was 2.8 percentage points higher [待核对].
+
+运行之间的波动很小。四个配置在全部 BG 上准确率的标准差在 0.47 到 0.66 个百分点之间，约相当于一个 BG；Gemini 2.5 Flash 为 1.52 个百分点，约三个 BG。GPT-5.5 虽然用默认温度运行，其波动与温度为 0 的配置相近。所有情况下标准差都明显小于置信区间的宽度（4.0 到 8.7 个百分点），后者反映的是选取哪些 BG 带来的不确定性。十次运行中有 [X 到 Y] 个 BG 的预测类别不一致；其中 [Z] 个是多义 BG，大多数以 Combined unit 为允许标签或预测之一。5.3 和 5.4 节的单次运行与十次平均相差不到一个百分点（四个配置），而 Claude Haiku 4.5 的单次运行高出 2.8 个百分点 [待核对]。
+
+### 与 Word 旧版（r25）相比的修改
+
+- 标题 Final Configurations and Stability → Repeated Runs（不再“选出最终配置”）。
+- 删去四个最终配置的选择理由（Haiku 代替 Opus、Pro 代替 Flash 等）；GPT 用图片的原因已移到 5.4 ①；“配置是模型 + 输入的组合，差异不能只归因于一方”这句保留。
+- 四个配置、115 BG → 五个配置（新增 Gemini 2.5 Flash）、185 BG（评论 93、99 由此解决）；Opus 单次结果作为参照一句。
+- 删去 strict 指标那段（Allowed − Strict 差距、Strict Macro-F1 排序）：新指标体系不再有 strict。
+- 删去两两 bootstrap 检验那段（6.4 / 6.7 个百分点、p = 0.042 / 0.084）：移到 5.6，用新的 Holm 结果重写；评论 96 在 5.6 回答。
+- 表 5.5 → 表 5.4：行列对调（配置为行）；指标改为全部 / 单义 / 多义准确率（均值 ± SD + BCa）和单义 BG 上的宏 P/R/F1；“预测有变化的 BG”一行待新数字。
+- 稳定性段：数字更新；新增 GPT 默认温度一句；新增“单次运行与十次平均的差异”。
+- 删去“结果基于用于选择的主集，5.6 合并补充集”的过渡段，以及旧 5.6 的 E1/E2/M 表和补充集验证段（现在十次运行覆盖全部 185 个 BG）。
+- **待你提供：** `stabilitaet_bg.py` 的输出（每个配置预测有变化的 BG 数、其中多义的、其中涉及 KE 的）。
+- **待你核对：** Haiku 的单次运行（P3 + PDF）91.9 %，十次平均 89.1 %、SD 0.47，相差约 6 个标准差；在 115 个 BG 上也是一样（90.4 对 88.3）。其他模型差别都在 0.6 个百分点以内。可能单次运行和十次运行用的设置不同（例如 Claude 大 PDF 截短的代码版本、运行日期或模型版本）。
+
+---
+
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
 - 随机基线分开给出（放附录小表，正文一句引用）：全部 16.4 %（213 ÷ 1295）、单义 14.3 %（1/7）、多义 29.1 %（55 ÷ 189）。
 - 只看名称的分类（计划 18.12. 做）：P3（加一句“只提供名称”）、单次运行、185 BG，输入只有德文和英文名称；模型：五个主模型（可加 Opus 4.8）；沿用文本输入流程，每个 BG 生成只含名称的 txt。评估：准确率（全部/单义/多义，BCa）+ 与同一模型完整文档结果的差值区间。结果放 5.4 输入方式比较或附录。
@@ -203,7 +246,7 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 ## 待办：旧版中“四个模型 / 四个最终配置”的各处（改为六个模型比较、五个十次运行配置）
 - ~~5.3~~：已写（17.12.）。
 - ~~5.4~~：已写（17.12.），两处待确认见 5.4 修改说明。
-- 5.5：“根据 5.3、5.4 选出四个最终配置”→ 五个十次运行配置（规则确定，非选择）；“不足以给四个配置排名”按 Holm 结果重写。
+- ~~5.5~~：已写草稿（18.12.），待 stabilitaet_bg 数字和 Haiku 核对；“不足以排名”移到 5.6 按 Holm 重写。
 - 原 5.6：“四个配置 Strict Accuracy 相差 1.4 个百分点”删去，并入 5.5。
 - 5.7：图 5.1 混淆矩阵 → 五个配置 + 人工（Excel KM_ 表）；0804EN7325“40 次中 38 次 Gantry”→ 50 次重数；0804GE7738 的例子按六个模型核对。
 - 5.9 小结：“四个最终配置在主集上 89.7–96.4 %”换成新数字；第 6 章、摘要统一。
