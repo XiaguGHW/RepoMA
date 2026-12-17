@@ -214,6 +214,8 @@ The engineers suggested a pre-classification of assemblies and standardised func
 ---
 
 # 待处理汇总
+- 3.2 ①（自己加，只在本地 Word 里）：DFC 那句按内部来源改写，并在 Zotero 里添加该内部来源的引用，替换 [citation]。
+- Zotero（自己加）：把 3.2 和其他章节用到的文献加进 Zotero，再在 Word 里插入引用并刷新参考文献。有 DOI 的用“Add Item by Identifier”导入：Fastabend et al. 10.1017/pds.2026.10587 和 10.1016/j.procir.2026.05.220。
 - 文献：主功能的经典文献（2.1）；Krippendorff 原始文献；Efron (1987)；ICED 中的 Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Fastabend 2026a/b、Hesse & Malisa、Meltzer、Elhambakhsh、Grandi & Riquelme、Gao、Liu、Shahwan 加入参考文献。
 - 1.1 ③：研究项目的名称和范围（问 Jonas 或查项目资料）。
 - RQ4 是否保留。
