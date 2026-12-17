@@ -33,3 +33,24 @@ Prompt-Vergleich jeweils mit dem nativen Eingabeformat (GPT-5.5: Bild, DeepSeek:
 | Claude Haiku 4.5 | 83.5 | 83.5 | 90.4 | 88.7 | 90.4 | 77.4 | 89.6 | 88.8 | 85.7 | 88.3 |
 | Claude Opus 4.8 | 93.9 | 91.3 | 97.4 | 93.9 | 97.4 | 84.3 | 91.3 | 98.9 | 90.5 | 97.4 |
 | GPT-5.5 | 88.7 | 87.8 | 88.7 | 87.0 | – | 88.7 | 95.7 | 89.4 | 82.9 | 88.2 |
+
+## Einzelnachweis 0804EN7325 (Detail_BG_R3.xlsx, 10 Läufe, Referenz R3: Kombinierte Einheit, eindeutig/E2)
+| Modell | korrekt / 10 | Vorhersagen |
+| --- | --- | --- |
+| Gemini 2.5 Pro | 2 | 8 × Gantry, 2 × Kombinierte Einheit (Lauf 4, 6) |
+| Gemini 2.5 Flash | 3 | 7 × Gantry, 3 × Kombinierte Einheit (Lauf 1, 3, 5) |
+| Claude Haiku 4.5 | 0 | 10 × Gantry |
+| GPT-5.5 | 0 | 10 × Gantry |
+| DeepSeek-V4-Flash | 0 | 10 × Gantry |
+Summe: 45 von 50 Läufen Gantry, 5 × Kombinierte Einheit (alt, vier Konfigurationen: 38 von 40).
+
+## Fehler im Eingabevergleich (Einzelläufe P3, 185 BG; aus Accuracy × 185)
+| Modell | pdf | Bild | text |
+| --- | ---: | ---: | ---: |
+| Gemini 2.5 Pro | 6 | 23 | 5 |
+| Gemini 2.5 Flash | 9 | 29 | 6 |
+| Claude Haiku 4.5 | 15 | 29 | 16 |
+| Claude Opus 4.8 | 5 | 21 | 14 |
+| GPT-5.5 | – | 13 | 6 |
+| DeepSeek-V4-Flash | – | – | 17 |
+Summe 214 Fehler, davon 115 mit Bildeingabe.
