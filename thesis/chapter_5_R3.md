@@ -84,9 +84,9 @@ Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary
 
 ### ③ 指标
 
-The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix [Y]). Since most ambiguous assemblies have two allowed labels, even random guessing is about twice as likely to be correct on them, which has to be considered when the accuracies of the two subsets are compared.
+The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix [Y]). As most ambiguous assemblies have two allowed labels, the chance level on this subset is about twice as high, so accuracies on unambiguous and ambiguous assemblies are not directly comparable.
 
-主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 [Y]）。由于大多数多义 BG 有两个允许标签，即使随机猜测，在多义 BG 上猜对的可能性也约为单义 BG 的两倍；比较两类 BG 的准确率时需要考虑这一点。
+主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 [Y]）。由于大多数多义 BG 有两个允许标签，这一子集上的随机水平约高出一倍，因此单义和多义 BG 上的准确率不能直接比较。
 
 （回应 Jonas 评论 103：随机分类的基线；计算见附录 [Y]。）
 
@@ -112,6 +112,14 @@ Differences between two configurations, or between a configuration and the human
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
 - 随机基线分开给出（放附录小表，正文一句引用）：全部 16.4 %（213 ÷ 1295）、单义 14.3 %（1/7）、多义 29.1 %（55 ÷ 189）。
 - 只看名称的分类（计划 18.12. 做）：P3（加一句“只提供名称”）、单次运行、185 BG，输入只有德文和英文名称；模型：五个主模型（可加 Opus 4.8）；沿用文本输入流程，每个 BG 生成只含名称的 txt。评估：准确率（全部/单义/多义，BCa）+ 与同一模型完整文档结果的差值区间。结果放 5.4 输入方式比较或附录。
+
+## 待办：旧版中“四个模型 / 四个最终配置”的各处（改为六个模型比较、五个十次运行配置）
+- 5.3：表 5.3（四个模型、PDF）→ 六个模型、原生输入、185 BG；“P3 比 P2 高 3.7–8.8 个百分点”“四个模型平均在 P3 最高”重写。
+- 5.4：“图片输入对四个模型都最差，低 9–14 个百分点”“四个模型共 129 个错误，其中 80 个为图片输入”按 185 BG 重算。
+- 5.5：“根据 5.3、5.4 选出四个最终配置”→ 五个十次运行配置（规则确定，非选择）；“不足以给四个配置排名”按 Holm 结果重写。
+- 原 5.6：“四个配置 Strict Accuracy 相差 1.4 个百分点”删去，并入 5.5。
+- 5.7：图 5.1 混淆矩阵 → 五个配置 + 人工（Excel KM_ 表）；0804EN7325“40 次中 38 次 Gantry”→ 50 次重数；0804GE7738 的例子按六个模型核对。
+- 5.9 小结：“四个最终配置在主集上 89.7–96.4 %”换成新数字；第 6 章、摘要统一。
 
 ---
 
