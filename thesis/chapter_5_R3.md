@@ -1,7 +1,7 @@
 # 5 Experimental Evaluation（新版草稿，R3 / 185 BG / BCa）
 
 状态：第 5 章重写的工作稿（替代旧的 chapter_5.md）；结构见 `Gliederung_Kapitel5_R3.md`。
-格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2 起为草稿。
+格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.4 为草稿。
 定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
 The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
@@ -109,13 +109,100 @@ Differences between two configurations, or between a configuration and the human
 - ④ 统计：百分位区间 → BCa；新增按两批分层抽样、所有配置和人工共用同一组抽样（评论 95）、jackknife 的简化；宏指标不做 bootstrap（评论 83 的除零问题由此不存在）。差异检验：旧文为四个指标各 6 对比较的 paired bootstrap p 值 + Holm；新文为 BCa 差值区间 + 由 BCa 反推的 p 值 + Holm，按“比较类型 × 全部/单义/多义”分组（评论 85、96）。Miller (2024) 不再引用（若想保留，可放在 bootstrap 那句）。
 - 已回应 / 可回复的 Jonas 评论：82、83、85、95、100、103；94（strict F1）、102（185 只报 Accuracy）随新指标消失。
 
+## 5.3 Prompt Variants | Prompt 变体比较
+
+### ① 四个变体
+
+Because prompt design can substantially affect LLM performance (Sclar et al., 2024), the amount of codebook information in the prompt was varied to examine what the models need to classify the assemblies. Four prompt variants were defined, each extending the previous one. Starting with the class names in P1, the variants successively add the class definitions in P2, the decision logic in P3 (actuator counting rules, decision table and gantry test), and examples and exceptions in the form of borderline cases in P4. All other parts of the prompt, including the output format and the instruction to base the decision on the documentation rather than on the designation alone, were identical across the variants (Appendix C). Each model was run once per variant with its native input representation.
+
+由于 prompt 设计会明显影响 LLM 的表现（Sclar et al., 2024），本研究改变 prompt 中 Codebook 信息的多少，考察模型分类这些 BG 需要哪些信息。共定义了四个 prompt 变体，每个都在前一个的基础上扩展：P1 只有类别名称，P2 加入类别定义，P3 加入决策逻辑（执行器计数规则、决策表和 Gantry 判断），P4 再加入以边界案例形式给出的示例和例外。prompt 的其他部分在各变体中完全相同，包括输出格式，以及“依据文档而不是只依据名称做判断”的指示（附录 C）。每个模型用其原生输入方式，每个变体运行一次。
+
+### ② 结果
+
+Table 5.2 shows the accuracy of the six models. For the four models with PDF input, the largest change occurred when P3 added the decision logic: compared with P2, accuracy increased by 4.3 to 8.1 percentage points, corresponding to 8 to 15 assemblies. For GPT-5.5 with image input and DeepSeek-V4-Flash with text input, P3 did not lead to such an increase (+0.6 and −2.2 percentage points). The macro-averaged F1 on the unambiguous assemblies changed in the same direction (P3 compared with P2: +3.9 to +8.9 points for the four models with PDF input, +0.7 and −2.5 points for GPT-5.5 and DeepSeek-V4-Flash). Adding the class definitions in P2 did not yield a consistent improvement over P1: accuracy increased for Claude Haiku 4.5 and DeepSeek-V4-Flash, remained almost unchanged for the two Gemini models and GPT-5.5, and decreased for Claude Opus 4.8. The effect of the examples and exceptions in P4 also varied by model; compared with P3, each change corresponded to at most two assemblies.
+
+表 5.2 给出六个模型的准确率。对四个用 PDF 输入的模型，变化最大的是 P3 加入决策逻辑时：与 P2 相比，准确率提高 4.3 到 8.1 个百分点，相当于多分对 8 到 15 个 BG。对用图片输入的 GPT-5.5 和用文本输入的 DeepSeek-V4-Flash，P3 没有带来这样的提升（+0.6 和 −2.2 个百分点）。单义 BG 上的宏平均 F1 变化方向相同（P3 相对 P2：四个 PDF 模型 +3.9 到 +8.9，GPT-5.5 和 DeepSeek-V4-Flash 为 +0.7 和 −2.5）。P2 加入类别定义相对 P1 没有一致的改善：Claude Haiku 4.5 和 DeepSeek-V4-Flash 提高，两个 Gemini 模型和 GPT-5.5 基本不变，Claude Opus 4.8 下降。P4 中示例和例外的效果也因模型而异；与 P3 相比，每个变化最多涉及两个 BG。
+
+**Table 5.2: Accuracy (%) by prompt variant (native input, single run, 185 assemblies, 95 % BCa intervals in brackets)**
+
+| Model | Input | P1 | P2 | P3 | P4 |
+| --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 | PDF | 80.0 [73.5; 85.4] | 83.8 [77.8; 88.6] | 91.9 [87.4; 95.1] | 92.4 [88.1; 95.7] |
+| Claude Opus 4.8 | PDF | 94.6 [90.8; 97.3] | 92.4 [88.1; 95.7] | 97.3 [94.1; 98.9] | 96.2 [92.4; 98.4] |
+| Gemini 2.5 Flash | PDF | 90.8 [85.9; 94.1] | 90.8 [85.9; 94.6] | 95.1 [91.4; 97.8] | 95.1 [91.4; 97.4] |
+| Gemini 2.5 Pro | PDF | 91.9 [87.3; 95.1] | 91.4 [86.5; 95.1] | 96.8 [93.5; 98.9] | 97.8 [94.6; 99.5] |
+| GPT-5.5 | Image | 93.0 [89.2; 96.2] | 92.4 [88.1; 95.7] | 93.0 [88.6; 96.2] | 91.9 [87.6; 95.1] |
+| DeepSeek-V4-Flash | Text | 91.9 [87.6; 95.1] | 93.0 [88.6; 96.2] | 90.8 [85.9; 94.1] | 90.3 [85.4; 94.1] |
+| Mean | | 90.4 | 90.6 | 94.2 | 94.0 |
+
+### ③ 结论与 P3 的使用
+
+The mean accuracy across the six models was almost the same for P3 and P4 and clearly higher than for P1 and P2. Differences of one or two assemblies are within the range by which repeated runs of the same configuration vary (Section 5.5). As P4 did not improve the results consistently, P3 was used for the input comparison and the repeated runs. The results suggest that, at least with PDF input, the decision logic of the codebook contributes more to the models' ability to apply the classification rules than the class definitions or individual examples.
+
+六个模型的平均准确率在 P3 和 P4 上几乎相同，明显高于 P1 和 P2。一两个 BG 的差别在同一配置重复运行的波动范围之内（5.5 节）。由于 P4 没有带来一致的改善，输入方式比较和重复运行都使用 P3。结果表明，至少在 PDF 输入下，Codebook 的决策逻辑比类别定义或个别示例更能帮助模型应用分类规则。
+
+### 与 Word 旧版（r25）相比的修改
+
+- 标题 Prompt Design → Prompt Variants（本节是比较，不是设计过程；和 5.4 标题对应）。
+- ①：基本保留；“to identify what the models need” → “to examine …”；新增最后一句“每个模型用原生输入、每个变体一次”。
+- ②：四个模型、PDF、115 BG → 六个模型、原生输入、185 BG。数字全部更新：P3 相对 P2 原为 +3.7–8.8，现在四个 PDF 模型 +4.3–8.1（8–15 个 BG）。**新发现：** GPT-5.5（图片）和 DeepSeek（文本）在 P3 上没有提升（+0.6 / −2.2）。新增宏 F1（单义）一句，对应 5.2 的指标定义。P2 相对 P1 的描述按新数字改（DeepSeek 提高、GPT 不变）。
+- 表 5.3 → 表 5.2；加输入方式一列和 BCa 区间；平均值 89.0/89.0/94.5/94.3 → 90.4/90.6/94.2/94.0。
+- ③：“P4 未被采用，后续实验都用 P3”改为“输入方式比较和重复运行用 P3”（新结构不是逐步选择）；新增“一两个 BG 的差别在重复运行波动范围内”（Pro SD 0.66、Flash SD 1.52 个百分点，一个 BG = 0.54 个百分点）；结论加限定“至少在 PDF 输入下”。
+- 注意：这里的 prompt 差异只有单次运行、没有做差值区间检验，所以正文只描述，不说“显著”。
+
+---
+
+## 5.4 Input Representations | 输入方式比较
+
+### ① 三种输入方式
+
+The input representation specifies the form in which an assembly's documentation is provided to the model. Three representations were compared, each containing the same documentation in a different file format. The PDF representation contains all PDF files, including the CAD screenshots converted to PDF, the image representation contains the CAD screenshots, the DFC structure and the PDF pages converted to images, and the text representation consists of raw text extracted from these files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Prompt P3 was used with one run per model and supported representation; the results with the native representation are those in the P3 column of Table 5.2. GPT-5.5 was run with image and text input, and DeepSeek-V4-Flash only with text input.
+
+输入方式指 BG 的文档以什么形式提供给模型。比较了三种方式，内容是同样的文档，只是文件格式不同。PDF 方式包含所有 PDF 文件，包括转成 PDF 的 CAD 截图；图片方式包含 CAD 截图、DFC 结构以及转成图片的 PDF 页面；文本方式是从这些文件中提取的纯文本，图片中的文字用开源 OCR 引擎 Tesseract 提取（Smith, 2007）。使用 prompt P3，每个模型在它支持的每种方式下运行一次；原生输入方式的结果就是表 5.2 中 P3 那一列。GPT-5.5 用图片和文本输入运行，DeepSeek-V4-Flash 只用文本输入。
+
+### ② 结果
+
+Table 5.3 shows that image input yielded the lowest accuracy for all four models run with all three representations, between 7.6 and 10.8 percentage points below PDF input, corresponding to 14 to 20 assemblies. For three of these models, text and PDF input differed by less than 2 percentage points, while for Claude Opus 4.8 text input was 4.9 percentage points (9 assemblies) lower. Averaged over the four models, PDF and text input reached 95.3 % and 94.5 %, image input 86.2 %. Among all models, GPT-5.5 achieved the highest accuracy with image input, and its accuracy rose further with text input.
+
+表 5.3 显示，对三种方式都运行过的四个模型，图片输入的准确率都最低，比 PDF 输入低 7.6 到 10.8 个百分点，相当于 14 到 20 个 BG。其中三个模型的文本和 PDF 输入相差不到 2 个百分点，而 Claude Opus 4.8 的文本输入低 4.9 个百分点（9 个 BG）。四个模型平均下来，PDF 和文本输入分别为 95.3 % 和 94.5 %，图片输入为 86.2 %。在所有模型中，GPT-5.5 的图片输入准确率最高，改用文本输入后还会进一步提高。
+
+**Table 5.3: Accuracy (%) by input representation (P3, single run, 185 assemblies, 95 % BCa intervals in brackets)**
+
+| Model | PDF | Image | Text |
+| --- | --- | --- | --- |
+| Claude Haiku 4.5 | 91.9 [87.4; 95.1] | 84.3 [78.9; 88.6] | 91.4 [86.5; 94.6] |
+| Claude Opus 4.8 | 97.3 [94.1; 98.9] | 88.6 [83.5; 92.4] | 92.4 [87.6; 95.7] |
+| Gemini 2.5 Flash | 95.1 [91.4; 97.8] | 84.3 [78.9; 89.2] | 96.8 [93.5; 98.9] |
+| Gemini 2.5 Pro | 96.8 [93.5; 98.9] | 87.6 [82.2; 91.5] | 97.3 [94.6; 98.9] |
+| GPT-5.5 | – | 93.0 [88.6; 96.2] | 96.8 [93.0; 98.4] |
+| DeepSeek-V4-Flash | – | – | 90.8 [85.9; 94.1] |
+| Mean (four models with all representations) | 95.3 | 86.2 | 94.5 |
+
+### ③ 图片输入的错误
+
+Of the 214 incorrect classifications in the input comparison, 115 occurred with image input. The reasoning of these classifications suggests two likely causes that occurred only with this representation. First, each document page was supplied as a separate image, allowing extensive supplier documentation to dominate the input. For four robots whose documentation included the multi-page catalogue or manual of a mounted quick-change system, these pages shifted the focus of the models to the quick-change system. As a result, the models primarily considered this passive interface instead of the robot and assigned None of the available classes or Rotary unit, while the same assemblies were classified correctly with PDF and text input. Second, technical drawings were misread: for two rotary units, a vertical belt drive and a vertically drawn servo motor were interpreted as lifting axes, which led to the class Combined unit. A further example is discussed in Section 5.7.
+
+输入方式比较中共有 214 个错误分类，其中 115 个出现在图片输入下。这些分类的推理文本显示出两个可能的原因，它们只在这种输入方式下出现。第一，每页文档都作为一张单独的图片提供，篇幅大的供应商文档可能在输入中占主导。有四个机器人的文档包含所装快换系统的多页目录或手册，这些页面把模型的注意力引向了快换系统。结果模型主要依据这个被动接口而不是机器人来判断，给出了 None of the available classes 或 Rotary unit，而同样的 BG 在 PDF 和文本输入下都分对了。第二，技术图纸被误读：在两个旋转单元中，竖直的皮带传动和竖直画出的伺服电机被理解成升降轴，于是被判为 Combined unit。5.7 节还讨论了另一个例子。
+
+### 与 Word 旧版（r25）相比的修改
+
+- 标题 Input Representation → Input Representations。
+- ①：PDF 方式“包括转成 PDF 的 CAD 截图”保留（评论 8）；图片截短那句删去（已在 5.1 ④，PDF 和图片同一做法）；“四个模型”→“每个模型在支持的方式下各一次”；删去“PDF 配置与 prompt 比较分开运行，所以结果与表 5.3 略有不同”，改为“原生输入的结果就是表 5.2 的 P3 列”（185 BG 上两边数字完全相同，**请确认是同一次运行**）；新增 GPT 和 DeepSeek 用了哪些输入。
+- ②：“图片比 PDF 低 9–14 个百分点”→ 7.6–10.8（14–20 个 BG）；“文本对三个模型略高”→“三个模型相差不到 2 个百分点、Opus 低 4.9”；平均 94.8/82.6/94.6 → 95.3/86.2/94.5（只算三种方式都有的四个模型）；新增 GPT-5.5 一句。
+- 表 5.4 → 表 5.3；加 GPT、DeepSeek 两行和 BCa 区间。
+- ③：129 个错误 / 80 个图片 → 214 / 115；“points to” 已是 “suggests … likely causes”（评论 37）；末尾加指向 5.7 的一句（0804GE7738）。
+- **待你确认：** 快换系统（4 个机器人）和皮带传动（2 个旋转单元）这两个原因是在前 115 个 BG、四个模型上看出来的。后 70 个 BG 和 GPT 的图片错误没再逐条看过。要么正文写“On the first 115 assemblies, the reasoning …”，要么你抽查一下后 70 个的图片错误。
+- **待你确认：** GPT-5.5 为什么没跑 PDF（接口限制还是没做）？如有原因可在附录 [X] 注明。
+
+---
+
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
 - 随机基线分开给出（放附录小表，正文一句引用）：全部 16.4 %（213 ÷ 1295）、单义 14.3 %（1/7）、多义 29.1 %（55 ÷ 189）。
 - 只看名称的分类（计划 18.12. 做）：P3（加一句“只提供名称”）、单次运行、185 BG，输入只有德文和英文名称；模型：五个主模型（可加 Opus 4.8）；沿用文本输入流程，每个 BG 生成只含名称的 txt。评估：准确率（全部/单义/多义，BCa）+ 与同一模型完整文档结果的差值区间。结果放 5.4 输入方式比较或附录。
 
 ## 待办：旧版中“四个模型 / 四个最终配置”的各处（改为六个模型比较、五个十次运行配置）
-- 5.3：表 5.3（四个模型、PDF）→ 六个模型、原生输入、185 BG；“P3 比 P2 高 3.7–8.8 个百分点”“四个模型平均在 P3 最高”重写。
-- 5.4：“图片输入对四个模型都最差，低 9–14 个百分点”“四个模型共 129 个错误，其中 80 个为图片输入”按 185 BG 重算。
+- ~~5.3~~：已写（17.12.）。
+- ~~5.4~~：已写（17.12.），两处待确认见 5.4 修改说明。
 - 5.5：“根据 5.3、5.4 选出四个最终配置”→ 五个十次运行配置（规则确定，非选择）；“不足以给四个配置排名”按 Holm 结果重写。
 - 原 5.6：“四个配置 Strict Accuracy 相差 1.4 个百分点”删去，并入 5.5。
 - 5.7：图 5.1 混淆矩阵 → 五个配置 + 人工（Excel KM_ 表）；0804EN7325“40 次中 38 次 Gantry”→ 50 次重数；0804GE7738 的例子按六个模型核对。

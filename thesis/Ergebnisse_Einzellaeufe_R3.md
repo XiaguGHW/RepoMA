@@ -76,7 +76,7 @@ In den 10-Lauf-Konfigurationen kein Fehler mehr. Alter Text in 5.7 bezog sich au
 
 Begründungen (Kurzfassung):
 - Die vier falschen Läufe beschreiben nur den geführten Pneumatikzylinder (Hub entlang einer Achse) und zählen R=0, T=1 → Lineareinheit.
-- Ein Lauf (vermutlich Opus) nennt ausdrücklich, dass die Benennung „Rotationseinheit“ der technischen Dokumentation widerspreche, und entscheidet sich trotzdem für Lineareinheit.
+- Claude Opus 4.8 (bestätigt durch alten 5.7-Text) nennt ausdrücklich, dass die Benennung „Rotationseinheit“ der technischen Dokumentation widerspreche, und entscheidet sich trotzdem für Lineareinheit.
 - GPT-5.5 stützt sich auf die Benennung „rotation unit“/„Rotationseinheit“ und wertet den Zylinder als Antriebs-/Hilfskomponente → R=1, T=0.
 
 Folgerung für 5.7: Das Beispiel bleibt gültig, aber nur für die Bildeingabe (4 von 5 Modellen falsch). Mit PDF-/Text-Eingabe in den 10-Lauf-Konfigurationen 50 von 50 korrekt.
