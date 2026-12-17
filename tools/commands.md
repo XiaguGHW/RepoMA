@@ -520,3 +520,13 @@ python detail_bg_r1.py --dir "..\01_Prompt_P1-P4" --gt R3.md --p P3 --modell Hai
 python vergleich_einzel_10runs.py --einzel "..\05_Ergebnisse_R3\Detail_Haiku_P3_Einzel.xlsx" --zehn "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx" --modell Haiku --out "..\05_Ergebnisse_R3\Vergleich_Haiku_Einzel_10runs.xlsx"
 ```
 Konsole: Accuracy auf gemeinsamen BG; Liste der BG mit gegensätzlichem Ergebnis (Einzellauf richtig / 10 runs mehrheitlich falsch und umgekehrt).
+
+## 18.12.2026 – Fehleranalyse 5.7 unter R3: fehlerhafte BG + Reasoning + alte Kategorien
+Download nach 00_Skripte: `scripts/17_pdf_metrics/fehler_ursachen_r3.py` und `thesis/fehler_ursachen_alt.csv` (alte Kategorien der 58 BG aus error_cause_mapping.md).
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/17_pdf_metrics/fehler_ursachen_r3.py" -OutFile fehler_ursachen_r3.py
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/thesis/fehler_ursachen_alt.csv" -OutFile fehler_ursachen_alt.csv
+python fehler_ursachen_r3.py --gt R3.md --input "..\02_Input_P3" --zehn "..\03_Wiederholung_10runs" --alt fehler_ursachen_alt.csv --out "..\05_Ergebnisse_R3\Fehler_Ursachen_R3.xlsx"
+```
+Konsole: Anzahl fehlerhafter BG (Eingabevergleich / 10 runs / beide / gesamt), wie viele schon eine alte Kategorie haben, welche alten Fehler-BG unter R3 nicht mehr falsch sind.
+Excel: `BG_Liste` (Spalte Ursache_neu nur für BG ohne alte Kategorie ausfüllen), `Reasoning` (ein Beispiel je BG × Quelle), `Kategorien`.

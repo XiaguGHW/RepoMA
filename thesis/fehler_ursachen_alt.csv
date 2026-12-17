@@ -1,0 +1,59 @@
+Baugruppe,Ursache_alt,Quelle_alt,Begruendung_alt
+0804EN7325,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),把双侧导向误判为龙门的门式结构，并多数出一根轴（实际只有 Z/X 两轴）
+0804306221,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),“双侧导向”判断错误，原文称为细节问题（Feinheit）
+0804GT5112,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),被名称“gantry axle / Portalachse”误导；两轴系统未通过龙门测试
+0804HZ8350,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),漏看下级 BOM 的两根基础轴，或被零件名“Kreuzplatte”误导，否定了龙门条件 c
+0804KY3585,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),只看 Z 轴的下级 BOM，或被零件名“Ausleger”误导，误判为单侧悬臂
+0804HH8872,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),把单侧悬臂（两根立柱支撑的 X 轴）误判为门式结构；另把变频器算作第三根轴
+0804AY8008,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),被两个支脚和名称“Portalmodul”误导，虚构出 Y 轴和双侧导向；漏看旋转轴
+0804FK2694,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),被横轴名称误导，否定了已满足的龙门条件 c
+0804KS8037,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),混淆基础轴和横轴，误判为单侧悬臂
+0804KV2157,Gantry test misapplied,Eingabevergleich 115 (Okt./Nov.),违反龙门条件 c（单侧悬臂）并漏看旋转轴
+0804DN9616,Information overload,Eingabevergleich 115 (Okt./Nov.),上下文过大，无法处理（Kontext ist zu groß）
+0804FC1588,Information overload,Eingabevergleich 115 (Okt./Nov.),图片输入共 142 张图，分 10 批发送；Flash 和 Pro 都把装配体描述为机器人工具快换系统，并据此判为不属于任何可用类别。PDF 和文本输入都识别出门架加摆动轴。来源：作者补充的各次运行推理
+0804GE7738,Information overload,Eingabevergleich 115 (Okt./Nov.),图片输入共 41 张图，分 3 批发送；四个模型都只描述了外购的 Aventics GPC-BV 导向气缸（数据表），按单根平移轴判为直线单元，漏掉了 SCHUNK 旋转单元。PDF 和文本输入都识别出旋转单元。来源：作者补充的各次运行推理
+0804CC2134,Information overload,Eingabevergleich 115 (Okt./Nov.),只拿到快换装置的资料，缺主图纸和主 BOM
+0804EK1683,Information overload,Eingabevergleich 115 (Okt./Nov.),同 CC2134，只看到快换装置的资料
+0804GD6171,Information overload,Eingabevergleich 115 (Okt./Nov.),65 张图片，主装配体的 1–2 页淹没在快换装置目录里
+0804FH4760,Information overload,Eingabevergleich 115 (Okt./Nov.),快换装置的长篇手册一起发送，主图纸被忽略
+0804KE7723,Information overload,Eingabevergleich 115 (Okt./Nov.),9 页报价文本盖过了 1 页主图纸；其次还把横梁误读为悬臂（龙门）
+0804KZ9488,Information overload,Eingabevergleich 115 (Okt./Nov.),摆动单元的厂商数据表一起发送，主图纸和直线模块被忽略
+0804FT6844,Information overload,Eingabevergleich 115 (Okt./Nov.),原文给出两种解释：漏看第二根轴，或 Festo 数据表盖过主图纸；只在图片输入下出错
+0804KK0664,Information overload,Eingabevergleich 115 (Okt./Nov.),按数据表封面的应用示例图分类，而不是实际装配体
+0804JX6656,Incomplete or inconsistent documentation,Eingabevergleich 115 (Okt./Nov.),图纸里画有两根带电机的轴（作为参考轮廓），BOM 里却没有这些驱动
+0804KW8391,Incomplete or inconsistent documentation,Eingabevergleich 115 (Okt./Nov.),同 JX6656：第二个执行器不属于本装配体，实际没有执行器
+0804GT0312,Incomplete or inconsistent documentation,Eingabevergleich 115 (Okt./Nov.),"原文：“eindeutig KE, aber 3D fehlerhaft”，3D 模型有误导致难以判断"
+0804EB6690,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),被名称“Rotationseinheit”和夹爪误导，漏看升降轴与摆动轴的组合
+0804KM9359,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把平行夹爪或手动调节板当成平移轴（T=1）
+0804FT0436,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把三爪夹爪的圆柱外壳看成摆动单元，或被名称“Handling”误导
+0804HX0679,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把立柱、顶置电机和竖向同步带看成升降轴
+0804AR3766,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把夹爪 3 mm 的手指行程当成平移轴
+0804KB7256,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),竖向画法的伺服电机在 2D 图纸里被看成升降气缸
+0804KY7179,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把导杆看成两个气缸，把红色附件看成摆动板
+0804LA7293,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把同一单元两个终点位置的画法看成两个夹爪，漏算主执行器
+0804LH9239,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把螺钉、铝型材、轴承座等被动零件当成执行器
+0804CE5532,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把两个运动方向正交的执行器算成一个（T=1）
+0804EV7706,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把末端执行器里的紧凑滑台算作主功能执行器，违反 Codebook 第 3 节
+0804GA4441,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把被动的 HMI 支臂当成升降气缸和旋转执行器
+0804GY2577,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),被名称“turning unit”误导，漏看升降气缸和夹爪
+0804GZ3046,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把工件夹具的被动导柱和弹簧当成升降轴
+0804KM8175,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),3D 图横躺，同一根轴被算了两次
+0804KZ8712,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把真空发生器看成摆动单元
+0804LB3626,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把被动导轨当成第二根驱动轴
+0804LE2661,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把固定的基体看成旋转轴
+0804LZ1241,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把标准螺钉看成第二个伺服电机和直线轴
+3842998383,Actuator miscounting,Eingabevergleich 115 (Okt./Nov.),把被动滚道的输送方向算作平移轴，违反边界案例 6.8
+0804FZ8322,Other,Finale Konfigurationen (11.11.),误用“名称否决”规则，把 Hubeinheit 当成静态装置；PDF 里只看到参考表，没有 BOM
+0804GV7647,Actuator miscounting,Finale Konfigurationen (11.11.),只数出一个平移执行器，漏掉旋转执行器
+0804LG6553,Actuator miscounting,Finale Konfigurationen (11.11.),只数出一个平移执行器（T=1）
+0804KT1289,Actuator miscounting,Finale Konfigurationen (11.11.),把 BOM 里的 Positioniereinheit 算作旋转执行器
+0804LK3617,Incomplete or inconsistent documentation,Finale Konfigurationen (11.11.),图纸里有旋转机构，BOM 里没有对应的电机，按“文本优先”规则不计 R
+3843CE1617,Actuator miscounting,Finale Konfigurationen (11.11.),把报价里“beigestellte Drehachse”（不属于本装配体）算作旋转执行器
+0804BN2123,Actuator miscounting,Finale Konfigurationen (11.11.),根据 aligning part 和渲染图虚构出 X、Y 两根轴
+0804EM7937,Actuator miscounting,Finale Konfigurationen (11.11.),把两根钢轴（导向件）算作旋转执行器
+0804JW4969,Information overload,Finale Konfigurationen (11.11.),只描述了快换装置 SWS-020，判为无搬运功能（同 CC2134 模式）
+0804KF8538,Incomplete or inconsistent documentation,Finale Konfigurationen (11.11.),DFC 结构图确认：BOM 只有机器人底座（Robotergestell）、板件、定心套、夹子、软管附件和销钉螺钉，机器人本体不在 BOM 中，只以参考轮廓（虚线）出现在图纸里；文本输入丢失了这部分图形信息。模型注意到名称“Roboter”，但在 BOM 中找不到执行器
+0804LD6387,Actuator miscounting,Finale Konfigurationen (11.11.),把机架型材看成门架和平移执行器
+0804LM7661,Other,Finale Konfigurationen (11.11.),把主功能判为“Dosieren”，S1 直接得出非搬运，虽然自己认出 R=0、T=3 的门架
+0804LS4641,Actuator miscounting,Finale Konfigurationen (11.11.),把导轨算作平移执行器
+0804LW5713,Actuator miscounting,Finale Konfigurationen (11.11.),把操作面板的被动摆臂和导轨算作 R、T（同 GA4441）
