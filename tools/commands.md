@@ -512,3 +512,11 @@ Voraussetzung: `05_Ergebnisse_R3\Detail_BG_R3.xlsx` (aus detail_bg_r1.py mit R3.
 python stabilitaet_bg.py --detail "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx" --out "..\05_Ergebnisse_R3\Stabilitaet_BG_R3.xlsx"
 ```
 Konsole: Tabelle je Modell (wechselnd / davon mehrdeutig / davon mit Kombinierte Einheit / teilweise korrekt / in allen Läufen falsch). Blatt „wechselnde BG“: Liste mit Vorhersagen.
+
+## 18.12.2026 – Haiku: Einzellauf P3 (91.9 %) vs. 10 runs (89.1 %) prüfen
+Zuerst Zeitstempel in den Dateinamen vergleichen (01_Prompt_P1-P4\…\Haiku: P3-Datei; 03_Wiederholung_10runs\…\Haiku). Dann je BG:
+```powershell
+python detail_bg_r1.py --dir "..\01_Prompt_P1-P4" --gt R3.md --p P3 --modell Haiku --out "..\05_Ergebnisse_R3\Detail_Haiku_P3_Einzel.xlsx"
+python vergleich_einzel_10runs.py --einzel "..\05_Ergebnisse_R3\Detail_Haiku_P3_Einzel.xlsx" --zehn "..\05_Ergebnisse_R3\Detail_BG_R3.xlsx" --modell Haiku --out "..\05_Ergebnisse_R3\Vergleich_Haiku_Einzel_10runs.xlsx"
+```
+Konsole: Accuracy auf gemeinsamen BG; Liste der BG mit gegensätzlichem Ergebnis (Einzellauf richtig / 10 runs mehrheitlich falsch und umgekehrt).
