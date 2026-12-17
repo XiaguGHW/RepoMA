@@ -156,9 +156,9 @@ The mean accuracy across the six models was almost the same for P3 and P4 and cl
 
 ### ① 三种输入方式
 
-The input representation specifies the form in which an assembly's documentation is provided to the model. Three representations were compared, each containing the same documentation in a different file format. The PDF representation contains all PDF files, including the CAD screenshots converted to PDF, the image representation contains the CAD screenshots, the DFC structure and the PDF pages converted to images, and the text representation consists of raw text extracted from these files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Prompt P3 was used with one run per model and supported representation; the results with the native representation are those in the P3 column of Table 5.2. GPT-5.5 was run with image and text input, and DeepSeek-V4-Flash only with text input.
+The input representation specifies the form in which an assembly's documentation is provided to the model. Three representations were compared, each containing the same documentation in a different file format. The PDF representation contains all PDF files, including the CAD screenshots converted to PDF, the image representation contains the CAD screenshots, the DFC structure and the PDF pages converted to images, and the text representation consists of raw text extracted from these files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Prompt P3 was used with one run per model and supported representation; the results with the native representation are those in the P3 column of Table 5.2. GPT-5.5 was accessed via the Chat Completions interface of Azure OpenAI, which accepts images but no PDF files; its PDF documents were therefore converted to page images, so that it was run with image and text input. DeepSeek-V4-Flash was run only with text input.
 
-输入方式指 BG 的文档以什么形式提供给模型。比较了三种方式，内容是同样的文档，只是文件格式不同。PDF 方式包含所有 PDF 文件，包括转成 PDF 的 CAD 截图；图片方式包含 CAD 截图、DFC 结构以及转成图片的 PDF 页面；文本方式是从这些文件中提取的纯文本，图片中的文字用开源 OCR 引擎 Tesseract 提取（Smith, 2007）。使用 prompt P3，每个模型在它支持的每种方式下运行一次；原生输入方式的结果就是表 5.2 中 P3 那一列。GPT-5.5 用图片和文本输入运行，DeepSeek-V4-Flash 只用文本输入。
+输入方式指 BG 的文档以什么形式提供给模型。比较了三种方式，内容是同样的文档，只是文件格式不同。PDF 方式包含所有 PDF 文件，包括转成 PDF 的 CAD 截图；图片方式包含 CAD 截图、DFC 结构以及转成图片的 PDF 页面；文本方式是从这些文件中提取的纯文本，图片中的文字用开源 OCR 引擎 Tesseract 提取（Smith, 2007）。使用 prompt P3，每个模型在它支持的每种方式下运行一次；原生输入方式的结果就是表 5.2 中 P3 那一列。GPT-5.5 通过 Azure OpenAI 的 Chat Completions 接口调用，该接口接受图片但不接受 PDF 文件，因此它的 PDF 文档被转成页面图片，GPT-5.5 只有图片和文本两种输入。DeepSeek-V4-Flash 只用文本输入。
 
 ### ② 结果
 
@@ -180,9 +180,9 @@ Table 5.3 shows that image input yielded the lowest accuracy for all four models
 
 ### ③ 图片输入的错误
 
-Of the 214 incorrect classifications in the input comparison, 115 occurred with image input. The reasoning of these classifications suggests two likely causes that occurred only with this representation. First, each document page was supplied as a separate image, allowing extensive supplier documentation to dominate the input. For four robots whose documentation included the multi-page catalogue or manual of a mounted quick-change system, these pages shifted the focus of the models to the quick-change system. As a result, the models primarily considered this passive interface instead of the robot and assigned None of the available classes or Rotary unit, while the same assemblies were classified correctly with PDF and text input. Second, technical drawings were misread: for two rotary units, a vertical belt drive and a vertically drawn servo motor were interpreted as lifting axes, which led to the class Combined unit. A further example is discussed in Section 5.7.
+Of the 214 incorrect classifications in the input comparison, 115 occurred with image input, 104 of them on the first 115 assemblies. The reasoning of these classifications suggests two likely causes that occurred only with this representation. First, each document page was supplied as a separate image, allowing extensive supplier documentation to dominate the input. For four robots whose documentation included the multi-page catalogue or manual of a mounted quick-change system, these pages shifted the focus of the models to the quick-change system. As a result, the models primarily considered this passive interface instead of the robot and assigned None of the available classes or Rotary unit, while the same assemblies were classified correctly with PDF and text input. Second, technical drawings were misread: for two rotary units, a vertical belt drive and a vertically drawn servo motor were interpreted as lifting axes, which led to the class Combined unit. A further example is discussed in Section 5.7.
 
-输入方式比较中共有 214 个错误分类，其中 115 个出现在图片输入下。这些分类的推理文本显示出两个可能的原因，它们只在这种输入方式下出现。第一，每页文档都作为一张单独的图片提供，篇幅大的供应商文档可能在输入中占主导。有四个机器人的文档包含所装快换系统的多页目录或手册，这些页面把模型的注意力引向了快换系统。结果模型主要依据这个被动接口而不是机器人来判断，给出了 None of the available classes 或 Rotary unit，而同样的 BG 在 PDF 和文本输入下都分对了。第二，技术图纸被误读：在两个旋转单元中，竖直的皮带传动和竖直画出的伺服电机被理解成升降轴，于是被判为 Combined unit。5.7 节还讨论了另一个例子。
+输入方式比较中共有 214 个错误分类，其中 115 个出现在图片输入下，其中 104 个在前 115 个 BG 上。这些分类的推理文本显示出两个可能的原因，它们只在这种输入方式下出现。第一，每页文档都作为一张单独的图片提供，篇幅大的供应商文档可能在输入中占主导。有四个机器人的文档包含所装快换系统的多页目录或手册，这些页面把模型的注意力引向了快换系统。结果模型主要依据这个被动接口而不是机器人来判断，给出了 None of the available classes 或 Rotary unit，而同样的 BG 在 PDF 和文本输入下都分对了。第二，技术图纸被误读：在两个旋转单元中，竖直的皮带传动和竖直画出的伺服电机被理解成升降轴，于是被判为 Combined unit。5.7 节还讨论了另一个例子。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -191,9 +191,9 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 - ②：“图片比 PDF 低 9–14 个百分点”→ 7.6–10.8（14–20 个 BG）；“文本对三个模型略高”→“三个模型相差不到 2 个百分点、Opus 低 4.9”；平均 94.8/82.6/94.6 → 95.3/86.2/94.5（只算三种方式都有的四个模型）；新增 GPT-5.5 一句。
 - 表 5.4 → 表 5.3；加 GPT、DeepSeek 两行和 BCa 区间。
 - ③：129 个错误 / 80 个图片 → 214 / 115；“points to” 已是 “suggests … likely causes”（评论 37）；末尾加指向 5.7 的一句（0804GE7738）。
-- **待你确认：** 快换系统（4 个机器人）和皮带传动（2 个旋转单元）这两个原因是在前 115 个 BG、四个模型上看出来的。后 70 个 BG 和 GPT 的图片错误没再逐条看过。要么正文写“On the first 115 assemblies, the reasoning …”，要么你抽查一下后 70 个的图片错误。
-- **待你确认：** GPT-5.5 为什么没跑 PDF（接口限制还是没做）？如有原因可在附录 [X] 注明。
-
+- 图片错误的分布（17.12. 确认）：GPT 图片输入在后 70 个 BG 上全对；按 115/185 两张表反推，115 个图片错误中 104 个在前 115 个 BG（Pro 21、Flash 26、Haiku 26、Opus 18、GPT 13），后 70 个只有 11 个（Pro 2、Flash 3、Haiku 3、Opus 3）。正文加了“104 个在前 115 个 BG 上”。快换系统和皮带传动这两个原因来自前 115 个 BG 上四个模型的推理；GPT 的 13 个图片错误没逐条看过，如有时间可抽查。
+- GPT 没有 PDF 输入（17.12. 核对脚本）：`llm_connector_with_prompt_caching.py` 用 Azure OpenAI Chat Completions（api-version 2024-08-01-preview），只发 image_url；PDF 由脚本自己用 PyMuPDF 转成页面图片，不是 Azure 转的。正文 ① 已补一句。可在附录 [X] 也注明。
+- P3 与原生输入是否同一次运行：看 Ergebnisse 那个 Excel 的“Quellen”页，比较同一模型“P3”和“pdf”（GPT：Bild，DeepSeek：text）两行的 Quelle 文件名。
 ---
 
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
