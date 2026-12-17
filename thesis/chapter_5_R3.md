@@ -206,23 +206,22 @@ The configurations run ten times combine prompt P3 with the native input represe
 
 **Table 5.4: Results of the configurations with ten runs (P3, native input, 185 assemblies)**
 
-| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-P | Macro-R | Macro-F1 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | 89.1 ± 0.47 [84.4; 93.1] | 90.3 ± 0.43 [85.0; 94.2] | 82.2 ± 1.56 [63.8; 93.6] | 90.3 | 91.2 | 90.5 |
-| Gemini 2.5 Flash (PDF) | 95.7 ± 1.52 [93.1; 97.5] | 95.3 ± 1.77 [92.3; 97.2] | 98.5 ± 1.91 [92.2; 100.0] | 95.1 | 95.6 | 95.1 |
-| Gemini 2.5 Pro (PDF) | 97.2 ± 0.66 [94.6; 98.6] | 96.8 ± 0.73 [93.7; 98.4] | 99.3 ± 1.56 [96.0; 100.0] | 96.9 | 96.7 | 96.7 |
-| GPT-5.5 (Image) | 92.6 ± 0.63 [88.5; 95.6] | 93.7 ± 0.52 [89.3; 96.7] | 86.7 ± 1.91 [70.1; 96.5] | 94.0 | 93.3 | 93.5 |
-| DeepSeek-V4-Flash (Text) | 91.2 ± 0.51 [86.6; 94.5] | 91.6 ± 0.60 [86.6; 94.9] | 88.9 ± 0.00 [72.7; 97.0] | 91.6 | 91.3 | 91.1 |
-| Assemblies with varying prediction | [ ] | [ ] | [ ] | [ ] | [ ] | |
+| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-P | Macro-R | Macro-F1 | Varying | Always wrong |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 (PDF) | 89.1 ± 0.47 [84.4; 93.1] | 90.3 ± 0.43 [85.0; 94.2] | 82.2 ± 1.56 [63.8; 93.6] | 90.3 | 91.2 | 90.5 | 6 | 16 |
+| Gemini 2.5 Flash (PDF) | 95.7 ± 1.52 [93.1; 97.5] | 95.3 ± 1.77 [92.3; 97.2] | 98.5 ± 1.91 [92.2; 100.0] | 95.1 | 95.6 | 95.1 | 36 | 1 |
+| Gemini 2.5 Pro (PDF) | 97.2 ± 0.66 [94.6; 98.6] | 96.8 ± 0.73 [93.7; 98.4] | 99.3 ± 1.56 [96.0; 100.0] | 96.9 | 96.7 | 96.7 | 16 | 1 |
+| GPT-5.5 (Image) | 92.6 ± 0.63 [88.5; 95.6] | 93.7 ± 0.52 [89.3; 96.7] | 86.7 ± 1.91 [70.1; 96.5] | 94.0 | 93.3 | 93.5 | 11 | 10 |
+| DeepSeek-V4-Flash (Text) | 91.2 ± 0.51 [86.6; 94.5] | 91.6 ± 0.60 [86.6; 94.9] | 88.9 ± 0.00 [72.7; 97.0] | 91.6 | 91.3 | 91.1 | 7 | 13 |
 
-Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points), 95 % BCa interval in brackets. Macro-averaged metrics on the unambiguous assemblies, point estimates.
-（最后一行“预测有变化的 BG 数”待 stabilitaet_bg.py 结果；可能改成每列一个配置的转置表，或放进正文。）
+Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points), 95 % BCa interval in brackets. Macro-averaged metrics on the unambiguous assemblies, point estimates. Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
+（最后两列来自 stabilitaet_bg.py，18.12.；Word 里表太宽的话可以把这两列拆成正文或单独小表。）
 
 ### ② 运行之间的波动
 
-The variation between runs was small. For four configurations, the standard deviation of the accuracy on all assemblies was between 0.47 and 0.66 percentage points, corresponding to about one assembly; for Gemini 2.5 Flash it was 1.52 percentage points, or about three assemblies. Although GPT-5.5 was run with its default temperature, its variation was similar to that of the configurations run at a temperature of 0. In all cases, the standard deviation was considerably smaller than the width of the confidence intervals (4.0 to 8.7 percentage points), which reflects the uncertainty due to the selection of the assemblies. [Between X and Y] assemblies received different classes across the ten runs; [Z] of them were ambiguous, and most had Combined unit as an allowed label or as one of the predictions. The single runs in Sections 5.3 and 5.4 deviated from the ten-run means by less than one percentage point for four configurations, while the single run of Claude Haiku 4.5 was 2.8 percentage points higher [待核对].
+The variation between runs was small. For four configurations, the standard deviation of the accuracy on all assemblies was between 0.47 and 0.66 percentage points, corresponding to about one assembly; for Gemini 2.5 Flash it was 1.52 percentage points, or about three assemblies. Although GPT-5.5 was run with its default temperature, its variation was similar to that of the configurations run at a temperature of 0. In all cases, the standard deviation was considerably smaller than the width of the confidence intervals (4.0 to 8.7 percentage points), which reflects the uncertainty due to the selection of the assemblies. Between 6 (Claude Haiku 4.5) and 36 (Gemini 2.5 Flash) assemblies received different classes across the ten runs. For Gemini 2.5 Pro and GPT-5.5, about half of them were ambiguous, and for all configurations, most of them had Combined unit as the primary or an allowed label or as one of the predictions. Not every change led to an error, as the predictions for some ambiguous assemblies alternated between allowed labels. The configurations also differed in how their errors arose: Claude Haiku 4.5, DeepSeek-V4-Flash and GPT-5.5 misclassified 16, 13 and 10 assemblies in all ten runs, whereas the two Gemini models did so for only one assembly each, and their errors occurred only in some of the runs. For the former three configurations, most errors are therefore systematic and would not be corrected by repeating a run. The single runs in Sections 5.3 and 5.4 deviated from the ten-run means by less than one percentage point for four configurations, while the single run of Claude Haiku 4.5 was 2.8 percentage points higher [待核对].
 
-运行之间的波动很小。四个配置在全部 BG 上准确率的标准差在 0.47 到 0.66 个百分点之间，约相当于一个 BG；Gemini 2.5 Flash 为 1.52 个百分点，约三个 BG。GPT-5.5 虽然用默认温度运行，其波动与温度为 0 的配置相近。所有情况下标准差都明显小于置信区间的宽度（4.0 到 8.7 个百分点），后者反映的是选取哪些 BG 带来的不确定性。十次运行中有 [X 到 Y] 个 BG 的预测类别不一致；其中 [Z] 个是多义 BG，大多数以 Combined unit 为允许标签或预测之一。5.3 和 5.4 节的单次运行与十次平均相差不到一个百分点（四个配置），而 Claude Haiku 4.5 的单次运行高出 2.8 个百分点 [待核对]。
+运行之间的波动很小。四个配置在全部 BG 上准确率的标准差在 0.47 到 0.66 个百分点之间，约相当于一个 BG；Gemini 2.5 Flash 为 1.52 个百分点，约三个 BG。GPT-5.5 虽然用默认温度运行，其波动与温度为 0 的配置相近。所有情况下标准差都明显小于置信区间的宽度（4.0 到 8.7 个百分点），后者反映的是选取哪些 BG 带来的不确定性。十次运行中预测类别不一致的 BG 从 6 个（Claude Haiku 4.5）到 36 个（Gemini 2.5 Flash）不等。Gemini 2.5 Pro 和 GPT-5.5 的这些 BG 约一半是多义的；所有配置中，大多数这类 BG 以 Combined unit 为主标签、允许标签或预测之一。预测变化不一定导致错误，因为有些多义 BG 的预测只是在允许标签之间切换。各配置出错的方式也不同：Claude Haiku 4.5、DeepSeek-V4-Flash 和 GPT-5.5 分别有 16、13 和 10 个 BG 在十次运行中全错，而两个 Gemini 模型各只有一个，它们的错误只出现在部分运行中。因此对前三个配置来说，大多数错误是系统性的，重复运行也无法纠正。5.3 和 5.4 节的单次运行与十次平均相差不到一个百分点（四个配置），而 Claude Haiku 4.5 的单次运行高出 2.8 个百分点 [待核对]。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -234,7 +233,7 @@ The variation between runs was small. For four configurations, the standard devi
 - 表 5.5 → 表 5.4：行列对调（配置为行）；指标改为全部 / 单义 / 多义准确率（均值 ± SD + BCa）和单义 BG 上的宏 P/R/F1；“预测有变化的 BG”一行待新数字。
 - 稳定性段：数字更新；新增 GPT 默认温度一句；新增“单次运行与十次平均的差异”。
 - 删去“结果基于用于选择的主集，5.6 合并补充集”的过渡段，以及旧 5.6 的 E1/E2/M 表和补充集验证段（现在十次运行覆盖全部 185 个 BG）。
-- **待你提供：** `stabilitaet_bg.py` 的输出（每个配置预测有变化的 BG 数、其中多义的、其中涉及 KE 的）。
+- stabilitaet_bg.py 结果（18.12.）：wechselnd / davon mehrdeutig / davon KE / teilweise korrekt / alle falsch — Pro 16/7/12/10/1，Flash 36/13/22/24/1，Haiku 6/2/5/5/16，GPT 11/6/8/6/10，DeepSeek 7/0/4/7/13。旧表“Assemblies with varying prediction / of which in regime M”改为两列 Varying / Always wrong；“全错”是新加的，说明 Haiku、DeepSeek、GPT 的错误多为系统性。
 - **待你核对：** Haiku 的单次运行（P3 + PDF）91.9 %，十次平均 89.1 %、SD 0.47，相差约 6 个标准差；在 115 个 BG 上也是一样（90.4 对 88.3）。其他模型差别都在 0.6 个百分点以内。可能单次运行和十次运行用的设置不同（例如 Claude 大 PDF 截短的代码版本、运行日期或模型版本）。
 
 ---
