@@ -36,11 +36,11 @@ Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (
 
 ### ④ 技术设置
 
-A separate request was submitted for each assembly, with no information carried over from earlier requests. The temperature was set to 0 for all models that support this parameter; GPT-5.5 only allows its default temperature. As the codebook rules define a correct class for each assembly, the aim is to obtain the most probable output and to limit variation between outputs, while a temperature of 0 also supports reproducibility. Even so, identical requests can produce different outputs (Atil et al., 2024). Requests that returned an empty output were identified after each run and repeated individually, so that a valid output containing one of the seven class names was available for every assembly. All documents of an assembly were sent in a single request. For assemblies with extensive documentation, the request size limits of the platforms required the documents to be shortened; the same procedure was used for the PDF and the image representation, so that both received the same content and differed only in the format: multi-page documents were truncated, which mainly affected long supplier catalogues and manuals, and the pages actually sent were logged. The token usage of each request was recorded for the cost analysis.
+A separate request was submitted for each assembly, with no information carried over from earlier requests. The temperature was set to 0 for all models that support this parameter; GPT-5.5 only allows its default temperature. As the codebook rules define a correct class for each assembly, the aim is to obtain the most probable output and to limit variation between outputs, while a temperature of 0 also supports reproducibility. Even so, identical requests can produce different outputs (Atil et al., 2024). Requests that returned an empty output were identified after each run and repeated individually, so that a valid output containing one of the seven class names was available for every assembly. All documents of an assembly were sent in a single request. For assemblies with extensive documentation, the request size limits of the platforms required the documents to be shortened; the same procedure was used for the PDF and the image representation, so that both received the same content and differed only in the format: multi-page documents were truncated, which mainly affected long supplier catalogues and manuals, and the pages actually sent were logged. The extracted text was small enough to be sent in full in every case. The token usage of each request was recorded for the cost analysis.
 
-每个 BG 单独提交一个请求，不带入之前请求的任何信息。所有支持该参数的模型温度都设为 0；GPT-5.5 只允许默认温度。由于 Codebook 规则为每个 BG 规定了正确类别，目标是得到最可能的输出、减少输出之间的差异，温度 0 也有助于结果复现。尽管如此，相同的请求仍可能得到不同的输出（Atil et al., 2024）。每次运行后找出返回空输出的请求并单独重发，因此每个 BG 都有一个包含七个类名之一的有效输出。一个 BG 的所有文档在一个请求中发送。文档较多的 BG 受平台请求大小限制，需要截短文档；PDF 和图片输入采用相同的做法，使两者内容相同、只有格式不同：截短多页文档（主要涉及较长的供应商目录和手册），实际发送的页数均有记录。每个请求的 token 用量都记录下来，用于成本分析。
+每个 BG 单独提交一个请求，不带入之前请求的任何信息。所有支持该参数的模型温度都设为 0；GPT-5.5 只允许默认温度。由于 Codebook 规则为每个 BG 规定了正确类别，目标是得到最可能的输出、减少输出之间的差异，温度 0 也有助于结果复现。尽管如此，相同的请求仍可能得到不同的输出（Atil et al., 2024）。每次运行后找出返回空输出的请求并单独重发，因此每个 BG 都有一个包含七个类名之一的有效输出。一个 BG 的所有文档在一个请求中发送。文档较多的 BG 受平台请求大小限制，需要截短文档；PDF 和图片输入采用相同的做法，使两者内容相同、只有格式不同：截短多页文档（主要涉及较长的供应商目录和手册），实际发送的页数均有记录。提取出的文本较小，在所有情况下都能完整发送。每个请求的 token 用量都记录下来，用于成本分析。
 
-（17.12. 定：截短的说明只放这里，PDF 与图片同一逻辑；5.4 只保留“PDF 输入包含转成 PDF 的 CAD 截图”。文本输入是否也截短：待确认。）
+（17.12. 定：截短的说明只放这里，PDF 与图片同一逻辑；5.4 只保留“PDF 输入包含转成 PDF 的 CAD 截图”。文本输入不截短（文本文件都很小，17.12. 确认）。）
 
 ---
 
@@ -101,5 +101,4 @@ Differences between two configurations, or between a configuration and the human
 - 5.1 ③：已定（17.12.）：P1–P4 用原生输入（GPT 图片、DeepSeek 文本、其余 PDF）；Opus 4.8 每个配置只跑一次（成本）。附录配置表编号待定。
 - 5.2 ①：已定（17.12.）：R2 一句带过；所有组合都复核（同 ICED）；382 / 213 / 169 为 185 BG 的数字（213 已核对）；一致率、α 及区间沿用 ICED，不另写计算来源（17.12. 决定）。
 - 5.2 ②：Combined unit 在 17 个多义 BG 的允许标签中（按 R3 统计）——与 4.5.1 的 199 BG 数字区分。
-- 文本输入是否也有截短（token 限制）。
 - 下一步：5.3 / 5.4 需要 185 BG 单次运行结果（P1–P4，PDF/图片/文本）。
