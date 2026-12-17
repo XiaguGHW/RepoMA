@@ -1,0 +1,103 @@
+# 5 Experimental Evaluation（新版草稿，R3 / 185 BG / BCa）
+
+状态：17.12.2026 开始重写。本文件替代旧的 chapter_5.md 作为第 5 章的工作稿；结构见 `Gliederung_Kapitel5_R3.md`。
+格式同其他章：英文正文后附中文。[待确认] = 需要你核对的事实；[数据] = 等你提供的数字。
+定稿后再整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
+
+The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes with the cost of the classification.
+
+本章以第 4 章建立、并在实验后最终确定的参考标签为基准，评估基于 LLM 的分类。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后讨论分类的成本。
+
+---
+
+## 5.1 Experimental Design | 实验设计
+
+### ① 数据集与排除的 14 个 BG
+
+The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4. Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies.
+
+实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 P1–P4 的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。
+
+（回应 Jonas 评论 98：为什么不把这 14 个也算进去。）
+
+### ② 输出格式
+
+In the preliminary experiment, Gemini 2.5 Pro classified the 14 assemblies in four output formats, which required either only the primary class or additional information such as alternative classes and an assessment of ambiguity. The format requiring only the primary class achieved results at least as good as those of the other formats. It corresponds to the codebook rule of assigning one class to each assembly and allows predictions to be evaluated directly against the allowed label sets, so all experiments adopted this format. Alternative classes could optionally be given in case of ambiguity; they were rarely used and are not considered in the evaluation. In addition to the predicted class, each response contained the data used and a justification of the decision.
+
+预实验中，Gemini 2.5 Pro 按四种输出格式对这 14 个 BG 分类：有的只要求主类别，有的还要求备选类别和歧义判断等附加信息。只要求主类别的格式效果至少不比其他格式差。它符合 Codebook“每个 BG 给一个类别”的规则，也能直接与允许标签集比较，因此所有实验都采用这种格式。有歧义时可以选填备选类别，但很少使用，评估中也不考虑。除预测类别外，每个回答还包含所用的资料和判断理由。
+
+### ③ 配置与运行次数
+
+Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). The four prompt variants and the three input representations were each run once on all 185 assemblies [待确认：哪些模型参与了 P1–P4 和输入方式比较；Opus 4.8 是否也在 185 上跑了]. To assess the variability of the outputs, one configuration per model was run ten times: prompt P3, which contains the same codebook rules as given to the human annotators, with the input representation that the model processes natively, that is, PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash. These comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies. An overview of all configurations is given in Appendix [X].
+
+共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。四个 prompt 变体和三种输入方式都在全部 185 个 BG 上各运行一次 [待确认]。为评估输出的波动，每个模型选一个配置运行十次：prompt 用 P3（包含与人工标注者相同的 Codebook 规则），输入用模型原生支持的格式，即 Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。所有配置的概览见附录 [X]。
+
+（原表 5.1 移到附录，回应评论 77；评论 99 可回复：现在所有 BG 都跑了 10 次。）
+
+### ④ 技术设置
+
+A separate request was submitted for each assembly, with no information carried over from earlier requests. The temperature was set to 0 for all models that support this parameter; GPT-5.5 only allows its default temperature. As the codebook rules define a correct class for each assembly, the aim is to obtain the most probable output and to limit variation between outputs, while a temperature of 0 also supports reproducibility. Even so, identical requests can produce different outputs (Atil et al., 2024). Requests that returned an empty output were identified after each run and repeated individually, so that a valid output containing one of the seven class names was available for every assembly. In the image representation, all images of an assembly were sent in a single request; if a request exceeded the size limit, multi-page documents were truncated and the pages actually sent were logged. The token usage of each request was recorded for the cost analysis.
+
+每个 BG 单独提交一个请求，不带入之前请求的任何信息。所有支持该参数的模型温度都设为 0；GPT-5.5 只允许默认温度。由于 Codebook 规则为每个 BG 规定了正确类别，目标是得到最可能的输出、减少输出之间的差异，温度 0 也有助于结果复现。尽管如此，相同的请求仍可能得到不同的输出（Atil et al., 2024）。每次运行后找出返回空输出的请求并单独重发，因此每个 BG 都有一个包含七个类名之一的有效输出。图片输入中，一个 BG 的所有图片在一个请求中发送；请求超出大小限制时，多页文档会被截短，实际发送的页数均有记录。每个请求的 token 用量都记录下来，用于成本分析。
+
+（截图/截页的说明原在 5.4，可留在 5.4 或放这里，二选一。）
+
+---
+
+## 5.2 Reference Labels, Metrics and Statistical Analysis | 参考标签、指标与统计方法
+
+### ① 实验后的参考标签复核
+
+After the LLM experiments, the reference labels were reviewed once more, starting from the reference after the workshop review (Section 4.5) [待确认：是否提及作者先做的一轮复核（R2）]. The review covered all ambiguous assemblies, all assemblies in regime E2 and those assemblies in regime E1 for which at least one configuration predicted a different class. For each of these assemblies, every label assigned by a participant or a configuration was judged by two reviewers independently as admissible or inadmissible with respect to the documentation and the codebook; disagreements were resolved by a third reviewer. Of the [382] combinations of assembly and label, the two reviewers agreed in [97.6 %], corresponding to a Krippendorff's α of [0.952] (95 % interval [0.917; 0.983]); the [nine] disagreeing cases were resolved by the third reviewer [待确认：这些数字是 185 还是 199 个 BG 的；与 ICED 一致]. All labels rated admissible form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
+
+LLM 实验之后，从工作坊复核后的参考标签（4.5 节）出发，对参考标签再次复核 [待确认]。复核范围包括所有多义 BG、所有 E2 的 BG，以及至少有一个配置预测了不同类别的 E1 BG。对每个这样的 BG，参与者或模型给出的每个标签都由两名复核者依据文档和 Codebook 独立判断为“允许”或“不允许”；意见不一致时由第三名复核者决定。在 [382] 个“BG-标签”组合中，两名复核者在 [97.6 %] 的情况下一致，对应 Krippendorff's α 为 [0.952]（95 % 区间 [0.917; 0.983]）；[9] 个不一致的情况由第三名复核者裁定。所有判为允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
+
+### ② 最终分布（表 5.2 新版）
+
+According to the final reference, 105 of the 185 assemblies fall into regime E1, 53 into E2 and 27 into M. In the following, regimes E1 and E2 are combined as unambiguous assemblies (158), since each has exactly one allowed label, and regime M forms the ambiguous assemblies (27). Table 5.2 shows their distribution across the classes. Combined unit is among the allowed labels of 17 of the 27 ambiguous assemblies [待确认：按 R3 统计为 17].
+
+按最终参考标签，185 个 BG 中 105 个属于 E1，53 个属于 E2，27 个属于 M。下文把 E1 和 E2 合称为单义 BG（158 个），因为它们都只有一个允许标签；M 即多义 BG（27 个）。表 5.2 给出它们在各类别中的分布。27 个多义 BG 中，有 17 个的允许标签包含 Combined unit。
+
+Table 5.2: Evaluated assemblies by class and ambiguity (final reference, primary label)
+
+| Class | E1 | E2 | Unambiguous | Ambiguous (M) | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gripper | 13 | 11 | 24 | 4 | 28 |
+| Linear unit | 17 | 7 | 24 | 3 | 27 |
+| Rotary unit | 13 | 6 | 19 | 7 | 26 |
+| Robot | 23 | 0 | 23 | 5 | 28 |
+| Multi-axis system (Gantry) | 12 | 4 | 16 | 5 | 21 |
+| Combined unit | 4 | 21 | 25 | 3 | 28 |
+| None of the available classes | 23 | 4 | 27 | 0 | 27 |
+| Total | 105 | 53 | 158 | 27 | 185 |
+
+（由 R3_185BG.md 统计。多义 BG 最常见的允许标签组合：Combined unit + Linear unit 5，Combined unit + Robot 5，Gripper + None 4。）
+
+### ③ 指标
+
+The main metric is the allowed-label-set accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly.
+
+主要指标是允许标签集准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。
+
+（回应评论 100：人和模型用同一指标；评论 94、102 随之解决：不再区分 Strict / Allowed，185 BG 上报全部指标。公式本身在 2.6。）
+
+### ④ 统计方法
+
+With 185 assemblies, the results could change noticeably if other assemblies had been selected. 95 % bootstrap confidence intervals are therefore reported for the accuracies (Efron & Tibshirani, 1993). In each of 2,000 resamples, the assemblies were drawn with replacement, separately within the two batches of 115 and 70 assemblies, and each drawn assembly entered together with all its LLM predictions and human judgments. All configurations and the human annotators were evaluated on the same resamples. The intervals are bias-corrected and accelerated (BCa) intervals (Section 2.6), with the acceleration estimated by leaving out one assembly at a time; this jackknife does not take the stratification into account, which is a minor simplification. The macro-averaged metrics are reported as point estimates.
+
+185 个 BG 的样本量下，如果选的是其他 BG，结果可能会明显不同。因此对准确率报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。在 2,000 次重抽样中，分别在 115 和 70 两批内有放回地抽取 BG，每个抽到的 BG 连同它的全部 LLM 预测和人工判断一起进入计算。所有配置和人工标注者都在同一组重抽样上评估。区间采用 BCa 区间（2.6 节），加速度通过每次去掉一个 BG 来估计；这个 jackknife 没有考虑分层，是一个小的简化。宏平均指标只报告点估计。
+
+Differences between two configurations, or between a configuration and the human annotators, were calculated in each resample on the same assemblies, and a BCa interval was formed for the differences (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference is considered significant if its 95 % interval does not contain zero. The corresponding two-sided p-values were obtained by inverting the BCa interval. To account for multiple comparisons, the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each family of comparisons, that is, for the comparisons with the human annotators and for the pairwise comparisons between the LLMs, each within all, unambiguous and ambiguous assemblies (Bender & Lange, 2001).
+
+两个配置之间、或某个配置与人工标注者之间的差异，在每次重抽样中于同一批 BG 上计算，并对差值构造 BCa 区间（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。差值的 95 % 区间不包含 0 即视为显著。对应的双侧 p 值通过反推 BCa 区间得到。为处理多重比较，p 值按比较组分别用 Holm 方法校正（Holm, 1979）：与人工标注者的比较、LLM 两两之间的比较，各自在全部、单义和多义 BG 中分组校正（Bender & Lange, 2001）。
+
+（回应评论 83：BCa、F1 不做 bootstrap 所以无除零；评论 85：校正目的写在 2.6；评论 95：共用同一组抽样。）
+
+---
+
+## 待处理（5.1 / 5.2）
+- 5.1 ③：确认哪些模型参与了 P1–P4 和输入方式比较、Opus 4.8 是否在 185 上跑过；附录配置表编号。
+- 5.2 ①：确认是否提作者的第一轮复核（R2）；382 / 97.6 % / α 0.952 / 9 是否就是 185 BG 的数字。
+- 5.2 ②：Combined unit 在 17 个多义 BG 的允许标签中（按 R3 统计）——与 4.5.1 的 199 BG 数字区分。
+- 截图/截页说明放 5.1 ④ 还是 5.4。
+- 下一步：5.3 / 5.4 需要 185 BG 单次运行结果（P1–P4，PDF/图片/文本）。
