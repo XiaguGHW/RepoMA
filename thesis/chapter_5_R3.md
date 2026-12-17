@@ -84,11 +84,11 @@ Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary
 
 ### ③ 指标
 
-The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, choosing one of the seven classes at random would yield an expected accuracy of 16.4 %.
+The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix [Y]). Since most ambiguous assemblies have two allowed labels, even random guessing is about twice as likely to be correct on them, which has to be considered when the accuracies of the two subsets are compared.
 
-主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个，期望准确率为 16.4 %。
+主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 [Y]）。由于大多数多义 BG 有两个允许标签，即使随机猜测，在多义 BG 上猜对的可能性也约为单义 BG 的两倍；比较两类 BG 的准确率时需要考虑这一点。
 
-（16.4 % = 213 个允许标签 ÷ (185 × 7)，即平均每个 BG 有 1.15 个允许标签，除以 7。回应 Jonas 评论 103：随机分类的基线。）
+（回应 Jonas 评论 103：随机分类的基线；计算见附录 [Y]。）
 
 ### ④ 统计方法
 
@@ -129,3 +129,23 @@ Table [X]: Configurations evaluated on the 185 assemblies
 | DeepSeek-V4-Flash | DeepSeek | text | text | P3, text |
 
 表 [X]：在 185 个 BG 上评估的配置（列：模型 | 提供方 | prompt 比较 P1–P4（各一次）| 用 P3 的输入方式比较（各一次）| 十次运行）
+
+---
+
+## 附录 [Y]（随机基线，回应评论 103）
+
+For a classifier that assigns one of the |C| = 7 classes uniformly at random, the probability of a correct prediction for assembly i is |A_i| / |C|, where A_i is its allowed label set. The expected accuracy of a subset G of assemblies is the mean of these probabilities:
+
+E[Acc_G] = (1 / |G|) · Σ_{i ∈ G} |A_i| / |C|
+
+对于从 |C| = 7 个类别中均匀随机选一个的分类器，BG i 被判对的概率是 |A_i| / |C|，A_i 为它的允许标签集。一组 BG（G）的期望准确率就是这些概率的平均值（公式同上）。
+
+Table [Y]: Expected accuracy of random class assignment
+
+| Assemblies | Number | Allowed labels in total | Expected accuracy |
+| --- | ---: | ---: | ---: |
+| Unambiguous | 158 | 158 | 14.3 % |
+| Ambiguous | 27 | 55 | 29.1 % |
+| All | 185 | 213 | 16.4 % |
+
+表 [Y]：随机分配类别的期望准确率（列：BG 组 | 数量 | 允许标签总数 | 期望准确率）。多义 BG 中 26 个有 2 个允许标签，1 个有 3 个。
