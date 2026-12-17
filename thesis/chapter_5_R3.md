@@ -28,9 +28,9 @@ In the preliminary experiment, Gemini 2.5 Pro classified the 14 assemblies in fo
 
 ### ③ 配置与运行次数
 
-Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). The four prompt variants and the three input representations were each run once on all 185 assemblies [待确认：哪些模型参与了 P1–P4 和输入方式比较；Opus 4.8 是否也在 185 上跑了]. To assess the variability of the outputs, one configuration per model was run ten times: prompt P3, which contains the same codebook rules as given to the human annotators, with the input representation that the model processes natively, that is, PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash. These comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies. An overview of all configurations is given in Appendix [X].
+Six models from four providers were used: Claude Haiku 4.5 and Claude Opus 4.8 (Anthropic), Gemini 2.5 Flash and Gemini 2.5 Pro (Google), GPT-5.5 (OpenAI) and DeepSeek-V4-Flash (DeepSeek) (access and model versions in Appendix B). Each model classified all 185 assemblies once with each of the four prompt variants, using its native input representation (PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash), and once with prompt P3 in each input representation it supports. To assess the variability of the outputs, one configuration per model was run ten times, except for Claude Opus 4.8, which was run only once per configuration because of its cost: prompt P3, which contains the same codebook rules as given to the human annotators, with the input representation that the model processes natively, that is, PDF for the Gemini and Claude models, images for GPT-5.5 and text for DeepSeek-V4-Flash. These comparisons were first carried out on the 115 assemblies of the first batch and later extended to all 185 assemblies; all reported values refer to the 185 assemblies. An overview of all configurations is given in Appendix [X].
 
-共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。四个 prompt 变体和三种输入方式都在全部 185 个 BG 上各运行一次 [待确认]。为评估输出的波动，每个模型选一个配置运行十次：prompt 用 P3（包含与人工标注者相同的 Codebook 规则），输入用模型原生支持的格式，即 Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。所有配置的概览见附录 [X]。
+共使用了四家公司的六个模型：Claude Haiku 4.5 和 Claude Opus 4.8（Anthropic）、Gemini 2.5 Flash 和 Gemini 2.5 Pro（Google）、GPT-5.5（OpenAI）以及 DeepSeek-V4-Flash（DeepSeek）（访问方式和模型版本见附录 B）。每个模型都用其原生输入方式（Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本），以四个 prompt 变体各对全部 185 个 BG 分类一次；并用 prompt P3 在它支持的每种输入方式下各运行一次。为评估输出的波动，每个模型选一个配置运行十次；Claude Opus 4.8 因成本较高，每个配置只运行一次：prompt 用 P3（包含与人工标注者相同的 Codebook 规则），输入用模型原生支持的格式，即 Gemini 和 Claude 用 PDF、GPT-5.5 用图片、DeepSeek-V4-Flash 用文本。这些比较最初在第一批的 115 个 BG 上进行，后来扩展到全部 185 个；文中所有数值均基于 185 个 BG。所有配置的概览见附录 [X]。
 
 （原表 5.1 移到附录，回应评论 77；评论 99 可回复：现在所有 BG 都跑了 10 次。）
 
@@ -98,7 +98,7 @@ Differences between two configurations, or between a configuration and the human
 ---
 
 ## 待处理（5.1 / 5.2）
-- 5.1 ③：确认哪些模型参与了 P1–P4 和输入方式比较、Opus 4.8 是否在 185 上跑过；附录配置表编号。
+- 5.1 ③：已定（17.12.）：P1–P4 用原生输入（GPT 图片、DeepSeek 文本、其余 PDF）；Opus 4.8 每个配置只跑一次（成本）。附录配置表编号待定。
 - 5.2 ①：已定（17.12.）：R2 一句带过；所有组合都复核（同 ICED）；382 / 213 / 169 为 185 BG 的数字（213 已核对）；一致率、α 及区间沿用 ICED，不另写计算来源（17.12. 决定）。
 - 5.2 ②：Combined unit 在 17 个多义 BG 的允许标签中（按 R3 统计）——与 4.5.1 的 199 BG 数字区分。
 - 截图/截页说明放 5.1 ④ 还是 5.4。

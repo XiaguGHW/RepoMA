@@ -2,9 +2,8 @@
 
 Allowed-Label-Set Accuracy in %, 95-%-BCa-Intervall in Klammern. n: gesamt 185, eindeutig 158, mehrdeutig 27.
 P1–P4: Einzellauf je Prompt; pdf / Bild / text: Einzellauf mit P3.
-eindeutig / mehrdeutig / Gesamt: Hauptkonfiguration (10 Läufe; bei Claude Opus offenbar Einzellauf P3 + PDF, da = P3).
-Lesart (aus den Werten abgeleitet, zu bestätigen): Prompt-Vergleich jeweils mit dem nativen Eingabeformat
-(GPT-5.5: Bild, DeepSeek: Text, übrige: PDF); P3-Spalte = jeweilige Eingabespalte.
+eindeutig / mehrdeutig / Gesamt: Hauptkonfiguration mit 10 Läufen; Claude Opus 4.8 nur Einzellauf P3 + PDF (aus Kostengründen auf 185 BG nur ein vollständiger Durchlauf; bestätigt 17.12.).
+Prompt-Vergleich jeweils mit dem nativen Eingabeformat (GPT-5.5: Bild, DeepSeek: Text, übrige: PDF; bestätigt 17.12.).
 
 ## Accuracy
 | Modell | P1 | P2 | P3 | P4 | pdf | Bild | text | eindeutig | mehrdeutig | Gesamt |
