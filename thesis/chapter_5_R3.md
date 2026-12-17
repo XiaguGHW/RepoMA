@@ -187,13 +187,13 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 ### 与 Word 旧版（r25）相比的修改
 
 - 标题 Input Representation → Input Representations。
-- ①：PDF 方式“包括转成 PDF 的 CAD 截图”保留（评论 8）；图片截短那句删去（已在 5.1 ④，PDF 和图片同一做法）；“四个模型”→“每个模型在支持的方式下各一次”；删去“PDF 配置与 prompt 比较分开运行，所以结果与表 5.3 略有不同”，改为“原生输入的结果就是表 5.2 的 P3 列”（185 BG 上两边数字完全相同，**请确认是同一次运行**）；新增 GPT 和 DeepSeek 用了哪些输入。
+- ①：PDF 方式“包括转成 PDF 的 CAD 截图”保留（评论 8）；图片截短那句删去（已在 5.1 ④，PDF 和图片同一做法）；“四个模型”→“每个模型在支持的方式下各一次”；删去“PDF 配置与 prompt 比较分开运行，所以结果与表 5.3 略有不同”，改为“原生输入的结果就是表 5.2 的 P3 列”（185 BG 上两边数字完全相同；已确认是同一次运行）；新增 GPT 和 DeepSeek 用了哪些输入。
 - ②：“图片比 PDF 低 9–14 个百分点”→ 7.6–10.8（14–20 个 BG）；“文本对三个模型略高”→“三个模型相差不到 2 个百分点、Opus 低 4.9”；平均 94.8/82.6/94.6 → 95.3/86.2/94.5（只算三种方式都有的四个模型）；新增 GPT-5.5 一句。
 - 表 5.4 → 表 5.3；加 GPT、DeepSeek 两行和 BCa 区间。
 - ③：129 个错误 / 80 个图片 → 214 / 115；“points to” 已是 “suggests … likely causes”（评论 37）；末尾加指向 5.7 的一句（0804GE7738）。
 - 图片错误的分布（17.12. 确认）：GPT 图片输入在后 70 个 BG 上全对；按 115/185 两张表反推，115 个图片错误中 104 个在前 115 个 BG（Pro 21、Flash 26、Haiku 26、Opus 18、GPT 13），后 70 个只有 11 个（Pro 2、Flash 3、Haiku 3、Opus 3）。正文加了“104 个在前 115 个 BG 上”。快换系统和皮带传动这两个原因来自前 115 个 BG 上四个模型的推理；GPT 的 13 个图片错误没逐条看过，如有时间可抽查。
 - GPT 没有 PDF 输入（17.12. 核对脚本）：`llm_connector_with_prompt_caching.py` 用 Azure OpenAI Chat Completions（api-version 2024-08-01-preview），只发 image_url；PDF 由脚本自己用 PyMuPDF 转成页面图片，不是 Azure 转的。正文 ① 已补一句。可在附录 [X] 也注明。
-- P3 与原生输入是否同一次运行：看 Ergebnisse 那个 Excel 的“Quellen”页，比较同一模型“P3”和“pdf”（GPT：Bild，DeepSeek：text）两行的 Quelle 文件名。
+- P3 与原生输入是同一次运行（17.12. 在 Excel“Quellen”页确认：两行 Quelle 文件名相同）。
 ---
 
 ## 待办：Jonas 评论 103（旧 5.6 表 5.6 上）
