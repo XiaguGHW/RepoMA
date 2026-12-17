@@ -63,4 +63,20 @@ Summe 214 Fehler, davon 115 mit Bildeingabe.
 | Claude Haiku 4.5 | 10 | 10 × Rotationseinheit |
 | GPT-5.5 | 10 | 10 × Rotationseinheit |
 | DeepSeek-V4-Flash | 10 | 10 × Rotationseinheit |
-In den 10-Lauf-Konfigurationen kein Fehler mehr. Alter Text in 5.7 bezog sich auf Bildeingabe (Einzellauf) – dort Vorhersage noch prüfen.
+In den 10-Lauf-Konfigurationen kein Fehler mehr. Alter Text in 5.7 bezog sich auf Bildeingabe (Einzellauf) (siehe unten).
+
+### 0804GE7738 mit Bildeingabe (P3, Einzellauf, 02_Input_P3/115BG)
+| Modell | Vorhersage | korrekt (R3) |
+| --- | --- | --- |
+| Gemini 2.5 Pro | Lineareinheit | nein |
+| Gemini 2.5 Flash | Lineareinheit | nein |
+| Claude Haiku 4.5 | Lineareinheit | nein |
+| Claude Opus 4.8 | Lineareinheit | nein |
+| GPT-5.5 | Rotationseinheit | ja |
+
+Begründungen (Kurzfassung):
+- Die vier falschen Läufe beschreiben nur den geführten Pneumatikzylinder (Hub entlang einer Achse) und zählen R=0, T=1 → Lineareinheit.
+- Ein Lauf (vermutlich Opus) nennt ausdrücklich, dass die Benennung „Rotationseinheit“ der technischen Dokumentation widerspreche, und entscheidet sich trotzdem für Lineareinheit.
+- GPT-5.5 stützt sich auf die Benennung „rotation unit“/„Rotationseinheit“ und wertet den Zylinder als Antriebs-/Hilfskomponente → R=1, T=0.
+
+Folgerung für 5.7: Das Beispiel bleibt gültig, aber nur für die Bildeingabe (4 von 5 Modellen falsch). Mit PDF-/Text-Eingabe in den 10-Lauf-Konfigurationen 50 von 50 korrekt.
