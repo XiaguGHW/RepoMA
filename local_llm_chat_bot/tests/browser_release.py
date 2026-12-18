@@ -502,14 +502,33 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn('Unknown', self.page.locator('.codebook-workspace').inner_text())
         self.lock_rules()
         self.select_bg(self.f.bg_a)
+        # Several models from the composer: switch, chips, then the normal send button.
+        # (Below 1280 px two answers are tabs; wider, they stand side by side.)
+        self.page.set_viewport_size({"width": 1100, "height": 900})
+        self.page.click('#multiswitch button[data-mode="multi"]')
+        self.page.evaluate("multiModels=[];saveMulti();renderMultiControls()")
+        for model in ('gemini-2.5-pro', 'gemini-3.5-flash-lite'):
+            self.page.select_option('#multichips select.mm-add', model)
+        self.assertEqual(self.page.locator('#multichips .mm-chip').count(), 2)
+        self.assertFalse(self.page.locator('#model').is_visible())
         self.page.locator('#question').fill('classify')
-        self.button('openCompareDrawer()').click()
-        self.page.select_option('#cmpsel0', 'gemini-2.5-pro')
-        self.button('addCompareModel()').click()
-        self.page.select_option('#cmpsel1', 'gemini-3.5-flash-lite')
-        self.button('compareModels()').click()
-        self.page.locator('.comparison-grid .answer').first.wait_for()
-        self.assertIn('Unknown', self.page.locator('.comparison-grid').inner_text())
+        with self.page.expect_response(lambda r: r.url.endswith('/api/chat/stream')) as response:
+            self.button('chat()').click()
+            self.page.wait_for_function('!busy')
+        self.assertEqual(response.value.request.post_data_json['models'], ['gemini-2.5-pro', 'gemini-3.5-flash-lite'])
+        block = self.page.locator('.multi-result').last
+        block.wait_for()
+        self.assertEqual(block.locator('.mm-panel').count(), 2)
+        self.assertIn('Unknown', block.inner_text())
+        block.locator('.mm-tabs button').nth(1).click()
+        self.assertTrue(block.locator('.mm-panel').nth(1).is_visible())
+        self.assertFalse(block.locator('.mm-panel').nth(0).is_visible())
+        # A reload shows the stored turn as the same block.
+        self.page.evaluate("loadHistory()")
+        self.page.locator('#chat .multi-result').last.wait_for()
+        self.page.click('#multiswitch button[data-mode="single"]')
+        self.assertTrue(self.page.locator('#model').is_visible())
+        self.page.set_viewport_size({"width": 1440, "height": 1000})
         self.assertFalse(self.errors, self.errors)
         self.completed('unknown usage display')
 
@@ -936,17 +955,14 @@ class BrowserRelease(unittest.TestCase):
                     "([id,value])=>document.getElementById(id).value=value",
                     [backing, original],
                 )
-        self.button("openCompareDrawer()").click()
-        self.page.select_option("#cmpsel0", "__custom__")
-        self.page.locator("#cmpcustom0").fill(payload)
-        # Isolate both attribute renderers from the separate language-drawer
-        # lifecycle issue tracked for the later localization stage.
-        self.page.evaluate("renderCompareSlotsForLanguage()")
-        control = self.page.locator("#cmpcustom0")
-        self.assertEqual(control.input_value(), payload)
-        self.assertIsNone(control.get_attribute("onpointerover"))
-        control.dispatch_event("pointerover")
+        # A typed model ID in the multi-model chips is text, never markup.
+        self.page.evaluate("(v)=>{multiMode=true;multiModels=[v];renderMultiControls()}", payload)
+        chip = self.page.locator("#multichips .mm-chip").first
+        self.assertIn(payload, chip.inner_text())
+        self.assertIsNone(chip.get_attribute("onpointerover"))
+        chip.dispatch_event("pointerover")
         self.assertFalse(self.page.evaluate("window.__attributeProbe===1"))
+        self.page.evaluate("multiMode=false;multiModels=[];saveMulti();renderMultiControls()")
 
 
     def test_stale_tab_cannot_classify_another_tabs_session_or_bg(self):
@@ -1200,10 +1216,13 @@ class BrowserRelease(unittest.TestCase):
         self.language("de")
         self.assertIn("ist bereit", card.locator("h3").inner_text())
         self.language("en")
-        # A suggested question is an ordinary explanation turn.
+        # A suggested question only fills the input; sending it is an ordinary explanation turn.
         question = questions.first.inner_text().strip()
+        questions.first.click()
+        self.assertEqual(self.page.input_value("#question"), question)
+        self.assertFalse(self.page.evaluate("busy"))
         with self.page.expect_response(lambda r: r.url.endswith("/api/chat/stream")) as response:
-            questions.first.click()
+            self.button("chat()").click()
             self.page.wait_for_function("!busy")
         payload = response.value.request.post_data_json
         self.assertEqual(payload["question"], question)

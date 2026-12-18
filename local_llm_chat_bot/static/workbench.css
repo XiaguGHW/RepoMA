@@ -30,3 +30,39 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 .composer-tools #custommodelrow{gap:8px;flex:1 1 260px;min-width:0}
 .composer-tools #custommodelrow input{flex:1 1 180px;width:auto;min-width:140px;max-width:300px;padding:4px 10px}
 .composer-tools #custommodelrow button{flex:none;padding:4px 12px}
+
+/* Several models: switch, chips, progress and result block. */
+.mm-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ui-line);border-radius:8px;height:30px;box-sizing:border-box}
+.mm-switch button{height:24px!important;border:0;background:transparent;color:var(--ui-muted);padding:0 10px!important;border-radius:6px!important;font-size:12px}
+.mm-switch button.on{background:var(--ui-blue);color:#fff}
+.mm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 300px;min-width:0}
+.mm-chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 10px;border:1px solid var(--ui-line);border-radius:999px;font-size:12px;color:var(--ui-text);white-space:nowrap}
+.mm-chip button{height:22px!important;width:22px;padding:0!important;border:0;background:transparent;color:var(--ui-muted);border-radius:50%!important;font-size:14px;line-height:1}
+.mm-chip button:hover{color:var(--ui-text);background:var(--ui-line-soft)}
+.composer-tools select.mm-add{min-width:0;max-width:200px;border-style:dashed}
+.mm-progress{margin-top:8px;display:grid;gap:3px;font-size:12.5px}
+.mm-progress-row{display:flex;align-items:center;gap:7px}
+.mm-dot{width:8px;height:8px;border-radius:50%;background:var(--ui-muted);flex:none}
+.mm-progress-row.running .mm-dot{background:var(--ui-cyan);animation:mmpulse 1s infinite alternate}
+.mm-progress-row.done .mm-dot{background:var(--ui-green)}
+.mm-progress-row.failed .mm-dot{background:#ed0007}
+@keyframes mmpulse{from{opacity:.35}to{opacity:1}}
+.multi-result{display:grid;gap:10px}
+.mm-table{border-collapse:collapse;width:100%;font-size:13px}
+.mm-table th,.mm-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--ui-line-soft)}
+.mm-table th{color:var(--ui-muted);font-weight:600}
+.mm-table tbody tr{cursor:pointer}.mm-table tbody tr:hover{background:var(--ui-line-soft)}
+.mm-agree{font-size:13px}.mm-agree.ok{color:var(--ui-green)}.mm-agree.warn{color:#f3c886}
+.mm-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--ui-line)}
+.mm-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ui-muted);border-radius:0;padding:6px 10px;font-size:13px}
+.mm-tabs button.on{color:var(--ui-text);border-bottom-color:var(--ui-blue)}
+.mm-tabs button.bad{color:#f87171}
+.mm-panels.mm-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mm-panel{display:grid;gap:8px;min-width:0}
+.mm-panel[hidden]{display:none}
+.mm-meta{font-size:12px}
+.mm-answer{white-space:pre-wrap;line-height:1.55}
+.mm-actions{justify-content:flex-start}
+.mm-off{display:none!important}
+.processing-card.done .mm-progress{display:none}
+.composer-tools select.mm-add{max-width:170px}

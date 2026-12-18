@@ -80,6 +80,8 @@ class ChatRequest(BaseModel):
     require_classification: bool | None = None
     # Optional single active material this turn is restricted to.
     focus_source_id: str = Field(default="", max_length=200)
+    # Multi-model mode: 2-4 Farm model IDs answer the same question with the same evidence.
+    models: list[str] = Field(default_factory=list, max_length=4)
 
 
 class CompareRequest(BaseModel):
