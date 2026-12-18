@@ -30,12 +30,12 @@ Classifying assemblies by their main function is regarded as an important step t
 
 ### ③ LLM 的机会与研究项目
 
-Large language models offer a new approach to this task. They can apply classification rules formulated as text without task-specific training data and can process technical documents such as drawings and data sheets directly (Section 2.3). [This thesis is part of a research project at BMG on … (待补：项目名称、目标、合作方).] The thesis investigates whether LLMs can classify the handling assemblies of BMG by their main function on the basis of the documentation available in practice.
+Large language models offer a new approach to this task. They can apply classification rules formulated as text without task-specific training data and can process technical documents such as drawings and data sheets directly (Section 2.3). This thesis was carried out within a research collaboration between the Institute for Engineering Design and Industrial Design (IKTD) of the University of Stuttgart and BMG, which investigates how generative AI can support the search and reuse of assemblies (Fastabend et al., 2026a, 2026b). The thesis investigates whether LLMs can classify the handling assemblies of BMG by their main function on the basis of the documentation available in practice.
 
-大语言模型为这一任务提供了新的途径。它们可以在没有任务专门训练数据的情况下应用以文字表述的分类规则，并能直接处理图纸和数据表等技术文档（2.3 节）。[本文属于 BMG 关于……的研究项目（待补：项目名称、目标、合作方）。] 本文研究 LLM 能否依据实践中可用的文档，按主功能对 BMG 的搬运 BG 进行分类。
+大语言模型为这一任务提供了新的途径。它们可以在没有任务专门训练数据的情况下应用以文字表述的分类规则，并能直接处理图纸和数据表等技术文档（2.3 节）。本文是斯图加特大学设计技术与工业设计研究所（IKTD）与 BMG 合作研究的一部分，该研究探讨生成式 AI 如何支持 BG 的检索和复用（Fastabend et al., 2026a, 2026b）。 本文研究 LLM 能否依据实践中可用的文档，按主功能对 BMG 的搬运 BG 进行分类。
 
 （文献同 ICED 引言，Word 参考文献需新增：Brière-Côté, A., Rivest, L., & Desrochers, A. (2010). Adaptive generic product structure modelling for design reuse in engineer-to-order products. *Computers in Industry*, 61(1), 53–65. DOI 10.1016/j.compind.2009.07.005 ｜ Karhunen, V., Juuti, T., & Järvenpää, E. (2024). Supporting design reuse in engineer-to-order context: A systematic literature review. *Proceedings of NordDesign 2024*, 521–529. DOI 10.35199/NORDDESIGN2024.56 ｜ Mustonen, E., & Harkonen, J. (2024). Commercial and technical productization for design reuse in engineer-to-order business. *IEEE Transactions on Engineering Management*, 71, 1271–1284 ｜ Løkkegaard, M., Bertram, C. A., Mortensen, N. H., Hvam, L., & Haug, A. (2023). Identifying profitable reference architectures in an engineer-to-order context. *International Journal of Production Research*, 61(4), 1358–1372. DOI 10.1080/00207543.2022.2036850。这四篇是按 ICED 的用法引用的，**定稿前看一下摘要**，确认支持对应的句子。提纲里原有的 Hou et al. (2023)、Lupinetti et al. (2019)、Ning et al. (2024) 没有核对过，暂不使用。
-**待你补：** ③ 方括号中的研究项目（名称、目标、合作方，例如与哪个大学合作）。4.2 中 „the research project outlined in Section 1.1“ 引用这里。）
+研究项目（18.12. 确认）：IKTD（斯图加特大学）与 BMG 的合作，不写正式项目名称；依据是 Fastabend et al. (2026a) 的作者单位（公开）。IKTD 英文全称已核对。4.2 中 „the research project outlined in Section 1.1“ 引用这里。Hou et al. (2023) 的 75 % 数字出自 Fastabend 2026a 引言的转引，未看原文前不用。）
 
 ## 1.2 Problem Statement | 问题陈述
 
