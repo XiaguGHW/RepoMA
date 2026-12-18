@@ -59,6 +59,7 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 .mm-tabs button.bad{color:#f87171}
 .mm-panels.mm-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mm-panel{display:grid;gap:8px;min-width:0}
+.mm-panel[hidden]{display:none}
 .mm-meta{font-size:12px}
 .mm-answer{white-space:pre-wrap;line-height:1.55}
 .mm-actions{justify-content:flex-start}
