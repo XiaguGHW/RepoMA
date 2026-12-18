@@ -13,6 +13,7 @@ import summarize_costs as S
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dir", required=True)
+ap.add_argument("--list", action="store_true", help="nur je Datei: Zeilen, Token lesbar")
 a = ap.parse_args()
 files = [f for f in sorted(Path(a.dir).rglob("*.xlsx")) if not f.name.startswith(("~$", "Kosten_", "Validation_"))]
 
@@ -45,6 +46,14 @@ def show(f, tag):
                 print(f"  unterschiedlich in '{c}':", " || ".join(x[:120] for x in v))
 
 
+if a.list:
+    for f in files:
+        xl = pd.ExcelFile(f)
+        df = pd.read_excel(f, sheet_name="Sheet1" if "Sheet1" in xl.sheet_names else 0, dtype=str)
+        c_tok = S.find_col(df.columns, "token_usage")
+        ok = 0 if c_tok is None else int(df[c_tok].map(lambda x: S.parse_usage(x) is not None).sum())
+        print(f"{f.parent.name}/{f.name}: Zeilen {len(df)}, Token lesbar {ok}" + ("" if c_tok else " (keine Token-Spalte)"))
+    raise SystemExit
 shown = set()
 for f in files:
     nm = f.name.lower()
