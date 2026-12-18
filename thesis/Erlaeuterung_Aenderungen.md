@@ -315,3 +315,14 @@
 - 评论 114：核对 0804EN7325 的轴布置，再改正文。
 - Teamcenter/DFC 那段：写第 3 章时移到 3.2，并把 4.1.2 的 (Section 4.2) 改成 (Section 3.2)。
 - 第 5 章：更新到 R3 / 185 / BCa，包括标黄处和上面 5.5–5.7 的评论。
+
+
+## r26（18.12.2026）第 4 章
+- 4.2：„at sites in several countries, including Germany, China and Turkey“ → „at sites in Germany, China and Turkey“（只有这三个国家）。回复评论 32：„korrigiert: Es sind nur diese drei Länder, „several countries, including“ entfernt.“
+- 4.5.1 第一段末尾加：In the final reference used in Chapter 5, 105 of the 185 evaluated assemblies fall into regime E1, 53 into E2 and 27 into M (Section 5.2).（第 5 章最终参考标签下，185 个 BG 中 E1 105、E2 53、M 27。）
+- 4.5.2 α = 0.806 不变（18.12. 确认：加上 70 个 BG 后的值）。
+- 4.6 第一段末尾加：The human accuracy is reported together with the LLM results in Section 5.6, as it is calculated against the final reference labels.（人工准确率和 LLM 结果一起在 5.6 报告，因为它用最终参考标签计算。）对应评论 73。
+- 4.6 第二段：结果“按 E1、E2、M 分别报告”及三句解释 → “按全部、单义（E1+E2，只有一个允许类别）、多义（M，资料和 Codebook 支持多个类别）报告”。
+- 4.6 第三段：删去 Allowed Accuracy 的命名和对 E1/E2/M 的解释，改为一句：预测类别在允许标签集中即算正确（4.4 节）；指标定义见 2.6 节。
+- 4.6 最后一句：“描述实验设置后，用复核后的 GT 评估并比较处理时间” → “用最终参考标签评估 LLM 分类，与人工标注者比较，并比较成本和处理时间”。
+- 技术：修订标记的 id 统一重新编号（r25 中有 20 个重复 id）。
