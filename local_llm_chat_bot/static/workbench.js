@@ -937,6 +937,15 @@ function isTechnicalNotice(item){return TECHNICAL_NOTICES.has(item?.message_key)
 function fillNoticeDetails(node,data){node.querySelector('summary').textContent=t('notice.technical',{count:data.length});node.querySelector('.notice-lines').textContent=data.map(uiCopy).join('\n')}
 function showChatResult(x,requestTag=null){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);message(x.answer);if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary);if(x.reasoning){let d=document.createElement('details');d.className='reason';d.innerHTML='<summary>'+t('model.reasoning')+'</summary><pre></pre>';d.querySelector('pre').textContent=x.reasoning;registerUI(d,'reasoning',x.reasoning);$('chat').append(d)}if(x.notices?.length){let data=x.notice_messages||x.notices,technical=data.filter(isTechnicalNotice),visible=data.filter(item=>!isTechnicalNotice(item));if(visible.length)registerUI(message(visible.map(uiCopy).join('\n'),'assistant'),'notices',visible);if(technical.length){let d=document.createElement('details');d.className='reason notice-details';d.innerHTML='<summary></summary><div class="notice-lines"></div>';fillNoticeDetails(d,technical);$('chat').append(registerUI(d,'notice_details',technical))}}renderEvidenceSources(x.sources,x.dfc_evidence);$('analysisexport').innerHTML=x.can_export_bg?'<button class="ghost" onclick="exportBgAnalysis()">'+t('export.assembly')+'</button>':t('export.assembly_unavailable');if(!x.can_export_bg)setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});renderUsageDetail(x.turn_usage,x.model_response);renderStatus(x.usage)}
 let activeChat=null;
+// ---- The program closes itself a little after its last page is closed (page_presence.py) ----
+const PAGE_ID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9-]/g,'');
+function pageHello(){fetch('/api/page/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:PAGE_ID}),keepalive:true}).catch(()=>{})}
+function batchRunningInFrame(){try{let f=document.getElementById('batchframe');return !!(f&&f.getAttribute('src')&&f.contentWindow.batchIsRunning&&f.contentWindow.batchIsRunning())}catch(e){return false}}
+pageHello();setInterval(pageHello,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pageHello()});
+window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/page/bye',PAGE_ID)}catch(e){}});
+// Closing the page while something runs: the browser asks first; if closed anyway, the work finishes before the program closes.
+window.addEventListener('beforeunload',e=>{if(busy||batchRunningInFrame()){e.preventDefault();e.returnValue=''}});
 // ---- Several models: switch in the composer, chips, progress and the result block ----
 let multiMode=false,multiModels=[];
 try{let saved=JSON.parse(localStorage.getItem('workbench.multi')||'{}');multiMode=!!saved.on;multiModels=Array.isArray(saved.models)?saved.models.slice(0,4):[]}catch(e){}
