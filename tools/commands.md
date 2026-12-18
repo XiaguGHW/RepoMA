@@ -593,3 +593,7 @@ python -c "import pandas as pd; d=pd.read_excel(r'..\05_Ergebnisse_R3\Kosten_5_8
 dir ..\02_Input_P3\115BG
 ```
 另外拍 Excel 的 `Hinweise` 表（哪些文件没有 Token 列）。
+简短版（只打印汇总 + 行数不是 115/70 的文件）：
+```powershell
+python -c "import pandas as pd; d=pd.read_excel(r'..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx','Je_Baugruppe'); g=d.groupby(['Konfiguration','Datei']).size(); [print(k,'| Zeilen je Datei -> Anzahl Dateien:',s.value_counts().to_dict()) for k,s in g.groupby(level=0)]; print('ungewoehnlich:'); print(g[~g.isin([115,70])].to_string())"
+```
