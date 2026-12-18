@@ -258,7 +258,7 @@ The related work was identified through searches in scientific databases and pub
 
 相关研究通过在科学数据库和出版平台（包括 ScienceDirect、SpringerLink、Cambridge Core 和 arXiv）中检索确定，检索词组合包括 large language model、vision-language model、CAD、assembly、functional classification 和 design reuse，并追溯了已找到文献的参考文献。把 LLM 用于机械零部件功能分类的研究还很少。在本文回顾的研究中，最直接相关的是 Elhambakhsh et al. (2025)：他们用 Oregon State Design Repository 中带功能标签的数据微调 GPT-3.5 Turbo，并将其应用于 ABC 数据集中的零件，以零件名称及其所属装配体名称作为文本输入。相关研究考察了 LLM 能从这类名称中得到哪些语义知识。Meltzer et al. (2024) 表明，设计者在 CAD 文件中给零件和装配体起的名称包含 LLM 可以利用的语义信息，例如用来预测零件与整体的关系，同时也指出了只用文本数据的局限。Grandi and Riquelme (2025) 用一个公开 CAD 数据集中的装配体和零件名称做文本分类，分析了从这些名称中学习时出现的失败模式。基于视觉的方法则不用名称，而是使用 CAD 模型的渲染视图和其他数据。Gao et al. (2027) 提出 KDH-CAD，结合冻结的视觉语言模型、结构化领域知识和少量带标签的 CAD 数据，依据 CAD 多视图渲染图对机械零件分类。Liu et al. (2026) 用视觉语言模型在 CAD 装配体中检索零件，无需额外训练，而是用已纠正的历史错误示例来引导模型。
 
-（文献检索说明（18.12.）：平台按实际使用写了四个主要的；ResearchGate、DBLP、DIN Media、大学机构库（OuluREPO、DTU Orbit、SDU、ÉTS、HAL）、作者网站和 GitHub 只用于获取全文或核对书目，不写进正文。**待你确认：** 检索词是否大致如此；若部分文献来自 Jonas / ICED 的推荐，可补 “… and through the literature of the research collaboration”。
+（文献检索说明（18.12.）：平台按实际使用写了四个主要的；ResearchGate、DBLP、DIN Media、大学机构库（OuluREPO、DTU Orbit、SDU、ÉTS、HAL）、作者网站和 GitHub 只用于获取全文或核对书目，不写进正文。检索词大致如此（18.12. 确认），之后可再补充；不加“研究合作的文献”一句。
 核对（18.12.，摘要层面）：
 - Elhambakhsh, Grandi & Ko (2025) ASME IDETC-CIE, DOI 10.1115/DETC2025-169759（arXiv 2505.01627）：用微调做领域适配，对装配零件的功能分类；以 Oregon State Design Repository 为领域知识，再用于 ABC 数据集。已核对（18.12.）：5.2 Fine-Tuning（作者稿 S. 5），提示词为 “what is the function of a part {part name} in the system {assembly name}?”，输入是零件名称 + 所属装配体名称；提示词中的功能类别定义是分类规则。
 - Meltzer, Lambourne & Grandi (2024) JCISE 24, DOI 10.1115/1.4062454：CAD 中用户给的名称；LLM 能利用这些有噪声的名称预测 part-part / part-whole 关系；也指出只用文本的局限。
