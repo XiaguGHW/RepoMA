@@ -389,19 +389,22 @@ class StartupSubprocess(unittest.TestCase):
 class CommandLineAndEnvFile(EnglishApiCase):
     def test_gui_cli_must_honor_explicit_port(self):
         with (
-            patch("uvicorn.run") as serve,
+            patch("uvicorn.Config") as config,
+            patch("uvicorn.Server") as server,
             patch("workbench_startup.check_state_directory"),
             patch("workbench_startup.check_port"),
+            patch("page_presence.watch"),
             patch.object(
-                sys, "argv", [str(APP / "chat_workbench.py"), "--port", "8877"]
+                sys, "argv", [str(APP / "chat_workbench.py"), "--port", "8877", "--no-browser"]
             ),
         ):
             runpy.run_path(str(APP / "chat_workbench.py"), run_name="__main__")
-        self.assertEqual(serve.call_args.kwargs.get("port"), 8877)
+        self.assertEqual(config.call_args.kwargs.get("port"), 8877)
+        server.return_value.run.assert_called_once()
 
     def test_gui_cli_must_reject_unknown_option(self):
         with (
-            patch("uvicorn.run") as serve,
+            patch("uvicorn.Server") as serve,
             patch.object(
                 sys,
                 "argv",
