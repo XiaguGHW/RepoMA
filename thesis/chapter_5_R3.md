@@ -57,9 +57,9 @@ A separate request was submitted for each assembly, with no information carried 
 
 ### ① 实验后的参考标签复核
 
-After the LLM experiments, the reference labels were reviewed once more, after an initial check by the author. Every combination of an assembly and a label assigned to it, whether by a participant or by an LLM configuration, was reviewed. Two reviewers judged each combination independently as admissible or inadmissible, based on whether the label can be justified by applying the codebook rules to the documentation of the assembly. They did not know whether a label had been assigned by humans, by LLMs or by both. If both reviewers agreed, their judgment applied; otherwise, a third reviewer decided. Of the 382 combinations of assembly and label, the two reviewers agreed in 97.6 %, corresponding to a Krippendorff's α of 0.952 (95 % bootstrap interval [0.917; 0.983]; Hayes & Krippendorff, 2007); the nine disagreeing cases were resolved by the third reviewer. In total, 213 labels were rated admissible and 169 inadmissible. The admissible labels form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
+After the LLM experiments, the reference labels were reviewed once more, after an initial check by the author. Every combination of an assembly and a label assigned to it, whether by a participant or by an LLM configuration, was reviewed. Two reviewers judged each combination independently as admissible or inadmissible, based on whether the label can be justified by applying the codebook rules to the documentation of the assembly. They did not know whether a label had been assigned by humans, by LLMs or by both. If both reviewers agreed, their judgment applied; otherwise, a third reviewer decided. Of the 382 combinations of assembly and label, the two reviewers agreed in 97.6 %, corresponding to a Krippendorff's α of 0.952 (95 % interval [0.917; 0.983]); the nine disagreeing cases were resolved by the third reviewer. In total, 213 labels were rated admissible and 169 inadmissible. The admissible labels form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
 
-LLM 实验之后，在作者初步核对的基础上，对参考标签再次复核。每个“BG-标签”组合都经过复核，标签无论来自参与者还是 LLM 配置。两名复核者独立判断每个组合是“允许”还是“不允许”，标准是：把 Codebook 规则套用到该 BG 的文档上，这个标签能否成立。复核者不知道某个标签是人工、LLM 还是两者都给出的。两人一致即采用；不一致时由第三名复核者决定。在 382 个“BG-标签”组合中，两名复核者在 97.6 % 的情况下一致，对应 Krippendorff's α 为 0.952（95 % bootstrap 区间 [0.917; 0.983]；Hayes & Krippendorff, 2007）；9 个不一致的情况由第三名复核者裁定。共有 213 个标签被判为允许，169 个为不允许。允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
+LLM 实验之后，在作者初步核对的基础上，对参考标签再次复核。每个“BG-标签”组合都经过复核，标签无论来自参与者还是 LLM 配置。两名复核者独立判断每个组合是“允许”还是“不允许”，标准是：把 Codebook 规则套用到该 BG 的文档上，这个标签能否成立。复核者不知道某个标签是人工、LLM 还是两者都给出的。两人一致即采用；不一致时由第三名复核者决定。在 382 个“BG-标签”组合中，两名复核者在 97.6 % 的情况下一致，对应 Krippendorff's α 为 0.952（95 % 区间 [0.917; 0.983]）；9 个不一致的情况由第三名复核者裁定。共有 213 个标签被判为允许，169 个为不允许。允许的标签构成该 BG 的允许标签集。原主标签若仍被允许则保留，否则取第一个允许的标签作为主标签。只有一个允许标签的 BG 为单义，有多个允许标签的为多义。
 
 ### ② 最终分布
 
@@ -346,9 +346,6 @@ Note: Token usage and cost: means per assembly over all runs on the 185 assembli
 - 评论 110：R3 已把资料矛盾、几种类别都成立的 BG 标为多义（JX6656、KW8391、LK3617）；GT0312、KF8538 综合全部资料只有一个类别，仍为单义。
 - 评论 112：人工出错原因——作者有部分记录（不太具体），白天拍照；定量部分用人工混淆矩阵（KE 召回 62.5 %，KE→LE 4.24、KE→MA 2.36、KE→RE 1.60）。
 - 评论 107：图 5.1 白底、黑色分隔线、绿 / 红只用彩色粗体数字。
-
-## 待办：文献
-- 5.2 新增 Hayes & Krippendorff (2007), Communication Methods and Measures 1(1), 77–89, DOI 10.1080/19312450709336664（α 的 bootstrap 区间）。**待确认：** ICED 里 0.952 的区间是否确实用 bootstrap 算的；若不是，删去“bootstrap”和这个引用。
 
 ## 待办：附录编号
 - 按正文首次引用排序：A Codebook（第 4 章）、B 模型 / 接口 / 配置概览（5.1）、C 随机基线（5.2）、D Prompt P1–P4（5.3）、E 两两比较（5.6）。
