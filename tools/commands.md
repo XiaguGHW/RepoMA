@@ -607,3 +607,10 @@ dir ..\02_Input_P3\115BG
 python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\115BG\Claude_Opus" --dir "..\02_Input_P3\70BG\Claude_Opus" --runs "..\03_Wiederholung_10runs\115BG" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
 ```
 Opus 文件夹名按 dir 的结果改。终端第一张表：Dateien / n / BG 应为 每个模型 20 个文件（+nachlauf）、n ≈ 1850、BG = 185（Opus 185）。下面列出被跳过的文件。
+
+## 18.12.2026 – 成本诊断（140 行文件是否每个 BG 两行；Haiku 9 月文件为何只有 8 行 token）
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/15_cost_summary/diag_kosten.py" -OutFile diag_kosten.py
+python diag_kosten.py --dir "..\03_Wiederholung_10runs"
+```
+只打印两段（每段约 10 行），拍下来即可。
