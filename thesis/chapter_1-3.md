@@ -70,17 +70,19 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 - **RQ1:** How can assemblies be classified by main function in a consistent, rule-based way, and how consistently do humans apply these rules?
 - **RQ2:** How accurately do LLMs classify assemblies compared with human annotators, including assemblies whose documentation supports more than one class?
 - **RQ3:** How do prompt design and input representation affect the classification accuracy?
-- **RQ4（待定）:** What effort, in terms of time and cost, does LLM-based classification require compared with manual classification?
 
 - RQ1：怎样按主功能对 BG 做一致的、基于规则的分类？人在应用这些规则时一致性如何？（第 4 章：Codebook、工作坊、α）
 - RQ2：与人工相比，LLM 的分类准确率如何？包括文档支持多个类别的 BG。（5.6，差值区间）
 - RQ3：prompt 设计和输入方式如何影响分类准确率？（5.3、5.4）
-- RQ4（待定）：与人工分类相比，LLM 分类在时间和成本上需要多少投入？（标注时间、5.8）
+
+In addition to these research questions, the cost and processing time of the LLM-based classification are reported to indicate its practical applicability (Section 5.8).
+
+除这些研究问题外，还报告了基于 LLM 的分类的成本和处理时间，以说明其实际可用性（5.8 节）。
 
 已定：
 - RQ1 不加 „even though functions can be interpreted differently“（这一点已在 1.2 ①）。
-- RQ4 是否保留：写第 1 章时决定（讨论部分若认真分析时间/成本则保留）。
-- 2.7 研究空缺引出这些 RQ；3.3 对应 RQ 与方法；最后一章逐条回答 RQ1–RQ4。
+- RQ4 已降级（18.12.）：不作为研究问题，成本和处理时间作为补充信息在 5.8 报告，第 6 章讨论中提及；表 3.1 删去 RQ4 一行。
+- 2.7 研究空缺引出这些 RQ；3.3 对应 RQ 与方法；最后一章逐条回答 RQ1–RQ3。
 
 ## 1.4 Structure of the Thesis | 论文结构
 
@@ -116,11 +118,11 @@ Within handling technology, handling devices are commonly distinguished by their
 
 ### ③ 自动功能分类的已有方法
 
-Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). As manual classification requires considerable effort, automated approaches have been investigated. Rule-based methods infer the functional designation of components, such as screws or nuts, from their geometric interfaces in CAD assembly models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026b). Both require effort in advance, either to formalize the rules or to compile and curate sufficient training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7.
+Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). As manual classification requires considerable effort, automated approaches have been investigated. Rule-based methods infer the functional designation of components, such as screws or nuts, from their geometric interfaces in CAD assembly models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026c). Both require effort in advance, either to formalize the rules or to compile and curate sufficient training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7.
 
-按主功能对 BG 分类被视为建立一种便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。由于人工分类费力，已有研究探索了自动化方法。基于规则的方法根据零件在 CAD 装配模型中的几何接触面，推断零件（例如螺钉或螺母）的功能名称（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026b）。两者都需要前期投入：要么把规则形式化，要么汇编和整理足够的训练数据。可能避免这两点的基于 LLM 的方法在 2.7 节讨论。
+按主功能对 BG 分类被视为建立一种便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。由于人工分类费力，已有研究探索了自动化方法。基于规则的方法根据零件在 CAD 装配模型中的几何接触面，推断零件（例如螺钉或螺母）的功能名称（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026c）。两者都需要前期投入：要么把规则形式化，要么汇编和整理足够的训练数据。可能避免这两点的基于 LLM 的方法在 2.7 节讨论。
 
-（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend et al. (2026b) Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。Shahwan 2015 已核对（18.12.，读了全文）：用几何接触面 + 力学 / 运动学推理 + 本体（ontology）中的规则，给 DMU 中的零件自动赋予功能名称（如 cap screw），目的是加快 FEA 前处理；对象是标准件级别的零件，不是 BG。适合作“基于规则、需要形式化规则库”的例子。另外文中 4.3 节指出 BOM 中的零件名称由用户自定义、不统一、不可靠——可在 1.2 ②（名称不一定反映功能）引用。）
+（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend, J., Roth, D., & Kreimeyer, M. (2026c). Systematic review of AI assisted reuse of CAD data in mechanical engineering. Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222（**注意：** ICED 里这篇是 2026b；本文的 2026b 是 3.2 用的 CIRP 调查论文 Empirical analysis …, 37–42, DOI …220。Word 里用 Zotero 引用时 a/b/c 由 Zotero 自动区分，作者不同时也可能直接列出更多作者）；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。Shahwan 2015 已核对（18.12.，读了全文）：用几何接触面 + 力学 / 运动学推理 + 本体（ontology）中的规则，给 DMU 中的零件自动赋予功能名称（如 cap screw），目的是加快 FEA 前处理；对象是标准件级别的零件，不是 BG。适合作“基于规则、需要形式化规则库”的例子。另外文中 4.3 节指出 BOM 中的零件名称由用户自定义、不统一、不可靠——可在 1.2 ②（名称不一定反映功能）引用。）
 
 ## 2.2 Technical Documentation | 技术文档
 
@@ -238,9 +240,9 @@ Bootstrap 通过从观测数据中有放回地反复抽取同样大小的样本�
 
 ### ③ 差异的显著性
 
-Two configurations can be compared by calculating the difference of their values in each resample, with both evaluated on the same resampled items (Koehn, 2004; Berg-Kirkpatrick et al., 2012). If the 95 % interval of these differences excludes zero, the difference is significant at the 5 % level. Overlapping intervals of the individual values do not imply that the difference is not significant, so the interval of the difference is required.
+Two configurations can be compared by calculating the difference of their values in each resample, with both evaluated on the same resampled items (Koehn, 2004; Berg-Kirkpatrick et al., 2012). If the 95 % interval of these differences excludes zero, the difference is significant at the 5 % level. Overlapping intervals of the individual values do not imply that the difference is not significant, so the interval of the difference is required. A p-value can be obtained by inverting the interval, as the smallest level α for which the (1 − α) interval no longer contains zero (Hall, 1992; Thulin, 2024).
 
-比较两个配置时，可在每次重抽样中计算两者数值之差，两者在同一批重抽样的样本上评估（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。如果这些差值的 95 % 区间不包含 0，则差异在 5 % 水平上显著。两个单独区间重叠并不意味着差异不显著，因此需要差值的区间。
+比较两个配置时，可在每次重抽样中计算两者数值之差，两者在同一批重抽样的样本上评估（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。如果这些差值的 95 % 区间不包含 0，则差异在 5 % 水平上显著。两个单独区间重叠并不意味着差异不显著，因此需要差值的区间。p 值可以通过反推区间得到，即使 (1 − α) 区间不再包含 0 的最小 α（Hall, 1992；Thulin, 2024）。
 
 ### ④ 多重比较
 
@@ -333,6 +335,8 @@ The engineers suggested a pre-classification of assemblies and standardised func
 - 注意：DESIGN 论文写“92 人中 81 % 偏好提示词或自由文本”，但 CIRP 原文里是：提示词 36 %，其他文本输入 87 %，没有 81 % 这个数。所以不引用 81 %，直接用 CIRP 原文的数字。
 - ICED 稿里的 „Fastabend et al., 2026a/b“ 指另外两篇，全文统一编号时注意。
 
+（3.2 调查数字核对（18.12.）：Fastabend, J., Zheng, M., Roth, D., Neumann, R., Hammer, C., & Kreimeyer, M. (2026b). Empirical analysis of requirements for a CAD assembly search system. *Procedia CIRP*, 142, 37–42。92 名参与者全部来自 BMG。Q1、Q3、Q5、Q6 由 92 人回答，Q2、Q4 由 87 人，Q7 由 91 人。3.2 用到的百分比——78 %（Q1：31 % + 47 %）、约一半（Q3：36 % + 14 %）、74 % / 55 %（Q5）、87 / 61 / 35 / 34 / 20 %（Q6）——分母都是 92，正确；“改型不是主要困难”来自 Q4（87 人）的作者解读；“偏好文本输入”来自 Q7（91 人），正文没写百分比。）
+
 ## 3.3 Research Approach | 研究方法
 
 ### ① 研究流程
@@ -356,9 +360,12 @@ Table 3.1 assigns the research questions to the chapters in which they are answe
 | RQ1: Rule-based classification and human consistency | Codebook, labeling workshop, review, Krippendorff's α | 4.1, 4.4, 4.5 |
 | RQ2: LLM accuracy compared with human annotators, including ambiguous assemblies | Accuracy against allowed label sets, bootstrap intervals, difference tests with Holm correction | 5.2, 5.5, 5.6, 5.7 |
 | RQ3: Effect of prompt design and input representation | Prompt variants P1–P4, PDF / image / text input | 5.3, 5.4 |
-| RQ4: Time and cost compared with manual classification | Annotation time in the workshop, token-based cost and processing time | 4.5.3, 5.8 |
 
-（RQ4：5.8 现在已经包括成本和处理时间（18.12.），建议保留 RQ4；第 1 章定稿时再确认。表中 RQ 用简称，完整问题见 1.3。）
+Cost and processing time are not the subject of a separate research question; they are reported as additional information on the practical applicability (Sections 4.5.3 and 5.8).
+
+成本和处理时间不单独作为研究问题，而是作为实际可用性的补充信息报告（4.5.3、5.8 节）。
+
+（RQ4 已于 18.12. 降级。表中 RQ 用简称，完整问题见 1.3。）
 
 ---
 
@@ -367,7 +374,7 @@ Table 3.1 assigns the research questions to the chapters in which they are answe
 - Zotero（自己加）：把 3.2 和其他章节用到的文献加进 Zotero，再在 Word 里插入引用并刷新参考文献。有 DOI 的用“Add Item by Identifier”导入：Fastabend et al. 10.1017/pds.2026.10587 和 10.1016/j.procir.2026.05.220。
 - 文献：主功能的经典文献（2.1）；Krippendorff 原始文献；Efron (1987)；ICED 中的 Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Fastabend 2026a/b、Hesse & Malisa、Meltzer、Elhambakhsh、Grandi & Riquelme、Gao、Liu、Shahwan 加入参考文献。
 - 1.1 ③：研究项目的名称和范围（问 Jonas 或查项目资料）。
-- RQ4 是否保留。
+- ~~RQ4 是否保留~~：已降级（18.12.）。
 - 2.6 ①：公式从 5.2 移来；原 2.6 → 2.7，检查全文引用。
 - 3.2：Teamcenter/DFC 移过来后的三处配套修改。
 - 3.3：流程图。
