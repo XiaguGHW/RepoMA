@@ -642,3 +642,11 @@ python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..
 python summarize_costs.py --gt R3.md --nur70 --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3_70BG.xlsx"
 ```
 拍两次终端最上面的表。
+
+## 18.12.2026 – summarize_costs.py 修正：排除 _backup_vor_merge（旧副本导致每个文件被算两次）
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/9c3c3aca96d8daacc6f919cc1d9ba86573442040/scripts/15_cost_summary/summarize_costs.py" -OutFile summarize_costs.py
+python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
+python summarize_costs.py --gt R3.md --nur70 --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3_70BG.xlsx"
+```
+预期：--nur70 时每个模型 n ≈ 700（Opus 70）。
