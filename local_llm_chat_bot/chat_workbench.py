@@ -2311,6 +2311,137 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
                   coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None)
 
 
+MULTI_PARALLEL = 3  # models answering at the same time in multi-model mode
+MULTI_HISTORY_CHARS = 1500  # per model in the text later questions see
+
+
+def multi_history_text(data: Session, payload: dict[str, Any]) -> str:
+    """What later questions see of a multi-model turn: every model's answer, labelled."""
+    lines = [str(ui_message(data, 'multi.history_title', models=", ".join(r["model"] for r in payload["results"])))]
+    for r in payload["results"]:
+        head = f"### {r['model']}"
+        if r.get("classification"):
+            head += f" -> {r['classification'].get('label', '')} ({r['classification'].get('confidence', '')})"
+        body = r["answer"] if r["ok"] else str(ui_message(data, 'multi.failed_short'))
+        lines.append(head + "\n" + (body[:MULTI_HISTORY_CHARS] + (" …" if len(body) > MULTI_HISTORY_CHARS else "")))
+    return "\n\n".join(lines)
+
+
+def call_multi(data: Session, question: str, models: list[str], progress=None, model_event=None, *,
+               require_classification: bool | None = True, focus_source_id: str = "") -> dict[str, Any]:
+    """Multi-model mode: the same scope, evidence, pre-read and prompt as a normal turn, then each
+    model answers with the normal validation (one repair at most), MULTI_PARALLEL at a time.  The
+    turn is committed once, with every answer."""
+    state, documents, llm = data["state"], data["documents"], data["llm"]
+    ensure_current_sources(data)
+
+    def report(phase: str, text: str, percent: int | None = None) -> None:
+        check_request(data)
+        if progress:
+            progress(phase, text, percent)
+
+    report("search", ui_message(data, 'progress.check'), 5)
+    scope = resolve_turn_scope(data, focus_source_id)
+    bg_context, focus = scope.bg_context, scope.focus
+    evidence, visuals, visual_report = gather_turn_evidence(data, question, scope, report)
+    base_notices = visual_report_notices(data, visual_report)
+    prep_usage: list[dict] = []
+    classification_request = classification_mode(data, scope, require_classification)
+    classification_required = classification_request is True
+    material = prepare_turn_material(data, scope, report, base_notices, prep_usage)
+    prompt = prompt_for(state, question, document_snippets=evidence, bg_context=bg_context,
+                        coverage_summaries=[] if material.dossier and not focus else material.summaries,
+                        bg_dossier=material.dossier, response_language=data.get("language", "zh"),
+                        require_classification=classification_request, focus_name=focus["name"] if focus else "")
+    schema = answer_schema((bg_context or {}).get("locked_profile"), classification_required=classification_required)
+    report("model", ui_message(data, 'multi.progress', count=len(models)), 86)
+    all_usage: list[dict] = []
+
+    def answer_with(index: int, model: str) -> dict[str, Any]:
+        notices: list = []
+        usage_records: list[dict] = []
+        started = time.monotonic()
+
+        def events(kind: str, text: str) -> None:
+            check_request(data)
+            if kind == "notice":
+                notices.append(localize_message(text, data.get("language", "zh")))
+
+        if model_event:
+            model_event({"type": "model_status", "model": model, "state": "running"})
+        connector = LLMConnector(model, llm.api_key, session_id=f"{state.data['session_id']}-multi-{index}")
+        try:
+            task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),
+                                             Attempt(ANSWER_RETRY_OUTPUT_TOKENS, ANSWER_SHORTEN_INSTRUCTION)),
+                            files=visuals, event_handler=events, schema=schema)
+            raw = model_text(data, connector, task, ui_message(data, 'model.context_compare', model=model),
+                             usage_records=usage_records)
+
+            def repair(repair_prompt: str) -> str:
+                repair_task = CallTask(SYSTEM, repair_prompt, (Attempt(ANSWER_OUTPUT_TOKENS),), files=visuals,
+                                       event_handler=events, schema=schema)
+                return model_text(data, connector, repair_task,
+                                  ui_message(data, 'model.context_compare_repair', model=model), usage_records=usage_records)
+
+            try:
+                action = validated_model_action(raw, prompt, evidence=evidence,
+                                                scope=classification_scope(documents, bg_context),
+                                                validation={"required": classification_required, "repairs": 0},
+                                                repair=repair, notices=notices, language=data.get("language", "zh"))
+                answer, classification = action.get("answer", ""), action.get("classification")
+            except RequestStopped:
+                raise
+            except Exception as exc:
+                if bg_context or isinstance(exc, ClassificationValidationError) or looks_like_action(raw):
+                    raise
+                answer, classification = raw.strip() or str(ui_message(data, "model.empty")), None
+            check_answer_size(data, answer)
+            result = {"model": connector.last_response_model or model, "requested_model": model, "ok": True,
+                      "answer": answer, "classification": classification}
+        except RequestStopped:
+            raise
+        except Exception as exc:
+            logging.warning("Multi-model answer of %s failed: %s", model, exc)
+            result = {"model": model, "requested_model": model, "ok": False, "answer": "",
+                      "classification": None, "error": str(error_copy(exc, data)),
+                      "error_message": message_payload(error_copy(exc, data))}
+        result.update(seconds=round(time.monotonic() - started, 1), usage=summarize_usage(usage_records),
+                      notices=[message_payload(item) for item in notices])
+        all_usage.extend(usage_records)
+        if model_event:
+            model_event({"type": "model_status", "model": model, "state": "done" if result["ok"] else "failed",
+                         "seconds": result["seconds"]})
+        return result
+
+    results: list[dict[str, Any] | None] = [None] * len(models)
+    with ThreadPoolExecutor(max_workers=min(MULTI_PARALLEL, len(models)), thread_name_prefix="multi") as pool:
+        futures = {pool.submit(answer_with, index, model): index for index, model in enumerate(models, start=1)}
+        stopped: BaseException | None = None
+        for future in as_completed(futures):
+            try:
+                results[futures[future] - 1] = future.result()
+            except RequestStopped as exc:  # stop or deadline: the others see it at their next check
+                stopped = stopped or exc
+        if stopped:
+            raise stopped
+    answered = [item for item in results if item is not None]
+    payload: dict[str, Any] = {"kind": "classification" if classification_required else "answer",
+                               "question": question, "results": answered}
+    if not any(r["ok"] for r in answered):
+        raise UIRequestError(ui_message(data, 'multi.all_failed'))
+    with commit_answer(data):
+        ensure_current_sources(data)
+        title_session_from_question(state, question)
+        state.add_turn("user", question)
+        state.add_turn("assistant", multi_history_text(data, payload), multi=payload)
+    report("complete", ui_message(data, 'model.complete'), 100)
+    return {"multi": payload, "sources": redact_value(evidence, llm.api_key),
+            "dfc_evidence": visual_report.get("dfc", []), "scope": scope.payload,
+            "notices": base_notices, "notice_messages": [message_payload(item) for item in base_notices],
+            "turn_usage": summarize_usage(prep_usage + all_usage),
+            "usage": status_data(data)}
+
+
 def call_comparison(data: Session, question: str, models: list[str]) -> dict[str, Any]:
     """Run an isolated, read-only answer for each model against identical BG evidence."""
     ensure_current_sources(data)
@@ -2807,7 +2938,8 @@ def pin_session(request: SessionPinRequest):
 def history():
     records = session()["state"].full_history()
     return {"history": [
-        {"role": item.get("role", "assistant"), "content": str(item.get("content", ""))}
+        {"role": item.get("role", "assistant"), "content": str(item.get("content", "")),
+         **({"multi": item["multi"]} if isinstance(item.get("multi"), dict) else {})}
         for item in records if isinstance(item, dict) and item.get("content")
     ]}
 
@@ -3487,8 +3619,18 @@ async def chat_stream(request: ChatRequest, http_request: Request):
 
     data["answer_events"] = emit
 
+    models = list(dict.fromkeys(m.strip() for m in request.models if m and m.strip()))
+    if len(models) > 4:  # one model: "retry this model" of a multi-model turn
+        MODEL_WORK_IN_PROGRESS.clear()
+        raise HTTPException(400, ui_message(ACTIVE, 'compare.models_required'))
+
     def worker():
         try:
+            if models:
+                task["result"] = call_multi(data, question, models, progress=publish, model_event=emit,
+                                            require_classification=request.require_classification,
+                                            focus_source_id=request.focus_source_id)
+                return
             task["result"] = call_model(data, question, progress=publish,
                                         require_classification=request.require_classification,
                                         focus_source_id=request.focus_source_id)

@@ -471,8 +471,8 @@ class ProjectState:
         scored.sort(key=lambda item: (-item[0], item[1]))
         return [relative for _, relative in scored[:MAX_SNIPPETS]]
 
-    def add_turn(self, role: str, content: str):
-        turn = {"role": role, "content": content, "time": now()}
+    def add_turn(self, role: str, content: str, **extra):
+        turn = {"role": role, "content": content, "time": now(), **extra}
         # Migrate the compact legacy window into the archive on first use.
         if not self.transcript_path.exists() and self.data.get("history"):
             write_jsonl_atomically(self.transcript_path, self.data["history"])
