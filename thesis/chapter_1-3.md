@@ -105,21 +105,44 @@ Classifying assemblies by their main function makes them searchable and is there
 ## 2.3 LLMs and Multimodal Models | 大语言模型与多模态模型
 
 ### ① 基本原理
-[待写] LLM 与多模态模型的工作方式。
+
+Large language models (LLMs) are neural networks based on the transformer architecture (Vaswani et al., 2017) that are pre-trained on large text corpora to predict the next token, a unit of text such as a word or part of a word. Sufficiently large models can solve new tasks from instructions or a few examples given in the input, without any change to their parameters (Brown et al., 2020). This makes it possible to use them as classifiers without task-specific training data, with the classification rules formulated as text. Multimodal models additionally process images, which are likewise converted into tokens. The amount of input a model can process at once and the cost of a request are therefore both measured in tokens. Prompting a model to generate intermediate reasoning steps before its answer improves its performance on tasks that require several steps (Kojima et al., 2022; Wei et al., 2022). Several current models generate such reasoning steps by default; these reasoning tokens are counted as output.
+
+大语言模型（LLM）是基于 Transformer 架构的神经网络（Vaswani et al., 2017），在大规模文本语料上预训练，用来预测下一个 token。token 是文本的单位，例如一个词或词的一部分。足够大的模型可以根据输入中给出的指令或少量示例完成新任务，而无需改变模型参数（Brown et al., 2020）。因此可以不用任务专门的训练数据、只用文字写出分类规则，就把它们当作分类器使用。多模态模型还能处理图片，图片同样被转换成 token。所以模型一次能处理的输入量和请求的成本都以 token 计。让模型在给出答案前先生成中间推理步骤，可以提高它在多步骤任务上的表现（Kojima et al., 2022；Wei et al., 2022）。目前有些模型默认就会生成这样的推理步骤，这些推理 token 计入输出。
+
+（文献：Vaswani, A., et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems*, 30. ｜ Brown, T. B., et al. (2020). Language models are few-shot learners. *Advances in Neural Information Processing Systems*, 33, 1877–1901. ｜ Wei, J., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. *NeurIPS*, 35. ｜ Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., & Iwasawa, Y. (2022). Large language models are zero-shot reasoners. *NeurIPS*, 35. 四篇都可在 Zotero 用 arXiv 号添加：1706.03762、2005.14165、2201.11903、2205.11916。最后一句“推理 token 计入输出”与 5.8 的 Gemini 2.5 Pro 推理 token 对应；如需引用，可用各提供方的文档。）
 
 ### ② 文档输入方式
-[待写] PDF、图片、文本输入的处理方式（Anthropic, 2026；Google, 2026）；OCR（Smith, 2007）。
+
+Technical documents can be provided to a model in three forms: as PDF files, as images of the pages, or as extracted text. The providers process PDF files differently. Claude converts each page into an image and supplies the text extracted from the page alongside it (Anthropic, 2026). Gemini processes PDF documents with its vision capabilities and counts each page with a fixed number of tokens (Google, 2026). For text input, the text contained in images and scanned pages has to be extracted beforehand by optical character recognition (OCR), for example with the open-source engine Tesseract (Smith, 2007). The forms therefore differ in the information they convey: images retain drawings and layout, while text retains the wording of the documents but loses their visual content. The same documents can also lead to very different token counts and costs depending on the form and the provider.
+
+技术文档可以用三种形式提供给模型：PDF 文件、页面图片或提取出的文本。各提供方处理 PDF 的方式不同。Claude 把每一页转换成图片，并同时提供从该页提取的文字（Anthropic, 2026）。Gemini 用视觉能力处理 PDF 文档，每页按固定的 token 数计（Google, 2026）。文本输入时，图片和扫描页中的文字要先用光学字符识别（OCR）提取，例如用开源引擎 Tesseract（Smith, 2007）。因此这几种形式传达的信息不同：图片保留图纸和版面，文本保留文档的文字但丢失视觉内容。同样的文档，因形式和提供方不同，token 数和成本也可能差别很大。
+
+（文献：Anthropic (2026). PDF support. Claude Docs；Google (2026). Document understanding. Gemini API Docs；Smith (2007) ICDAR —— 三条都已在 Word 参考文献里。核对（18.12.）：Claude 文档写明每页转图片、每页文字随图片一起提供；Gemini 文档写明每页相当于 258 个 token（正文只写“固定 token 数”，因为论坛有人指出实际可能不同）。为 5.4、5.8 提供背景。）
 
 ### ③ 输出的非确定性
-[待写] 温度参数；相同请求输出不同（Atil et al., 2024）。
+
+LLMs generate their output by sampling from a probability distribution over the next token. The temperature parameter controls how strongly this sampling favours the most probable tokens, and a temperature of 0 is often used to obtain reproducible outputs. Even with such settings, however, identical requests can lead to different outputs (Atil et al., 2024). Results from a single run therefore have only limited informative value, which is why the main configurations in this thesis were run repeatedly (Section 5.5).
+
+LLM 通过从下一个 token 的概率分布中采样来生成输出。温度参数控制采样在多大程度上偏向最可能的 token，温度设为 0 常用于获得可复现的输出。不过即使这样设置，相同的请求也可能得到不同的输出（Atil et al., 2024）。因此单次运行的结果说服力有限，这也是本文的主要配置要重复运行的原因（5.5 节）。
+
+（文献：Atil et al. (2024). Non-Determinism of „Deterministic“ LLM Settings. arXiv 2408.04667 —— 已在 Word 参考文献里。）
 
 ## 2.4 Prompt Design | Prompt 设计
 
 ### ① 基本策略
-[待写] Zero-shot、将规则写入 prompt、示例与例外。
+
+The input that specifies the task to an LLM is called a prompt. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). For classification tasks, the prompt typically contains the class names, their definitions and rules for choosing between them, together with a specification of the output format so that the answers can be evaluated automatically. In this thesis, the prompt variants differ in how much of the codebook they contain, from the class names alone to the full decision logic with examples and exceptions (Section 5.3).
+
+向 LLM 说明任务的输入称为 prompt。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常包括类别名称、类别定义以及如何在类别之间选择的规则，再加上输出格式的规定，以便自动评估回答。本文的各 prompt 变体按包含多少 Codebook 内容区分，从只有类别名称到完整的决策逻辑加示例和例外（5.3 节）。
 
 ### ② 措辞敏感性
-[待写] 措辞或格式的细微变化会影响结果（Sclar et al., 2024）。为 5.3 的 P1–P4 提供背景。
+
+LLMs can react strongly to changes in the prompt that do not alter its meaning. Sclar et al. (2024) showed that changes in formatting alone, such as separators or capitalization, can change accuracy considerably, and that the size of this effect differs between models. A single prompt is therefore not sufficient to judge what a model can achieve, and comparisons between models can depend on the prompt used. For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).
+
+LLM 可能对不改变含义的 prompt 改动反应很大。Sclar et al. (2024) 表明，仅仅改变格式（例如分隔符或大小写）就可能使准确率明显变化，而且这种影响的大小因模型而异。因此只用一个 prompt 不足以判断模型能达到什么水平，模型之间的比较也可能取决于所用的 prompt。所以本文对每个模型比较了多个 prompt 变体（5.3 节）。
+
+（文献：Sclar et al. (2024) —— 已在 Word 参考文献里（arXiv 2310.11324，ICLR 2024）。论文摘要给出的最大差异是 LLaMA-2-13B 上最多 76 个准确率点；正文没写具体数字，想写的话请先在摘要里核对。）
 
 ## 2.5 Human Annotation and Reference Label | 人工标注与参考标签
 
