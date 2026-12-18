@@ -1,7 +1,7 @@
 # Kosten je Baugruppe (5.8) – summarize_costs.py, Stand 18.12.2026
 
 Quelle: Token_Usage_JSON der Läufe (03_Wiederholung_10runs; Opus: 02_Input_P3\70BG\Claude_Opus, PDF).
-Preise (USD je 1 Mio. Token, im Skript, noch zu prüfen): Haiku 1/5, Opus 5/25, Flash 0,30/2,50, Pro 1,25/10 (>200k: 2,5/15), GPT-5.5 5/30, DeepSeek (Azure) 0,19/0,51; Cache-Lesen 0,1 × Input.
+Preise (USD je 1 Mio. Token) = öffentliche Listenpreise der genutzten Plattformen (Vertex AI für Claude/Gemini, Azure AI Foundry für GPT-5.5 und DeepSeek), Stand 18.12.2026 geprüft: Haiku 1/5, Opus 5/25, Flash 0,30/2,50, Pro 1,25/10 (>200k: 2,5/15), GPT-5.5 5/30, DeepSeek-V4-Flash 0,19/0,51 (Cache 0,028); Cache-Lesen sonst 0,1 × Input. DeepSeek-Cache seit 18.12. korrigiert (vorher 0,1 × Input) – Einfluss vernachlässigbar.
 
 ## Hauptergebnis: 70 BG (alle Modelle auf derselben Menge; `--nur70`)
 | Konfiguration | Anfragen | Input-Token (Mittel) | Output-Token (Mittel, inkl. Reasoning) | USD je BG | USD für 185 BG (hochgerechnet) |

@@ -41,7 +41,7 @@ PRICES = {
     "gemini-flash": dict(inp=0.30, out=2.50, cache_read=0.10),   # Gemini 2.5 Flash, Thinking-Token zum Output-Preis
     "gemini-pro": dict(inp=1.25, out=10.00, inp_long=2.50, out_long=15.00, long_from=200_000, cache_read=0.10),
     "gpt-5.5":    dict(inp=5.00, out=30.00, cache_read=0.10),
-    "deepseek":   dict(inp=0.19, out=0.51, cache_read=0.10),   # Azure AI Foundry (Global Standard); DeepSeek-API direkt: 0,14 / 0,28
+    "deepseek":   dict(inp=0.19, out=0.51, cache_read=0.028 / 0.19),   # Azure AI Foundry, Cache 0,028 USD   # Azure AI Foundry (Global Standard); DeepSeek-API direkt: 0,14 / 0,28
 }
 
 
