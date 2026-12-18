@@ -81,3 +81,14 @@ ct=out+'/[Content_Types].xml'; c=open(ct,encoding='utf-8').read()
 if 'Extension="png"' not in c: c=c.replace('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="png" ContentType="image/png"/>')
 open(ct,'w',encoding='utf-8').write(c)
 print('ok', len(B.IMGS), iI,iC4,iC5,iC6)
+# Kapitelanfang auf neuer Seite (Hauptteil)
+s3=open(p,encoding='utf-8').read()
+H=['Introduction','State of the Art','Methodology','Classification Framework and Ground-Truth Establishment','Experimental Evaluation','Evaluierung der Ergebnisse','References']
+def addpb(m):
+    x=m.group(0); t=''.join(re.findall(r'<w:t[^>]*>([^<]*)',x)).strip()
+    if t in H and 'pageBreakBefore' not in x:
+        x=x.replace('<w:pStyle w:val="berschrift1"/>','<w:pStyle w:val="berschrift1"/><w:pageBreakBefore/>',1)
+    return x
+s3=re.sub(r'<w:p[ >](?:(?!</w:p>).)*?w:val="berschrift1"(?:(?!</w:p>).)*?</w:p>',addpb,s3)
+open(p,'w',encoding='utf-8').write(s3)
+print('pbb',s3.count('pageBreakBefore'))
