@@ -256,7 +256,12 @@ To the best of the author's knowledge, no study has yet combined the information
 ## 3.1 Industrial Partner | 工业合作伙伴
 
 ### ① BMG 与专用机械制造
-[待写] Bosch Manufacturing Solutions（BMG）：专用机械制造，搬运技术是其设备的核心组成部分；多个国家的站点。
+
+This thesis was carried out at Bosch Manufacturing Solutions (BMG), a global supplier of special-purpose machinery within the Bosch Group that develops and integrates assembly and testing systems for production (Bosch Manufacturing Solutions, 2026). According to the company, it has delivered more than 5,000 manufacturing systems in over 10,000 projects (Bosch Manufacturing Solutions, 2026). Since each system is designed for a specific product and production process, assemblies are developed for individual projects, which makes their later reuse both promising and difficult (Section 1.1). Handling assemblies, which move, turn, grip or position workpieces between the process steps, are a central part of these systems and form the subject of this thesis.
+
+本研究在 Bosch Manufacturing Solutions（BMG）完成。BMG 是博世集团内的全球性专用机械供应商，开发并集成用于生产的装配和检测系统（Bosch Manufacturing Solutions, 2026）。据公司介绍，已在 10,000 多个项目中交付了 5,000 多套制造系统（Bosch Manufacturing Solutions, 2026）。由于每套系统都是针对特定产品和生产工艺设计的，BG 是为单个项目开发的，这使它们日后的复用既有前景又有难度（1.1 节）。搬运 BG 在各工序之间移动、转动、夹持或定位工件，是这些系统的核心组成部分，也是本文的研究对象。
+
+（文献：Bosch Manufacturing Solutions. (2026). *Who we are*. https://www.boschmanufacturingsolutions.com/company/ —— 官网写 “More than 5,000 manufacturing systems and 10,000 successful projects worldwide”；“global supplier in the area of special purpose machinery … individual & intelligent assembly and testing solutions” 见官网 Services 页。Zotero 条目类型 Web Page，访问日期写上。**待你确认：** ① 正文写 “in over 10,000 projects” 是对官网两组数字的合并表述，若想严格照官网，可改为 “more than 5,000 manufacturing systems and 10,000 projects worldwide”；② 若想写 BMG 主要为博世工厂供货、员工数或站点，请用你能公开引用的来源，内网信息不要进公开 repo；③ 研究项目（1.1）由谁主持、在哪里，写第 1 章时补。）
 
 ## 3.2 Situation Analysis | 现状分析
 
@@ -306,10 +311,29 @@ The engineers suggested a pre-classification of assemblies and standardised func
 ## 3.3 Research Approach | 研究方法
 
 ### ① 研究流程
-[待写] 流程图（类似 ICED 的方法图，可用 Graphviz 生成）：Codebook → 工作坊人工分类 → LLM 实验 → 依据 Codebook 和文档 review 形成参考标签 → 评估。
+
+Figure 3.1 shows the research approach. First, a codebook was developed that defines the functional classes and the rules for assigning an assembly to them (Section 4.1). A dataset of assemblies from BMG was compiled together with their technical documentation (Section 4.2). In a labeling workshop, human annotators classified the assemblies according to the codebook (Section 4.3). Their classifications were reviewed against the codebook and the documentation, which yielded a first reference, a division of the assemblies into ambiguity regimes and a measure of agreement among the annotators (Sections 4.4 and 4.5). The LLMs then classified the same assemblies under the same codebook rules, with different models, prompt variants and input representations (Section 5.1). As the LLMs could assign labels that had not been considered before, every label assigned by a human annotator or an LLM was reviewed once more, without knowing its source, to form the final reference of allowed label sets (Section 5.2). Finally, the human and LLM classifications were evaluated against this reference (Sections 5.3–5.8).
+
+图 3.1 给出研究流程。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。汇编了 BMG 的 BG 数据集及其技术文档（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和文档复核他们的分类，得到初步的参考、BG 的歧义区间划分以及标注者之间一致性的度量（4.4、4.5 节）。随后 LLM 在相同的 Codebook 规则下，用不同的模型、prompt 变体和输入方式对同一批 BG 分类（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，人工标注者和 LLM 给出的每个标签都在不知道来源的情况下再次复核，形成由允许标签集构成的最终参考（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
+
+*[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach.png` / `.svg`，由 `.dot` 用 Graphviz 生成，风格同图 4.2。）
 
 ### ② 研究问题与方法的对应
-[待写] RQ1 → 第 4 章（Codebook、工作坊、α）；RQ2 → 5.6；RQ3 → 5.3、5.4；RQ4 → 标注时间与 5.8 成本。
+
+Table 3.1 assigns the research questions to the chapters in which they are answered.
+
+表 3.1 列出各研究问题在哪些章节中回答。
+
+**Table 3.1: Research questions and corresponding sections**（表 3.1：研究问题与对应章节）
+
+| Research question | Method | Sections |
+| --- | --- | --- |
+| RQ1: Rule-based classification and human consistency | Codebook, labeling workshop, review, Krippendorff's α | 4.1, 4.4, 4.5 |
+| RQ2: LLM accuracy compared with human annotators, including ambiguous assemblies | Accuracy against allowed label sets, bootstrap intervals, difference tests with Holm correction | 5.2, 5.5, 5.6, 5.7 |
+| RQ3: Effect of prompt design and input representation | Prompt variants P1–P4, PDF / image / text input | 5.3, 5.4 |
+| RQ4: Time and cost compared with manual classification | Annotation time in the workshop, token-based cost and processing time | 4.5.3, 5.8 |
+
+（RQ4：5.8 现在已经包括成本和处理时间（18.12.），建议保留 RQ4；第 1 章定稿时再确认。表中 RQ 用简称，完整问题见 1.3。）
 
 ---
 

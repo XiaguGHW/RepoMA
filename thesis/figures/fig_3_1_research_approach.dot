@@ -1,0 +1,18 @@
+digraph G {
+  graph [rankdir=TB, fontname="Liberation Sans", nodesep=0.4, ranksep=0.35, pad=0.25, bgcolor="white"];
+  node  [shape=box, style="rounded", margin="0.2,0.1", fontname="Liberation Sans", fontsize=14, penwidth=1.2, color="#1F4E8C", fontcolor="#222222", width=5.2];
+  edge  [arrowsize=0.75, penwidth=1.1, color="#555555"];
+  subgraph cluster4 { label=<<B>Chapter 4</B>>; fontname="Liberation Sans"; fontsize=14; fontcolor="#1F4E8C"; color="#9DB3D6"; style="rounded,dashed"; labeljust="l";
+    cb [label=<<B>Codebook</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">seven classes and decision logic (4.1)</FONT>>];
+    ds [label=<<B>Dataset</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">199 assemblies with their documentation (4.2)</FONT>>];
+    ws [label=<<B>Labeling workshop</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">16 participants classify with the codebook (4.3)</FONT>>];
+    r1 [label=<<B>Review and agreement</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">ambiguity regimes, Krippendorff's α (4.4, 4.5)</FONT>>];
+  }
+  subgraph cluster5 { label=<<B>Chapter 5</B>>; fontname="Liberation Sans"; fontsize=14; fontcolor="#1F4E8C"; color="#9DB3D6"; style="rounded,dashed"; labeljust="l";
+    llm [label=<<B>LLM experiments</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">six models, prompt variants, input representations,<BR/>repeated runs (5.1)</FONT>>];
+    r2 [label=<<B>Final review of all assigned labels</B><BR/><FONT POINT-SIZE="12" COLOR="#555555">allowed label sets as reference (5.2)</FONT>>];
+    ev [style="rounded,filled", fillcolor="#1F4E8C", fontcolor="white",
+        label=<<B>Evaluation</B><BR/><FONT POINT-SIZE="12">prompts, inputs, stability, comparison with humans,<BR/>errors, cost and time (5.3–5.8)</FONT>>];
+  }
+  cb -> ds -> ws -> r1 -> llm -> r2 -> ev;
+}
