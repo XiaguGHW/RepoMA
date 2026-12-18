@@ -109,10 +109,22 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 ## 2.5 Human Annotation and Reference Label | 人工标注与参考标签
 
 ### ① 参考标签的问题
-[待写] 参考标签本身的错误和歧义（Beyer et al., 2020；Shankar et al., 2020）；允许标签集的思路。
+The evaluation of a classifier compares its predictions with reference labels created by human annotators. Such labels are not free of error. When the labels of widely used benchmark datasets were re-examined, part of them turned out to be incorrect or incomplete, and many items were found to have more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One response is to establish the reference through an explicit review and to record a set of allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). The corresponding metric is defined in Section 2.6.
+
+分类器的评估是把它的预测与人工标注者给出的参考标签比较。这些标签并非没有错误。重新检查常用基准数据集的标签时，发现其中一部分是错误或不完整的，而且许多样本不止一个有效标签（Beyer et al., 2020；Shankar et al., 2020）。因此，标注者之间的分歧不一定意味着有人出错；对有些样本，它反映的是单个参考标签无法表达的真实歧义（Plank, 2022）。一种应对方法是通过明确的复核建立参考，并为每个样本记录一个允许标签集，使所有有依据的标签都算正确（Beyer et al., 2020；Shankar et al., 2020）。相应的指标在 2.6 节定义。
+
+（新增文献 Plank, B. (2022). The “Problem” of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation. *Proceedings of EMNLP 2022*, 10671–10682. DOI 10.18653/v1/2022.emnlp-main.731 —— 可选；它说明“标注分歧 ≠ 错误”，正好支撑 E2 / M 的区分。不想加就删掉这一句的引用。）
 
 ### ② 标注者一致性：Krippendorff's α
-[待写] α 的适用性（任意人数、不同标注者组合、名义数据）；阈值 0.800 可靠、0.667 初步结论。4.4、4.5.2 引用本节。需补 Krippendorff 原始文献。
+Whether annotators apply a classification scheme consistently is measured with chance-corrected agreement coefficients, which relate the observed agreement to the agreement expected by chance (Artstein & Poesio, 2008). Krippendorff's α is defined as
+
+  α = 1 − D_o / D_e                                                    (2.4)
+
+where D_o is the observed and D_e the expected disagreement among the annotators. α equals 1 for perfect agreement and 0 for agreement at chance level (Krippendorff, 2018). Cohen's κ is defined for two annotators, and Fleiss' κ assumes the same number of ratings for every item. α, in contrast, accommodates any number of annotators, allows the items to be rated by different annotators and different numbers of annotators, and can be applied to nominal as well as ordinal or metric data (Artstein & Poesio, 2008; Krippendorff, 2018). Krippendorff (2018) recommends relying on data with α ≥ 0.800 and considering values between 0.667 and 0.800 only for tentative conclusions.
+
+标注者是否一致地使用一个分类体系，用经过机会校正的一致性系数来衡量，这类系数把观察到的一致程度和偶然情况下预期的一致程度联系起来（Artstein & Poesio, 2008）。Krippendorff's α 定义见式 (2.4)，其中 D_o 是标注者之间观察到的分歧，D_e 是预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。Cohen's κ 只适用于两名标注者，Fleiss' κ 要求每个样本的评分次数相同；而 α 允许任意数量的标注者，允许不同样本由不同的标注者、不同数量的标注者评分，并且适用于名义数据以及有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
+
+（文献：Krippendorff, K. (2018). *Content Analysis: An Introduction to Its Methodology* (4th ed.). SAGE —— 年份以 Zotero 抓到的为准（2018 或 2019），正文统一。Artstein, R., & Poesio, M. (2008). Inter-coder agreement for computational linguistics. *Computational Linguistics*, 34(4), 555–596. DOI 10.1162/coli.07-034-R2。4.4 的“三个理由”和 4.5.2 的阈值都引用本节；4.4 那句“适用于任意人数……”与这里重复不要紧，那里是说明本研究为什么需要这些性质。）
 
 ## 2.6 Evaluation Metrics and Statistical Inference | 评价指标与统计推断（新增）
 
