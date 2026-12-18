@@ -196,7 +196,11 @@ def main():
         match_key = R.cm.match_key
 
     rows, notes, kuerz = [], [], []
-    files = [f for d in a.dir for f in sorted(Path(d).rglob("*.xlsx")) if not f.name.startswith(("~$", "Kosten_", "Validation_"))]
+    files = [f for d in a.dir for f in sorted(Path(d).rglob("*.xlsx")) if not f.name.startswith(("~$", "Kosten_", "Validation_"))
+             and not any("backup" in part.lower() for part in f.parts)]   # _backup_vor_merge: alte Kopien vor dem Nachlauf
+    if len(set(f.name for f in files)) != len(files):
+        print("Achtung: gleiche Dateinamen in mehreren Ordnern:",
+              sorted({f.name for f in files if sum(g.name == f.name for g in files) > 1})[:5])
     for f in files:
         name = f.name.lower()
         hit = [(k, n, pk) for k, n, pk in CONFIGS if k in name and ("flash" not in name or k in ("deepseek", "gemini-2.5-flash"))]
