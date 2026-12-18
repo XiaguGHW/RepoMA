@@ -1496,6 +1496,9 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#b_excel", str(self.f.root / "dataset.xlsx"))
         self.page.select_option("#b_mode", "image")
         self.assertFalse(self.page.locator("#b_textdir").is_visible())
+        # Grouped list like the chat; a model outside the table is typed under "other".
+        self.assertGreater(self.page.locator("#b_modelsel optgroup").count(), 1)
+        self.page.select_option("#b_modelsel", "__custom__")
         self.page.fill("#b_model", "gemini-2.5-flash")
         self.page.fill("#b_out", str(self.f.root / "out"))
         self.page.fill("#b_runs", "2")
