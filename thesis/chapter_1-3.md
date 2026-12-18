@@ -73,14 +73,28 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 ## 2.1 Functional Classification and Reuse | 功能分类与复用
 
 ### ① 主功能的概念
-[待写] 主功能（Hauptfunktion）：BG 在工艺中存在的目的。4.1.1 引用本节（Jonas 评论 42：„Currently open“，已回复：之后补上）。
-文献：主功能 / 功能建模的经典文献（待查）。
 
-### ② 搬运技术的功能划分
-[待写] 搬运技术的功能和装置分类，作为 Codebook 七个类别的依据。文献：Hesse, S., & Malisa, V. (2024). Grundlagen der Handhabungstechnik (6. Aufl.). Hanser. DOI 10.3139/9783446480711。引用方式同 ICED：类别定义参考了公司内部分类和文献中的区分，不说七类出自该书（4.1 已于 r27 加了这句）。定稿前看一眼书的目录。
+In engineering design, a technical system is described by its function, that is, the intended relationship between its inputs and outputs. The overall function of a system can be broken down into subfunctions. Main functions are those subfunctions that directly serve the overall function, whereas auxiliary functions contribute to it only indirectly (Bender & Gericke, 2021). In this thesis, the main function of an assembly denotes the purpose for which it exists in the process, such as moving a part along one direction or turning it about one axis. Assemblies are classified by their main function, while actuators that only serve auxiliary functions, such as clamping or locking, do not determine the class (Section 4.1.2).
 
-### ③ 分类与设计复用
-[待写] 分类对复用和检索的作用；AI 辅助的 CAD 复用。文献：Fastabend et al. (2026b)。
+在工程设计中，技术系统用它的功能来描述，也就是输入与输出之间预期的关系。系统的总功能可以分解为若干分功能。主功能是直接服务于总功能的分功能，辅助功能则只间接地为总功能做出贡献（Bender & Gericke, 2021）。本文中，BG 的主功能指它在工艺过程中存在的目的，例如沿一个方向移动零件或绕一根轴转动零件。BG 按主功能分类，只服务于辅助功能的执行器（例如夹紧或锁止）不决定类别（4.1.2 节）。
+
+（文献：Bender, B., & Gericke, K. (Hrsg.) (2021). *Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung* (9. Aufl.). Springer Vieweg. ISBN 978-3-662-57302-0（印刷版），电子版 ISBN 978-3-662-57303-7。**待核对：** 书中 Haupt- / Nebenfunktion 的定义在哪一页、措辞是否如上（功能结构那一章，Funktionszusammenhang）。Zotero 用 ISBN 添加，编者类型选 Editor。回应 Jonas 评论 42：4.1.1 的 „Section 2.1“ 引用由此有了内容。）
+
+### ② 搬运设备的区分
+
+Within handling technology, handling devices are commonly distinguished by their kinematic structure, for example grippers, units with a single linear or rotary axis, Cartesian gantry systems and robots with several rotary joints (Hesse & Malisa, 2024). The classes of the codebook build on such distinctions and on existing taxonomies in the company (Section 4.1).
+
+在搬运技术中，搬运设备通常按运动学结构来区分，例如夹爪、只有一根直线轴或旋转轴的单元、笛卡尔门架系统，以及有多个旋转关节的机器人（Hesse & Malisa, 2024）。Codebook 的类别以这些区分和公司内部已有的分类为基础（4.1 节）。
+
+（文献：Hesse, S., & Malisa, V. (2024). *Grundlagen der Handhabungstechnik* (6. Aufl.). Hanser. DOI 10.3139/9783446480711。**待核对：** 看一眼书的目录，确认书中确有这类按运动学的区分（夹爪、直线 / 旋转单元、门架、机器人）；如果书的划分不同，按书的说法改这一句。）
+
+### ③ 自动功能分类的已有方法
+
+Classifying assemblies by their main function makes them searchable and is therefore an important step toward their reuse (Fastabend et al., 2026a). As manual classification requires considerable effort, automated approaches have been investigated. Rule-based methods derive functional information from the geometry of CAD models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026b). Both require effort in advance, either to formalize the rules or to compile and curate sufficient training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7.
+
+按主功能对 BG 分类能让它们可以被检索，因此是复用的重要一步（Fastabend et al., 2026a）。由于人工分类费力，已有研究探索了自动化方法。基于规则的方法从 CAD 模型的几何中推导功能信息（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026b）。两者都需要前期投入：要么把规则形式化，要么汇编和整理足够的训练数据。可能避免这两点的基于 LLM 的方法在 2.7 节讨论。
+
+（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend et al. (2026b) Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。**待核对：** Shahwan 2015 的标题是“为 FEA 重构 CAD 模型”，ICED 把它当作基于规则的功能识别方法引用；如果你看摘要觉得不贴切，可以换掉或删去。）
 
 ## 2.2 Technical Documentation | 技术文档
 
