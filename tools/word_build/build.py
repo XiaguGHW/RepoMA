@@ -81,7 +81,7 @@ def fld(instr, val):
             f'<w:r>{r}<w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:noProof/>{LANG}</w:rPr><w:t>{val}</w:t></w:r><w:r>{r}<w:fldChar w:fldCharType="end"/></w:r>')
 cnt={'Table':{},'Figure':{}}
 def caption(kind, text, chap):
-    seq='Tabelle' if kind=='Table' else 'Abbildung'
+    seq='SEQ Tabelle' if kind=='Table' else 'SEQ Abbildung'
     cnt[kind][chap]=cnt[kind].get(chap,0)+1
     n=cnt[kind][chap]
     r=f'<w:rPr>{LANG}</w:rPr>'
