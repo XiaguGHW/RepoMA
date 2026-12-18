@@ -66,3 +66,11 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 .mm-off{display:none!important}
 .processing-card.done .mm-progress{display:none}
 .composer-tools select.mm-add{max-width:170px}
+
+/* Question field with room around it; the composer frame shows the focus. */
+.composer>#question{margin:8px 4px 8px 8px;padding:10px 12px;border-radius:10px;outline:none;box-shadow:none}
+.composer>#question:focus,.composer>#question:focus-visible{outline:none;border:0}
+.composer:focus-within{border-color:var(--ui-blue)}
+.composer>button{margin:8px 8px 8px 0;align-self:center}
+.composer>button+button{margin-left:-2px}
+#composertools.mm-on #model,#composertools.mm-on #composermodelnote,#composertools.mm-on #modeltestbutton,#composertools.mm-on #modelmsg,#composertools.mm-on #custommodelrow{display:none!important}

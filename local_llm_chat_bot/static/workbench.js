@@ -948,7 +948,7 @@ function multiSwitch(){let box=document.createElement('div');box.id='multiswitch
 function multiChips(){let box=document.createElement('div');box.id='multichips';box.className='mm-chips';return box}
 function renderMultiControls(){let sw=$('multiswitch'),chips=$('multichips');if(!sw||!chips)return;
   for(let b of sw.querySelectorAll('button')){b.textContent=b.dataset.mode==='multi'?t('multi.multi'):t('multi.single');b.classList.toggle('on',(b.dataset.mode==='multi')===multiMode)}
-  for(let id of ['model','composermodelnote','modeltestbutton','modelmsg'])$(id)?.classList.toggle('mm-off',multiMode);
+  $('composertools')?.classList.toggle('mm-on',multiMode);  // CSS hides the single-model controls
   if($('custommodelrow'))$('custommodelrow').style.display=!multiMode&&$('model')?.value==='__custom__'?'flex':'none';
   chips.style.display=multiMode?'flex':'none';if(!multiMode)return;
   chips.innerHTML=multiModels.map((m,i)=>'<span class="mm-chip">'+esc(modelLabel(m))+'<button type="button" title="'+escAttr(t('multi.remove'))+'" onclick="removeMultiModel('+i+')">×</button></span>').join('')+
