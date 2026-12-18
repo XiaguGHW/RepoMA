@@ -28,6 +28,7 @@ CONFIGS = [
     ("haiku", "Claude Haiku 4.5 (PDF)", "haiku"),
     ("deepseek", "DeepSeek-V4-Flash (Text)", "deepseek"),
     ("gemini-2.5-pro", "Gemini 2.5 Pro (PDF)", "gemini-pro"),
+    ("gemini-2.5-flash", "Gemini 2.5 Flash (PDF)", "gemini-flash"),
     ("gpt-5.5", "GPT-5.5 (Image)", "gpt-5.5"),
     ("opus", "Claude Opus 4.8 (PDF)", "opus"),
 ]
@@ -37,6 +38,7 @@ CONFIGS = [
 PRICES = {
     "haiku":      dict(inp=1.00, out=5.00, cache_read=0.10, cache_write=1.25),
     "opus":       dict(inp=5.00, out=25.00, cache_read=0.10, cache_write=1.25),
+    "gemini-flash": dict(inp=0.30, out=2.50, cache_read=0.10),   # Gemini 2.5 Flash, Thinking-Token zum Output-Preis
     "gemini-pro": dict(inp=1.25, out=10.00, inp_long=2.50, out_long=15.00, long_from=200_000, cache_read=0.10),
     "gpt-5.5":    dict(inp=5.00, out=30.00, cache_read=0.10),
     "deepseek":   dict(inp=0.19, out=0.51, cache_read=0.10),   # Azure AI Foundry (Global Standard); DeepSeek-API direkt: 0,14 / 0,28
@@ -121,7 +123,7 @@ def run_times(main_dir, max_hours=6):
     out = []
     for key, cfg, _pk in CONFIGS:
         folders = [d for d in main_dir.iterdir() if d.is_dir() and key in d.name.lower()
-                   and ("flash" not in d.name.lower() or key == "deepseek")]
+                   and ("flash" not in d.name.lower() or key in ("deepseek", "gemini-2.5-flash"))]
         starts = []
         for d in folders:
             for f in d.glob("*.xlsx"):
@@ -181,7 +183,9 @@ def main():
     files = [f for d in a.dir for f in sorted(Path(d).rglob("*.xlsx")) if not f.name.startswith(("~$", "Kosten_", "Validation_"))]
     for f in files:
         name = f.name.lower()
-        hit = [(k, n, pk) for k, n, pk in CONFIGS if k in name and ("flash" not in name or k == "deepseek")]
+        hit = [(k, n, pk) for k, n, pk in CONFIGS if k in name and ("flash" not in name or k in ("deepseek", "gemini-2.5-flash"))]
+        if hit and hit[0][0] == "opus" and re.search(r"(?<![a-z])(image|bild|text|txt)(?![a-z])", re.sub(r"[_\s]+", "-", name)):
+            continue   # Opus: nur PDF-Einzellauf (P3) verwenden
         if not hit:
             continue
         key, cfg, pk = hit[0]

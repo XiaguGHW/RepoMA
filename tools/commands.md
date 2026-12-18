@@ -530,3 +530,12 @@ python fehler_ursachen_r3.py --gt R3.md --input "..\02_Input_P3" --zehn "..\03_W
 ```
 Konsole: Anzahl fehlerhafter BG (Eingabevergleich / 10 runs / beide / gesamt), wie viele schon eine alte Kategorie haben, welche alten Fehler-BG unter R3 nicht mehr falsch sind.
 Excel: `BG_Liste` (Spalte Ursache_neu nur für BG ohne alte Kategorie ausfüllen), `Reasoning` (ein Beispiel je BG × Quelle), `Kategorien`.
+
+## 18.12.2026 – Kosten und Zeit 5.8 (185 BG, fünf Konfigurationen + Opus)
+Download nach 00_Skripte: `scripts/15_cost_summary/summarize_costs.py` (neu: Gemini 2.5 Flash; Opus nur PDF-Datei).
+Opus-Ordnernamen in 02_Input_P3 ggf. anpassen.
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/15_cost_summary/summarize_costs.py" -OutFile summarize_costs.py
+python summarize_costs.py --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\115BG\Claude_Opus" --dir "..\02_Input_P3\70BG\Claude_Opus" --runs "..\03_Wiederholung_10runs\115BG" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
+```
+Excel-Blatt `Zusammenfassung` (Input-/Output-Token, Kosten je BG, Kosten 185 BG, Zeit) fotografieren; Preise im Blatt `Preise` prüfen (Flash 0,30 / 2,50 USD je 1 Mio. Token).
