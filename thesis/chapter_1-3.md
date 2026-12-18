@@ -10,9 +10,9 @@ Jonas 评论 25：„Would also be valuable, to have chapter 1–3“（已回�
 
 # 1 Introduction
 
-This chapter introduces the industrial context and the motivation of the thesis, describes the problem addressed, derives the objective and the research questions, and outlines the structure of the thesis.
+Industrial production systems rely on handling assemblies to grip, move and position workpieces. This thesis investigates whether large language models can classify these assemblies by their main function on the basis of technical documentation. This chapter presents the industrial context and motivation, defines the problem, formulates the objective and research questions, and outlines the structure of the thesis.
 
-本章介绍本文的工业背景和研究动机，说明要解决的问题，推导出研究目标和研究问题，并概述论文结构。
+工业生产系统依靠搬运装配体完成工件的夹持、移动和定位。本文研究大语言模型能否依据技术文档，按主功能对这些装配体进行分类。本章介绍工业背景与研究动机，说明待解决的问题，提出研究目标与研究问题，并概述论文结构。
 
 ## 1.1 Motivation and Industrial Context | 动机与工业背景
 
