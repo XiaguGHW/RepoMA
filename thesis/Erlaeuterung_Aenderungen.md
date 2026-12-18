@@ -334,3 +334,10 @@
 ## r28（18.12.2026）：第 7 类改名为 None of the classes
 - 与 ICED 论文一致：全文 11 处 “None of the available classes” → “None of the classes”（修订模式删除 “available ”；4.1 一处原有的 A→a 修订一并处理）。
 - md 草稿同步：chapter_4.md、chapter_5_R3.md（中文“不属于任何可用类别”→“不属于任何类别”）；图脚本 make_fig_4_4.py 标签已改，**图 4.4 需在本地重新生成后替换 Word 中的图片**（图片里的文字不会随正文修订改变）。图 5.1（plot_km_r3.py）已用新名称。
+
+## v0.3_r29（18.12.2026）：第 1–5 章整理为干净版
+- 基础：r28 接受全部修订。第 1–3 章和第 5 章正文由 chapter_1-3.md、chapter_5_R3.md 的英文部分生成（不带修订标记）；第 4 章保留 Word 原文，只改 4.2 文档来源段（DFC/Teamcenter 说明移到 3.2，只留数据来源）和 „Teamcenter or DFC (Section 4.2)“ → (Section 3.2)。
+- 批注：保留第 4 章及其他未替换部分的批注（49 条）；挂在旧第 1–3、5 章文字上的 37 条批注随旧文字删除（原文见 r28）。
+- 新文字中的引用是纯文本，需在 Word 中换成 Zotero 字段；公式 2.1–2.4 为 Word 公式；图 3.1、图 5.1（竖版）已插入；表题和图题用 STYLEREF/SEQ 字段。
+- 打开后全选按 F9 更新目录、图表目录和编号。第 5 章表 5.6（错误原因）与表 5.7（成本）按出现顺序交换了编号。
+- 生成脚本：tools/word_build/（build.py、assemble.py、prune.py）。

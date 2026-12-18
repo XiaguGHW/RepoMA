@@ -54,7 +54,11 @@ def label(ref):
     return "{" + ", ".join(EN[a] for a in codes) + "}"
 
 
+FS = [1.0]
+
+
 def draw(ax, rows, title, show_rows):
+    f = FS[0]
     nr, nc = len(rows), len(COLS)
     n_uni = sum(1 for r in rows if not r[0].startswith("{"))
     for i, (ref, allowed, vals, n) in enumerate(rows):
@@ -62,11 +66,11 @@ def draw(ax, rows, title, show_rows):
             if round(v, 1) == 0:
                 continue
             ok = COLS[j] in allowed
-            ax.text(j + 0.5, i + 0.5, f"{v:.1f}", ha="center", va="center", fontsize=7.5,
+            ax.text(j + 0.5, i + 0.5, f"{v:.1f}", ha="center", va="center", fontsize=7.5 * f,
                     fontweight="bold", color=GREEN if ok else RED)
-        ax.text(nc + 0.45, i + 0.5, str(n), ha="center", va="center", fontsize=7, color="#333333")
+        ax.text(nc + 0.45, i + 0.5, str(n), ha="center", va="center", fontsize=7 * f, color="#333333")
         corr = sum(v for v, c in zip(vals, COLS) if c in allowed)
-        ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7, color="#333333")
+        ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7 * f, color="#333333")
     for i in range(nr + 1):
         ax.plot([0, nc], [i, i], color="#d9d9d9", lw=0.5, zorder=0)
     for j in range(nc + 1):
@@ -76,25 +80,34 @@ def draw(ax, rows, title, show_rows):
     ax.set_xlim(0, nc + 1.8)
     ax.set_ylim(nr, 0)
     ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.45, nc + 1.35])
-    ax.set_xticklabels([EN[c] for c in COLS] + ["n", "%"], fontsize=7.5)
+    ax.set_xticklabels([EN[c] for c in COLS] + ["n", "%"], fontsize=7.5 * f)
     ax.xaxis.tick_top()
     ax.set_yticks([i + 0.5 for i in range(nr)])
-    ax.set_yticklabels([label(r[0]) for r in rows] if show_rows else [], fontsize=7.5)
+    ax.set_yticklabels([label(r[0]) for r in rows] if show_rows else [], fontsize=7.5 * f)
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    ax.set_title(title, fontsize=9, pad=18)
+    ax.set_title(title, fontsize=9 * f, pad=18 * f)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--md", required=True)
     ap.add_argument("--out", default="fig_5_1_konfusion_r3.png")
+    ap.add_argument("--hoch", action="store_true", help="Hochformat: 3 Zeilen x 2 Spalten (für die Word-Seite)")
     a = ap.parse_args()
     data = parse(a.md)
-    fig, axes = plt.subplots(2, 3, figsize=(15, 11), facecolor="white")
+    nrow, ncol = (3, 2) if a.hoch else (2, 3)
+    FS[0] = 0.95 if a.hoch else 1.0
+    fig, axes = plt.subplots(nrow, ncol, figsize=(7.6, 11.0) if a.hoch else (15, 11), facecolor="white")
     for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
-        draw(ax, data[key], title, show_rows=(k % 3 == 0))
+        draw(ax, data[key], title, show_rows=(k % ncol == 0))
+    if a.hoch:
+        fig.tight_layout(rect=(0, 0, 1, 1))
+        fig.savefig(a.out, dpi=220, facecolor="white")
+        fig.savefig(a.out.rsplit(".", 1)[0] + ".svg", facecolor="white")
+        print("gespeichert:", a.out)
+        return
     fig.text(0.5, 0.015, "Rows: reference (single class or set of allowed labels); columns: prediction. "
              "Green: allowed prediction, red: misclassification; empty: 0. n: assemblies; %: accuracy.\n"
              "MAS Multi-axis system (gantry), RU Rotary unit, RO Robot, GR Gripper, LU Linear unit, "
