@@ -336,7 +336,7 @@ Note: Token usage and cost: means per assembly over all runs on the 185 assembli
 - “Opus 因成本被排除在最终配置外”→“因成本每个配置只跑一次”；删去“1,150 次请求约 320 美元 vs 60 美元”（不再有选择步骤；如想保留可按新数字重算）。
 - 表 5.8 → 表 5.6。
 - 数据来源（同旧版）：scripts/15_cost_summary/summarize_costs.py → Kosten_5_8.xlsx（旧：2026-11-11，70 BG）。价格同旧版：Haiku 1 / 5、Pro 1.25 / 10（≤ 200k）、GPT-5.5 5 / 30、DeepSeek 0.19 / 0.51、Opus 5 / 25；新增 Flash 0.30 / 2.50（待核对）。
-- 处理时间（18.12. 改为报告）：来源 thesis/experiment_run_timestamps.md（手写的 70 BG 运行起止时间），max_workers = 7（并发）。每 BG 中位数：Pro 5.6、Flash 3.7、Haiku 2.6、Opus 2.4（P2–P4）、DeepSeek 0.8 s；GPT 只有 API 延迟 5.4 s。写成吞吐量，单个请求 ≈ × 7（Pro 约 40 s，与人工 31–42 s 相当）。限制：并发、不含文档准备。标题改为 Cost and Processing Time；第 4 章 4.3、4.6 的“人工基准”由此保持一致。**待确认：** 各模型都用的 7 个并发吗？
+- 处理时间（18.12. 改为报告）：来源 thesis/experiment_run_timestamps.md（手写的 70 BG 运行起止时间），max_workers = 7（并发）。每 BG 中位数：Pro 5.6、Flash 3.7、Haiku 2.6、Opus 2.4（P2–P4）、DeepSeek 0.8 s；GPT 只有 API 延迟 5.4 s。写成吞吐量，单个请求 ≈ × 7（Pro 约 40 s，与人工 31–42 s 相当）。限制：并发、不含文档准备。标题改为 Cost and Processing Time；第 4 章 4.3、4.6 的“人工基准”由此保持一致。各模型均为 7 个并发（18.12. 确认）。
 
 ---
 
