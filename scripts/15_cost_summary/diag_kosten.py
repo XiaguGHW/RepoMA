@@ -33,10 +33,12 @@ def show(f, tag):
     bad = df.loc[~ok & df[c_tok].notna(), c_tok]
     if len(bad):
         print("Beispiel nicht lesbar (gekürzt):", str(bad.iloc[0])[:300])
-    if c_sap and df[c_sap].duplicated().any():
-        k = df.loc[df[c_sap].duplicated(), c_sap].iloc[0]
+    d = df[df[c_sap].notna()] if c_sap else df.iloc[0:0]
+    if len(d) and d[c_sap].duplicated().any():
+        print("Zeilen je BG:", d[c_sap].value_counts().value_counts().to_dict(), "(Zeilen: Anzahl BG)")
+        k = d.loc[d[c_sap].duplicated(), c_sap].iloc[0]
         sub = df[df[c_sap] == k]
-        print(f"Beispiel doppelte BG ({len(sub)} Zeilen): Zeilennummern {list(sub.index)}")
+        print(f"Beispiel doppelte BG ({len(sub)} Zeilen): Zeilennummern {list(sub.index)[:6]}")
         for c in df.columns:
             v = sub[c].astype(str).tolist()
             if len(set(v)) > 1:
