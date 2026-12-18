@@ -41,9 +41,9 @@ Jonas 评论 25：„Would also be valuable, to have chapter 1–3“（已回�
 
 ### ① 研究目标
 
-The objective of this thesis is to evaluate whether LLMs can classify industrial assemblies by their main function on the basis of their technical documentation as reliably as human engineers.
+The objective of this thesis is to evaluate whether LLMs can classify industrial assemblies by their main function on the basis of their technical documentation as reliably as human annotators.
 
-本文的目标是评估 LLM 能否像人类工程师一样可靠地，依据技术文档按主功能对工业 BG 进行分类。
+本文的目标是评估 LLM 能否像人工标注者一样可靠地，依据技术文档按主功能对工业 BG 进行分类。
 
 ### ② 研究问题
 
