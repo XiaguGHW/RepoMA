@@ -106,15 +106,15 @@ In engineering design, a technical system can be described by its function, that
 
 在工程设计中，技术系统可以用它的功能来描述，也就是输入与输出之间预期的关系。系统的总功能可以分解为若干分功能。主功能是直接服务于总功能的分功能，辅助功能则以支持性功能的形式，只间接地为总功能做出贡献。哪些功能算主功能、哪些算辅助功能，取决于所选的系统边界（Pahl et al., 2021, S. 16）。本文中，BG 的主功能指它在工艺过程中存在的目的，例如沿一个方向移动零件或绕一根轴转动零件。BG 按主功能分类，只服务于辅助功能的执行器（例如夹紧或锁止）不决定类别。系统边界是整个 BG：让夹爪闭合的执行器实现的是夹爪的主功能，但夹爪装在升降轴上时，它被视为末端执行器的一部分（4.1.2 节）。
 
-（文献：Pahl, G., Beitz, W., Gericke, K., Bender, B., Feldhusen, J., & Grote, K.-H. (2021). Grundlagen technischer Systeme. In B. Bender & K. Gericke (Hrsg.), *Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung* (9. Aufl.). Springer Vieweg. 印刷版 ISBN 978-3-662-57302-0，电子版 978-3-662-57303-7。正文 (Pahl et al., 2021, S. 16)。Zotero：条目类型 Book Section，六位章节作者按原顺序，Editor 填 Bender、Gericke，页码范围按章节页面填。已核对（18.12.）：2.3 Funktionszusammenhang，S. 16：„Hauptfunktionen sind solche Teilfunktionen, die unmittelbar der Gesamtfunktion dienen.“ „Nebenfunktionen tragen im Sinne von Hilfsfunktionen nur mittelbar zur Gesamtfunktion bei.“ 同页：划分取决于观察层级和系统边界。回应 Jonas 评论 42。）
+（文献：Pahl, G., Beitz, W., Gericke, K., Bender, B., Feldhusen, J., & Grote, K.-H. (2021). Grundlagen technischer Systeme. In B. Bender & K. Gericke (Hrsg.), *Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung* (9. Aufl.). Springer Vieweg. 印刷版 ISBN 978-3-662-57302-0，电子版 978-3-662-57303-7。正文 (Pahl et al., 2021, S. 16)。Zotero：条目类型 Book Section，六位章节作者按原顺序，Editor 填 Bender、Gericke，页码范围按章节页面填。已核对（18.12.，基于带页码的在线正文转录；Springer 官方章节页确认第 2 章为 S. 9–25；**定稿前在 SpringerLink PDF 上目视确认 S. 16**）：2.3 Funktionszusammenhang，S. 16：„Hauptfunktionen sind solche Teilfunktionen, die unmittelbar der Gesamtfunktion dienen.“ „Nebenfunktionen tragen im Sinne von Hilfsfunktionen nur mittelbar zur Gesamtfunktion bei.“ 同页：划分取决于观察层级和系统边界。回应 Jonas 评论 42。）
 
 ### ② 搬运设备的区分
 
-Within handling technology, handling devices are commonly distinguished by their kinematic structure, for example grippers, units with a single linear or rotary axis, Cartesian gantry systems and robots with several rotary joints (Hesse & Malisa, 2024). The classes of the codebook build on such distinctions and on existing taxonomies in the company (Section 4.1).
+Handling equipment includes grippers, linear, swivelling and rotary units, gantry units and industrial robots (Hesse & Malisa, 2024). The classes of the codebook build on such distinctions and on existing taxonomies in the company (Section 4.1).
 
-在搬运技术中，搬运设备通常按运动学结构来区分，例如夹爪、只有一根直线轴或旋转轴的单元、笛卡尔门架系统，以及有多个旋转关节的机器人（Hesse & Malisa, 2024）。Codebook 的类别以这些区分和公司内部已有的分类为基础（4.1 节）。
+搬运设备包括夹爪、直线单元、摆动和旋转单元、门架单元以及工业机器人（Hesse & Malisa, 2024）。Codebook 的类别以这些区分和公司内部已有的分类为基础（4.1 节）。
 
-（文献：Hesse, S., & Malisa, V. (2024). *Grundlagen der Handhabungstechnik* (6. Aufl.). Hanser. DOI 10.3139/9783446480711。**待核对：** 看一眼书的目录，确认书中确有这类按运动学的区分（夹爪、直线 / 旋转单元、门架、机器人）；如果书的划分不同，按书的说法改这一句。）
+（文献：Hesse, S., & Malisa, V. (2024). *Grundlagen der Handhabungstechnik* (6. Aufl.). Hanser. DOI 10.3139/9783446480711。已核对目录（18.12.，出版社试读 PDF）：4.4 Einrichtungen zum Bewegen 下有 4.4.1 Lineareinheiten (S. 201)、4.4.2 Schwenkeinheiten (S. 213)、4.4.3 Dreheinheiten (S. 217)、4.4.6 Portaleinheiten (S. 249)；4.5 Einrichtungen zum Sichern 下有 4.5.2 Greifer (S. 340)；5.3 Industrieroboter (S. 439)。目录是功能与设备类型结合的结构，不能证明“按运动结构 / 轴数分类”，所以句子收窄为只列设备类别。）
 
 ### ③ 自动功能分类的已有方法
 
@@ -240,9 +240,9 @@ Bootstrap 通过从观测数据中有放回地反复抽取同样大小的样本�
 
 ### ③ 差异的显著性
 
-Two configurations can be compared by calculating the difference of their values in each resample, with both evaluated on the same resampled items (Koehn, 2004; Berg-Kirkpatrick et al., 2012). If the 95 % interval of these differences excludes zero, the difference is significant at the 5 % level. Overlapping intervals of the individual values do not imply that the difference is not significant, so the interval of the difference is required. A p-value can be obtained by inverting the interval, as the smallest level α for which the (1 − α) interval no longer contains zero (Hall, 1992; Thulin, 2024).
+Two configurations can be compared by calculating the difference of their values in each resample, with both evaluated on the same resampled items (Koehn, 2004; Berg-Kirkpatrick et al., 2012). If the 95 % interval of these differences excludes zero, the difference is significant at the 5 % level. Overlapping intervals of the individual values do not imply that the difference is not significant, so the interval of the difference is required. A p-value can be obtained by inverting the interval, as the smallest level α for which the (1 − α) interval no longer contains zero (Hall, 1992; Thulin, 2024, Sections 7.4.3 and 14.2).
 
-比较两个配置时，可在每次重抽样中计算两者数值之差，两者在同一批重抽样的样本上评估（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。如果这些差值的 95 % 区间不包含 0，则差异在 5 % 水平上显著。两个单独区间重叠并不意味着差异不显著，因此需要差值的区间。p 值可以通过反推区间得到，即使 (1 − α) 区间不再包含 0 的最小 α（Hall, 1992；Thulin, 2024）。
+比较两个配置时，可在每次重抽样中计算两者数值之差，两者在同一批重抽样的样本上评估（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。如果这些差值的 95 % 区间不包含 0，则差异在 5 % 水平上显著。两个单独区间重叠并不意味着差异不显著，因此需要差值的区间。p 值可以通过反推区间得到，即使 (1 − α) 区间不再包含 0 的最小 α（Hall, 1992；Thulin, 2024, Sections 7.4.3 and 14.2）。
 
 ### ④ 多重比较
 

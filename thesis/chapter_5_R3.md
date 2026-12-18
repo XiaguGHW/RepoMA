@@ -96,9 +96,9 @@ With 185 assemblies, the results could change noticeably if other assemblies had
 
 185 个 BG 的样本量下，如果选的是其他 BG，结果可能会明显不同。因此对所有准确率（包括单次运行的）报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。在 2,000 次重抽样中，分别在 115 和 70 两批内有放回地抽取 BG，每个抽到的 BG 连同它的全部 LLM 预测和人工判断一起进入计算。所有配置和人工标注者都在同一组重抽样上评估。区间采用 BCa 区间（2.6 节），加速度通过每次去掉一个 BG 来估计；这个 jackknife 没有考虑分层，这一简化预计影响很小。宏平均指标只报告点估计。
 
-Differences between two configurations, or between a configuration and the human annotators, were calculated in each resample on the same assemblies, and a BCa interval was formed for the differences (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference is considered significant if its 95 % interval does not contain zero. The corresponding two-sided p-values were obtained by inverting the BCa interval, that is, as the smallest level α for which the (1 − α) interval no longer contains zero (Hall, 1992, Section 3.12; Thulin, 2024, Section 14.2). To account for multiple comparisons, the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each family of comparisons, that is, for the comparisons with the human annotators and for the pairwise comparisons between the LLMs, each within all, unambiguous and ambiguous assemblies (Bender & Lange, 2001).
+Differences between two configurations, or between a configuration and the human annotators, were calculated in each resample on the same assemblies, and a BCa interval was formed for the differences (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference is considered significant if its 95 % interval does not contain zero. The corresponding two-sided p-values were obtained by inverting the BCa interval, that is, as the smallest level α for which the (1 − α) interval no longer contains zero (Hall, 1992, Section 3.12; Thulin, 2024, Sections 7.4.3 and 14.2). To account for multiple comparisons, the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each family of comparisons, that is, for the comparisons with the human annotators and for the pairwise comparisons between the LLMs, each within all, unambiguous and ambiguous assemblies (Bender & Lange, 2001).
 
-两个配置之间、或某个配置与人工标注者之间的差异，在每次重抽样中于同一批 BG 上计算，并对差值构造 BCa 区间（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。差值的 95 % 区间不包含 0 即视为显著。对应的双侧 p 值通过反推 BCa 区间得到，即使 (1 − α) 区间不再包含 0 的最小 α（Hall, 1992, Section 3.12；Thulin, 2024, Section 14.2）。为处理多重比较，p 值按比较组分别用 Holm 方法校正（Holm, 1979）：与人工标注者的比较、LLM 两两之间的比较，各自在全部、单义和多义 BG 中分组校正（Bender & Lange, 2001）。
+两个配置之间、或某个配置与人工标注者之间的差异，在每次重抽样中于同一批 BG 上计算，并对差值构造 BCa 区间（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。差值的 95 % 区间不包含 0 即视为显著。对应的双侧 p 值通过反推 BCa 区间得到，即使 (1 − α) 区间不再包含 0 的最小 α（Hall, 1992, Section 3.12；Thulin, 2024, Sections 7.4.3 and 14.2）。为处理多重比较，p 值按比较组分别用 Holm 方法校正（Holm, 1979）：与人工标注者的比较、LLM 两两之间的比较，各自在全部、单义和多义 BG 中分组校正（Bender & Lange, 2001）。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -357,7 +357,7 @@ Note: Token usage and cost: means per assembly over all runs on the 185 assembli
 - 5.2：R2（作者初步检查，非盲审）写明；用户确认：回答中出现过的所有标签都在 R3 中审阅；准确率只看允许集，主标签不影响结果。回应 Jonas 视角审阅第 14 点。
 
 ## 待办：文献（18.12.）
-- 5.2 p 值反推 BCa 区间：Hall, P. (1992). *The Bootstrap and Edgeworth Expansion*. Springer（Section 3.12），ISBN 978-1-4612-4384-7；Thulin, M. (2024). *Modern Statistics with R* (2nd ed.). Chapman & Hall/CRC（Section 14.2）。依据：R 包 boot.pval 的文档引用这两处说明“由置信区间反推 p 值”。**待核对：** Thulin 版本和节号（CRAN 文档旧版写的是 2021 年版 Section 12.2）。
+- 5.2 p 值反推 BCa 区间：Hall, P. (1992). *The Bootstrap and Edgeworth Expansion*. Springer（Section 3.12），ISBN 978-1-4612-4384-7；Thulin, M. (2024). *Modern Statistics with R* (2nd ed.). Chapman & Hall/CRC（Section 14.2）。依据：R 包 boot.pval 的文档引用这两处说明“由置信区间反推 p 值”。已核对（18.12.）：Thulin 第 2 版（2024，在线版 2.0.5），ISBN 9781032512440。7.4.3 Bootstrap hypothesis tests 直接给出“由区间反演 p 值、最小 α”的说明（示例用 studentised 区间）；14.2 The equivalence between confidence intervals and hypothesis tests 是理论依据；BCa 区间本身在 14.1 和 7.4.2。所以正文引 7.4.3 和 14.2，不说该书示范了 BCa 反演。boot.pval 文档支持 type = "bca"（只作备查）。
 
 ## 待办：附录编号
 - 按正文首次引用排序：A Codebook（第 4 章）、B 模型 / 接口 / 配置概览（5.1）、C 随机基线（5.2）、D Prompt P1–P4（5.3）、E 两两比较（5.6）。
