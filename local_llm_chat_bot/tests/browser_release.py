@@ -511,6 +511,10 @@ class BrowserRelease(unittest.TestCase):
             self.page.select_option('#multichips select.mm-add', model)
         self.assertEqual(self.page.locator('#multichips .mm-chip').count(), 2)
         self.assertFalse(self.page.locator('#model').is_visible())
+        # "Test connection" tests every chosen model and marks its chip.
+        self.button('testModel()').click()
+        self.page.wait_for_function("document.getElementById('modelmsg').textContent.includes('2 models reachable')")
+        self.assertEqual(self.page.locator('#multichips .mm-chip.mm-test-ok').count(), 2)
         self.page.locator('#question').fill('classify')
         with self.page.expect_response(lambda r: r.url.endswith('/api/chat/stream')) as response:
             self.button('chat()').click()

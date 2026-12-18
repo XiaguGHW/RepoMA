@@ -73,4 +73,8 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 .composer:focus-within{border-color:var(--ui-blue)}
 .composer>button{margin:8px 8px 8px 0;align-self:center}
 .composer>button+button{margin-left:-2px}
-#composertools.mm-on #model,#composertools.mm-on #composermodelnote,#composertools.mm-on #modeltestbutton,#composertools.mm-on #modelmsg,#composertools.mm-on #custommodelrow{display:none!important}
+#composertools.mm-on #model,#composertools.mm-on #composermodelnote,#composertools.mm-on #custommodelrow{display:none!important}
+.mm-chip .mm-dot{margin-right:2px}
+.mm-chip.mm-test-testing .mm-dot{background:var(--ui-cyan);animation:mmpulse 1s infinite alternate}
+.mm-chip.mm-test-ok .mm-dot{background:var(--ui-green)}
+.mm-chip.mm-test-bad{border-color:#ed0007}.mm-chip.mm-test-bad .mm-dot{background:#ed0007}

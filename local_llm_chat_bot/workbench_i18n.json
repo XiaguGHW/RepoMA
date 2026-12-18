@@ -815,7 +815,9 @@
       "multi.waiting": "等待中",
       "multi.done": "完成 · {s} 秒",
       "multi.seconds": "{s} 秒",
-      "multi.continued": "已切换到 {model}，可以继续提问。"
+      "multi.continued": "已切换到 {model}，可以继续提问。",
+      "multi.test_summary": "{ok}/{total} 个模型可以连接",
+      "multi.test_failed": "连接失败：{models}（鼠标移到标签上看原因）"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1632,7 +1634,9 @@
       "multi.waiting": "waiting",
       "multi.done": "done · {s} s",
       "multi.seconds": "{s} s",
-      "multi.continued": "Switched to {model}; ask your next question."
+      "multi.continued": "Switched to {model}; ask your next question.",
+      "multi.test_summary": "{ok} of {total} models reachable",
+      "multi.test_failed": "failed: {models} (hover the chip for the reason)"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2449,7 +2453,9 @@
       "multi.waiting": "wartet",
       "multi.done": "fertig · {s} s",
       "multi.seconds": "{s} s",
-      "multi.continued": "Zu {model} gewechselt; nächste Frage stellen."
+      "multi.continued": "Zu {model} gewechselt; nächste Frage stellen.",
+      "multi.test_summary": "{ok} von {total} Modellen erreichbar",
+      "multi.test_failed": "fehlgeschlagen: {models} (Grund beim Darüberfahren)"
     }
   },
   "legacy_keys": {
