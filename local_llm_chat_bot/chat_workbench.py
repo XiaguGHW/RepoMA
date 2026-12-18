@@ -5,7 +5,7 @@ files, credentials and session data stay on the computer that starts it.
 """
 from __future__ import annotations
 
-from workbench_startup import (StartupConfig, StartupError, FarmEnvironment, HOST, bootstrap,
+from workbench_startup import (APP_DIRECTORY, StartupConfig, StartupError, FarmEnvironment, HOST, bootstrap,
                                check_state_directory, check_port, install_command, open_browser_when_ready,
                                running_workbench, workbench_url)
 
@@ -24,6 +24,7 @@ import shutil
 import sys
 import threading
 import time
+import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import ContextVar
@@ -41,6 +42,8 @@ try:
     from fastapi import FastAPI, HTTPException, Request
     from fastapi.responses import HTMLResponse, StreamingResponse, JSONResponse
     import uvicorn
+
+    import page_presence
 
     from release_safety import (safe_error, summarize_usage, context_state_error, valid_rule_profile)
     from dotenv import dotenv_values, load_dotenv
@@ -2772,6 +2775,70 @@ def setup(request: Setup):
 def status(): return status_data(session())
 
 
+# ---- one program per port; it closes itself when its pages are gone (page_presence) ----
+def program_busy() -> bool:
+    """A model request, rule job or batch run is working: never close now."""
+    if MODEL_WORK_IN_PROGRESS.is_set():
+        return True
+    try:
+        from evaluation_page import BATCH
+        return bool(BATCH.thread and BATCH.thread.is_alive())
+    except Exception:
+        return False
+
+
+PRESENCE = page_presence.Presence(busy=program_busy)
+UVICORN_SERVER: dict[str, Any] = {}
+
+
+def stop_server() -> None:
+    PRESENCE.closing = True
+    server = UVICORN_SERVER.get("server")
+    if server is not None:
+        server.should_exit = True
+
+
+async def page_id_from(request: Request) -> str:
+    """Page ID from JSON or from sendBeacon's text body."""
+    try:
+        raw = (await request.body())[:500].decode("utf-8", "replace")
+        value = json.loads(raw).get("page_id") if raw.strip().startswith("{") else raw
+    except (ValueError, AttributeError):
+        value = ""
+    return str(value or "")
+
+
+@app.post("/api/page/hello")
+async def page_hello(request: Request):
+    PRESENCE.hello(await page_id_from(request))
+    return {"ok": True, "closing": PRESENCE.closing}
+
+
+@app.post("/api/page/bye")
+async def page_bye(request: Request):
+    PRESENCE.bye(await page_id_from(request))
+    return {"ok": True}
+
+
+@app.get("/api/instance")
+def instance_info():
+    """For a second start of the launcher: is this the program, from which folder, closing or busy?"""
+    return {"app": "bosch-assembly-assistant", "state": "closing" if PRESENCE.closing else "running",
+            "folder": str(APP_DIRECTORY), "busy": program_busy(), "pages": PRESENCE.page_count()}
+
+
+@app.post("/api/instance/exit")
+def instance_exit(request: Request):
+    """A newer copy from another folder takes over the port.  The custom header keeps web pages of
+    other sites from calling this (it would need a CORS preflight the program never allows)."""
+    if request.headers.get("x-workbench-launcher") != "1":
+        raise HTTPException(403, "launcher only")
+    if program_busy():
+        raise HTTPException(409, "busy")
+    threading.Timer(0.3, stop_server).start()
+    return {"ok": True}
+
+
 @app.get("/api/models")
 def model_menu():
     """Model menus grouped by maker, from farm_models.json (re-read when the file changes)."""
@@ -3753,14 +3820,63 @@ HTML = load_frontend_html()
 HTML = HTML.replace('__WORKBENCH_I18N_JSON__', catalog_script_json())
 
 
+def instance_on_port(port: int, timeout: float = 1.5) -> dict[str, Any] | None:
+    """What answers on the port: this program's instance info, {} for an older version, None for nothing/other."""
+    try:
+        with urllib.request.urlopen(workbench_url(port) + "/api/instance", timeout=timeout) as response:
+            info = json.loads(response.read().decode("utf-8"))
+        return info if isinstance(info, dict) and info.get("app") == "bosch-assembly-assistant" else None
+    except Exception:
+        return {} if running_workbench(port, timeout) else None
+
+
+def wait_port_free(port: int, seconds: float = 20.0) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            check_port(port)
+            return True
+        except StartupError:
+            time.sleep(0.5)
+    return False
+
+
+def take_over_or_reuse(port: int, open_browser: bool) -> bool:
+    """True when the running program is reused (its page opened); False when this start goes on.
+
+    - running, same folder (or an older version): open its page; a page that is closing
+      within the grace time cancels the exit by saying hello again.
+    - closing right now: wait until the port is free, then start.
+    - running from another folder (an older copy) and idle: ask it to close, then start.
+    """
+    info = instance_on_port(port)
+    if info is None:
+        return False
+    if info.get("state") == "closing":
+        print("Waiting for the previous program to close …", flush=True)
+        if wait_port_free(port):
+            return False
+    elif info.get("folder") and Path(info["folder"]) != APP_DIRECTORY and not info.get("busy"):
+        print(f"Closing the program from {info['folder']} so that this copy can start …", flush=True)
+        try:
+            request = urllib.request.Request(workbench_url(port) + "/api/instance/exit", data=b"{}", method="POST",
+                                             headers={"X-Workbench-Launcher": "1", "Content-Type": "application/json"})
+            urllib.request.urlopen(request, timeout=3).close()
+        except Exception:
+            pass
+        if wait_port_free(port):
+            return False
+    print(f"Bosch Assembly Assistant is already running: {workbench_url(port)}", flush=True)
+    if open_browser:
+        webbrowser.open(workbench_url(port))
+    return True
+
+
 def main() -> None:
     config = STARTUP_CONFIG
     try:
-        # A second double-click on the launcher reuses the running Workbench.
-        if running_workbench(config.port):
-            print(f"Bosch Assembly Assistant is already running: {workbench_url(config.port)}", flush=True)
-            if config.open_browser:
-                webbrowser.open(workbench_url(config.port))
+        # A second double-click on the launcher reuses the running program (see take_over_or_reuse).
+        if take_over_or_reuse(config.port, config.open_browser):
             return
         with FARM_ENVIRONMENT.use(config.env_file, load_dotenv, explicit=config.env_explicit):
             validate_farm_endpoint(config.env_file)
@@ -3777,7 +3893,11 @@ def main() -> None:
         print(f"Log file: {log_file}", flush=True)
         if config.open_browser:
             open_browser_when_ready(config.port)
-        uvicorn.run(app, host=HOST, port=config.port)
+        server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=config.port))
+        UVICORN_SERVER["server"] = server
+        if page_presence.auto_exit_enabled():
+            page_presence.watch(PRESENCE, stop_server)
+        server.run()
     except StartupError as exc:
         print(str(exc), file=sys.stderr)
         raise SystemExit(1) from None

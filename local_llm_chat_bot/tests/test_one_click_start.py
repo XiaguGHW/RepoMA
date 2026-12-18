@@ -80,7 +80,7 @@ class RunningWorkbench(unittest.TestCase):
         port = self.serve_workbench()
         config = startup.StartupConfig(env_file=self.f.root / ".env", port=port, open_browser=True)
         with (patch.object(w, "STARTUP_CONFIG", config), patch.object(w.webbrowser, "open") as browser,
-              patch.object(w.uvicorn, "run") as run):
+              patch.object(w.uvicorn, "Server") as run):
             w.main()
         browser.assert_called_once_with(f"http://127.0.0.1:{port}")
         run.assert_not_called()

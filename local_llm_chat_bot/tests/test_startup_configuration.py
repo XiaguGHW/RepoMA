@@ -168,8 +168,9 @@ class Configuration(unittest.TestCase):
     def test_uvicorn_bind_failure_after_preflight_has_recovery_and_no_secret(self):
         output = io.StringIO()
         with (patch.object(w, 'STARTUP_CONFIG', StartupConfig(env_file=self.env, env_explicit=True, port=8877)),
-              patch.object(w, 'check_port'), patch.object(w.uvicorn, 'run', side_effect=SystemExit(1)),
+              patch.object(w, 'check_port'), patch.object(w.uvicorn, 'Server') as server, patch.object(w.page_presence, 'watch'),
               redirect_stderr(output), redirect_stdout(output)):
+            server.return_value.run.side_effect = SystemExit(1)
             with self.assertRaises(SystemExit) as caught:
                 w.main()
         self.assertEqual(caught.exception.code, 1)
@@ -271,6 +272,74 @@ class StartupSubprocess(unittest.TestCase):
         self.assertIn('--port 8877', result.stderr)
         self.assertNotIn('Traceback', result.stderr)
 
+    def start_server(self, app, port, extra_env=None):
+        command = [sys.executable, str(app / 'chat_workbench.py'), '--port', str(port), '--no-browser']
+        process = subprocess.Popen(command, cwd=self.cwd, env={**self.environment, **(extra_env or {})},
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+        def stop():
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=6)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=3)
+        self.addCleanup(stop)
+        client = httpx.Client(base_url=f'http://127.0.0.1:{port}', trust_env=False, timeout=1)
+        self.addCleanup(client.close)
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline and process.poll() is None:
+            try:
+                if client.get('/api/instance').status_code == 200:
+                    return process, client
+            except httpx.HTTPError:
+                pass
+            time.sleep(0.05)
+        self.fail('Fixture subprocess did not become ready: ' + (process.stderr.read() if process.poll() is not None else ''))
+
+    def free_port(self):
+        with socket.socket() as selector:
+            selector.bind(('127.0.0.1', 0))
+            return selector.getsockname()[1]
+
+    def test_closing_the_page_closes_the_program_and_a_second_start_reuses_it(self):
+        self.default_env()
+        port = self.free_port()
+        server, client = self.start_server(self.app, port, {'WORKBENCH_EXIT_GRACE': '3'})
+        client.post('/api/page/hello', json={'page_id': 'page-one'})
+        client.post('/api/page/bye', content='page-one')  # what sendBeacon sends
+        # Launcher double-clicked again within the grace time: reuses the running program.
+        result = self.run_cli('--port', str(port), '--no-browser')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('already running', result.stdout)
+        client.post('/api/page/hello', json={'page_id': 'page-two'})  # the page it opened
+        time.sleep(6)
+        self.assertIsNone(server.poll(), 'closed although a page was open')
+        self.assertEqual(client.get('/api/instance').json()['pages'], 1)
+        client.post('/api/page/bye', content='page-two')
+        self.assertEqual(server.wait(timeout=15), 0)
+        self.assertNotIn('Traceback', server.stderr.read())
+
+    def test_new_copy_from_another_folder_takes_over_the_port(self):
+        self.default_env()
+        older = self.root / 'Alte Kopie'
+        shutil.copytree(self.app, older)
+        port = self.free_port()
+        old_server, _client = self.start_server(older, port)
+        new_server, client = self.start_server(self.app, port)
+        self.assertEqual(old_server.wait(timeout=15), 0)
+        deadline, folder = time.monotonic() + 15, None
+        while time.monotonic() < deadline and folder != self.app.resolve():
+            try:
+                folder = Path(client.get('/api/instance').json()['folder'])
+            except httpx.HTTPError:
+                time.sleep(0.1)
+        self.assertEqual(folder, self.app.resolve())
+        self.assertIsNone(new_server.poll())
+        # Only the launcher may ask the program to close.
+        self.assertEqual(client.post('/api/instance/exit').status_code, 403)
+
     def test_real_server_different_cwd_custom_env_shutdown_and_restart(self):
         custom = self.root / 'eigene 中文 ü.env'
         custom.write_text('BOSCH_FARM_SUBSCRIPTION_KEY=' + SECRET + '\n', encoding='utf-8-sig')
@@ -321,19 +390,22 @@ class StartupSubprocess(unittest.TestCase):
 class CommandLineAndEnvFile(EnglishApiCase):
     def test_gui_cli_must_honor_explicit_port(self):
         with (
-            patch("uvicorn.run") as serve,
+            patch("uvicorn.Config") as config,
+            patch("uvicorn.Server") as server,
             patch("workbench_startup.check_state_directory"),
             patch("workbench_startup.check_port"),
+            patch("page_presence.watch"),
             patch.object(
-                sys, "argv", [str(APP / "chat_workbench.py"), "--port", "8877"]
+                sys, "argv", [str(APP / "chat_workbench.py"), "--port", "8877", "--no-browser"]
             ),
         ):
             runpy.run_path(str(APP / "chat_workbench.py"), run_name="__main__")
-        self.assertEqual(serve.call_args.kwargs.get("port"), 8877)
+        self.assertEqual(config.call_args.kwargs.get("port"), 8877)
+        server.return_value.run.assert_called_once()
 
     def test_gui_cli_must_reject_unknown_option(self):
         with (
-            patch("uvicorn.run") as serve,
+            patch("uvicorn.Server") as serve,
             patch.object(
                 sys,
                 "argv",

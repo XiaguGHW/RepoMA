@@ -347,6 +347,7 @@ function downloadPng(){
 /* ---- batch classification ---- */
 const BATCH_FIELDS=['b_excel','b_sheet','b_mode','b_textdir','b_prompt','b_classes','b_model','b_out','b_runs','b_temp','b_tokens','b_workers','b_retry','b_maxrows'];
 let batch={status:'idle'},batchTimer=null;
+function batchIsRunning(){return batch.status==='running'}  // asked by the workbench around this page
 function batchModeChanged(){for(let el of document.querySelectorAll('.textonly'))el.style.display=$('b_mode').value==='text'?'':'none';saveBatchForm()}
 function saveBatchForm(){store('batch',Object.fromEntries(BATCH_FIELDS.map(id=>[id,$(id).value])))}
 function restoreBatchForm(){let v=load('batch',{});for(let id of BATCH_FIELDS)if(v[id]!==undefined&&v[id]!==null)$(id).value=v[id];batchModeChanged();ruleFileChanged(true)}
@@ -425,6 +426,14 @@ function syncBatchModel(){let sel=$('b_modelsel'),v=$('b_model').value.trim(),kn
   $('b_model').style.display=sel.value==='__custom__'?'':'none'}
 function batchModelChanged(byUser){let sel=$('b_modelsel');if(byUser)store('batch_model_own',true);
   if(sel.value==='__custom__'){$('b_model').value='';$('b_model').style.display='';$('b_model').focus()}else{$('b_model').value=sel.value;$('b_model').style.display='none'}saveBatchForm()}
+// Opened on its own (not inside the workbench): this page keeps the program open as well.
+if(!document.documentElement.classList.contains('embedded')){
+  const PAGE_ID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9-]/g,'');
+  const hello=()=>fetch('/api/page/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:PAGE_ID}),keepalive:true}).catch(()=>{});
+  hello();setInterval(hello,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hello()});
+  window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/page/bye',PAGE_ID)}catch(x){}});
+  window.addEventListener('beforeunload',ev=>{if(batch&&batch.status==='running'){ev.preventDefault();ev.returnValue=''}});
+}
 init();
 </script>
 </body></html>
