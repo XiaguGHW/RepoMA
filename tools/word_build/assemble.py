@@ -92,3 +92,9 @@ def addpb(m):
 s3=re.sub(r'<w:p[ >](?:(?!</w:p>).)*?w:val="berschrift1"(?:(?!</w:p>).)*?</w:p>',addpb,s3)
 open(p,'w',encoding='utf-8').write(s3)
 print('pbb',s3.count('pageBreakBefore'))
+# leere Überschrift 1 (trägt nur den Abschnittswechsel vor dem Verzeichnis) nicht nummerieren
+s4=open(p,encoding='utf-8').read()
+old='<w:pPr><w:pStyle w:val="berschrift1"/><w:sectPr'
+assert s4.count(old)==1
+s4=s4.replace(old,'<w:pPr><w:pStyle w:val="berschrift1"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="0"/></w:numPr><w:sectPr',1)
+open(p,'w',encoding='utf-8').write(s4)
