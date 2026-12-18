@@ -11,8 +11,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-COLS = ["LE", "RE", "GR", "MA", "RO", "KE", "SO"]
-EN = {"LE": "LU", "RE": "RU", "GR": "GR", "MA": "GA", "RO": "RO", "KE": "CU", "SO": "NA"}
+# Reihenfolge und Abkürzungen wie im ICED-Paper (Abb. 6): MAS RU RO GR LU CU NC
+COLS = ["MA", "RE", "RO", "GR", "LE", "KE", "SO"]
+EN = {"LE": "LU", "RE": "RU", "GR": "GR", "MA": "MAS", "RO": "RO", "KE": "CU", "SO": "NC"}
+ROW_ORDER = ["MAS", "RU", "RO", "GR", "LU", "CU", "NC",
+             "{MAS, CU}", "{MAS, CU, NC}", "{MAS, NC}", "{RU, GR}", "{RU, CU}", "{RU, NC}",
+             "{RO, CU}", "{GR, NC}", "{LU, CU}"]
 PANELS = [("Gemini 2.5 Pro", "Gemini 2.5 Pro (PDF)"), ("Gemini 2.5 Flash", "Gemini 2.5 Flash (PDF)"),
           ("Claude Haiku 4.5", "Claude Haiku 4.5 (PDF)"), ("GPT-5.5", "GPT-5.5 (image)"),
           ("DeepSeek-V4-Flash", "DeepSeek-V4-Flash (text)"), ("Menschen", "Workshop annotations")]
@@ -33,15 +37,21 @@ def parse(md):
             c = [x.strip() for x in line.strip("|").split("|")]
             ref = c[0]
             allowed = set(re.findall(r"[A-Z]{2}", ref))
-            vals = [float(x) for x in c[1:8]]
+            raw = dict(zip(["LE", "RE", "GR", "MA", "RO", "KE", "SO"], (float(x) for x in c[1:8])))
+            vals = [raw[k] for k in COLS]
             n = int(float(c[8]))
             rows.append((ref, allowed, vals, n))
+        rows.sort(key=lambda r: ROW_ORDER.index(label(r[0])))
         out[key] = rows
     return out
 
 
 def label(ref):
-    return ", ".join(EN[a] for a in re.findall(r"[A-Z]{2}", ref)).join(("{", "}")) if ref.startswith("{") else EN[ref]
+    if not ref.startswith("{"):
+        return EN[ref]
+    codes = re.findall(r"[A-Z]{2}", ref)
+    codes.sort(key=COLS.index)
+    return "{" + ", ".join(EN[a] for a in codes) + "}"
 
 
 def draw(ax, rows, title, show_rows):
@@ -87,8 +97,8 @@ def main():
         draw(ax, data[key], title, show_rows=(k % 3 == 0))
     fig.text(0.5, 0.015, "Rows: reference (single class or set of allowed labels); columns: prediction. "
              "Green: allowed prediction, red: misclassification; empty: 0. n: assemblies; %: accuracy.\n"
-             "LU Linear Unit, RU Rotary Unit, GR Gripper, GA Multi-Axis System (Gantry), RO Robot, "
-             "CU Combined Unit, NA None of the Available Classes. Models: mean per run over ten runs; "
+             "MAS Multi-axis system (gantry), RU Rotary unit, RO Robot, GR Gripper, LU Linear unit, "
+             "CU Combined unit, NC None of the classes. Models: mean per run over ten runs; "
              "workshop: judgements per assembly weighted 1/k.", ha="center", fontsize=8)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(a.out, dpi=200, facecolor="white")
