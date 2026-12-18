@@ -63,3 +63,6 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 .mm-meta{font-size:12px}
 .mm-answer{white-space:pre-wrap;line-height:1.55}
 .mm-actions{justify-content:flex-start}
+.mm-off{display:none!important}
+.processing-card.done .mm-progress{display:none}
+.composer-tools select.mm-add{max-width:170px}
