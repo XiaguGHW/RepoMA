@@ -623,3 +623,11 @@ Select-String "doppelten" diag_kosten.py
 python diag_kosten.py --dir "..\03_Wiederholung_10runs"
 ```
 第二行有输出 = 新版。
+
+## 18.12.2026 – 列出 Haiku/Opus 单次运行文件夹里每个文件的行数和可读 token 数
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/32a36aa7cc914990b35af8bba0740d5715a2cc29/scripts/15_cost_summary/diag_kosten.py" -OutFile diag_kosten.py
+python diag_kosten.py --list --dir "..\02_Input_P3\115BG\Claude_Haiku"
+python diag_kosten.py --list --dir "..\02_Input_P3\115BG\Claude_Opus"
+python diag_kosten.py --list --dir "..\02_Input_P3\70BG"
+```
