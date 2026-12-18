@@ -241,11 +241,11 @@ Only a few studies have applied LLMs to the functional classification of mechani
 
 ### ② 研究空缺
 
-To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Existing studies are often evaluated on publicly available datasets, which do not necessarily represent the documentation of engineering practice. Moreover, they usually treat the reference labels as unambiguous and do not compare the LLMs with several human annotators who apply the same classification rules. This thesis addresses these gaps by evaluating LLMs on assemblies and documentation from industrial practice, comparing them with a multi-annotated human classification under the same codebook, and representing ambiguity explicitly through sets of allowed labels (Section 1.3).
+To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Existing studies are often evaluated on publicly available datasets, which do not necessarily represent the documentation of engineering practice. Moreover, label ambiguity is often not considered, and the LLMs are rarely compared with several human annotators who apply the same classification rules. This thesis addresses these gaps by evaluating LLMs on assemblies and documentation from industrial practice, comparing them with a multi-annotated human classification under the same codebook, and representing ambiguity explicitly through sets of allowed labels (Section 1.3).
 
-据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究往往在公开数据集上评估，而这些数据集不一定代表工程实践中的文档。此外，它们通常把参考标签当作没有歧义的，也没有把 LLM 与按相同分类规则工作的多名人工标注者进行比较。本文针对这些空缺：在来自工业实践的 BG 及其文档上评估 LLM，在同一 Codebook 下将其与多人标注的人工分类比较，并用允许标签集明确表示歧义（1.3 节）。
+据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究往往在公开数据集上评估，而这些数据集不一定代表工程实践中的文档。此外，标签歧义往往没有被考虑，也很少把 LLM 与按相同分类规则工作的多名人工标注者进行比较。本文针对这些空缺：在来自工业实践的 BG 及其文档上评估 LLM，在同一 Codebook 下将其与多人标注的人工分类比较，并用允许标签集明确表示歧义（1.3 节）。
 
-（依据：ICED 引言最后一段的三点空缺（PDM 多源资料、公开数据集、歧义 / 一致性 / 多人标注比较）。“usually treat the reference labels as unambiguous” 是对上面几篇的概括——ABC、OSDR 等数据集的标签都是单标签；如想更稳妥，可改为 “label ambiguity … is often not considered”（ICED 原话的意思）。）
+（依据：ICED 引言最后一段的三点空缺（PDM 多源资料、公开数据集、歧义 / 一致性 / 多人标注比较）。18.12. 已改为 ICED 的说法 “label ambiguity is often not considered”；“很少与多名人工标注者比较”同样按 ICED 写成 “rarely”。）
 
 ---
 
