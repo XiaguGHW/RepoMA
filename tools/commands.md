@@ -539,3 +539,16 @@ Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/script
 python summarize_costs.py --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\115BG\Claude_Opus" --dir "..\02_Input_P3\70BG\Claude_Opus" --runs "..\03_Wiederholung_10runs\115BG" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
 ```
 Excel-Blatt `Zusammenfassung` (Input-/Output-Token, Kosten je BG, Kosten 185 BG, Zeit) fotografieren; Preise im Blatt `Preise` prüfen (Flash 0,30 / 2,50 USD je 1 Mio. Token).
+
+## 18.12.2026 – Review-Fragen: Herkunft der Labels (5.2) und Differenzen Prompt/Eingabe (5.3, 5.4)
+Download nach 00_Skripte: `scripts/17_pdf_metrics/label_quellen.py` und `scripts/17_pdf_metrics/diff_prompt_input.py`
+(brauchen die vorhandenen evaluate_r1.py, fill_mehrdeutig_llm.py, fill_mehrdeutig_mensch.py, bootstrap_common.py, diff_mensch_llm.py).
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/17_pdf_metrics/label_quellen.py" -OutFile label_quellen.py
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/17_pdf_metrics/diff_prompt_input.py" -OutFile diff_prompt_input.py
+$ws = "..\06_Stammdaten\Ergebnis_WS1-4_gesamt_16TN_final.xlsx"
+python label_quellen.py --gt R3.md --mensch $ws --blatt "Klassifikation_Übersicht_Gesamt" --dir "..\01_Prompt_P1-P4" --dir "..\02_Input_P3" --dir "..\03_Wiederholung_10runs" --out "..\05_Ergebnisse_R3\Label_Quellen_R3.xlsx"
+python diff_prompt_input.py --dir "..\05_Ergebnisse_R3" --gt-name R3 --scope 185
+```
+label_quellen: Konsole zeigt Kombinationen (Soll 382 / 213 / 169) und je Teilmenge die Tabelle Herkunft (beide / nur Mensch / nur LLM) × zulässig. Weicht die Summe von 382 ab, Hinweise in der Konsole beachten.
+diff_prompt_input: braucht `05_Ergebnisse_R3\Bootstrap_Werte_Ergebnisse_R3.xlsx` (aus evaluate_r1_ergebnisse.py). Konsole: P2−P1, P3−P2, P4−P3 und Bild−pdf, text−pdf, text−Bild je Modell mit BCa, p, p_Holm.
