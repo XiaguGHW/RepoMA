@@ -787,7 +787,8 @@
       "usage.table_output": "输出",
       "usage.table_cost": "费用",
       "usage.table_total": "合计",
-      "usage.table_note": "输入总数 = 新输入 + 缓存写入 + 缓存读取。Bosch 价格表没有缓存价格，所以“+ ?”表示缓存部分未计价。"
+      "usage.table_note": "输入总数 = 新输入 + 缓存写入 + 缓存读取。Bosch 价格表没有缓存价格，所以“+ ?”表示缓存部分未计价。",
+      "mode.chat": "单个 BG 对话"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1576,7 +1577,8 @@
       "usage.table_output": "Output",
       "usage.table_cost": "Cost",
       "usage.table_total": "Total",
-      "usage.table_note": "Total input = new input + cache write + cache read. The Bosch price list has no cache prices: “+ ?” means the cache part is not priced."
+      "usage.table_note": "Total input = new input + cache write + cache read. The Bosch price list has no cache prices: “+ ?” means the cache part is not priced.",
+      "mode.chat": "Single BG chat"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2365,7 +2367,8 @@
       "usage.table_output": "Ausgabe",
       "usage.table_cost": "Kosten",
       "usage.table_total": "Gesamt",
-      "usage.table_note": "Eingabe gesamt = neue Eingabe + Cache schreiben + Cache lesen. Die Bosch-Preisliste nennt keine Cache-Preise: „+ ?“ heißt, der Cache-Anteil ist nicht bepreist."
+      "usage.table_note": "Eingabe gesamt = neue Eingabe + Cache schreiben + Cache lesen. Die Bosch-Preisliste nennt keine Cache-Preise: „+ ?“ heißt, der Cache-Anteil ist nicht bepreist.",
+      "mode.chat": "Einzelne BG (Chat)"
     }
   },
   "legacy_keys": {
@@ -2502,6 +2505,7 @@
     "跟随系统": "theme.system",
     "待分类的资料": "context.materials",
     "资料读取情况": "context.scan",
-    "Token 与费用": "context.audit"
+    "Token 与费用": "context.audit",
+    "单个 BG 对话": "mode.chat"
   }
 }

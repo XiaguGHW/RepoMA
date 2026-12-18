@@ -7,7 +7,16 @@ const CATALOG=__WORKBENCH_I18N_JSON__;
 const THEME_KEY='workbench.theme';
 function storedTheme(){try{let v=localStorage.getItem(THEME_KEY);return ['dark','light','system'].includes(v)?v:'dark'}catch(e){return 'dark'}}
 function applyTheme(choice=storedTheme()){let light=choice==='light'||(choice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=light?'light':'dark';let picker=document.getElementById('themepicker');if(picker)picker.value=choice}
-function changeTheme(choice){try{localStorage.setItem(THEME_KEY,choice)}catch(e){}applyTheme(choice)}
+function changeTheme(choice){try{localStorage.setItem(THEME_KEY,choice)}catch(e){}applyTheme(choice);tellBatchFrame({type:'theme',value:choice})}
+// Batch & evaluation runs embedded below the same top bar; switching keeps both pages as they are.
+function tellBatchFrame(message){let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage(message,location.origin)}
+function setMode(mode){mode=mode==='batch'?'batch':'chat';let frame=document.getElementById('batchframe');
+  document.body.classList.toggle('mode-batch',mode==='batch');frame.hidden=mode!=='batch';
+  document.getElementById('modechat').classList.toggle('on',mode==='chat');document.getElementById('evaluationlink').classList.toggle('on',mode==='batch');
+  if(mode==='batch'&&!frame.getAttribute('src'))frame.setAttribute('src','/evaluation?embedded=1&lang='+encodeURIComponent(typeof uiLanguage==='string'?uiLanguage:'en')+'&model='+encodeURIComponent((typeof selectedModel==='function'&&selectedModel())||''));
+  if(mode==='batch'){let model=(typeof selectedModel==='function'&&selectedModel())||'';if(model)tellBatchFrame({type:'model',value:model})}
+  try{localStorage.setItem('workbench.mode',mode)}catch(e){}
+  if(history.replaceState)history.replaceState(null,'',mode==='batch'?'#batch':location.pathname+location.search)}
 if(typeof document!=='undefined'){applyTheme();if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(storedTheme()==='system')applyTheme()})}
 const I18N=CATALOG.messages;
 const LEGACY_KEYS=CATALOG.legacy_keys;
@@ -25,7 +34,8 @@ const STATIC_ELEMENT_BINDINGS=[
   ['.welcome p','welcome.description'],['.welcome .row button','welcome.choose_folder','▣\u00a0 '],
   ['.welcome .row button.ghost','welcome.manage_rules','▤\u00a0 '],
   ['#contextpanel > .context-title','context.title'],
-  ['#evaluationlink','evaluation.open']
+  ['#evaluationlink','evaluation.open'],
+  ['#modechat','mode.chat']
 ];
 function t(key,variables={}){
   const template=(I18N[uiLanguage]||I18N.zh)[key];
@@ -115,7 +125,7 @@ function applyLanguage(){
   setI18nText($('comparemodels')?.previousElementSibling,'compare.description');
 }
 let languageSave=Promise.resolve();
-async function changeLanguage(){uiLanguage=$('language').value;applyLanguage();rerenderLanguageSensitiveUI();let language=uiLanguage;languageSave=languageSave.catch(()=>{}).then(()=>api('/api/language',{method:'POST',body:JSON.stringify({language})}));try{await languageSave}catch(e){console.warn('Language save failed',e)}}
+async function changeLanguage(){uiLanguage=$('language').value;applyLanguage();tellBatchFrame({type:'lang',value:uiLanguage});rerenderLanguageSensitiveUI();let language=uiLanguage;languageSave=languageSave.catch(()=>{}).then(()=>api('/api/language',{method:'POST',body:JSON.stringify({language})}));try{await languageSave}catch(e){console.warn('Language save failed',e)}}
 
 // A rule preparation holds the model slot, so /api/setup would be refused as
 // busy after a reload.  The running job belongs to the session the saved
@@ -156,7 +166,8 @@ async function restoreLastWorkspace(){
 function setLeftPanelWidth(width){let available=Math.max(240,window.innerWidth-420-300-8);let bounded=Math.max(235,Math.min(Number(width)||270,Math.min(600,available)));document.documentElement.style.setProperty('--left-panel-width',bounded+'px');let drawerStyle=$('scan-drawer-position')||Object.assign(document.createElement('style'),{id:'scan-drawer-position'});drawerStyle.textContent='#scanbackdrop .scan-drawer{left:'+bounded+'px!important}';if(!drawerStyle.parentNode)document.head.append(drawerStyle);localStorage.setItem('bosch-workbench-left-panel-width',String(bounded))}
 function initLeftSplitter(){let splitter=$('leftsplitter');if(!splitter)return;let saved=Number(localStorage.getItem('bosch-workbench-left-panel-width'));if(saved)setLeftPanelWidth(saved);let dragging=false;function stop(){if(!dragging)return;dragging=false;splitter.classList.remove('dragging');document.body.style.userSelect=''}splitter.addEventListener('pointerdown',event=>{dragging=true;splitter.classList.add('dragging');splitter.setPointerCapture(event.pointerId);document.body.style.userSelect='none';event.preventDefault()});splitter.addEventListener('pointermove',event=>{if(dragging)setLeftPanelWidth(event.clientX)});splitter.addEventListener('pointerup',stop);splitter.addEventListener('pointercancel',stop);window.addEventListener('resize',()=>setLeftPanelWidth(Number(getComputedStyle(document.documentElement).getPropertyValue('--left-panel-width').replace('px',''))||270))}
 function initDarkScrollbars(){let style=document.createElement('style');style.textContent='*{scrollbar-color:var(--c-52637a) var(--c-182235);scrollbar-width:thin}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--c-182235);border-radius:10px}::-webkit-scrollbar-thumb{background:var(--c-52637a);border:2px solid var(--c-182235);border-radius:10px}::-webkit-scrollbar-thumb:hover{background:var(--c-70839c)}::-webkit-scrollbar-corner{background:var(--c-182235)}select{width:100%;background:var(--c-0f172a)!important;color:var(--c-e5e7eb)!important;border:1px solid var(--c-3b4960)!important;border-radius:6px;padding:8px;outline:none}select:hover{border-color:var(--c-526b88)!important}select:focus{border-color:var(--c-1b86b8)!important;box-shadow:0 0 0 2px var(--c-0-123-192-18)}select option{background:var(--c-172033);color:var(--c-e5e7eb)}.language-picker select{width:auto;padding:3px 6px}.splitter{background:var(--c-263449)!important}.splitter:hover,.splitter.dragging{background:var(--c-1b86b8)!important}';document.head.append(style)}
-window.addEventListener('DOMContentLoaded',()=>{bindInitialStaticI18n();mirrorCoverageStatus();watchRuleReviewLayout();applyLanguage();setUIMessage($('coveragestatus'),{message_key:'coverage.auto_hint'});initDarkScrollbars();initLeftSplitter();initSessionSidebar();initComposerControls();initLanguageLayout();initThemeLayer();renderCompareSlots();loadModelMenu();loadCodebookStatus();ensureMaterialFlow();initContextPanel();refreshAppChrome();restoreLastWorkspace()});
+window.addEventListener('DOMContentLoaded',()=>{bindInitialStaticI18n();mirrorCoverageStatus();watchRuleReviewLayout();applyLanguage();setUIMessage($('coveragestatus'),{message_key:'coverage.auto_hint'});initDarkScrollbars();initLeftSplitter();initSessionSidebar();initComposerControls();initLanguageLayout();initThemeLayer();renderCompareSlots();loadModelMenu();loadCodebookStatus();ensureMaterialFlow();
+  try{if(location.hash==='#batch'||localStorage.getItem('workbench.mode')==='batch')setMode('batch')}catch(e){}initContextPanel();refreshAppChrome();restoreLastWorkspace()});
 function rerenderLanguageSensitiveUI(){
   refreshAppChrome();
   $('contextbackdrop')?.querySelector('.context-drawer')?.setAttribute('aria-label',t('context.detail'));
