@@ -326,3 +326,7 @@
 - 4.6 第三段：删去 Allowed Accuracy 的命名和对 E1/E2/M 的解释，改为一句：预测类别在允许标签集中即算正确（4.4 节）；指标定义见 2.6 节。
 - 4.6 最后一句：“描述实验设置后，用复核后的 GT 评估并比较处理时间” → “用最终参考标签评估 LLM 分类，与人工标注者比较，并比较成本和处理时间”。
 - 技术：修订标记的 id 统一重新编号（r25 中有 20 个重复 id）。
+
+## r27（18.12.2026）
+- 4.1 第一段，在 „… the procedure for borderline cases.“ 之后加：The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024).（类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分。）引用方式同 ICED 第 2 节。
+- **待你做：** (Hesse & Malisa, 2024) 目前是纯文本，要在 Word 里删掉后用 Zotero 插入引用。Zotero 条目：Hesse, S., & Malisa, V. (2024). Grundlagen der Handhabungstechnik (6. Aufl.). Hanser. DOI 10.3139/9783446480711（Add Item by Identifier）。

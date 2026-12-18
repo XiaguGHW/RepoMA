@@ -1,6 +1,6 @@
 # 4 Classification Framework and Ground-Truth Establishment
 
-> **来源：** 从 Word `MA_Duanni_Wang_v0.2_r26.docx` 生成（18.12.2026，接受全部修订后的文本），每段后附中文。第 4 章以 Word 为准；改动说明见 `Erlaeuterung_Aenderungen.md`。
+> **来源：** 从 Word `MA_Duanni_Wang_v0.2_r26.docx` 生成，已含 r27 改动（18.12.2026，接受全部修订后的文本），每段后附中文。第 4 章以 Word 为准；改动说明见 `Erlaeuterung_Aenderungen.md`。
 > 图片只保留图题（Figure 4.1 和 4.4 含 Bosch CAD 图，不放进公开 repo）。Word 中标黄的地方用 ==…== 标出。
 
 The evaluation of the LLM-based classification requires a reliable reference. This chapter describes how this reference was established for the investigated assemblies. The ground truth was developed through an iterative process in which initial labels based on the assembly designations and documentation were revised using the results of a labeling workshop and a subsequent review against the codebook. First, the codebook that defines the functional classes is presented, followed by the assembly dataset. The chapter then describes the design and evaluation of the workshop, during which human classifications and processing times were recorded. The chapter concludes with the implications of the results for the LLM experiments in Chapter 5, where a final review of the ground truth is also described.
@@ -9,9 +9,9 @@ The evaluation of the LLM-based classification requires a reliable reference. Th
 
 ## 4.1 Classification Scheme and Codebook
 
-A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. Workshop participants and the LLM follow the same classification rules set out in the codebook.
+A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024). Workshop participants and the LLM follow the same classification rules set out in the codebook.
 
-为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
+为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分（Hesse & Malisa, 2024）。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
 
 ### 4.1.1 Classes
 

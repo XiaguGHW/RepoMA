@@ -77,7 +77,7 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 文献：主功能 / 功能建模的经典文献（待查）。
 
 ### ② 搬运技术的功能划分
-[待写] 搬运技术的功能和装置分类，作为 Codebook 七个类别的依据。文献：Hesse & Malisa (2024)。
+[待写] 搬运技术的功能和装置分类，作为 Codebook 七个类别的依据。文献：Hesse, S., & Malisa, V. (2024). Grundlagen der Handhabungstechnik (6. Aufl.). Hanser. DOI 10.3139/9783446480711。引用方式同 ICED：类别定义参考了公司内部分类和文献中的区分，不说七类出自该书（4.1 已于 r27 加了这句）。定稿前看一眼书的目录。
 
 ### ③ 分类与设计复用
 [待写] 分类对复用和检索的作用；AI 辅助的 CAD 复用。文献：Fastabend et al. (2026b)。
