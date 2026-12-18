@@ -15,3 +15,10 @@ html[data-theme="light"]{color-scheme:light;--c-0-0-0-22:rgba(0,0,0,0.077);--c-0
 .usage-table th,.usage-table td{padding:3px 8px;border-bottom:1px solid var(--c-2b3e59);text-align:left;white-space:nowrap}
 .usage-table th{color:var(--ui-muted);font-weight:600}
 .usage-table .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* Two modes in one window: chat (the shell) and batch & evaluation (the embedded page). */
+.mode-switch{display:flex;gap:2px;padding:3px;border:1px solid var(--ui-line);border-radius:10px;margin-left:8px}
+.mode-switch button,.mode-switch a{background:transparent;border:0;border-radius:7px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ui-muted);text-decoration:none;cursor:pointer;white-space:nowrap}
+.mode-switch .on{background:var(--ui-blue);color:#fff}
+#batchframe{display:block;width:100%;height:calc(100vh - 58px);border:0;background:transparent}
+body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
