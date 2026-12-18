@@ -295,7 +295,7 @@ The confidence intervals of the individual configurations in Table 5.4 already i
 
 ---
 
-## 5.8 Cost per Assembly | 每个 BG 的成本
+## 5.8 Cost and Processing Time | 成本与处理时间
 
 The cost of the LLM-based classification was calculated from the token counts reported by the APIs and the list prices of the platforms at the time of the experiments. Table 5.6 shows the means per assembly over all 185 assemblies and, for the configurations with ten runs, over all runs. The cost per assembly ranged from USD [ ] with DeepSeek-V4-Flash to USD [ ] with GPT-5.5, corresponding to USD [ ] to USD [ ] for classifying all 185 assemblies once.
 
@@ -309,18 +309,24 @@ Gemini 2.5 Pro reached the highest accuracy (Table 5.4) at a cost of USD [ ] per
 
 Gemini 2.5 Pro 准确率最高（表 5.4），每个 BG 成本为 [ ] 美元。Gemini 2.5 Flash 成本为 [ ]，准确率低 1.5 个百分点，差异不显著（5.6 节）。DeepSeek-V4-Flash 的成本约为 Gemini 2.5 Pro 的 [ ]，但准确率低 6.0 个百分点。Claude Opus 4.8 因成本较高每个配置只运行一次：每个 BG [ ] 美元，在 token 数相近的情况下是 Claude Haiku 4.5 的 [ ] 倍，反映了标价的差别。
 
-**Table 5.6: Mean token usage and cost per assembly (185 assemblies)**
+### 处理时间
 
-| Configuration | Input tokens | Output tokens | Cost per assembly (USD) | Cost for 185 assemblies (USD) |
-| --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | | | | |
-| Claude Opus 4.8 (PDF, single run) | | | | |
-| Gemini 2.5 Flash (PDF) | | | | |
-| Gemini 2.5 Pro (PDF) | | | | |
-| GPT-5.5 (Image) | | | | |
-| DeepSeek-V4-Flash (Text) | | | | |
+The processing time was recorded for the runs on the 70 assemblies of the second batch, in which seven requests were processed in parallel. Depending on the configuration, a run took between about one minute (DeepSeek-V4-Flash) and about seven minutes (Gemini 2.5 Pro), corresponding to a median of 0.8 to 5.6 s per assembly (Table 5.6). As the requests ran in parallel, these values describe the throughput of a run rather than the time for a single request; assuming that all seven requests were busy throughout, a single request took roughly seven times as long, between about 6 s for DeepSeek-V4-Flash and about 40 s for Gemini 2.5 Pro. For GPT-5.5, only the latency reported by the API is available, with a median of 5.4 s per request. In the workshop, the engineers needed a mean of 31 s and the students 42 s per assembly (Section 4.5.3). A single request is therefore not necessarily faster than a human annotator; the advantage of the LLM-based classification lies in the possibility of processing many assemblies in parallel at low cost. The times of the LLMs do not include the export and preparation of the documents, which the human annotators replaced by their own research in Teamcenter and DFC.
 
-Note: Means per assembly, one request each, over all runs. Output tokens include reasoning tokens.
+处理时间记录自第二批 70 个 BG 的运行，运行时同时处理七个请求。不同配置跑完一次需要约 1 分钟（DeepSeek-V4-Flash）到约 7 分钟（Gemini 2.5 Pro），相当于每个 BG 的中位数为 0.8 到 5.6 秒（表 5.6）。由于请求是并行的，这些数值描述的是一次运行的吞吐量，而不是单个请求的耗时；假设七个请求始终占满，单个请求大约要七倍的时间，从 DeepSeek-V4-Flash 的约 6 秒到 Gemini 2.5 Pro 的约 40 秒。GPT-5.5 只有 API 报告的延迟，每个请求的中位数为 5.4 秒。研讨会中工程师每个 BG 平均用 31 秒，学生 42 秒（4.5.3 节）。因此单个请求不一定比人工标注者快；基于 LLM 的分类的优势在于能以低成本并行处理大量 BG。LLM 的时间不包括文档的导出和准备，而人工标注者是在 Teamcenter 和 DFC 中自己查资料。
+
+**Table 5.6: Mean token usage, cost and processing time per assembly**
+
+| Configuration | Input tokens | Output tokens | Cost per assembly (USD) | Cost for 185 assemblies (USD) | Time per assembly (s) |
+| --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 (PDF) | | | | | 2.6 |
+| Claude Opus 4.8 (PDF, single run) | | | | | 2.4 |
+| Gemini 2.5 Flash (PDF) | | | | | 3.7 |
+| Gemini 2.5 Pro (PDF) | | | | | 5.6 |
+| GPT-5.5 (Image) | | | | | (5.4 latency) |
+| DeepSeek-V4-Flash (Text) | | | | | 0.8 |
+
+Note: Token usage and cost: means per assembly over all runs on the 185 assemblies, one request each; output tokens include reasoning tokens. Time: median duration of a run on the 70 assemblies of the second batch divided by 70, with seven parallel requests (Claude Opus 4.8: runs with P2–P4); GPT-5.5: median latency per request reported by the API.
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -330,7 +336,7 @@ Note: Means per assembly, one request each, over all runs. Output tokens include
 - “Opus 因成本被排除在最终配置外”→“因成本每个配置只跑一次”；删去“1,150 次请求约 320 美元 vs 60 美元”（不再有选择步骤；如想保留可按新数字重算）。
 - 表 5.8 → 表 5.6。
 - 数据来源（同旧版）：scripts/15_cost_summary/summarize_costs.py → Kosten_5_8.xlsx（旧：2026-11-11，70 BG）。价格同旧版：Haiku 1 / 5、Pro 1.25 / 10（≤ 200k）、GPT-5.5 5 / 30、DeepSeek 0.19 / 0.51、Opus 5 / 25；新增 Flash 0.30 / 2.50（待核对）。
-- 处理时间：11.11. 已决定不报告（只有 GPT-5.5 有 API 延迟；其他配置的 Run_Time 只是整次运行的开始时间，10 次运行手动启动、中间有间隔，算不出可靠的每 BG 用时）。因此章首“成本和处理时间与人工比较”要改成只说成本；第 4 章 4.3、4.6 说 Workshop 用时作为第 5 章人工基准的两处，要么改第 4 章，要么在 5.8 加一句人工用时（工程师 31 s，185 个约 1.6 h）作参照。**待你决定。**
+- 处理时间（18.12. 改为报告）：来源 thesis/experiment_run_timestamps.md（手写的 70 BG 运行起止时间），max_workers = 7（并发）。每 BG 中位数：Pro 5.6、Flash 3.7、Haiku 2.6、Opus 2.4（P2–P4）、DeepSeek 0.8 s；GPT 只有 API 延迟 5.4 s。写成吞吐量，单个请求 ≈ × 7（Pro 约 40 s，与人工 31–42 s 相当）。限制：并发、不含文档准备。标题改为 Cost and Processing Time；第 4 章 4.3、4.6 的“人工基准”由此保持一致。**待确认：** 各模型都用的 7 个并发吗？
 
 ---
 
