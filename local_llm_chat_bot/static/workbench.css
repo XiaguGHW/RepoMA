@@ -21,4 +21,5 @@ html[data-theme="light"]{color-scheme:light;--c-0-0-0-22:rgba(0,0,0,0.077);--c-0
 .mode-switch button,.mode-switch a{background:transparent;border:0;border-radius:7px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ui-muted);text-decoration:none;cursor:pointer;white-space:nowrap}
 .mode-switch .on{background:var(--ui-blue);color:#fff}
 #batchframe{display:block;width:100%;height:calc(100vh - 58px);border:0;background:transparent}
+#batchframe[hidden]{display:none}
 body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
