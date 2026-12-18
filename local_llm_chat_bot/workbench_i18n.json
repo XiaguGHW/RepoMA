@@ -274,7 +274,7 @@
       "rulews.replace_confirm": "更换规则会删除当前已准备的分类规则（包括锁定状态），然后请选择新的规则文件。原始规则文件和已完成的聊天记录不会被删除。继续吗？",
       "rulews.replace_success": "已删除原来的分类规则。请选择新的规则文件并点击“准备分类规则”。",
       "scan.reading": "正在本地读取…",
-      "scan.report.title": "资料读取报告",
+      "scan.report.title": "资料扫描报告",
       "scan.report.local": "仅本地读取与索引；不消耗模型 token。",
       "scan.report.none": "没有成功加入的材料。",
       "scan.report.added": "成功加入 {count} 个文件。以下结果只表示本地可读性；首次提问时会自动读取理解并生成分类证据。",
@@ -334,7 +334,7 @@
       "material.none": "当前没有已选材料。",
       "material.cache_empty": "尚无模型生成的缓存。首次提问后，程序会自动读取并理解当前材料；随后这里会显示复用状态、所用模型和 BG 综合档案。",
       "model.switch": "切换模型",
-      "model.test": "测试模型",
+      "model.test": "测试连接",
       "session.title": "聊天会话",
       "actions.switch": "切换",
       "actions.new": "新建",
@@ -443,7 +443,7 @@
       "context.title": "当前上下文",
       "actions.manage_link": "管理 ›",
       "context.materials": "待分类的资料",
-      "context.scan": "资料读取情况",
+      "context.scan": "资料扫描情况",
       "actions.view_link": "查看 ›",
       "context.audit": "Token 与费用",
       "rules.no_file": "尚未选择分类规则文件",
@@ -788,7 +788,7 @@
       "usage.table_cost": "费用",
       "usage.table_total": "合计",
       "usage.table_note": "输入总数 = 新输入 + 缓存写入 + 缓存读取。Bosch 价格表没有缓存价格，所以“+ ?”表示缓存部分未计价。",
-      "mode.chat": "单个 BG 对话",
+      "mode.chat": "对话",
       "multi.history_title": "多模型回答（{models}）：",
       "multi.failed_short": "（这个模型没有回答成功）",
       "multi.progress": "{count} 个模型正在回答……",
@@ -815,7 +815,9 @@
       "multi.waiting": "等待中",
       "multi.done": "完成 · {s} 秒",
       "multi.seconds": "{s} 秒",
-      "multi.continued": "已切换到 {model}，可以继续提问。"
+      "multi.continued": "已切换到 {model}，可以继续提问。",
+      "multi.test_summary": "{ok}/{total} 个模型可以连接",
+      "multi.test_failed": "连接失败：{models}（鼠标移到标签上看原因）"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1091,7 +1093,7 @@
       "rulews.replace_confirm": "Replacing removes the currently prepared classification rules (including the lock); you then choose a new rule file. The original rule file and completed chat history are not deleted. Continue?",
       "rulews.replace_success": "Previous classification rules removed. Choose a new rule file and select “Prepare classification rules”.",
       "scan.reading": "Reading locally…",
-      "scan.report.title": "Document reading report",
+      "scan.report.title": "Document scan report",
       "scan.report.local": "Read and indexed locally only; no model tokens are used.",
       "scan.report.none": "No material was added successfully.",
       "scan.report.added": "{count} file(s) added successfully. These results show local readability only; the first question automatically reads, understands and prepares classification evidence.",
@@ -1151,7 +1153,7 @@
       "material.none": "No selected materials.",
       "material.cache_empty": "No model-generated cache yet. After the first question, the app reads and understands the current materials; reuse status, model and BG dossier will appear here.",
       "model.switch": "Switch model",
-      "model.test": "Test model",
+      "model.test": "Test connection",
       "session.title": "Chat session",
       "actions.switch": "Switch",
       "actions.new": "New",
@@ -1260,7 +1262,7 @@
       "context.title": "Current context",
       "actions.manage_link": "Manage ›",
       "context.materials": "Documents to classify",
-      "context.scan": "Document reading",
+      "context.scan": "Document scan status",
       "actions.view_link": "View ›",
       "context.audit": "Tokens & cost",
       "rules.no_file": "No classification-rules file selected",
@@ -1605,7 +1607,7 @@
       "usage.table_cost": "Cost",
       "usage.table_total": "Total",
       "usage.table_note": "Total input = new input + cache write + cache read. The Bosch price list has no cache prices: “+ ?” means the cache part is not priced.",
-      "mode.chat": "Single BG chat",
+      "mode.chat": "Chat",
       "multi.history_title": "Multi-model answers ({models}):",
       "multi.failed_short": "(this model gave no answer)",
       "multi.progress": "{count} models are answering …",
@@ -1632,7 +1634,9 @@
       "multi.waiting": "waiting",
       "multi.done": "done · {s} s",
       "multi.seconds": "{s} s",
-      "multi.continued": "Switched to {model}; ask your next question."
+      "multi.continued": "Switched to {model}; ask your next question.",
+      "multi.test_summary": "{ok} of {total} models reachable",
+      "multi.test_failed": "failed: {models} (hover the chip for the reason)"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -1908,7 +1912,7 @@
       "rulews.replace_confirm": "Beim Ersetzen werden die aktuell vorbereiteten Klassifikationsregeln (einschließlich Sperre) entfernt; anschließend wählen Sie eine neue Regeldatei. Die ursprüngliche Regeldatei und abgeschlossene Chats werden nicht gelöscht. Fortfahren?",
       "rulews.replace_success": "Bisherige Klassifikationsregeln entfernt. Neue Regeldatei wählen und „Klassifikationsregeln vorbereiten“ wählen.",
       "scan.reading": "Wird lokal gelesen…",
-      "scan.report.title": "Bericht zum Einlesen der Unterlagen",
+      "scan.report.title": "Scanbericht der Unterlagen",
       "scan.report.local": "Nur lokal gelesen und indiziert; es werden keine Modell-Token verbraucht.",
       "scan.report.none": "Es wurden keine Materialien erfolgreich hinzugefügt.",
       "scan.report.added": "{count} Datei(en) erfolgreich hinzugefügt. Diese Ergebnisse zeigen nur die lokale Lesbarkeit; die erste Frage liest, versteht und bereitet Klassifikationsevidenz automatisch vor.",
@@ -1968,7 +1972,7 @@
       "material.none": "Keine Materialien ausgewählt.",
       "material.cache_empty": "Noch kein modellgenerierter Cache. Nach der ersten Frage liest und versteht das Programm die aktuellen Materialien; Wiederverwendung, Modell und BG-Evidenzdossier werden anschließend hier angezeigt.",
       "model.switch": "Modell wechseln",
-      "model.test": "Modell testen",
+      "model.test": "Verbindung testen",
       "session.title": "Chat-Sitzung",
       "actions.switch": "Wechseln",
       "actions.new": "Neu",
@@ -2077,7 +2081,7 @@
       "context.title": "Aktueller Kontext",
       "actions.manage_link": "Verwalten ›",
       "context.materials": "Zu klassifizierende Unterlagen",
-      "context.scan": "Einlesen der Unterlagen",
+      "context.scan": "Scanstatus der Unterlagen",
       "actions.view_link": "Ansehen ›",
       "context.audit": "Token & Kosten",
       "rules.no_file": "Keine Regeldatei ausgewählt",
@@ -2422,7 +2426,7 @@
       "usage.table_cost": "Kosten",
       "usage.table_total": "Gesamt",
       "usage.table_note": "Eingabe gesamt = neue Eingabe + Cache schreiben + Cache lesen. Die Bosch-Preisliste nennt keine Cache-Preise: „+ ?“ heißt, der Cache-Anteil ist nicht bepreist.",
-      "mode.chat": "Einzelne BG (Chat)",
+      "mode.chat": "Chat",
       "multi.history_title": "Antworten mehrerer Modelle ({models}):",
       "multi.failed_short": "(dieses Modell hat nicht geantwortet)",
       "multi.progress": "{count} Modelle antworten …",
@@ -2449,7 +2453,9 @@
       "multi.waiting": "wartet",
       "multi.done": "fertig · {s} s",
       "multi.seconds": "{s} s",
-      "multi.continued": "Zu {model} gewechselt; nächste Frage stellen."
+      "multi.continued": "Zu {model} gewechselt; nächste Frage stellen.",
+      "multi.test_summary": "{ok} von {total} Modellen erreichbar",
+      "multi.test_failed": "fehlgeschlagen: {models} (Grund beim Darüberfahren)"
     }
   },
   "legacy_keys": {
@@ -2585,8 +2591,8 @@
     "浅色": "theme.light",
     "跟随系统": "theme.system",
     "待分类的资料": "context.materials",
-    "资料读取情况": "context.scan",
     "Token 与费用": "context.audit",
-    "单个 BG 对话": "mode.chat"
+    "对话": "mode.chat",
+    "资料扫描情况": "context.scan"
   }
 }

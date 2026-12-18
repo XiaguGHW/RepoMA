@@ -745,7 +745,7 @@ async function loadModelStatus(){try{
   if(!r){setUIMessage($('modelstatus'),{message_key:'model.untested'});return}
   setUIMessage($('modelstatus'),[{message_key:r.ok?'model.last_available':'model.last_failed'},r.tested_at],r.ok?'ok':'error');
 }catch{}}
-async function testModel(){try{
+async function testModel(){if(multiMode)return testMultiModels();try{
   let model=selectedModel();if(!model)throw Error(t('model.id_required'));
   setUIMessage($('modelmsg'),{message_key:'model.testing'});
   let x=await api('/api/model-test',{method:'POST',body:JSON.stringify({model})});$('startupnotice')?.remove();
@@ -948,13 +948,22 @@ function multiSwitch(){let box=document.createElement('div');box.id='multiswitch
 function multiChips(){let box=document.createElement('div');box.id='multichips';box.className='mm-chips';return box}
 function renderMultiControls(){let sw=$('multiswitch'),chips=$('multichips');if(!sw||!chips)return;
   for(let b of sw.querySelectorAll('button')){b.textContent=b.dataset.mode==='multi'?t('multi.multi'):t('multi.single');b.classList.toggle('on',(b.dataset.mode==='multi')===multiMode)}
-  for(let id of ['model','composermodelnote','modeltestbutton','modelmsg'])$(id)?.classList.toggle('mm-off',multiMode);
+  $('composertools')?.classList.toggle('mm-on',multiMode);  // CSS hides the single-model controls
   if($('custommodelrow'))$('custommodelrow').style.display=!multiMode&&$('model')?.value==='__custom__'?'flex':'none';
   chips.style.display=multiMode?'flex':'none';if(!multiMode)return;
-  chips.innerHTML=multiModels.map((m,i)=>'<span class="mm-chip">'+esc(modelLabel(m))+'<button type="button" title="'+escAttr(t('multi.remove'))+'" onclick="removeMultiModel('+i+')">×</button></span>').join('')+
+  chips.innerHTML=multiModels.map((m,i)=>'<span class="mm-chip '+(multiTest[m]?'mm-test-'+multiTest[m].state:'')+'" title="'+escAttr(multiTest[m]?.detail||'')+'">'+(multiTest[m]?'<span class="mm-dot"></span>':'')+esc(modelLabel(m))+'<button type="button" title="'+escAttr(t('multi.remove'))+'" onclick="removeMultiModel('+i+')">×</button></span>').join('')+
     (multiModels.length<4?'<select class="mm-add" onchange="addMultiModel(this.value);this.value=\'\'"><option value="">'+esc(t('multi.add'))+'</option>'+(modelMenu.length?modelOptionsHTML(''):compareOptions.map(([v,l])=>'<option value="'+escAttr(v)+'">'+esc(l)+'</option>').join(''))+'</select>':'')}
 function addMultiModel(id){if(!id||multiModels.includes(id))return;if(multiModels.length>=4){message(t('multi.max'));return}multiModels.push(id);saveMulti();renderMultiControls()}
 function removeMultiModel(i){multiModels.splice(i,1);saveMulti();renderMultiControls()}
+// "Test connection" in multi mode: one short request per chosen model, result on its chip.
+let multiTest={};
+async function testMultiModels(){if(!multiModels.length){setUIMessage($('modelmsg'),{text:t('multi.need_two')},'error');return}
+  setUIMessage($('modelmsg'),{message_key:'model.testing'});let failed=[];
+  for(let m of multiModels){multiTest[m]={state:'testing'};renderMultiControls();
+    try{let x=await api('/api/model-test',{method:'POST',body:JSON.stringify({model:m})});multiTest[m]=x.ok?{state:'ok'}:{state:'bad',detail:x.message_key?uiCopy(x):x.message};}
+    catch(e){multiTest[m]={state:'bad',detail:e.message}}
+    if(multiTest[m].state==='bad')failed.push(m);renderMultiControls()}
+  setUIMessage($('modelmsg'),{text:t('multi.test_summary',{ok:multiModels.length-failed.length,total:multiModels.length})+(failed.length?' · '+t('multi.test_failed',{models:failed.join(', ')}):'')},failed.length?'error':'ok')}
 function updateMultiProgress(card,event){let box=card.querySelector('.mm-progress');if(!box){box=document.createElement('div');box.className='mm-progress';card.append(box)}
   let row=[...box.children].find(r=>r.dataset.model===event.model);if(!row){row=document.createElement('div');row.dataset.model=event.model;box.append(row)}
   row.className='mm-progress-row '+event.state;row.innerHTML='<span class="mm-dot"></span><b>'+esc(event.model)+'</b> <span class="muted">'+esc(event.state==='running'?t('multi.running'):event.state==='failed'?t('multi.failed'):t('multi.done',{s:event.seconds}))+'</span>'}
