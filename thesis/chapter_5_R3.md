@@ -297,7 +297,52 @@ The confidence intervals of the individual configurations in Table 5.4 already i
 
 ## 5.7 Error Analysis | 错误分析
 
-（待 fehler_ursachen_r3.py 结果和人工错误记录，见下方待办。）
+The misclassifications examined in this section occurred with prompt P3 in the fourteen single runs of the input comparison (Section 5.4) and in the ten runs of the five configurations (Section 5.5). A prediction counts as an error if it is not contained in the allowed label set of the reference. A total of 77 assemblies were misclassified at least once: 65 in the input comparison and 55 in the repeated runs, with 43 assemblies common to both. For each assembly, the reasoning of the erroneous runs was read and compared with the documentation, and one primary cause was assigned. A cause was only assigned if it was visible in the reasoning or could be linked to a property of the input, for example if the error occurred only with one input representation. The analysis counts assemblies rather than runs because repeated runs of the same configuration often produced the same error. Nine assemblies were misclassified in only one or two runs of a single configuration; their reasoning was not analysed individually, as these errors reflect the variation between runs described in Section 5.5.
+
+本节分析使用 prompt P3 时，输入方式比较的十四次单次运行（5.4 节）和五个配置的十次运行（5.5 节）中出现的错误。预测不在参考标准的允许标签集合内即算作错误。共有 77 个 BG 至少被分错一次：输入方式比较中 65 个，十次运行中 55 个，两者重叠 43 个。对每个 BG，阅读出错运行的推理并对照资料，归入一个主要原因。只有当原因在推理中直接可见，或者能与输入的某个特点联系起来（例如错误只在某一种输入方式下出现）时，才归入相应原因。统计以 BG 为单位，因为同一配置的多次运行经常产生相同的错误。有 9 个 BG 只在某一个配置的一到两次运行中出错；这些错误反映的是 5.5 节所述的运行间波动，没有逐个分析推理。
+
+Figure 5.1 shows the confusion matrices of the five configurations and of the individual workshop annotations. For all five configurations, Combined Unit was the unambiguous class with the lowest or second-lowest proportion of correct predictions, between 67.2 % for DeepSeek-V4-Flash and 94.4 % for Gemini 2.5 Pro. Combined units were mainly predicted as Linear Unit or Gantry, and gantries were in turn sometimes predicted as Combined Unit. The human annotators also had the most difficulty with combined units, of which they classified only 62.5 % correctly, most often confusing them with Linear Unit, followed by Gantry and Rotary Unit. The boundary between Combined Unit and the classes with a single type of motion or a gantry structure was therefore the main difficulty for both. Grippers and robots were recognised almost without errors by both.
+
+图 5.1 给出五个配置和研讨会中各条人工判断的混淆矩阵。对所有五个配置，组合单元都是单义类别中正确率最低或第二低的类别，从 DeepSeek-V4-Flash 的 67.2 % 到 Gemini 2.5 Pro 的 94.4 %。组合单元主要被预测为直线单元或龙门，而龙门有时又被预测为组合单元。人工标注者同样在组合单元上最困难，只分对了 62.5 %，最常与直线单元混淆，其次是龙门和旋转单元。因此，组合单元与只有一种运动形式的类别或龙门结构之间的边界，对两者都是主要难点。夹爪和机器人两者都几乎没有分错。
+
+**Figure 5.1: Confusion matrices of the five configurations (mean per run, 185 assemblies) and of the individual workshop annotations**
+
+*[图待按 R3 重画：白底、黑色分隔线、绿 / 红只用彩色粗体数字（评论 107）]*
+
+The primary causes are listed in Table 5.7. Actuator miscounting is the largest category and accounts for 36 of the 77 assemblies. For these assemblies, the actuators were not counted correctly according to the codebook. Most often, the models counted too many actuators (27 assemblies), for example by treating passive parts such as guide rods, bearings, frame profiles or the swivelling holder of an operator panel, or the movements inside a gripper, as axes of the main function. For nine assemblies, the models overlooked an axis or counted two actuators as one. For example, the lifting unit 0804LR0554 also contains a rotary axis; in 36 of the 50 repeated runs, the models classified it as Linear Unit and described the second servo motor as an auxiliary function. Information overload (12 assemblies) occurred when the main drawing was outnumbered by supplier catalogues, manuals, quotations or data sheets, so that the model classified a purchased component instead of the assembly. These errors occurred mainly with image input, where the documents of an assembly were sent as many page images. For the rotary unit 0804GE7738, for example, four of the five models with image input described only the purchased guided cylinder from its data sheet and classified the assembly as Linear Unit, whereas the rotary module was recognised with PDF and text input.
+
+主要原因列于表 5.7。执行器计数错误是最大的一类，占 77 个 BG 中的 36 个。对这些 BG，模型没有按 Codebook 正确统计执行器。最常见的是数出的执行器太多（27 个 BG），例如把导杆、轴承、型材框架或操作面板的摆动支架等被动零件，或夹爪内部的运动，当成实现主功能的轴。在 9 个 BG 中，模型漏看了一根轴，或把两个执行器算成一个。例如升降单元 0804LR0554 还带有一根旋转轴；在 50 次十次运行中，有 36 次被判为直线单元，模型把第二个伺服电机说成辅助功能。信息过载（12 个 BG）出现在主图纸被供应商目录、手册、报价或数据表淹没的时候，模型分类的是外购件，而不是装配体本身。这类错误主要出现在图片输入中，此时一个 BG 的资料以大量页面图片的形式发送。例如对旋转单元 0804GE7738，使用图片输入的五个模型中有四个只根据数据表描述了外购的导向气缸，把装配体判为直线单元，而用 PDF 和文本输入时识别出了旋转模块。
+
+The gantry test was misapplied in ten assemblies. For these assemblies, the models confused double-sided guidance and a single-sided cantilever, or were misled by part names such as “Portalachse”. In six assemblies, the cause lay in the documentation itself: drawings and bill of materials contradicted each other, the 3D model was faulty, or the component that determines the class was missing. For the robot 0804KF8538, for example, the bill of materials lists the robot base, plates and fittings but not the robot itself, which appears only as a reference contour in the drawing; with text input, DeepSeek-V4-Flash therefore found no actuator and predicted None of the Available Classes. These errors do not necessarily reflect faulty model reasoning. In the remaining four assemblies, the models misjudged the main function. Two assemblies with a sensor on a linear axis illustrate this. In 0804358312, the axis only adjusts the position of the sensor, so the assembly is not a handling device; the models nevertheless classified it as Linear Unit. In 0804JL5526, the slide does move parts, but the designation “Sensor” led Claude Haiku 4.5 in all ten runs to classify it as None of the Available Classes. In both cases, the axis was recognised, but its purpose was judged incorrectly.
+
+十个 BG 的龙门判断出了错：模型混淆了双侧导向和单侧悬臂，或受到“Portalachse”等零件名称的误导。六个 BG 的原因在资料本身：图纸和 BOM 互相矛盾，3D 模型有误，或者决定类别的部件不在资料中。例如机器人 0804KF8538 的 BOM 列出了机器人底座、板件和附件，但没有机器人本体，机器人只以参考轮廓出现在图纸中；因此 DeepSeek-V4-Flash 在文本输入下找不到执行器，预测为“不属于任何可用类别”。这些错误不一定反映模型推理有问题。其余四个 BG 中，模型对主功能判断错误。两个带直线轴的传感器装配体说明了这一点：0804358312 的轴只用来调整传感器位置，所以不是搬运设备，模型却把它判为直线单元；0804JL5526 的滑台确实在搬运工件，但名称“Sensor”使 Claude Haiku 4.5 在全部十次运行中都判为“不属于任何可用类别”。两种情况下轴都被识别出来了，但对轴的用途判断错了。
+
+**Table 5.7: Primary causes of misclassification (number of assemblies)**
+
+| Cause | Assemblies |
+| --- | ---: |
+| Actuator miscounting | 36 |
+| Information overload | 12 |
+| Gantry test misapplied | 10 |
+| Incomplete or inconsistent documentation | 6 |
+| Main function misjudged | 4 |
+| Occasional errors, not analysed individually | 9 |
+| **Total** | **77** |
+
+Note: assemblies misclassified at least once with prompt P3 in the input comparison or the repeated runs; one primary cause per assembly.
+
+Most errors therefore arose before the decision matrix was applied: in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
+
+因此大多数错误发生在应用决策矩阵之前：统计执行器，以及判断哪些资料描述的是装配体本身。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
+
+### 与旧版（chapter_5.md 5.7）相比的修改（18.12.）
+- 范围：P3 下输入方式比较（14 次单次运行，185 BG）+ 五个配置十次运行；按 R3。77 个 BG（输入比较 65、十次 55、重叠 43）；旧版 58（44 / 38 / 24）。
+- 新增 19 个 BG：7 个执行器计数（多数 4：TC:AS00215660、FE3750、JR9924、MB8153；少数 3：LR0554、CM8667、MB2849），1 个资料不完整（EU0861），2 个主功能判断（358312、JL5526），9 个偶发不逐个分析。明细：thesis/Fehler_Ursachen_neu_R3.md。
+- “Other” 改名为 “Main function misjudged”（4 个：旧 2 个 = 计量龙门、FZ8322 名称否决；新 2 个）。
+- 混淆模式改用 R3 十次运行矩阵（Konfusionsmatrizen_R3_185.md）和人工矩阵（KE 62.5 %）；删去旧的“35 次错误中 16 次”等数字。
+- 例子：EN7325（旧 38/40，无新数）换成 LR0554（36/50：DeepSeek、GPT、Haiku 各 10/10，Flash 6/10，Pro 0）；GE7738 改为“五个图片输入模型中的四个”（GPT 对）；新增 358312 / JL5526 一对。
+- 表 5.7 只给合计；如要按“输入比较 / 十次运行”分列，可从 Fehler_Ursachen_R3.xlsx（BG_Liste 的两列）透视后补上。
+- **待确认**：“信息过载主要出现在图片输入”沿用旧版结论，新增 BG 未改变这一类（12 个均为旧 BG）。
 
 ---
 
@@ -349,7 +394,8 @@ Note: Token usage and cost: means per assembly over the 70 assemblies of the sec
 ---
 
 ## 待办：5.7 错误分析（18.12.）
-- 重新统计错误原因：运行 fehler_ursachen_r3.py（命令见 tools/commands.md），新 BG 补归类。
+- ~~重新统计错误原因~~：已完成（18.12.），77 个 BG 全部归类，5.7 草稿已写。
+- 剩余：图 5.1 按 R3 重画；人工错误记录（评论 112，照片）可补一两句；可选：9 个偶发 BG 也逐个归因。
 - 评论 108 / 109：5.7 开头写方法（逐个读出错运行的 Reasoning、对照文档、每个 BG 一个主要原因）；每个类别说明依据：(1) 模型理由里直接可见，(2) 与数据特点相关（如只在图片输入出现）。
 - 评论 110：R3 已把资料矛盾、几种类别都成立的 BG 标为多义（JX6656、KW8391、LK3617）；GT0312、KF8538 综合全部资料只有一个类别，仍为单义。
 - 评论 112：人工出错原因——作者有部分记录（不太具体），白天拍照；定量部分用人工混淆矩阵（KE 召回 62.5 %，KE→LE 4.24、KE→MA 2.36、KE→RE 1.60）。
