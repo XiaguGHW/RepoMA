@@ -226,10 +226,26 @@ When many comparisons are made, the probability that at least one of them appear
 ## 2.7 Related Work and Research Gap | 相关研究与研究空缺（原 2.6）
 
 ### ① LLM 在机械设计与 CAD 分类中的应用
-[待写] Meltzer et al. (2024)；Elhambakhsh et al. (2025)；Grandi & Riquelme (2025)；Gao et al. (2027)；Liu et al. (2026)；Shahwan et al. (2015)。
+
+Only a few studies have applied LLMs to the functional classification of mechanical components. Elhambakhsh et al. (2025) fine-tuned LLMs on a design repository to classify the functions of mechanical assembly parts, using their textual descriptions and names. Related studies examine the semantic knowledge that LLMs derive from such names. Meltzer et al. (2024) showed that the names designers assign to parts and assemblies in CAD files contain semantic information that LLMs can use, for example to predict part–whole relationships, while also pointing out the limitations of text data alone. Grandi and Riquelme (2025) used the assembly and part names of a public CAD dataset for a text classification task and analysed the failure modes that arise when learning from such names. Vision-based approaches work with rendered views and further data of CAD models instead of names. Gao et al. (2027) classify mechanical parts by combining pre-trained foundation models with structured domain knowledge and a small number of labelled examples. Liu et al. (2026) use vision-language models to retrieve parts within CAD assemblies without additional training, guiding the models with corrected examples of earlier errors.
+
+把 LLM 用于机械零部件功能分类的研究还很少。Elhambakhsh et al. (2025) 在一个设计知识库上微调 LLM，根据文字描述和名称对机械装配零件的功能进行分类。相关研究考察了 LLM 能从这类名称中得到哪些语义知识。Meltzer et al. (2024) 表明，设计者在 CAD 文件中给零件和装配体起的名称包含 LLM 可以利用的语义信息，例如用来预测零件与整体的关系，同时也指出了只用文本数据的局限。Grandi and Riquelme (2025) 用一个公开 CAD 数据集中的装配体和零件名称做文本分类，分析了从这些名称中学习时出现的失败模式。基于视觉的方法则不用名称，而是使用 CAD 模型的渲染视图和其他数据。Gao et al. (2027) 把预训练基础模型、结构化领域知识和少量带标签样本结合起来对机械零件分类。Liu et al. (2026) 用视觉语言模型在 CAD 装配体中检索零件，无需额外训练，而是用已纠正的历史错误示例来引导模型。
+
+（核对（18.12.，摘要层面）：
+- Elhambakhsh, Grandi & Ko (2025) ASME IDETC-CIE, DOI 10.1115/DETC2025-169759（arXiv 2505.01627）：用微调做领域适配，对装配零件的功能分类；以 Oregon State Design Repository 为领域知识，再用于 ABC 数据集。ICED 说它“依赖文字名称”——**待核对：** 输入具体是名称还是更长的文字描述，读一下方法部分。
+- Meltzer, Lambourne & Grandi (2024) JCISE 24, DOI 10.1115/1.4062454：CAD 中用户给的名称；LLM 能利用这些有噪声的名称预测 part-part / part-whole 关系；也指出只用文本的局限。
+- Grandi & Riquelme (2025) arXiv 2505.01559：ABC 数据集中的装配体名称和零件名称，文本分类任务，分析失败模式。
+- Gao, Yang & Zou (2027) Computer-Aided Design 202, 104158（arXiv 2606.01702）：KDH-CAD，基础模型 + 教材 / 教程中的结构化领域知识 + 少量标注样本，不微调基础模型；零件分类 250 个样本 92.6 %。ICED 把它归为“用渲染视图做零件类型分类”——**待核对：** 输入是否为多视图图像。
+- Liu, Zhang & Tan (2026) ICLR 2026：无需训练、用 VLM 在 CAD 装配体中按规格检索零件；Error Notebook（纠正过的推理示例）+ RAG。
+- Shahwan et al. (2015) 已在 2.1 ③（规则方法），这里不再重复。）
 
 ### ② 研究空缺
-[待写] 缺少：按主功能对工业 BG 分类、基于真实文档、人与 LLM 在同一规则下比较、并显式处理歧义 → 引出 1.3 的研究问题。
+
+To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Existing studies are often evaluated on publicly available datasets, which do not necessarily represent the documentation of engineering practice. Moreover, they usually treat the reference labels as unambiguous and do not compare the LLMs with several human annotators who apply the same classification rules. This thesis addresses these gaps by evaluating LLMs on assemblies and documentation from industrial practice, comparing them with a multi-annotated human classification under the same codebook, and representing ambiguity explicitly through sets of allowed labels (Section 1.3).
+
+据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究往往在公开数据集上评估，而这些数据集不一定代表工程实践中的文档。此外，它们通常把参考标签当作没有歧义的，也没有把 LLM 与按相同分类规则工作的多名人工标注者进行比较。本文针对这些空缺：在来自工业实践的 BG 及其文档上评估 LLM，在同一 Codebook 下将其与多人标注的人工分类比较，并用允许标签集明确表示歧义（1.3 节）。
+
+（依据：ICED 引言最后一段的三点空缺（PDM 多源资料、公开数据集、歧义 / 一致性 / 多人标注比较）。“usually treat the reference labels as unambiguous” 是对上面几篇的概括——ABC、OSDR 等数据集的标签都是单标签；如想更稳妥，可改为 “label ambiguity … is often not considered”（ICED 原话的意思）。）
 
 ---
 
