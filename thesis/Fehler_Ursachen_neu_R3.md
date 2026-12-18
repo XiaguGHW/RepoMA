@@ -9,7 +9,7 @@ Quelle: 05_Ergebnisse_R3\Fehler_Ursachen_R3.xlsx (BG_Liste, Reasoning). Alte Kat
 ## Gruppe 2 – systematisch
 | BG | R3 | Vorhersage | Beobachtung im Reasoning | Vorschlag |
 |---|---|---|---|---|
-| 0804358312 | Keine der verfügbaren Klassen | Lineareinheit (Flash 9/10, Pro 3/10, Flash-Bild) | Eine translatorische Achse bewegt einen Sensor; Modelle werten das als lineare Positionierung (R=0, T=1), Sensor als Endeffektor. Achszählung an sich stimmig, aber Hauptfunktion (kein Handhaben?) nicht erkannt | offen: Hauptfunktion falsch beurteilt → „Other“ oder neue Kategorie? (Begründung von R3 klären) |
+| 0804358312 | Keine der verfügbaren Klassen | Lineareinheit (Flash 9/10, Pro 3/10, Flash-Bild) | Eine translatorische Achse bewegt einen Sensor; Modelle werten das als lineare Positionierung (R=0, T=1), Sensor als Endeffektor. Achszählung stimmig, aber Hauptfunktion nicht erkannt: die Achse stellt nur die Sensorposition ein (bestätigt 18.12.), keine Handhabung | Hauptfunktion falsch beurteilt → „Other“ |
 | 0804LR0554 | Kombinierte Einheit | Lineareinheit (DeepSeek, GPT, Haiku 10/10; Flash 6/10; alle Einzelläufe) | Name „Hubeinheit“, Zeichnung „linear unit“; zweiter Servomotor mit Dreheinrichtung/Drehdurchführung wird als Hilfsfunktion abgetan (R=0) | Actuator miscounting (Drehachse übersehen), Name verstärkt |
 | 0804MB2849 | Kombinierte Einheit | Lineareinheit (DeepSeek, GPT, Haiku 10/10; Flash 1/10; Einzelläufe) | Elektrozylinder (Hub) als Hauptachse; pneumatischer Minischlitten (kurzer Hub) als Neben-/Klemmfunktion ignoriert oder (Haiku) als synchron in derselben Richtung gezählt; Greifer mit horizontaler Verstellung bzw. Vakuumsauger nach Grenzfall 6.1 als Endeffektor | Actuator miscounting (zweite Achse bzw. Greiffunktion nicht gezählt) – welche R3 meint, klären |
 | TC:AS00215660 | Keine der verfügbaren Klassen | Kombinierte Einheit (Haiku 9/10, Haiku Bild) | „Bedienungskasten mit Trägersystem“: Strebenprofil-Gestell und Gelenke als zwei orthogonale Linearachsen gedeutet (T=2), Gantry-Test verneint → KE | Actuator miscounting (passive Gestell-/Gelenkteile als Achsen gezählt), gleiches Muster wie 0804GA4441, 0804LW5713, 0804FT0436 |
@@ -24,8 +24,8 @@ Quelle: 05_Ergebnisse_R3\Fehler_Ursachen_R3.xlsx (BG_Liste, Reasoning). Alte Kat
 | 0804JR9924 | Keine der verfügbaren Klassen | Kombinierte Einheit (Haiku 9/10), Roboter (Flash 2/10, Flash Bild), Rotationseinheit (Flash) | Bedienpultbefestigung mit drehbarer Gehäusekupplung/Winkelstück (0–320°) als Dreh-/Gelenkachsen gezählt | Actuator miscounting (passive Teile), wie GA4441, FT0436, AS00215660 |
 | 0804MB8153 | Greifer | Kombinierte Einheit (Flash 4/10) | O-Ring-Montagegreifer: Spreizbacken und Abstreifer mit je einem Zylinder als zwei Hauptachsen (T=2) gezählt | Actuator miscounting (Greifer-interne Bewegungen als Achsen) |
 
-## Achtung: mögliche Inkonsistenz in R3
-0804358312 (R3: Keine der verfügbaren Klassen) und 0804JL5526 (R3: Lineareinheit) sind beide ein Sensor auf einer Lineareinheit/einem Schlitten. Die Modelle machen bei beiden den jeweils anderen Fehler. → Unterschied klären (oder eine der beiden als mehrdeutig führen).
+## Gegenpaar 0804358312 / 0804JL5526 (geklärt 18.12.)
+Beide: Sensor mit Linearachse/Schlitten. 0804358312: Achse stellt nur die Sensorposition ein → keine Handhabung → Keine der verfügbaren Klassen. 0804JL5526: Schlitten verfährt tatsächlich (Handhabung) → Lineareinheit, trotz Benennung „Sensor“. Modelle erkennen die Achse jeweils, beurteilen aber die Hauptfunktion falsch – in entgegengesetzter Richtung. Beispiel für 5.7.
 
 ## Zwischenstand Kategorien (77 Fehler-BG)
-Actuator miscounting 29 + 7 = 36; Information overload 12; Gantry test misapplied 10; Incomplete or inconsistent documentation 5 + 1 = 6; Other 2 + 1 = 3; sporadisch 9; offen 1 (0804358312).
+Actuator miscounting 29 + 7 = 36; Information overload 12; Gantry test misapplied 10; Incomplete or inconsistent documentation 5 + 1 = 6; Other 2 + 2 = 4 (davon neu: 0804JL5526 Namens-Veto, 0804358312 Hauptfunktion); sporadisch 9; Summe 77.
