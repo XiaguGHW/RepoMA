@@ -100,7 +100,22 @@ Classifying assemblies by their main function makes them searchable and is there
 ## 2.2 Technical Documentation | 技术文档
 
 ### ① BG 文档的组成
-[待写] 3D/CAD 视图、技术图纸、BOM、数据表及其信息内容。具体系统（Teamcenter、DFC）放 3.2。
+
+In mechanical engineering, an assembly is described by several documents that complement each other. The 3D CAD model represents the geometry of the parts and their arrangement, and views of the model show the spatial structure of the assembly. Technical drawings derived from the model specify dimensions, tolerances and the assembly situation in standardized views. The bill of materials lists the parts and subassemblies with their quantities and identification numbers and thus describes the composition of the assembly (DIN 199-1). For purchased parts such as drives, cylinders or grippers, data sheets from the suppliers describe their function and technical characteristics. In industrial practice, these documents are managed in product data management (PDM) systems, which link them to the respective assembly (Eigner & Stelzer, 2009).
+
+在机械工程中，一个 BG 由若干相互补充的文档来描述。3D CAD 模型表示零件的几何形状及其布置，模型的视图展示 BG 的空间结构。由模型派生的技术图纸以标准化视图规定尺寸、公差和装配关系。物料清单（BOM）列出零件和下级 BG 及其数量和编号，从而描述 BG 的组成（DIN 199-1）。对于驱动、气缸或夹爪等外购件，供应商的数据表说明其功能和技术参数。在工业实践中，这些文档由产品数据管理（PDM）系统管理，并与相应的 BG 关联（Eigner & Stelzer, 2009）。
+
+### ② 文档中的功能信息
+
+None of these documents states the main function of an assembly explicitly. The designation can give an indication, but it is chosen by the designer and does not always reflect the function (Shahwan et al., 2015). The main function therefore has to be inferred from the documents: views and drawings show the kinematic structure, such as axes and guides, the bill of materials shows which actuators the assembly contains, and data sheets describe, for example, the stroke or rotation of a drive. The information relevant for a functional classification is thus distributed across several documents and formats, partly graphical and partly textual. This is why the codebook requires further documents to be consulted in addition to the designation and image (Section 4.1.2), and why the input form in which the documents are provided to an LLM can matter (Section 2.3).
+
+这些文档都不会明确写出 BG 的主功能。名称可以提供线索，但它由设计者自定，不一定反映功能（Shahwan et al., 2015）。因此主功能必须从文档中推断：视图和图纸显示运动学结构，例如轴和导轨；物料清单显示 BG 包含哪些执行器；数据表描述例如驱动的行程或旋转。功能分类所需的信息因此分散在多份文档和多种格式中，有的是图形，有的是文字。这正是 Codebook 要求在名称和图片之外再查阅其他文档的原因（4.1.2 节），也是文档以何种形式提供给 LLM 可能有影响的原因（2.3 节）。
+
+（文献与待核对：
+- DIN 199-1:2002-03, Technische Produktdokumentation – CAD-Modelle, Zeichnungen und Stücklisten – Teil 1: Begriffe. Beuth. —— 定义 Stückliste 等术语。**待核对：** 在 Perinorm / Beuth 确认版本和标题；Zotero 条目类型 Standard（或 Report）。若找不到，可改用 Pahl et al. (2021) 中关于 Stückliste / Erzeugnisgliederung 的章节。
+- Eigner, M., & Stelzer, R. (2009). *Product Lifecycle Management: Ein Leitfaden für Product Development und Life Cycle Management* (2. Aufl.). Springer. —— PDM / PLM 的标准教材。**待核对：** 版本；有更新的 Eigner 著作也可以替换。
+- Shahwan et al. (2015) 4.3 节：BOM 中的名称由用户自定义、不统一、不可靠（已读）。
+- 分工：Teamcenter、DFC 等具体系统和工程师怎么搜索放 3.2；这里只写一般的文档类型和功能信息。Fastabend 2026a 的调查数字（功能重要但没有明确记录）也放 3.2。）
 
 ## 2.3 LLMs and Multimodal Models | 大语言模型与多模态模型
 
