@@ -168,8 +168,9 @@ class Configuration(unittest.TestCase):
     def test_uvicorn_bind_failure_after_preflight_has_recovery_and_no_secret(self):
         output = io.StringIO()
         with (patch.object(w, 'STARTUP_CONFIG', StartupConfig(env_file=self.env, env_explicit=True, port=8877)),
-              patch.object(w, 'check_port'), patch.object(w.uvicorn, 'run', side_effect=SystemExit(1)),
+              patch.object(w, 'check_port'), patch.object(w.uvicorn, 'Server') as server, patch.object(w.page_presence, 'watch'),
               redirect_stderr(output), redirect_stdout(output)):
+            server.return_value.run.side_effect = SystemExit(1)
             with self.assertRaises(SystemExit) as caught:
                 w.main()
         self.assertEqual(caught.exception.code, 1)
