@@ -631,3 +631,14 @@ python diag_kosten.py --list --dir "..\02_Input_P3\115BG\Claude_Haiku"
 python diag_kosten.py --list --dir "..\02_Input_P3\115BG\Claude_Opus"
 python diag_kosten.py --list --dir "..\02_Input_P3\70BG"
 ```
+
+## 18.12.2026 – summarize_costs.py：Claude 只有 70BG 有 token → 新增 115/70 分列和 --nur70
+9 月的 115BG 运行（Haiku、Opus）几乎没有 token 数据；70BG 运行所有模型都有。修正：排除 14 个 Vorversuch-BG；同一文件中同一 BG 只算一次。
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/COMMIT/scripts/15_cost_summary/summarize_costs.py" -OutFile summarize_costs.py
+# A) 全部 185 BG，终端显示 115 BG / 70 BG 分列（看两组成本是否接近）
+python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
+# B) 只算 70 BG（所有模型同一批 BG，可直接比较）
+python summarize_costs.py --gt R3.md --nur70 --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3_70BG.xlsx"
+```
+拍两次终端最上面的表。

@@ -180,13 +180,19 @@ def main():
     ap.add_argument("--gt", help="Referenz (z. B. R3.md): nur Anfragen zu BG aus der Referenz zählen")
     ap.add_argument("--min-rows", type=int, default=20,
                     help="Dateien mit weniger passenden Zeilen auslassen (z. B. Testläufe), außer 'nachlauf'-Dateien")
+    ap.add_argument("--nur70", action="store_true",
+                    help="nur die 70 BG des zweiten Datensatzes (dort liegen für alle Modelle Token-Angaben vor)")
     a = ap.parse_args()
     gt_keys, match_key = None, None
     if a.gt:
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import evaluate_r1 as R
-        gt_keys = set(R.load_gt(a.gt)[0])
+        _gt, _pe = R.load_gt(a.gt)[:2]
+        gt_keys = set(_gt) - set(_pe)   # 185 BG ohne die 14 Vorversuchs-BG
+        set115 = set(R.cm.MAIN_115)
+        if a.nur70:
+            gt_keys -= set(R.cm.MAIN_115)
         match_key = R.cm.match_key
 
     rows, notes, kuerz = [], [], []
@@ -214,6 +220,10 @@ def main():
             if len(df) < a.min_rows and "nachlauf" not in name:
                 notes.append(dict(Datei=f.name, Hinweis=f"ausgelassen: nur {len(df)} BG der Referenz (von {n_all} Zeilen)"))
                 continue
+            n_f = len(df)
+            df = df.drop_duplicates("_key")
+            if len(df) != n_f:
+                notes.append(dict(Datei=f.name, Hinweis=f"{n_f - len(df)} doppelte BG-Zeilen entfernt"))
             if len(df) != n_all:
                 notes.append(dict(Datei=f.name, Hinweis=f"{n_all - len(df)} Zeilen ohne BG der Referenz entfernt"))
         c_time = find_col(df.columns, "latency", "duration", "dauer", "elapsed", "laufzeit", "time_s", "seconds")
@@ -270,6 +280,9 @@ def main():
                      "Kosten je BG Median (USD)": round(g.Kosten_USD.median(), 4),
                      "Kosten je BG Max (USD)": round(g.Kosten_USD.max(), 4),
                      "Kosten für 185 BG (USD, hochgerechnet)": round(g.Kosten_USD.mean() * 185, 2),
+                     **({} if gt_keys is None else {
+                         "USD je BG (115 BG)": round(g[g.BG.isin(set115)].Kosten_USD.mean(), 4) if g.BG.isin(set115).any() else None,
+                         "USD je BG (70 BG)": round(g[~g.BG.isin(set115)].Kosten_USD.mean(), 4) if (~g.BG.isin(set115)).any() else None}),
                      "Zeit je BG Median (s)": None if g.Zeit_s.isna().all() else round(g.Zeit_s.median(), 1),
                      "Zeit je BG Mittel (s)": None if g.Zeit_s.isna().all() else round(g.Zeit_s.mean(), 1),
                      "Zeit-Quelle": ", ".join(sorted(g.Zeit_Quelle.dropna().unique())),
@@ -294,7 +307,8 @@ def main():
     kurz = pd.DataFrame({"Konfiguration": summ["Konfiguration"], "Dateien": summ["Dateien"], "n": summ["Anfragen"], "BG": summ["BG"],
                          "Input-Token": summ["Input-Token Mittel"],
                          "Output-Token": summ["Output-Token Mittel (inkl. Reasoning)"],
-                         "USD je BG": summ["Kosten je BG Mittel (USD)"]})
+                         "USD je BG": summ["Kosten je BG Mittel (USD)"],
+                         **{c: summ[c] for c in ("USD je BG (115 BG)", "USD je BG (70 BG)") if c in summ}})
     print(kurz.to_string(index=False))
     if len(kz):
         print("\nGesendete Eingabe je Baugruppe (aus Pages_Sent_Status, sonst Files_Used):")
