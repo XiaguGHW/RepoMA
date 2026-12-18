@@ -25,9 +25,9 @@ The Combined unit class covers assemblies that perform a motion sequence specifi
 
 组合单元（Combined unit）这一类包括执行某一搬运任务特定运动过程的 BG：把平移和旋转运动组合起来，或组合多个平移运动，常带有集成的末端执行器，例如由升降轴、摆动单元和夹爪组成的 BG。它由此区别于提供可自由寻址工作空间的多轴系统（Gantry），也区别于只用旋转关节的机器人。只有通过 Gantry 检验的 BG 才归入多轴系统（Gantry）：其直线轴相互正交并张成笛卡尔工作空间，至少两根是水平的（X 和 Y），且第一根水平轴（X）两侧都有导向，使 Y 轴两端都沿 X 导向（门式或桥式结构）。
 
-The class None of the available classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.
+The class None of the classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.
 
-“None of the available classes”（无可用类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。这一类使分类体系的覆盖范围变得可衡量。它明确不是用来处理困难或模糊情况的替代选项。
+“None of the classes”（无可用类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。这一类使分类体系的覆盖范围变得可衡量。它明确不是用来处理困难或模糊情况的替代选项。
 
 **Table 4.1: Classes of the codebook**（表 4.1：Codebook 的类别）
 
@@ -39,7 +39,7 @@ The class None of the available classes covers assemblies whose main function is
 | Robot | R ≥ 2, T = 0 | Flexible handling, positioning or processing through freely programmable motion over at least two rotary joints |
 | Multi-axis system (Gantry) | R = 0, T ≥ 2, gantry test passed | Positioning, transporting or handling parts, tools or grippers in a freely addressable Cartesian workspace |
 | Combined unit | T ≥ 1, R + T ≥ 2, no gantry | Picking up, transferring, turning, aligning or handing over workpieces in a task-specific motion sequence |
-| None of the available classes | – | Main function outside handling technology or kinematics not covered by the other classes |
+| None of the classes | – | Main function outside handling technology or kinematics not covered by the other classes |
 
 *Note: R = number of rotary actuators, T = number of translational actuators, counted according to the rules in Section 4.1.2. The complete definitions and characteristic features are given in Appendix A.*
 
@@ -55,7 +55,7 @@ Second, the codebook requires the actuators to be counted. The count includes on
 
 第二步，Codebook 要求对执行器计数。只计入执行主功能、并提供独立运动方向的执行器。用于夹紧或锁止等辅助功能的执行器、末端执行器内部的执行器（例如产生夹持动作的执行器）以及手动调节轴不计入。多个执行器沿同一方向作用时只算一个，例如两个并联气缸产生同一个行程。
 
-Third, the resulting actuator counts R and T are used to determine the class (Figure 4.2). If the main function is not covered by any of the class definitions, the assembly is assigned to None of the available classes. For assemblies with a handling function, the class is identified using a decision table with R in the rows and T in the columns. Two cases require an additional check. An assembly with no counted actuators (R = 0, T = 0) is assigned to Gripper if it has a gripping function and to None of the available classes otherwise. Assemblies with several translational axes and no rotation (R = 0, T ≥ 2) are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise, they are classified as Combined unit.
+Third, the resulting actuator counts R and T are used to determine the class (Figure 4.2). If the main function is not covered by any of the class definitions, the assembly is assigned to None of the classes. For assemblies with a handling function, the class is identified using a decision table with R in the rows and T in the columns. Two cases require an additional check. An assembly with no counted actuators (R = 0, T = 0) is assigned to Gripper if it has a gripping function and to None of the classes otherwise. Assemblies with several translational axes and no rotation (R = 0, T ≥ 2) are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise, they are classified as Combined unit.
 
 第三步，用得到的执行器数 R 和 T 确定类别（图 4.2）。如果主功能不在任何类别定义的范围内，就归入“无可用类别”。对有搬运功能的 BG，用一张行为 R、列为 T 的决策表确定类别。有两种情况需要额外检查：没有计入任何执行器的 BG（R = 0，T = 0），有夹持功能则为夹爪，否则为“无可用类别”；有多根平移轴而无旋转的 BG（R = 0，T ≥ 2），只有在各轴正交、至少两根水平、且第一根水平轴两侧导向时才归为 Gantry，否则归为组合单元。
 
@@ -103,7 +103,7 @@ Table 4.2 shows the distribution of these initial labels across the seven classe
 | Robot | 20 | 10 | 30 |
 | Multi-axis system (Gantry) | 17 | 5 | 22 |
 | Combined unit | 24 | 5 | 29 |
-| None of the available classes | 9 | 20 | 29 |
+| None of the classes | 9 | 20 | 29 |
 | Total | 129 | 70 | 199 |
 
 ## 4.3 Workshop Design and Implementation
@@ -112,7 +112,7 @@ The labeling workshop aimed both to validate the classification scheme using rea
 
 标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果用作修正初步 Ground Truth 的依据；初步 Ground Truth 就是研讨会前给出的初始标签。
 
-Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the 3D view, the drawing or the bill of materials. A short note was required for uncertain classifications, for the class None of the available classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
+Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the 3D view, the drawing or the bill of materials. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
 
 分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如 3D 视图、图纸或物料清单。分类不确定、选择“无可用类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
 
@@ -136,7 +136,7 @@ The review was used to assign each assembly to one of three ambiguity regimes ac
 
 根据复核，按能否明确确定唯一类别，把每个 BG 归入三个歧义区间之一。E1：所有参与者选了同一类别，复核确认该类别符合 Codebook。E2：部分参与者选了别的类别，但复核确认套用 Codebook 规则只得到一个类别，文档也不支持其他分类。M：参与者意见不一，复核表明文档和 Codebook 支持不止一个类别。E2 和 M 中参与者都有分歧，但只有在 E2 中 Codebook 能消除分歧。
 
-Figure 4.4 illustrates the three regimes with one example each. All participants assigned the articulated robot to the same class, and the review confirmed that classification. For the mounting part, one participant chose Gripper, but the assembly has no gripping function, so the codebook leads to None of the available classes. A secondary rotary component in the lifting unit contributes indirectly to the lifting motion, which allows the assembly to be interpreted as either a Linear unit or a Combined unit. Both classes were therefore allowed.
+Figure 4.4 illustrates the three regimes with one example each. All participants assigned the articulated robot to the same class, and the review confirmed that classification. For the mounting part, one participant chose Gripper, but the assembly has no gripping function, so the codebook leads to None of the classes. A secondary rotary component in the lifting unit contributes indirectly to the lifting motion, which allows the assembly to be interpreted as either a Linear unit or a Combined unit. Both classes were therefore allowed.
 
 图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“无可用类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
 
@@ -166,7 +166,7 @@ The review described in Section 4.4 assigned 122 of the 199 assemblies (61.3 %) 
 
 经 4.4 节所述的复核，199 个 BG 中 122 个（61.3 %）归入 E1，49 个（24.6 %）归入 E2，28 个（14.1 %）归入 M。因此 85.9 % 的 BG 可以明确分类。复核中有两个标签因不符合 Codebook 而被修正：两个 BG 的初始标签都是组合单元，复核后一个改为直线单元，另一个改为多轴系统（Gantry）。这两个 BG 都归入 M，并各自保留组合单元作为额外的允许标签。M 中的其他 BG 同样保留初始标签作为主标签，并补充复核认定符合文档和 Codebook 的其他类别。在第 5 章使用的最终参考标签中，185 个被评估的 BG 里 105 个属于 E1，53 个属于 E2，27 个属于 M（5.2 节）。
 
-The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the available classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system (Gantry) and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.
+The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system (Gantry) and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.
 
 M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个），而被归为“无可用类别”的 BG 没有一个落入 M。28 个 M 类 BG 中，有 17 个的允许标签包含组合单元。最常见的允许标签组合是机器人与组合单元（6 个），其次是多轴系统（Gantry）与组合单元（4 个）。机器人的情况之所以有歧义，是因为这些机械臂在末端执行器处带有竖直升降机构，在旋转关节之外增加了一个直线运动。
 

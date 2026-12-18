@@ -330,3 +330,7 @@
 ## r27（18.12.2026）
 - 4.1 第一段，在 „… the procedure for borderline cases.“ 之后加：The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024).（类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分。）引用方式同 ICED 第 2 节。
 - **待你做：** (Hesse & Malisa, 2024) 目前是纯文本，要在 Word 里删掉后用 Zotero 插入引用。Zotero 条目：Hesse, S., & Malisa, V. (2024). Grundlagen der Handhabungstechnik (6. Aufl.). Hanser. DOI 10.3139/9783446480711（Add Item by Identifier）。
+
+## r28（18.12.2026）：第 7 类改名为 None of the classes
+- 与 ICED 论文一致：全文 11 处 “None of the available classes” → “None of the classes”（修订模式删除 “available ”；4.1 一处原有的 A→a 修订一并处理）。
+- md 草稿同步：chapter_4.md、chapter_5_R3.md（中文“不属于任何可用类别”→“不属于任何类别”）；图脚本 make_fig_4_4.py 标签已改，**图 4.4 需在本地重新生成后替换 Word 中的图片**（图片里的文字不会随正文修订改变）。图 5.1（plot_km_r3.py）已用新名称。
