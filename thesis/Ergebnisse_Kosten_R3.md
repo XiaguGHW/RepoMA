@@ -29,5 +29,5 @@ Auf den 115 BG lagen die Kosten der vier anderen Modelle 3–18 % höher als auf
 - Läufe vom September (115 BG, Haiku und Opus, alle Eingabeformen): Token_Usage_JSON fast immer leer (`{}`), nur 0–8 Zeilen lesbar → Claude-Kosten nur aus den 70 BG.
 - `03_Wiederholung_10runs\...\_backup_vor_merge` enthält alte Kopien vor dem Nachlauf (gleiche Dateinamen) → im Skript ausgeschlossen.
 - 14 Vorversuchs-BG ausgeschlossen; je Datei jede BG nur einmal.
-- Gemini-Pro-10-Läufe auf 115 BG heißen `prompt_development_P5_gemini-2.5-pro_caching_2026-09-11_*` (Name P5) → prüfen, dass es der P3-Prompt ist.
+- Gemini-Pro-10-Läufe auf 115 BG heißen `prompt_development_P5_gemini-2.5-pro_caching_2026-09-11_*` (Name P5) → bestätigt (18.12.): P3-Prompt, damals andere Nummerierung.
 - Zeit aus Startzeiten aufeinanderfolgender Läufe (Pro 10,9 s, GPT 7,8 s …) enthält Pausen → nicht verwenden; Zeiten aus experiment_run_timestamps.md.
