@@ -31,6 +31,7 @@ Jonas 评论 25：„Would also be valuable, to have chapter 1–3“（已回�
 （为 RQ2 铺垫；这里不用“单义/多义”术语，第 4 章再定义。）
 
 ### ② 文档的多样性
+（可引用：Shahwan et al. (2015) 4.3 节——BOM 中的零件名称由用户自定义、不统一，因此不可靠；支撑“名称不一定反映功能类别”。）
 [待写] 文档类型多样（CAD 视图、图纸、BOM、数据表），完整程度不一。
 
 ### ③ 研究空缺
@@ -90,11 +91,11 @@ Within handling technology, handling devices are commonly distinguished by their
 
 ### ③ 自动功能分类的已有方法
 
-Classifying assemblies by their main function makes them searchable and is therefore an important step toward their reuse (Fastabend et al., 2026a). As manual classification requires considerable effort, automated approaches have been investigated. Rule-based methods derive functional information from the geometry of CAD models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026b). Both require effort in advance, either to formalize the rules or to compile and curate sufficient training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7.
+Classifying assemblies by their main function makes them searchable and is therefore an important step toward their reuse (Fastabend et al., 2026a). As manual classification requires considerable effort, automated approaches have been investigated. Rule-based methods infer the functional designation of components, such as screws or nuts, from their geometric interfaces in CAD assembly models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026b). Both require effort in advance, either to formalize the rules or to compile and curate sufficient training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7.
 
-按主功能对 BG 分类能让它们可以被检索，因此是复用的重要一步（Fastabend et al., 2026a）。由于人工分类费力，已有研究探索了自动化方法。基于规则的方法从 CAD 模型的几何中推导功能信息（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026b）。两者都需要前期投入：要么把规则形式化，要么汇编和整理足够的训练数据。可能避免这两点的基于 LLM 的方法在 2.7 节讨论。
+按主功能对 BG 分类能让它们可以被检索，因此是复用的重要一步（Fastabend et al., 2026a）。由于人工分类费力，已有研究探索了自动化方法。基于规则的方法根据零件在 CAD 装配模型中的几何接触面，推断零件（例如螺钉或螺母）的功能名称（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026b）。两者都需要前期投入：要么把规则形式化，要么汇编和整理足够的训练数据。可能避免这两点的基于 LLM 的方法在 2.7 节讨论。
 
-（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend et al. (2026b) Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。**待核对：** Shahwan 2015 的标题是“为 FEA 重构 CAD 模型”，ICED 把它当作基于规则的功能识别方法引用；如果你看摘要觉得不贴切，可以换掉或删去。）
+（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend et al. (2026b) Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。Shahwan 2015 已核对（18.12.，读了全文）：用几何接触面 + 力学 / 运动学推理 + 本体（ontology）中的规则，给 DMU 中的零件自动赋予功能名称（如 cap screw），目的是加快 FEA 前处理；对象是标准件级别的零件，不是 BG。适合作“基于规则、需要形式化规则库”的例子。另外文中 4.3 节指出 BOM 中的零件名称由用户自定义、不统一、不可靠——可在 1.2 ②（名称不一定反映功能）引用。）
 
 ## 2.2 Technical Documentation | 技术文档
 
