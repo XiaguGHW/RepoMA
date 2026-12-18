@@ -582,3 +582,14 @@ foreach ($f in "evaluate_r1","evaluate_r1_ergebnisse","evaluate_pdf_results","bo
 Invoke-WebRequest "$r/scripts/13_confusion_human_llm/confusion_human_llm.py" -OutFile confusion_human_llm.py
 ```
 label_quellen / diff_prompt_input 另外还需要：fill_mehrdeutig_llm.py、fill_mehrdeutig_mensch.py、diff_mensch_llm.py（都在 scripts/17_pdf_metrics/）。
+
+## 18.12.2026 – 成本表请求数对不上时检查（Kosten_5_8_R3.xlsx）
+每个配置、每个文件读到多少次请求（应为每个运行文件 115 或 70 行；Haiku 偏少、Pro/GPT 偏多、Opus 只有 71）：
+```powershell
+python -c "import pandas as pd; d=pd.read_excel(r'..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx','Je_Baugruppe'); print(d.groupby(['Konfiguration','Datei']).size().to_string())"
+```
+查看 115BG 里 Opus 文件夹的实际名字（成本命令里写的是 Claude_Opus）：
+```powershell
+dir ..\02_Input_P3\115BG
+```
+另外拍 Excel 的 `Hinweise` 表（哪些文件没有 Token 列）。
