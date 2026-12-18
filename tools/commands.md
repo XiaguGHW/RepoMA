@@ -552,3 +552,33 @@ python diff_prompt_input.py --dir "..\05_Ergebnisse_R3" --gt-name R3 --scope 185
 ```
 label_quellen: Konsole zeigt Kombinationen (Soll 382 / 213 / 169) und je Teilmenge die Tabelle Herkunft (beide / nur Mensch / nur LLM) × zulässig. Weicht die Summe von 382 ab, Hinweise in der Konsole beachten.
 diff_prompt_input: braucht `05_Ergebnisse_R3\Bootstrap_Werte_Ergebnisse_R3.xlsx` (aus evaluate_r1_ergebnisse.py). Konsole: P2−P1, P3−P2, P4−P3 und Bild−pdf, text−pdf, text−Bild je Modell mit BCa, p, p_Holm.
+
+## 18.12.2026 – 代理报错时（Proxy Authentication required）
+在 VS Code 当前终端运行（只对这个终端窗口有效，新开终端要再运行一次），然后重新下载：
+```powershell
+[System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials
+```
+检查哪些文件是刚下载的（时间应为刚才）：
+```powershell
+Get-ChildItem *.py,*.csv,*.md | Sort-Object LastWriteTime | Select-Object Name,LastWriteTime -Last 12
+```
+检查 summarize_costs.py 是否新版（有输出 = 新版，含 Gemini Flash）：
+```powershell
+Select-String "gemini-flash" summarize_costs.py
+```
+
+## 18.12.2026 – fehler_ursachen_r3 和 summarize_costs 需要的 9 个文件（全部放 00_Skripte）
+```powershell
+cd C:\Users\wdu4fe\Downloads\R1_Auswertung\00_Skripte
+$r = "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main"
+# 脚本本身
+Invoke-WebRequest "$r/scripts/17_pdf_metrics/fehler_ursachen_r3.py" -OutFile fehler_ursachen_r3.py
+Invoke-WebRequest "$r/scripts/15_cost_summary/summarize_costs.py" -OutFile summarize_costs.py
+# fehler_ursachen_r3.py 需要的辅助文件（summarize_costs.py 不需要）
+Invoke-WebRequest "$r/thesis/fehler_ursachen_alt.csv" -OutFile fehler_ursachen_alt.csv
+Invoke-WebRequest "$r/thesis/R3.md" -OutFile R3.md
+foreach ($f in "evaluate_r1","evaluate_r1_ergebnisse","evaluate_pdf_results","bootstrap_common") {
+  Invoke-WebRequest "$r/scripts/17_pdf_metrics/$f.py" -OutFile "$f.py" }
+Invoke-WebRequest "$r/scripts/13_confusion_human_llm/confusion_human_llm.py" -OutFile confusion_human_llm.py
+```
+label_quellen / diff_prompt_input 另外还需要：fill_mehrdeutig_llm.py、fill_mehrdeutig_mensch.py、diff_mensch_llm.py（都在 scripts/17_pdf_metrics/）。
