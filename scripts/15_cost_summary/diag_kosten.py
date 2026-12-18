@@ -47,9 +47,20 @@ def show(f, tag):
 
 shown = set()
 for f in files:
-    n = len(pd.read_excel(f, dtype=str))
     nm = f.name.lower()
-    if n in (139, 140) and "140" not in shown:
-        shown.add("140"); show(f, "140-Zeilen-Datei")
     if "haiku" in nm and "2026-09-15" in nm and "haiku" not in shown:
         shown.add("haiku"); show(f, "Haiku 15.09.")
+dup = []
+for f in files:
+    df = pd.read_excel(f, dtype=str)
+    c_sap = S.find_col(df.columns, "sap")
+    if c_sap is None:
+        continue
+    d = df[df[c_sap].notna()]
+    if d[c_sap].duplicated().any():
+        dup.append((f, len(df), len(d), d[c_sap].nunique()))
+print(f"\nDateien mit doppelten BG: {len(dup)}")
+for f, n, ns, nu in dup[:30]:
+    print(f"  {f.parent.name}/{f.name}: Zeilen {n}, mit SAP {ns}, BG eindeutig {nu}")
+if dup:
+    show(dup[0][0], "Datei mit doppelten BG")
