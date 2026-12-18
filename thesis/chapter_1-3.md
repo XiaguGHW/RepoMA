@@ -119,7 +119,26 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 插在 2.5 之后；原 2.6 Related Work 顺延为 2.7，全文引用需检查。对应 Jonas 评论 82（„kommt in St.d.T“）和 85（Holm 的目的）。
 
 ### ① 评价指标
-[待写] Accuracy、Macro-Precision、Macro-Recall、Macro-F1 的定义和公式（从 5.2 移来；5.2 只保留怎么用）。文献：Sokolova & Lapalme (2009)；Opitz & Burst (2019)。
+Let C be the set of classes and N the number of items. Each item i has a predicted class ŷᵢ and a set of allowed labels Aᵢ ⊆ C. In conventional single-label classification, Aᵢ contains only the true label yᵢ. When the data contain items for which several labels are valid, evaluation practice counts a prediction as correct if it is one of these labels (Beyer et al., 2020; Shankar et al., 2020). This allowed-label-set accuracy is
+
+  Accuracy = |{ i : ŷᵢ ∈ Aᵢ }| / N                                   (2.1)
+
+and reduces to conventional accuracy when every item has a single allowed label.
+
+Class-specific performance is described by precision and recall (Sokolova & Lapalme, 2009). For a class c and items with a single label yᵢ,
+
+  P_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : ŷᵢ = c }|                (2.2a)
+  R_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : yᵢ = c }|                (2.2b)
+
+Precision is undefined for a class that is never predicted. Macro-averaged precision and recall are the unweighted means over the classes, so that each class counts equally regardless of its frequency. For the macro-averaged F1, two definitions are in use: the harmonic mean of macro precision and macro recall, and the mean of the class-wise F1 values; this thesis uses the latter (Opitz & Burst, 2019):
+
+  Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.3)
+
+设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Aᵢ ⊆ C。在常规单标签分类中，Aᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.1)；当每个样本只有一个允许标签时，它就等于常规准确率。
+
+各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009），对单标签样本按式 (2.2a)、(2.2b) 计算。某类别从未被预测时，precision 无定义。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.3)。
+
+（说明：公式来自旧 5.2 的式 5.1–5.3，简化为通用写法；旧的 Allowed Precision / Recall 和 strict F1 不再使用。第 5 章只用单义 BG 上的宏指标，所以这里 P/R 按单标签定义即可。5.2 已写“classes that a configuration never predicts are excluded from the macro precision”，与这里的“无定义”对应。Word 里公式用公式编辑器排版。）
 
 ### ② Bootstrap 置信区间与 BCa
 
