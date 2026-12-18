@@ -503,6 +503,8 @@ class BrowserRelease(unittest.TestCase):
         self.lock_rules()
         self.select_bg(self.f.bg_a)
         # Several models from the composer: switch, chips, then the normal send button.
+        # (Below 1280 px two answers are tabs; wider, they stand side by side.)
+        self.page.set_viewport_size({"width": 1100, "height": 900})
         self.page.click('#multiswitch button[data-mode="multi"]')
         self.page.evaluate("multiModels=[];saveMulti();renderMultiControls()")
         for model in ('gemini-2.5-pro', 'gemini-3.5-flash-lite'):
@@ -526,6 +528,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator('#chat .multi-result').last.wait_for()
         self.page.click('#multiswitch button[data-mode="single"]')
         self.assertTrue(self.page.locator('#model').is_visible())
+        self.page.set_viewport_size({"width": 1440, "height": 1000})
         self.assertFalse(self.errors, self.errors)
         self.completed('unknown usage display')
 
