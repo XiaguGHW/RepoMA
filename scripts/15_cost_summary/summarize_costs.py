@@ -177,7 +177,17 @@ def main():
     ap.add_argument("--dir", action="append", required=True, help="Ordner mit Ergebnisdateien (mehrfach möglich)")
     ap.add_argument("--out", default="Kosten_5_8.xlsx")
     ap.add_argument("--runs", help="Ordner mit den 10-Lauf-Ordnern (115 BG): Zeit je BG aus den Startzeiten aufeinanderfolgender Läufe")
+    ap.add_argument("--gt", help="Referenz (z. B. R3.md): nur Anfragen zu BG aus der Referenz zählen")
+    ap.add_argument("--min-rows", type=int, default=20,
+                    help="Dateien mit weniger passenden Zeilen auslassen (z. B. Testläufe), außer 'nachlauf'-Dateien")
     a = ap.parse_args()
+    gt_keys, match_key = None, None
+    if a.gt:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import evaluate_r1 as R
+        gt_keys = set(R.load_gt(a.gt)[0])
+        match_key = R.cm.match_key
 
     rows, notes, kuerz = [], [], []
     files = [f for d in a.dir for f in sorted(Path(d).rglob("*.xlsx")) if not f.name.startswith(("~$", "Kosten_", "Validation_"))]
@@ -194,6 +204,18 @@ def main():
         df = pd.read_excel(f, sheet_name=sheet, dtype=str)
         c_tok = find_col(df.columns, "token_usage")
         c_sap = find_col(df.columns, "sap")
+        c_tc = find_col(df.columns, "teamcenter")
+        if gt_keys is not None:
+            keys = [match_key(None if c_sap is None or pd.isna(r[c_sap]) else r[c_sap],
+                              None if c_tc is None or pd.isna(r[c_tc]) else r[c_tc]) for _, r in df.iterrows()]
+            df = df.assign(_key=keys)
+            n_all = len(df)
+            df = df[df["_key"].isin(gt_keys)]
+            if len(df) < a.min_rows and "nachlauf" not in name:
+                notes.append(dict(Datei=f.name, Hinweis=f"ausgelassen: nur {len(df)} BG der Referenz (von {n_all} Zeilen)"))
+                continue
+            if len(df) != n_all:
+                notes.append(dict(Datei=f.name, Hinweis=f"{n_all - len(df)} Zeilen ohne BG der Referenz entfernt"))
         c_time = find_col(df.columns, "latency", "duration", "dauer", "elapsed", "laufzeit", "time_s", "seconds")
         c_pages = find_col(df.columns, "pages_sent")
         c_files = find_col(df.columns, "files_used")
@@ -226,7 +248,8 @@ def main():
                     t, quelle = float(str(r[c_time]).replace(",", ".")), "Zeitspalte"
                 except ValueError:
                     pass
-            row = dict(Konfiguration=cfg, Datei=f.name, SAP=None if c_sap is None else r[c_sap], Format=u["fmt"],
+            row = dict(Konfiguration=cfg, Datei=f.name, SAP=None if c_sap is None else r[c_sap],
+                       BG=r["_key"] if "_key" in df.columns else (None if c_sap is None else r[c_sap]), Format=u["fmt"],
                        Input=u["input"], Cached=u["cached"], Cache_Write=u["cache_write"], Output=u["output"],
                        Reasoning=u["reasoning"], Kosten_USD=cost(u, PRICES[pk]), Zeit_s=t, Zeit_Quelle=quelle)
             rows.append(row)
@@ -238,7 +261,7 @@ def main():
         raise SystemExit("Keine lesbaren Token-Angaben gefunden.")
     summ = []
     for cfg, g in df.groupby("Konfiguration", sort=False):
-        summ.append({"Konfiguration": cfg, "Anfragen": len(g),
+        summ.append({"Konfiguration": cfg, "Dateien": g.Datei.nunique(), "Anfragen": len(g), "BG": g.BG.nunique(),
                      "Input-Token Mittel": round(g.Input.mean()), "Input-Token Median": round(g.Input.median()),
                      "Input-Token Max": int(g.Input.max()),
                      "Output-Token Mittel (inkl. Reasoning)": round(g.Output.mean()),
@@ -268,7 +291,7 @@ def main():
             kz_sum.to_excel(xw, sheet_name="Eingabe_Kuerzung")
             kz.to_excel(xw, sheet_name="Eingabe_je_BG", index=False)
     pd.set_option("display.width", 250, "display.max_columns", 20)
-    kurz = pd.DataFrame({"Konfiguration": summ["Konfiguration"], "n": summ["Anfragen"],
+    kurz = pd.DataFrame({"Konfiguration": summ["Konfiguration"], "Dateien": summ["Dateien"], "n": summ["Anfragen"], "BG": summ["BG"],
                          "Input-Token": summ["Input-Token Mittel"],
                          "Output-Token": summ["Output-Token Mittel (inkl. Reasoning)"],
                          "USD je BG": summ["Kosten je BG Mittel (USD)"]})
@@ -279,6 +302,13 @@ def main():
     if len(zeit):
         print("\nZeit je Baugruppe aus den Startzeiten aufeinanderfolgender Läufe (115 BG):")
         print(zeit[zeit["Abstand"] == "Zusammenfassung"][["Konfiguration", "s je BG", "verwendet"]].to_string(index=False))
+    nb = pd.DataFrame(notes)
+    if len(nb):
+        aus = nb[nb.Hinweis.str.startswith(("ausgelassen", "keine Spalte"))]
+        if len(aus):
+            print("\nausgelassene Dateien:")
+            for _, r in aus.iterrows():
+                print(f"  {r.Datei}: {r.Hinweis}")
     print(f"\nAusgabe: {Path(a.out).resolve()}")
 
 

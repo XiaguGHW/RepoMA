@@ -597,3 +597,13 @@ dir ..\02_Input_P3\115BG
 ```powershell
 python -c "import pandas as pd; d=pd.read_excel(r'..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx','Je_Baugruppe'); g=d.groupby(['Konfiguration','Datei']).size(); [print(k,'| Zeilen je Datei -> Anzahl Dateien:',s.value_counts().to_dict()) for k,s in g.groupby(level=0)]; print('ungewoehnlich:'); print(g[~g.isin([115,70])].to_string())"
 ```
+
+## 18.12.2026 – summarize_costs.py 新版（只算 R3 的 185 个 BG，跳过测试文件）
+140 行的文件里有不属于 185 BG 的行，9 月的 8 行文件是开发测试 → 新参数 `--gt R3.md` 只保留 R3 里的 BG，少于 20 行的文件（nachlauf 除外）跳过。
+另需 `evaluate_validation_regimes.py`（00_Skripte 里应已有；没有就下载 scripts/12_validation_regimes/evaluate_validation_regimes.py）。
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/15_cost_summary/summarize_costs.py" -OutFile summarize_costs.py
+dir ..\02_Input_P3\115BG
+python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\115BG\Claude_Opus" --dir "..\02_Input_P3\70BG\Claude_Opus" --runs "..\03_Wiederholung_10runs\115BG" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3.xlsx"
+```
+Opus 文件夹名按 dir 的结果改。终端第一张表：Dateien / n / BG 应为 每个模型 20 个文件（+nachlauf）、n ≈ 1850、BG = 185（Opus 185）。下面列出被跳过的文件。
