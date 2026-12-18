@@ -10,32 +10,52 @@ Jonas 评论 25：„Would also be valuable, to have chapter 1–3“（已回�
 
 # 1 Introduction
 
-[待写：章引言，2–3 句]
+This chapter introduces the industrial context and the motivation of the thesis, describes the problem addressed, derives the objective and the research questions, and outlines the structure of the thesis.
+
+本章介绍本文的工业背景和研究动机，说明要解决的问题，推导出研究目标和研究问题，并概述论文结构。
 
 ## 1.1 Motivation and Industrial Context | 动机与工业背景
 
 ### ① 复用的价值与现状
-[待写] 专用机械制造中复用已有 BG 可节省时间和成本，但很少系统地进行；项目之间的知识传递零散、不完整。
-文献：Brière-Côté et al. (2010)、Karhunen et al. (2024)、Mustonen & Harkonen (2024)、Løkkegaard et al. (2023)；约 75 % 的新零件模型基于已有设计改型（Hou et al., 2023）；CAD 检索综述 Lupinetti et al. (2019)、Ning et al. (2024)。
+
+In special-purpose machine building, each production system is developed for a specific product and process. Reusing assemblies from earlier projects can save time and cost (Brière-Côté et al., 2010). In practice, however, design reuse in such engineer-to-order settings is still rarely carried out systematically (Karhunen et al., 2024; Mustonen & Harkonen, 2024). One reason is that knowledge is often passed on between projects in an unstructured and incomplete way (Løkkegaard et al., 2023), so that suitable assemblies from earlier projects are difficult to find.
+
+在专用机械制造中，每套生产系统都是为特定的产品和工艺开发的。复用以往项目中的 BG 可以节省时间和成本（Brière-Côté et al., 2010）。但在实践中，这类按订单设计（engineer-to-order）环境下的设计复用仍很少系统地开展（Karhunen et al., 2024；Mustonen & Harkonen, 2024）。原因之一是项目之间的知识传递往往缺乏结构、也不完整（Løkkegaard et al., 2023），因此很难找到以往项目中合适的 BG。
 
 ### ② 按主功能分类的作用
-[待写] 按主功能分类是让 BG 可检索、可复用的重要一步（Fastabend et al., 2026a）。人工分类耗时，规模大时不现实。
+
+Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). At BMG, assemblies are currently found mainly through identification numbers and designations, whereas their function is rarely recorded explicitly (Section 3.2). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
+
+按主功能对 BG 分类被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。在 BMG，目前主要通过编号和名称查找 BG，而很少明确记录它们的功能（3.2 节）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
 
 ### ③ LLM 的机会与研究项目
-[待写] LLM 无需训练数据、可按文字规则分类。介绍本文所属的研究项目（4.2 中 „the research project outlined in Section 1.1“ 引用这里）。
+
+Large language models offer a new approach to this task. They can apply classification rules formulated as text without task-specific training data and can process technical documents such as drawings and data sheets directly (Section 2.3). [This thesis is part of a research project at BMG on … (待补：项目名称、目标、合作方).] The thesis investigates whether LLMs can classify the handling assemblies of BMG by their main function on the basis of the documentation available in practice.
+
+大语言模型为这一任务提供了新的途径。它们可以在没有任务专门训练数据的情况下应用以文字表述的分类规则，并能直接处理图纸和数据表等技术文档（2.3 节）。[本文属于 BMG 关于……的研究项目（待补：项目名称、目标、合作方）。] 本文研究 LLM 能否依据实践中可用的文档，按主功能对 BMG 的搬运 BG 进行分类。
+
+（文献同 ICED 引言，Word 参考文献需新增：Brière-Côté, A., Rivest, L., & Desrochers, A. (2010). Adaptive generic product structure modelling for design reuse in engineer-to-order products. *Computers in Industry*, 61(1), 53–65. DOI 10.1016/j.compind.2009.07.005 ｜ Karhunen, V., Juuti, T., & Järvenpää, E. (2024). Supporting design reuse in engineer-to-order context: A systematic literature review. *Proceedings of NordDesign 2024*, 521–529. DOI 10.35199/NORDDESIGN2024.56 ｜ Mustonen, E., & Harkonen, J. (2024). Commercial and technical productization for design reuse in engineer-to-order business. *IEEE Transactions on Engineering Management*, 71, 1271–1284 ｜ Løkkegaard, M., Bertram, C. A., Mortensen, N. H., Hvam, L., & Haug, A. (2023). Identifying profitable reference architectures in an engineer-to-order context. *International Journal of Production Research*, 61(4), 1358–1372. DOI 10.1080/00207543.2022.2036850。这四篇是按 ICED 的用法引用的，**定稿前看一下摘要**，确认支持对应的句子。提纲里原有的 Hou et al. (2023)、Lupinetti et al. (2019)、Ning et al. (2024) 没有核对过，暂不使用。
+**待你补：** ③ 方括号中的研究项目（名称、目标、合作方，例如与哪个大学合作）。4.2 中 „the research project outlined in Section 1.1“ 引用这里。）
 
 ## 1.2 Problem Statement | 问题陈述
 
 ### ① 功能的主观性与歧义
-[待写] 功能带有主观性，难以给出唯一的正确答案；有些 BG 按文档可以合理地归入不止一个类别。
-（为 RQ2 铺垫；这里不用“单义/多义”术语，第 4 章再定义。）
+
+The function of an assembly is not an objective property that can simply be read from its documentation. Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16), and different engineers may describe the same assembly in different ways. For some assemblies, the documentation can reasonably support more than one class, so that a single correct answer does not exist. Disagreement in such cases does not necessarily indicate an error (Plank, 2022), and an evaluation of automated classification has to take this into account.
+
+BG 的功能不是可以直接从文档中读出的客观属性。哪些功能被视为主功能，取决于观察角度和所选的系统边界（Pahl et al., 2021, S. 16），不同的工程师也可能以不同方式描述同一个 BG。对某些 BG，文档可以合理地支持不止一个类别，因此不存在唯一正确的答案。这种情况下的分歧不一定意味着有人出错（Plank, 2022），对自动分类的评估必须考虑到这一点。
 
 ### ② 文档的多样性
-（可引用：Shahwan et al. (2015) 4.3 节——BOM 中的零件名称由用户自定义、不统一，因此不可靠；支撑“名称不一定反映功能类别”。）
-[待写] 文档类型多样（CAD 视图、图纸、BOM、数据表），完整程度不一。
+
+The documentation of an assembly consists of different types of documents, such as CAD views, technical drawings, bills of materials and data sheets, whose extent and completeness vary between assemblies. The designations are chosen by the designers and are not always consistent (Shahwan et al., 2015), so the function usually has to be inferred from several documents (Section 2.2). It is therefore not obvious how the documentation should be provided to an LLM and which information the models actually use.
+
+BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、物料清单和数据表，各 BG 文档的多少和完整程度不同。名称由设计者自定，并不总是一致（Shahwan et al., 2015），因此功能通常要从多份文档中推断（2.2 节）。所以，应该以什么形式把文档提供给 LLM、模型实际用到了哪些信息，都不是显而易见的。
 
 ### ③ 研究空缺
-[待写] 缺少可靠的参考标签，也缺少人与 LLM 在同一规则下的直接比较（详见 2.7）。
+
+It is therefore unclear whether LLMs can classify industrial assemblies by their main function on the basis of such documentation as reliably as human annotators. Existing studies mostly rely on part and assembly names or on public datasets, and label ambiguity and the comparison with several human annotators are often not considered (Section 2.7).
+
+因此，LLM 能否依据这样的文档、像人工标注者一样可靠地按主功能对工业 BG 分类，目前还不清楚。已有研究大多依赖零件和装配体名称或公开数据集，而且往往没有考虑标签歧义，也没有与多名人工标注者比较（2.7 节）。
 
 ## 1.3 Objectives and Research Questions | 研究目标与研究问题
 
@@ -63,7 +83,12 @@ The objective of this thesis is to evaluate whether LLMs can classify industrial
 - 2.7 研究空缺引出这些 RQ；3.3 对应 RQ 与方法；最后一章逐条回答 RQ1–RQ4。
 
 ## 1.4 Structure of the Thesis | 论文结构
-[待写，最后写] 每章一句：第 2 章现状与基础，第 3 章方法，第 4 章分类框架与参考标签，第 5 章 LLM 实验，第 6 章讨论/总结。
+
+Chapter 2 presents the fundamentals of functional classification, technical documentation, LLMs, prompt design, reference labels and statistical evaluation, as well as related work. Chapter 3 introduces the industrial partner, analyses the current situation at BMG and describes the research approach. Chapter 4 develops the codebook, describes the dataset and the labeling workshop, and establishes the reference labels. Chapter 5 evaluates the LLM-based classification and compares it with the human annotators. Chapter 6 discusses the results, answers the research questions and gives an outlook.
+
+第 2 章介绍功能分类、技术文档、LLM、prompt 设计、参考标签和统计评估的基础，以及相关研究。第 3 章介绍工业合作伙伴，分析 BMG 的现状，并说明研究方法。第 4 章建立 Codebook，介绍数据集和标注研讨会，并建立参考标签。第 5 章评估基于 LLM 的分类，并与人工标注者比较。第 6 章讨论结果，回答研究问题，并给出展望。
+
+（Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
 
 ---
 
