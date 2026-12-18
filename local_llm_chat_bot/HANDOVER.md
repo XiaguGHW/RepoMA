@@ -1,5 +1,9 @@
 # Bosch Assembly Assistant — developer handover
 
+> **For an AI assistant taking over this work, read `docs/AI_HANDOVER.md` first** (complete
+> handover: purpose, working rules with the user, architecture, decisions, edge cases, tests,
+> release, open work; state after PR #71). This file is the short developer overview.
+
 State: December 2026, `main` after PR #33. For users, see
 `README_Bosch_Assembly_Assistant.md`; for configuration details, `README.md`;
 for test history, `TESTING.md`. This file is for whoever continues the code.
