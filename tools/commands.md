@@ -614,3 +614,12 @@ Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/script
 python diag_kosten.py --dir "..\03_Wiederholung_10runs"
 ```
 只打印两段（每段约 10 行），拍下来即可。
+
+## 18.12.2026 – raw 链接有缓存时：用带版本号（commit）的链接下载
+刚推送的新版本几分钟内可能还下载到旧版。把链接里的 `main` 换成 commit 号即可。例：diag_kosten.py 新版（含 "Dateien mit doppelten BG"）：
+```powershell
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/688a114d6fc61052806df71bfb2c83bf81425261/scripts/15_cost_summary/diag_kosten.py" -OutFile diag_kosten.py
+Select-String "doppelten" diag_kosten.py
+python diag_kosten.py --dir "..\03_Wiederholung_10runs"
+```
+第二行有输出 = 新版。
