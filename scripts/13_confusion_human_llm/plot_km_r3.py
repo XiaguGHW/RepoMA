@@ -1,0 +1,100 @@
+"""plot_km_r3.py – Abb. 5.1 (R3): Konfusionsmatrizen der fünf Konfigurationen (Mittel je Lauf, 185 BG)
+und der Workshop-Urteile, aus thesis/Konfusionsmatrizen_R3_185.md.
+Stil nach Kommentar 107: weißer Hintergrund, schwarze Trennlinien, nur farbige fette Zahlen
+(grün = zulässige Vorhersage, rot = Fehler), Nullen leer.
+Aufruf: python plot_km_r3.py --md thesis/Konfusionsmatrizen_R3_185.md --out fig_5_1_konfusion_r3.png
+"""
+import argparse
+import re
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+COLS = ["LE", "RE", "GR", "MA", "RO", "KE", "SO"]
+EN = {"LE": "LU", "RE": "RU", "GR": "GR", "MA": "GA", "RO": "RO", "KE": "CU", "SO": "NA"}
+PANELS = [("Gemini 2.5 Pro", "Gemini 2.5 Pro (PDF)"), ("Gemini 2.5 Flash", "Gemini 2.5 Flash (PDF)"),
+          ("Claude Haiku 4.5", "Claude Haiku 4.5 (PDF)"), ("GPT-5.5", "GPT-5.5 (image)"),
+          ("DeepSeek-V4-Flash", "DeepSeek-V4-Flash (text)"), ("Menschen", "Workshop annotations")]
+GREEN, RED = "#1a7f37", "#c0392b"
+
+
+def parse(md):
+    txt = open(md, encoding="utf-8").read()
+    out = {}
+    for key, _ in PANELS:
+        i = txt.index("## " + key)
+        rows = []
+        for line in txt[i:].splitlines()[2:]:
+            if line.startswith("## "):
+                break
+            if not line.startswith("|") or line.startswith("| ---") or line.startswith("| Referenz") or line.startswith("| Summe"):
+                continue
+            c = [x.strip() for x in line.strip("|").split("|")]
+            ref = c[0]
+            allowed = set(re.findall(r"[A-Z]{2}", ref))
+            vals = [float(x) for x in c[1:8]]
+            n = int(float(c[8]))
+            rows.append((ref, allowed, vals, n))
+        out[key] = rows
+    return out
+
+
+def label(ref):
+    return ", ".join(EN[a] for a in re.findall(r"[A-Z]{2}", ref)).join(("{", "}")) if ref.startswith("{") else EN[ref]
+
+
+def draw(ax, rows, title, show_rows):
+    nr, nc = len(rows), len(COLS)
+    n_uni = sum(1 for r in rows if not r[0].startswith("{"))
+    for i, (ref, allowed, vals, n) in enumerate(rows):
+        for j, v in enumerate(vals):
+            if round(v, 1) == 0:
+                continue
+            ok = COLS[j] in allowed
+            ax.text(j + 0.5, i + 0.5, f"{v:.1f}", ha="center", va="center", fontsize=7.5,
+                    fontweight="bold", color=GREEN if ok else RED)
+        ax.text(nc + 0.45, i + 0.5, str(n), ha="center", va="center", fontsize=7, color="#333333")
+        corr = sum(v for v, c in zip(vals, COLS) if c in allowed)
+        ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7, color="#333333")
+    for i in range(nr + 1):
+        ax.plot([0, nc], [i, i], color="#d9d9d9", lw=0.5, zorder=0)
+    for j in range(nc + 1):
+        ax.plot([j, j], [0, nr], color="#d9d9d9", lw=0.5, zorder=0)
+    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color="black", lw=1.0)
+    ax.plot([0, nc + 1.8], [n_uni, n_uni], color="black", lw=1.0)
+    ax.set_xlim(0, nc + 1.8)
+    ax.set_ylim(nr, 0)
+    ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.45, nc + 1.35])
+    ax.set_xticklabels([EN[c] for c in COLS] + ["n", "%"], fontsize=7.5)
+    ax.xaxis.tick_top()
+    ax.set_yticks([i + 0.5 for i in range(nr)])
+    ax.set_yticklabels([label(r[0]) for r in rows] if show_rows else [], fontsize=7.5)
+    ax.tick_params(length=0)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_title(title, fontsize=9, pad=18)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--md", required=True)
+    ap.add_argument("--out", default="fig_5_1_konfusion_r3.png")
+    a = ap.parse_args()
+    data = parse(a.md)
+    fig, axes = plt.subplots(2, 3, figsize=(15, 11), facecolor="white")
+    for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
+        draw(ax, data[key], title, show_rows=(k % 3 == 0))
+    fig.text(0.5, 0.015, "Rows: reference (single class or set of allowed labels); columns: prediction. "
+             "Green: allowed prediction, red: misclassification; empty: 0. n: assemblies; %: accuracy.\n"
+             "LU Linear Unit, RU Rotary Unit, GR Gripper, GA Multi-Axis System (Gantry), RO Robot, "
+             "CU Combined Unit, NA None of the Available Classes. Models: mean per run over ten runs; "
+             "workshop: judgements per assembly weighted 1/k.", ha="center", fontsize=8)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(a.out, dpi=200, facecolor="white")
+    fig.savefig(a.out.rsplit(".", 1)[0] + ".svg", facecolor="white")
+    print("gespeichert:", a.out)
+
+
+if __name__ == "__main__":
+    main()

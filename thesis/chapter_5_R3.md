@@ -307,7 +307,11 @@ Figure 5.1 shows the confusion matrices of the five configurations and of the in
 
 **Figure 5.1: Confusion matrices of the five configurations (mean per run, 185 assemblies) and of the individual workshop annotations**
 
-*[图待按 R3 重画：白底、黑色分隔线、绿 / 红只用彩色粗体数字（评论 107）]*
+*[thesis/figures/fig_5_1_konfusion_r3.png（.svg），脚本 scripts/13_confusion_human_llm/plot_km_r3.py，18.12. 按评论 107 重画]*
+
+Note: Rows show the reference (single class or set of allowed labels), columns the prediction. Green: allowed prediction; red: misclassification. Models: mean per run over ten runs; workshop annotations: judgements per assembly weighted 1/k (Section 5.6).
+
+注：行为参考标准（单一类别或允许标签集合），列为预测。绿色为允许的预测，红色为错误。模型为十次运行的每次平均；研讨会标注中每个 BG 的判断按 1/k 加权（5.6 节）。
 
 The primary causes are listed in Table 5.7. Actuator miscounting is the largest category and accounts for 36 of the 77 assemblies. For these assemblies, the actuators were not counted correctly according to the codebook. Most often, the models counted too many actuators (27 assemblies), for example by treating passive parts such as guide rods, bearings, frame profiles or the swivelling holder of an operator panel, or the movements inside a gripper, as axes of the main function. For nine assemblies, the models overlooked an axis or counted two actuators as one. For example, the lifting unit 0804LR0554 also contains a rotary axis; in 36 of the 50 repeated runs, the models classified it as Linear Unit and described the second servo motor as an auxiliary function. Information overload (12 assemblies) occurred when the main drawing was outnumbered by supplier catalogues, manuals, quotations or data sheets, so that the model classified a purchased component instead of the assembly. These errors occurred mainly with image input, where the documents of an assembly were sent as many page images. For the rotary unit 0804GE7738, for example, four of the five models with image input described only the purchased guided cylinder from its data sheet and classified the assembly as Linear Unit, whereas the rotary module was recognised with PDF and text input.
 
@@ -395,7 +399,7 @@ Note: Token usage and cost: means per assembly over the 70 assemblies of the sec
 
 ## 待办：5.7 错误分析（18.12.）
 - ~~重新统计错误原因~~：已完成（18.12.），77 个 BG 全部归类，5.7 草稿已写。
-- 剩余：图 5.1 按 R3 重画；人工错误记录（评论 112，照片）可补一两句；可选：9 个偶发 BG 也逐个归因。
+- 剩余：~~图 5.1 按 R3 重画~~（18.12. 完成，缩写 LU/RU/GR/GA/RO/CU/NA 待与正文统一）；人工错误记录（评论 112，照片）可补一两句；可选：9 个偶发 BG 也逐个归因。
 - 评论 108 / 109：5.7 开头写方法（逐个读出错运行的 Reasoning、对照文档、每个 BG 一个主要原因）；每个类别说明依据：(1) 模型理由里直接可见，(2) 与数据特点相关（如只在图片输入出现）。
 - 评论 110：R3 已把资料矛盾、几种类别都成立的 BG 标为多义（JX6656、KW8391、LK3617）；GT0312、KF8538 综合全部资料只有一个类别，仍为单义。
 - 评论 112：人工出错原因——作者有部分记录（不太具体），白天拍照；定量部分用人工混淆矩阵（KE 召回 62.5 %，KE→LE 4.24、KE→MA 2.36、KE→RE 1.60）。
