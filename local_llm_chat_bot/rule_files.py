@@ -126,6 +126,11 @@ def content_key(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
 
 
+def class_key(text: str) -> str:
+    """Class names compared without case, width or spacing differences."""
+    return _key(text)
+
+
 def _key(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).casefold()
     text = re.sub(r"[‐-―−]", "-", text)

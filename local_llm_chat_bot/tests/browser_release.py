@@ -1578,12 +1578,75 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#b_prompt", str(rules))
         self.page.dispatch_event("#b_prompt", "change")
         self.page.wait_for_function("document.getElementById('b_classes').offsetParent !== null")
-        self.assertIn("Schaltfläche", self.page.locator("#t_b_classes_help").inner_text())
+        self.assertIn("sperren", self.page.locator("#t_b_classes_help").inner_text())
         before = self.page.locator("#b_classes").bounding_box()["height"]
         self.page.fill("#b_classes", "\n".join(f"Klasse {n}" for n in range(1, 12)))
         after = self.page.locator("#b_classes").bounding_box()["height"]
         self.assertGreater(after, before + 40)
         self.completed("batch field help and growing class list")
+
+    def test_rule_file_classes_are_extracted_locked_and_kept_per_file(self):
+        """Spinner while reading; lock greys the list, a click unlocks; edits are not lost silently; a locked list comes back."""
+        import evaluation_page as ep
+        from test_evaluation_page import FakeFarm
+        FakeFarm.calls, FakeFarm.delay, FakeFarm.gate = [], 0, None
+        gate = __import__("threading").Event()
+
+        class SlowFarm(FakeFarm):
+            def ask_about_files(self, *args, **kwargs):
+                gate.wait(10)
+                return super().ask_about_files(*args, **kwargs)
+        for patcher in (patch.object(ep, "BATCH_CONNECTOR", SlowFarm),
+                        patch.object(ep, "_farm", lambda: ("browser-key", "http://farm.test/api"))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        first, second = self.f.root / "codebook_a.md", self.f.root / "codebook_b.md"
+        first.write_text("Greifer: Backen.\nSonstiges: alles andere.", encoding="utf-8")
+        second.write_text("Roboter: Arm.\nSonstiges: Rest.", encoding="utf-8")
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.page.select_option("#lang", "en")
+        self.page.click("#tab_batch")
+        self.page.fill("#b_prompt", str(first))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.wait_for_selector("#b_ruleinfo .spin")
+        self.assertIn("re-runs", self.page.locator("#t_b_retry").inner_text())  # its own label, not the retry button
+        self.assertFalse(self.page.locator("#b_classes").is_visible())
+        self.assertTrue(self.page.locator("#b_start").is_disabled())
+        gate.set()
+        self.page.wait_for_function("document.getElementById('b_classes').value.includes('Greifer')")
+        self.assertEqual(self.page.locator("#b_ruleinfo .spin").count(), 0)
+        self.page.click("#b_lock")
+        self.page.wait_for_function("document.getElementById('b_classes').readOnly")
+        self.page.click("#b_classes")
+        self.assertFalse(self.page.locator("#b_classes").evaluate("e => e.readOnly"))
+        self.page.fill("#b_classes", "Greifer\nSonstiges\nSauger")
+        self.page.click("#b_lock")
+        self.page.wait_for_function("document.getElementById('b_classes').readOnly")
+        # Switching keeps nothing silently: an unlocked edit asks first, Cancel keeps the file.
+        self.page.click("#b_classes")
+        self.page.fill("#b_classes", "Greifer")
+        self.page.fill("#b_prompt", str(second))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.wait_for_function("document.getElementById('b_ruleinfo').textContent.includes('discards your changes')")
+        self.page.click("#b_ruleinfo button:has-text('Cancel')")
+        self.assertEqual(self.page.locator("#b_prompt").input_value(), str(first))
+        self.assertEqual(self.page.locator("#b_classes").input_value(), "Greifer")
+        self.page.fill("#b_prompt", str(second))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.click("#b_ruleinfo button:has-text('Change file')")
+        # The fake model names the same classes for every file: a fresh, unlocked list.
+        self.page.wait_for_function("document.getElementById('b_lock').textContent === 'Lock classes' && document.getElementById('b_classes').offsetParent !== null")
+        self.assertEqual(self.page.locator("#b_classes").input_value(), "Greifer\nSonstiges")
+        self.assertEqual(self.page.locator("#b_prompt").input_value(), str(second))
+        # Back to the first file: no new request, the locked list (before the unsaved edit) is back.
+        calls = len(FakeFarm.calls)
+        self.page.fill("#b_prompt", str(first))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.wait_for_function("document.getElementById('b_lock').textContent.includes('Locked')")
+        self.assertEqual(self.page.locator("#b_classes").input_value(), "Greifer\nSonstiges\nSauger")
+        self.assertEqual(len(FakeFarm.calls), calls)
+        self.completed("rule classes extracted, locked, unlocked and restored")
 
     def test_batch_classification_page_runs_and_hands_files_to_the_evaluation(self):
         import evaluation_page as ep
@@ -1617,26 +1680,19 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#b_out", str(self.f.root / "out"))
         self.page.fill("#b_runs", "2")
         self.page.fill("#b_workers", "1")
-        # A codebook without answer format: classes first.
+        # A codebook without answer format: the classes are extracted, then checked and locked.
         self.page.fill("#b_prompt", str(self.f.root / "rules.md"))
         self.page.dispatch_event("#b_prompt", "change")
-        self.page.wait_for_function("document.getElementById('b_ruleinfo').textContent.includes('No answer format')")
-        self.assertTrue(self.page.locator("#b_classes").is_visible())
+        self.page.wait_for_function("document.getElementById('b_classes').value.includes('Greifer')")
+        self.assertIn("go with every BG request", self.page.locator("#b_ruleinfo").inner_text())
         self.page.click("#b_start")
-        try:
-            self.page.wait_for_function(
-                "document.getElementById('batchmsg').textContent.toLowerCase().includes('confirm the classes')",
-                timeout=10000)
-        except Exception:
-            self.fail("batchmsg: " + self.page.locator("#batchmsg").inner_text() + " | info: "
-                      + self.page.locator("#b_ruleinfo").inner_text() + " | classes: "
-                      + self.page.locator("#b_classes").input_value() + " | status: "
-                      + self.page.locator("#batchstatus").inner_text()[:200])
-        # The thesis prompt brings its own answer format.
+        self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('Lock classes')")
+        # The thesis prompt brings its own answer format: its classes only check the answers.
         self.page.fill("#b_prompt", str(self.f.root / "P1.txt"))
         self.page.dispatch_event("#b_prompt", "change")
-        self.page.wait_for_function("document.getElementById('b_ruleinfo').textContent.includes('sent as they are')")
-        self.assertFalse(self.page.locator("#b_classes").is_visible())
+        self.page.wait_for_function("document.getElementById('t_b_classes_help').textContent.includes('its own answer format')")
+        self.page.click("#b_lock")
+        self.page.wait_for_function("document.getElementById('b_lock').textContent === 'Locked ✓'")
         self.page.click("#b_start")
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)
