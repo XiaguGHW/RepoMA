@@ -38,7 +38,7 @@ box(ax, xs[3], y5, bw, bh, "Evaluation", fill=DARK, edge=DARK, bold=True, fs=T, 
     sub="accuracy vs. humans, errors,\ncost and time (5.6–5.8)", subfs=S, subcolor="white")
 arrow(ax, (xs[0] + wl, y5 + bh / 2), (xs[2], y5 + bh / 2))
 arrow(ax, (xs[2] + bw, y5 + bh / 2), (xs[3], y5 + bh / 2))
-# Übergang Kap. 4 -> Kap. 5: kurzer Blockpfeil in der Mitte zwischen den Bändern
-block_arrow(ax, W / 2, 2.97, 1.3, 0.64, fill=LIGHT, edge=DARK)
+# Übergang Kap. 4 -> Kap. 5: kurzer Pfeil im Stil der übrigen Pfeile in der Mitte zwischen den Bändern
+arrow(ax, (W / 2, 3.0), (W / 2, 2.3))
 crop(fig, ax, 0, H)
 save(fig, "fig_3_1_research_approach_v2")
