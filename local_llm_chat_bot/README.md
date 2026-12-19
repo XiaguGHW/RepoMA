@@ -324,7 +324,7 @@ The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
 `static/evaluation.html`) with three tabs:
 
 - Batch classification: the options of `batch_classification.py` in a form
-  (dataset Excel, sheet, input mode, text folder, rule file, model, output
+  (list to classify (Excel), sheet, file type used, text folder, rule file, model, output
   folder, resume file, runs, temperature, output tokens, parallel requests,
   max. re-runs of rows without a label, max rows; the page always classifies all
   rows, the prompt_engineering selection stays in the CLI). One job at a time in a background

@@ -479,7 +479,7 @@ def batch_job(request: BatchRequest) -> Any:
     output_dir = Path(request.output_dir.strip().strip('"')).expanduser() if request.output_dir.strip() \
         else bc.APP_DIR / "outputs"
     job = bc.BatchJob(
-        mode=request.mode, input_excel=_path(request.input_excel, "Dataset Excel"),
+        mode=request.mode, input_excel=_path(request.input_excel, "List to classify (Excel)"),
         prompt_file=_path(request.prompt_file, "Rule file"), model=request.model.strip(),
         classes=rule_files.clean_classes(request.classes) or None,
         sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
