@@ -16,6 +16,7 @@ farm_models.py
 launcher_messages.txt
 llm_connector_with_prompt_caching.py
 local_document_library.py
+model_page.py
 model_pricing.json
 page_presence.py
 price_page.py
