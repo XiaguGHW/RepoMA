@@ -1,6 +1,6 @@
-"""Abb. 5.2–5.4 (Kap. 5) im Stil von figstyle.py, 16 cm Textbreite.
+"""Abb. 5.1, 5.3, 5.4 (Kap. 5) im Stil von figstyle.py, 16 cm Textbreite.
 Werte aus thesis/chapter_5_R3.md (Tab. 5.4–5.7, Stand 19.12.2026); nur aggregierte Kennzahlen.
-  5.2 Genauigkeit der fünf Konfigurationen (Mittel über zehn Läufe, 95 %-BCa) und Workshop
+  5.1 Genauigkeit der fünf Konfigurationen (Mittel über zehn Läufe, 95 %-BCa) und Workshop
   5.3 Primäre Fehlerursachen (Anzahl BG)
   5.4 Kosten je BG (log) vs. Genauigkeit
 """
@@ -51,7 +51,7 @@ axes[0].set_yticks(ys)
 axes[0].set_yticklabels(labels, fontsize=FS - 1)
 axes[0].set_ylim(-0.6, len(labels) - 0.4)
 fig.tight_layout(pad=0.3, w_pad=0.8)
-save(fig, "fig_5_2_accuracy_ci")
+save(fig, "fig_5_1_accuracy_ci")
 
 # ---------- Abb. 5.3 ----------
 causes = [("Actuator miscounting", 36), ("Information overload", 12), ("Gantry test misapplied", 10),
