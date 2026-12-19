@@ -860,7 +860,11 @@
       "eval_page.resume_one_run": "补跑只能接着一个结果文件；运行次数请设为 1。",
       "eval_page.error": "出错：{detail}",
       "eval_page.save_as_new": "修改会另存为新版本：请填写一个新名称。",
-      "export.downloaded": "已下载：{name}（工作区的 exports 文件夹里也保存了一份）"
+      "export.downloaded": "已下载：{name}（工作区的 exports 文件夹里也保存了一份）",
+      "picker.save_title": "导出文件保存到",
+      "export.saved": "已保存：{path}",
+      "export.folder_missing": "找不到文件夹：{path}",
+      "export.save_failed": "无法保存到 {path}：{detail}"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1722,7 +1726,11 @@
       "eval_page.resume_one_run": "A re-run continues one result file; set runs to 1.",
       "eval_page.error": "Error: {detail}",
       "eval_page.save_as_new": "Edits are saved as a new version: enter a new name.",
-      "export.downloaded": "Downloaded: {name} (a copy is also kept in the workspace's exports folder)"
+      "export.downloaded": "Downloaded: {name} (a copy is also kept in the workspace's exports folder)",
+      "picker.save_title": "Save the export as",
+      "export.saved": "Saved: {path}",
+      "export.folder_missing": "Folder not found: {path}",
+      "export.save_failed": "Could not save to {path}: {detail}"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2584,7 +2592,11 @@
       "eval_page.resume_one_run": "Nachholen setzt eine Ergebnisdatei fort; Läufe auf 1 setzen.",
       "eval_page.error": "Fehler: {detail}",
       "eval_page.save_as_new": "Änderungen werden als neue Version gespeichert: einen neuen Namen eingeben.",
-      "export.downloaded": "Heruntergeladen: {name} (eine Kopie liegt auch im Ordner exports des Arbeitsbereichs)"
+      "export.downloaded": "Heruntergeladen: {name} (eine Kopie liegt auch im Ordner exports des Arbeitsbereichs)",
+      "picker.save_title": "Export speichern unter",
+      "export.saved": "Gespeichert: {path}",
+      "export.folder_missing": "Ordner nicht gefunden: {path}",
+      "export.save_failed": "Speichern unter {path} nicht möglich: {detail}"
     }
   },
   "legacy_keys": {

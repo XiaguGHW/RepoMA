@@ -81,6 +81,6 @@ body.mode-batch .shell,body.mode-batch #workspaceshortcut{display:none}
 
 /* short notice (exports): top centre, fades out */
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:50;max-width:min(640px,90vw);padding:10px 16px;border-radius:10px;
-  background:var(--c-182235);border:1px solid var(--c-2b3e59);color:var(--c-e5e7eb);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;word-break:break-all}
+  background:var(--c-182235);border:1px solid var(--c-2b3e59);color:var(--c-e5e7eb);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;overflow-wrap:anywhere}
 .toast.ok,.toast.error{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.error{border-color:#c0504d}

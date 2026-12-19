@@ -1101,10 +1101,17 @@ async function chat(options={}){
 function downloadText(name,content){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function notify(data,kind='ok'){let box=$('notice-toast');if(!box){box=document.createElement('div');box.id='notice-toast';box.setAttribute('role','status');document.body.append(box)}
   setUIMessage(box,data,kind);box.className='toast '+kind;clearTimeout(box.hideTimer);box.hideTimer=setTimeout(()=>{box.className='toast'},6000)}
-async function runExport(url,target){try{let x=await api(url,{method:'POST'});downloadText(x.name,x.content);notify({message_key:'export.downloaded',params:{name:x.name}});setUIMessage(target,{message_key:'export.complete',params:{path:x.path}},'ok')}
+// Export: a "Save as" window asks where the file goes (cancel: nothing happens). Where that window
+// cannot open, the browser downloads the file instead. A copy always stays in the workspace.
+function exportStamp(){let d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`}
+async function runExport(url,target,prefix){let chosen=null;
+  try{chosen=(await api('/api/pick/save?name='+encodeURIComponent(prefix+'_'+exportStamp()+'.md'))).path||'';if(!chosen)return}catch(e){chosen=null}
+  try{let x=await api(url,{method:'POST',body:JSON.stringify({path:chosen||''})});
+    if(x.saved)notify({message_key:'export.saved',params:{path:x.saved}});else{downloadText(x.name,x.content);notify({message_key:'export.downloaded',params:{name:x.name}})}
+    setUIMessage(target,{message_key:'export.complete',params:{path:x.saved||x.path}},'ok')}
   catch(e){notify(e.uiMessage||{text:e.message},'error');setUIMessage(target,e.uiMessage||{text:e.message},'error')}}
-async function exportSession(){await runExport('/api/export/session',$('sessionexportmsg'))}
-async function exportBgAnalysis(){await runExport('/api/export/bg-analysis',$('analysisexportmsg'))}
+async function exportSession(){await runExport('/api/export/session',$('sessionexportmsg'),'session_transcript')}
+async function exportBgAnalysis(){await runExport('/api/export/bg-analysis',$('analysisexportmsg'),'bg_analysis')}
 function esc(s){let e=document.createElement('div');e.textContent=s;return e.innerHTML}function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 let materialDraftDirty=false;
