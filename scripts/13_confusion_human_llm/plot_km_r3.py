@@ -93,7 +93,10 @@ def draw(ax, rows, title, show_rows):
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    ax.set_title(title, fontsize=9 * f, pad=18 * f, color=ST["title"], fontweight="bold" if ST["bold_title"] else "normal")
+    # Titel über der Matrix zentrieren (nicht über Matrix + n/%-Spalten)
+    ax.annotate(title, xy=(nc / 2, 1), xycoords=("data", "axes fraction"), xytext=(0, 18 * f),
+                textcoords="offset points", ha="center", va="bottom", fontsize=9 * f, color=ST["title"],
+                fontweight="bold" if ST["bold_title"] else "normal", annotation_clip=False)
 
 
 def main():
