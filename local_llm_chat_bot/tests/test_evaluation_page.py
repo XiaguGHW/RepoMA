@@ -56,6 +56,7 @@ class EvaluationPage(unittest.TestCase):
         info = self.import_gt()
         self.assertEqual((info["name"], info["rows"], info["active"], info["ambiguous"], info["excluded"]),
                          ("R2", 6, 5, 1, 1))
+        self.assertIn("prompt", info["exclusion_column"].lower())  # named in the import message
         self.post("/api/eval/gt/import", {"path": str(self.gt_file), "name": ""}, 409)
         self.post("/api/eval/gt/import", {"path": str(self.gt_file), "name": "../bad"}, 400)
         self.post("/api/eval/gt/import", {"path": str(self.root / "missing.md"), "name": "X"}, 400)
@@ -145,7 +146,9 @@ class EvaluationPage(unittest.TestCase):
     def test_ground_truth_with_other_classes(self):
         from test_evaluation_classes import DT, LA, SO, write_custom_gt
         write_custom_gt(self.root / "Team.xlsx")
-        self.post("/api/eval/gt/import", {"path": str(self.root / "Team.xlsx"), "name": "Team"})
+        info = self.post("/api/eval/gt/import", {"path": str(self.root / "Team.xlsx"), "name": "Team"})
+        self.assertEqual(info["excluded"], 0)
+        self.assertNotIn("exclusion_column", info)  # no exclusion column, nothing to name
         version = self.client.get("/api/eval/gt/version", params={"name": "Team"}).json()
         self.assertEqual(version["classes"], [LA, DT, SO])
         self.assertFalse(version["scheme"]["thesis"])

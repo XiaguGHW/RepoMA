@@ -204,7 +204,10 @@ def import_version(request: ImportRequest) -> dict[str, Any]:
     if not active.thesis:
         data["scheme"] = ev.scheme_data(active)
     write_atomic(path, data)
-    return version_info(data)
+    info = version_info(data)
+    if info["excluded"]:  # named in the import message only when the file really excludes rows
+        info["exclusion_column"] = ev.exclusion_column(source) or ""
+    return info
 
 
 class Change(BaseModel):

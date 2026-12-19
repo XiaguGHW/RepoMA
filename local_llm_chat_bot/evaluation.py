@@ -426,6 +426,17 @@ def gt_name_from_path(path: Path | str) -> str:
     return found.group(1).upper() if found else Path(path).stem
 
 
+def _exclusion_col(columns: list[str]) -> str | None:
+    """Column whose "yes" leaves a row out of the evaluation (thesis: prompt_engineering)."""
+    return find_col(columns, contains=["prompt"]) or find_col(columns, contains=["konfig"])
+
+
+def exclusion_column(path: Path | str) -> str | None:
+    """Name of the exclusion column of a ground-truth file, or None when it has none."""
+    rows = _table_rows(Path(path))
+    return _exclusion_col(list(rows[0])) if rows else None
+
+
 def gt_rows(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
     """Rows of a ground-truth file (R1.md or Excel) for evaluation and the editor.
 
@@ -437,7 +448,7 @@ def gt_rows(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
     columns = list(rows[0]) if rows else []
     col = dict(sap=find_col(columns, contains=["sap"]), tc=find_col(columns, contains=["teamcenter"]),
                gt=find_col(columns, exact="Ground Truth"), alt=find_col(columns, contains=["weitere"]),
-               pe=find_col(columns, contains=["prompt"]) or find_col(columns, contains=["konfig"]),
+               pe=_exclusion_col(columns),
                register=find_col(columns, exact="Register"), name=find_col(columns, contains=["benennung"]))
     if not col["gt"] or not (col["sap"] or col["tc"]):
         raise ValueError(f"{path.name}: columns SAP-Nummer/Teamcenter and Ground Truth are needed ({columns})")
