@@ -1,3 +1,5 @@
+> **已过时（19.12.2026）**：第 5 章以 `chapter_5_R3.md` 为准；本文件只作旧版（R1 / 115 BG）留档，不再更新。
+
 # 5 Experimental Evaluation
 
 The LLM-based classification is evaluated in this chapter using the ground truth established in Chapter 4 as the reference. After the experimental setup and the evaluation metrics, the chapter first reports the selection of prompt and input representation. It then examines the stability of the final configurations, reports their performance on all assemblies across the ambiguity regimes and analyses their errors. The chapter concludes by comparing their cost and processing time with those of human classification.

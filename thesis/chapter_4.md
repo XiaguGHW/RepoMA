@@ -59,7 +59,7 @@ Third, the resulting actuator counts R and T are used to determine the class (Fi
 
 第三步，用得到的执行器数 R 和 T 确定类别（图 4.2）。如果主功能不在任何类别定义的范围内，就归入“无可用类别”。对有搬运功能的 BG，用一张行为 R、列为 T 的决策表确定类别。有两种情况需要额外检查：没有计入任何执行器的 BG（R = 0，T = 0），有夹持功能则为夹爪，否则为“无可用类别”；有多根平移轴而无旋转的 BG（R = 0，T ≥ 2），只有在各轴正交、至少两根水平、且第一根水平轴两侧导向时才归为 Gantry，否则归为组合单元。
 
-*[Figure 4.2: Codebook classification decision flowchart]*（图 4.2：Codebook 分类决策流程图）
+*[Figure 4.2: Codebook classification decision flowchart]*（图 4.2：Codebook 分类决策流程图。文件 `thesis/figures/fig_4_2_decision_logic_v2.png`（make_fig_4_2.py，19.12. 统一风格，已换入 Word）。）
 
 Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot on an additional linear axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
 
@@ -116,7 +116,7 @@ Classifications were recorded in an Excel template with one row per assembly (Fi
 
 分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如 3D 视图、图纸或物料清单。分类不确定、选择“无可用类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
 
-*[Figure 4.3: Simplified structure of the classification template used in the labeling workshop]*（图 4.3：标注研讨会所用分类模板的简化结构）
+*[Figure 4.3: Simplified structure of the classification template used in the labeling workshop]*（图 4.3：标注研讨会所用分类模板的简化结构。文件 `thesis/figures/fig_4_3_workshop_template.png`，未改。）
 
 The workshop took place over four sessions and involved 16 participants, including four engineers and 12 students. All sessions followed the same procedure. To establish a common basis for classification, participants began by spending approximately ten minutes reading the codebook. Open questions about the classification scheme were then answered and examples were discussed. They then classified the assemblies individually, using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Participants each classified a subset of the assemblies, with five to ten participants independently classifying each assembly.
 
@@ -132,7 +132,7 @@ For each assembly, the participants' classifications were compared with the init
 
 对每个 BG，把参与者的分类结果与初始标签比较，并由两人对照 Codebook 和原始文档（例如 3D 视图、图纸和物料清单）复核。复核者依据文档和 Codebook 规则做决定，而不看哪个类别得票最多。复核发现初始标签不符合 Codebook 时，就修正该标签。
 
-The review was used to assign each assembly to one of three ambiguity regimes according to how clearly a single class could be determined. In regime E1, all participants chose the same class, and the review confirmed that this class complies with the codebook. In regime E2, some participants selected a different class, but the review confirmed that applying the codebook rules yielded a single class and that the documentation did not support the alternative classifications. In regime M, participants disagreed, and the review showed that the documentation and the codebook support more than one class. Participants disagreed in both E2 and M, but the codebook resolved the disagreement only in E2.
+The review was used to assign each assembly to one of three ambiguity regimes according to how clearly a single class could be determined. In regime E1, all participants chose the same class, and the review confirmed that this class complies with the codebook. In regime E2, some participants selected a different class, but the review confirmed that applying the codebook rules yielded a single class and that the documentation did not support the alternative classifications. In regime M, participants disagreed, and the review showed that the documentation and the codebook support more than one class. Participants disagreed in both E2 and M, but the codebook resolved the disagreement only in E2. In Chapter 5, regimes E1 and E2 are combined as unambiguous assemblies and regime M is referred to as ambiguous.
 
 根据复核，按能否明确确定唯一类别，把每个 BG 归入三个歧义区间之一。E1：所有参与者选了同一类别，复核确认该类别符合 Codebook。E2：部分参与者选了别的类别，但复核确认套用 Codebook 规则只得到一个类别，文档也不支持其他分类。M：参与者意见不一，复核表明文档和 Codebook 支持不止一个类别。E2 和 M 中参与者都有分歧，但只有在 E2 中 Codebook 能消除分歧。
 
@@ -140,7 +140,7 @@ Figure 4.4 illustrates the three regimes with one example each. All participants
 
 图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“无可用类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
 
-*[Figure 4.4: Examples of the three ambiguity regimes. Numbers in parentheses indicate the share of participants who chose each class (illustrative excerpt)]*（图 4.4：三个歧义区间的示例；括号内数字为选择各类别的参与者比例（示意性摘录））
+*[Figure 4.4: Examples of the three ambiguity regimes. Numbers in parentheses indicate the share of participants who chose each class (illustrative excerpt)]*（图 4.4：三个歧义区间的示例；括号内数字为选择各类别的参与者比例（示意性摘录））（文件 `thesis/figures/fig_4_4_regime_examples_v2.png`，make_fig_4_4_v2.py；CAD 图在公司电脑上用 --bilder 加入，Word 里仍是旧图，需手动替换。）
 
 The review thereby yielded a set of allowed labels for each assembly. Each assembly in regime E1 or E2 has exactly one allowed class. For assemblies in regime M, it contains all classes that were found in the review to be consistent with the documentation and the codebook.
 

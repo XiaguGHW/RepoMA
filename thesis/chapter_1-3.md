@@ -348,7 +348,7 @@ Figure 3.1 shows the research approach. First, a codebook was developed that def
 
 图 3.1 给出研究流程。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。汇编了 BMG 的 BG 数据集及其技术文档（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和文档复核他们的分类，得到初步的参考、BG 的歧义区间划分以及标注者之间一致性的度量（4.4、4.5 节）。随后 LLM 在相同的 Codebook 规则下，用不同的模型、prompt 变体和输入方式对同一批 BG 分类（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，人工标注者和 LLM 给出的每个标签都在不知道来源的情况下再次复核，形成由允许标签集构成的最终参考（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
 
-*[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach.png` / `.svg`，由 `.dot` 用 Graphviz 生成，风格同图 4.2。）
+*[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach_v2.png`（脚本 make_fig_3_1.py，19.12. 统一风格）；旧版 .dot 不再使用。）
 
 ### ② 研究问题与方法的对应
 

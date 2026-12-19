@@ -23,9 +23,7 @@
 | 3 | Methodology（3.1 Research Design，可简要对应 DRM / 3.2 Comparison Strategy / 3.3 Validity and Reproducibility） | 3 |
 | 4 | Labeling Workshop and Ground Truth | 10 |
 | 5 | Experimental Evaluation（5.1 Setup and Configurations / 5.2 Ground Truth Revision and Evaluation Metrics / 5.3 Prompt Design / 5.4 Input Representation / 5.5 Final Configurations and Stability / 5.6 Performance Across Ambiguity Regimes/ 5.7 Error Analysis / 5.8 Average Cost per Assembly / 5.9 Summary） | 16–18 |
-| 6 | Prototype: Bosch Assembly Assistant（Requirements / Architecture and Workflow / Core Functions / Verification and Scope） | 5 |
-| 7 | Discussion（Answers to RQs / Role of Rules and Ambiguity / Comparison with State of Research / Implications for Practice / Limitations） | 7 |
-| 8 | Conclusion and Outlook | 2 |
+| 6 | Discussion and Conclusion（19.12. 定：Answers to RQ1–RQ3 / Limitations / Implications and application（BMG，Bosch Assembly Assistant 简短，待确认）/ Conclusion and outlook）；原第 6–8 章合并，不再单独写 Prototype 章和第 7、8 章 | 待定 |
 
 - 第 5 章页数分配：5.1 约 1 / 5.2 约 2 / 5.3 约 1.5 / 5.4 约 1.5 / 5.5 约 2.5 / 5.6 约 1.5 / 5.7 约 2.5 / 5.8 约 1 / 5.9 约 0.5；按类别的 P/R、完整 CI、全部配对检验、Prompt 原文放附录。5.5 只用 115 个 × 10 次；5.6 合并 185 个，E1、E2、M 分开报告（按装配体计算），与 115 个的比较只用一句话交代
 - 不写 BMG 现状调查（Jonas 说 Anja 写得太多了，这次不用）
@@ -144,7 +142,7 @@
 - [x] α 和 Regime 分布已基于 199 个（α 见第 5 节“结果数据”，Regime 分布见 `thesis/classification_data_and_revision_statistics.md`）
 - [x] 用时 31 秒 / 42 秒已基于 199 个
 - [ ] 4.4：α 是在 Excel 中用公式手动搭建计算的（名义尺度，按 Krippendorff 的方法）。用 Python（如 `krippendorff` 包）独立复核一次，确认两边结果一致；正文写 “calculated in Excel following Krippendorff's procedure for nominal data”，复核后可补 “verified with …”
-- [ ] 讨论点（4.6 不写，放第 7 章 Role of Rules and Ambiguity）：组合单元 27 个中有 20 个是 E2（个别参与者选了其他类别，但复核后按 Codebook 仍归为组合单元）。4.5.1 只报告数字；另一个可讨论的点：M 有 27 个在主数据集，补充数据集只有 1 个
+- [ ] 讨论点（4.6 不写，放第 6 章 Discussion）：组合单元 27 个中有 20 个是 E2（个别参与者选了其他类别，但复核后按 Codebook 仍归为组合单元）。4.5.1 只报告数字；另一个可讨论的点：M 有 27 个在主数据集，补充数据集只有 1 个
 - [x] 4.4 ⑦ / 4.5.3：工程师只标注了主数据集中的 32 个装配体。决定：正文不说明；按 regime 比较用时也不写
 - [x] 第 5 章实验设计（已确认）：
   - 预实验：14 个主数据集装配体（每类 2 个；按最终版 GT 为 7 E1 / 3 E2 / 4 M，中期报告 PPT 中的 7 / 4 / 3 基于旧版 GT；第三阶段修订未涉及这 14 个），比较输出格式 L1–L4（L1 只输出主标签；L2 + 备选标签和歧义判断；L3 + “无法判断”选项；L4 合并龙门与组合单元），选定 L1。这 14 个之后不参与评价 → 第 5 章评价基于 185 个（主数据集 115 + 补充数据集 70），5.1 必须说明与第 4 章 199 个的差别

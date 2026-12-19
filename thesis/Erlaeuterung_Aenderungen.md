@@ -353,3 +353,9 @@
 - 第 5 章其余图顺延：准确率 5.2、混淆矩阵 5.3、错误原因 5.4、成本 5.5（文件名同步改）。
 - 数字来源：R1_185BG.md（115/45/25）、R2_185BG.md（110/44/31）、R3_Aenderungen_gegenueber_R2.md（105/53/27）。
 - 待核对：第 4 章 4.5.1 写 199 BG 中 E2 49、M 28，而 R1.md 为 E2 48、M 29（差别在 0804EN7325：R1 中为 M 但无其他允许标签）。
+
+## v0.3_r35（20.12.2026）
+- 5.2 ①：非盲检查的原因补半句（LLM 预测指出 workshop 未考虑到的分类）。
+- 4.4：定义 E1/E2/M 的段落末尾加一句：第 5 章把 E1、E2 合并为单义，M 称为多义。
+- md 同步：chapter_1-3.md（图 3.1 文件）、chapter_4.md（图 4.2–4.4 文件说明 + 上句）、chapter_5.md 标为已过时、HANDOFF.md 目录改为第 6 章 Discussion and Conclusion。
+- Word 生成步骤：assemble.py → prune.py → swap_fig42.py → patch_ch4.py。
