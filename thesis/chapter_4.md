@@ -79,7 +79,9 @@ Assemblies were eligible for selection only if ==CAD data, a technical drawing a
 
 只有具备 CAD 数据、技术图纸和结构化物料清单的 BG 才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批是为了让整个数据集各类别更均衡而汇编的。
 
-The technical information was retrieved from two systems. Teamcenter is the product lifecycle management system used to store engineering data, including CAD models and drawings. The Documentation Tool for Customers (DFC) links bills of materials and project structures from SAP and Autodesk Vault with the associated technical documentation [==citation==]. The system supports retrieval of drawings, 3D models and technical documents for machines, workstations and components using their identification numbers. Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
+The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
+
+（19.12. 与 Word 同步：此段已按 chapter_1-3.md 3.2 节的说明改写，Teamcenter / DFC 的介绍移到 3.2 节。）
 
 技术信息取自两个系统。Teamcenter 是产品生命周期管理系统，用于存储 CAD 模型和图纸等工程数据。Documentation Tool for Customers（DFC）把来自 SAP 和 Autodesk Vault 的物料清单和项目结构与相关技术文档关联起来 [引用]。该系统可以用编号检索机器、工位和零部件的图纸、3D 模型和技术文档。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸、物料清单和数据表。
 
