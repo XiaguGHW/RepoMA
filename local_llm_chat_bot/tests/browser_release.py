@@ -1551,6 +1551,40 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(info.value.suggested_filename, "Evaluation_R2_v2.xlsx")
         self.completed("figure and Excel downloaded")
 
+    def test_batch_fields_have_help_and_class_box_grows(self):
+        """(i) behind the batch fields opens a short help in the page language; the class list grows with its lines."""
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.page.select_option("#lang", "en")
+        self.page.click("#tab_batch")
+        for field in ("b_excel", "b_mode", "b_prompt", "b_runs", "b_temp", "b_tokens", "b_workers", "b_retry", "b_maxrows"):
+            self.assertEqual(self.page.locator(f'.help[data-help="{field}"]').count(), 1, field)
+        for field in ("b_sheet", "b_model", "b_out"):
+            self.assertEqual(self.page.locator(f'.help[data-help="{field}"]').count(), 0, field)
+        self.page.click('.help[data-help="b_tokens"]')
+        self.assertTrue(self.page.locator("#helppop").is_visible())
+        self.assertIn("8192", self.page.locator("#helppop").inner_text())
+        self.page.click('.help[data-help="b_tokens"]')
+        self.assertFalse(self.page.locator("#helppop").is_visible())
+        self.page.click('.help[data-help="b_mode"]')
+        self.assertIn("not converted", self.page.locator("#helppop").inner_text())
+        self.page.select_option("#lang", "de")
+        self.assertIn("nicht umgewandelt", self.page.locator("#helppop").inner_text())
+        self.assertEqual(self.page.locator('.help[data-help="b_mode"]').count(), 1)
+        self.page.keyboard.press("Escape")
+        self.assertFalse(self.page.locator("#helppop").is_visible())
+        rules = self.f.root / "codebook.md"
+        rules.write_text("Greifer: Backen.", encoding="utf-8")
+        self.page.fill("#b_prompt", str(rules))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.wait_for_function("document.getElementById('b_classes').offsetParent !== null")
+        self.assertIn("Schaltfläche", self.page.locator("#t_b_classes_help").inner_text())
+        before = self.page.locator("#b_classes").bounding_box()["height"]
+        self.page.fill("#b_classes", "\n".join(f"Klasse {n}" for n in range(1, 12)))
+        after = self.page.locator("#b_classes").bounding_box()["height"]
+        self.assertGreater(after, before + 40)
+        self.completed("batch field help and growing class list")
+
     def test_batch_classification_page_runs_and_hands_files_to_the_evaluation(self):
         import evaluation_page as ep
         from test_batch_classification import write_dataset, write_image
