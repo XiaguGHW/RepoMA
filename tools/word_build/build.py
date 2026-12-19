@@ -143,8 +143,9 @@ def image(path, cx_cm=16.0):
 
 # 19.12.: einheitlicher Stil, alle Abbildungen 16 cm
 FIGS={'Figure 1.1':R+'figures/fig_1_1_structure.png','Figure 3.1':R+'figures/fig_3_1_research_approach_v2.png',
-      'Figure 5.1':R+'figures/fig_5_1_accuracy_ci.png','Figure 5.2':R+'figures/fig_5_2_konfusion_r3_16cm.png',
-      'Figure 5.3':R+'figures/fig_5_3_error_causes.png','Figure 5.4':R+'figures/fig_5_4_cost_accuracy.png'}
+      'Figure 5.1':R+'figures/fig_5_1_reference_development.png','Figure 5.2':R+'figures/fig_5_2_accuracy_ci.png',
+      'Figure 5.3':R+'figures/fig_5_3_konfusion_r3_16cm.png','Figure 5.4':R+'figures/fig_5_4_error_causes.png',
+      'Figure 5.5':R+'figures/fig_5_5_cost_accuracy.png'}
 PEND=[None]
 def render(bl, chap0):
     o=[]; chap=chap0
