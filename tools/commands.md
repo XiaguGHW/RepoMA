@@ -671,3 +671,7 @@ python summarize_costs.py --gt R3.md --dir "..\03_Wiederholung_10runs" --dir "..
 python summarize_costs.py --gt R3.md --nur70 --dir "..\03_Wiederholung_10runs" --dir "..\02_Input_P3\70BG\Claude_Opus" --out "..\05_Ergebnisse_R3\Kosten_5_8_R3_70BG.xlsx"
 ```
 预期：--nur70 时每个模型 n ≈ 700（Opus 70）。
+
+## 19.12 Abb. 5.1 im einheitlichen Stil (16 cm, Blau-Palette) neu erzeugen
+cd scripts\13_confusion_human_llm
+python plot_km_r3.py --md ..\..\thesis\Konfusionsmatrizen_R3_185.md --hoch --breite-cm 16 --out fig_5_1_konfusion_r3_16cm.png

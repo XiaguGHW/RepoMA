@@ -21,6 +21,8 @@ PANELS = [("Gemini 2.5 Pro", "Gemini 2.5 Pro (PDF)"), ("Gemini 2.5 Flash", "Gemi
           ("Claude Haiku 4.5", "Claude Haiku 4.5 (PDF)"), ("GPT-5.5", "GPT-5.5 (image)"),
           ("DeepSeek-V4-Flash", "DeepSeek-V4-Flash (text)"), ("Menschen", "Workshop annotations")]
 GREEN, RED = "#1a7f37", "#c0392b"
+# Farbschema; mit --breite-cm auf die Palette von thesis/figures/figstyle.py umgestellt
+ST = {"ok": GREEN, "err": RED, "frame": "black", "grid": "#d9d9d9", "okfill": None, "title": "black", "bold_title": False}
 
 
 def parse(md):
@@ -62,21 +64,25 @@ def draw(ax, rows, title, show_rows):
     nr, nc = len(rows), len(COLS)
     n_uni = sum(1 for r in rows if not r[0].startswith("{"))
     for i, (ref, allowed, vals, n) in enumerate(rows):
+        if ST["okfill"]:
+            for j, c in enumerate(COLS):
+                if c in allowed:
+                    ax.add_patch(plt.Rectangle((j, i), 1, 1, fc=ST["okfill"], ec="none", zorder=-1))
         for j, v in enumerate(vals):
             if round(v, 1) == 0:
                 continue
             ok = COLS[j] in allowed
             ax.text(j + 0.5, i + 0.5, f"{v:.1f}", ha="center", va="center", fontsize=7.5 * f,
-                    fontweight="bold", color=GREEN if ok else RED)
+                    fontweight="bold", color=ST["ok"] if ok else ST["err"])
         ax.text(nc + 0.45, i + 0.5, str(n), ha="center", va="center", fontsize=7 * f, color="#333333")
         corr = sum(v for v, c in zip(vals, COLS) if c in allowed)
         ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7 * f, color="#333333")
     for i in range(nr + 1):
-        ax.plot([0, nc], [i, i], color="#d9d9d9", lw=0.5, zorder=0)
+        ax.plot([0, nc], [i, i], color=ST["grid"], lw=0.5, zorder=0)
     for j in range(nc + 1):
-        ax.plot([j, j], [0, nr], color="#d9d9d9", lw=0.5, zorder=0)
-    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color="black", lw=1.0)
-    ax.plot([0, nc + 1.8], [n_uni, n_uni], color="black", lw=1.0)
+        ax.plot([j, j], [0, nr], color=ST["grid"], lw=0.5, zorder=0)
+    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color=ST["frame"], lw=1.0)
+    ax.plot([0, nc + 1.8], [n_uni, n_uni], color=ST["frame"], lw=1.0)
     ax.set_xlim(0, nc + 1.8)
     ax.set_ylim(nr, 0)
     ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.45, nc + 1.35])
@@ -87,7 +93,7 @@ def draw(ax, rows, title, show_rows):
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    ax.set_title(title, fontsize=9 * f, pad=18 * f)
+    ax.set_title(title, fontsize=9 * f, pad=18 * f, color=ST["title"], fontweight="bold" if ST["bold_title"] else "normal")
 
 
 def main():
@@ -105,6 +111,8 @@ def main():
         plt.rcParams["font.family"] = next((f for f in ("Arial", "Liberation Sans") if any(
             x.name == f for x in __import__("matplotlib").font_manager.fontManager.ttflist)), "DejaVu Sans")
         FS[0] = 0.93
+        ST.update(ok="#1F4E79", err="#C0392B", frame="#1F4E79", grid="#C9D6E6", okfill="#DEEBF7",
+                  title="#1F4E79", bold_title=True)
         w = a.breite_cm / 2.54
         fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * 1.32), facecolor="white")
         for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
