@@ -1,5 +1,5 @@
 """Abb. 3.1 Research approach – quer, volle Textbreite (Palette figstyle.py)."""
-from figstyle import canvas, box, arrow, save, crop, DARK, LIGHT2, MID, FS
+from figstyle import canvas, box, arrow, block_arrow, save, crop, DARK, LIGHT, LIGHT2, MID, FS
 from matplotlib.patches import FancyBboxPatch
 
 W, H = 16, 5.4
@@ -38,10 +38,7 @@ box(ax, xs[3], y5, bw, bh, "Evaluation", fill=DARK, edge=DARK, bold=True, fs=T, 
     sub="accuracy vs. humans, errors,\ncost and time (5.6–5.8)", subfs=S, subcolor="white")
 arrow(ax, (xs[0] + wl, y5 + bh / 2), (xs[2], y5 + bh / 2))
 arrow(ax, (xs[2] + bw, y5 + bh / 2), (xs[3], y5 + bh / 2))
-# ein einziger Übergang Kap. 4 -> Kap. 5 (Ende Zeile 1 -> Anfang Zeile 2), ohne Beschriftung
-ym = 2.65
-xe, xl = xs[3] + bw / 2, xs[0] + wl * 0.78
-ax.plot([xe, xe, xl], [y4, ym, ym], color=MID, lw=1.2, solid_joinstyle="miter")
-arrow(ax, (xl, ym), (xl, y5 + bh))
+# Übergang Kap. 4 -> Kap. 5: kurzer Blockpfeil in der Mitte zwischen den Bändern
+block_arrow(ax, W / 2, 2.97, 1.3, 0.64, fill=LIGHT, edge=DARK)
 crop(fig, ax, 0, H)
 save(fig, "fig_3_1_research_approach_v2")
