@@ -49,7 +49,7 @@ y6 = y5 - 0.9 - 2.2
 chapter(y6, 2.2, "Chapter 6:\nDiscussion and\nConclusion")
 ax.annotate("", xy=(RX + RW / 2, y6 + 1.95), xytext=(RX + RW / 2, y5 - 0.05),
             arrowprops=dict(arrowstyle="-|>", color=MID, lw=1.2))
-modules(y6 + 0.3, 1.6, [("Answers to RQ1–RQ3", ""), ("Implications and\napplication", "BMG, Assembly Assistant"), ("Conclusion and\noutlook", "limitations, future work")])
+modules(y6 + 0.3, 1.6, [("Answers to\nRQ1–RQ3", ""), ("Limitations", ""), ("Implications and\napplication", ""), ("Conclusion and\noutlook", "")])
 
 crop(fig, ax, y6 - 0.05, H)
 save(fig, "fig_1_1_structure")
