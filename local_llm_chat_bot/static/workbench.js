@@ -9,10 +9,15 @@ function storedTheme(){try{let v=localStorage.getItem(THEME_KEY);return ['dark',
 function applyTheme(choice=storedTheme()){let light=choice==='light'||(choice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=light?'light':'dark';let picker=document.getElementById('themepicker');if(picker)picker.value=choice}
 function changeTheme(choice){try{localStorage.setItem(THEME_KEY,choice)}catch(e){}applyTheme(choice);tellBatchFrame({type:'theme',value:choice})}
 // Batch & evaluation runs embedded below the same top bar; switching keeps both pages as they are.
-function tellBatchFrame(message){let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage(message,location.origin)}
+// The batch page may still be loading when the language (or theme, model) is sent: keep the latest
+// message of each kind and send them again once the page has loaded, so none is lost.
+let batchFrameMessages={},batchFrameListening=false;
+function tellBatchFrame(message){batchFrameMessages[message.type]=message;let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage(message,location.origin)}
+function resendToBatchFrame(){let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow)for(let message of Object.values(batchFrameMessages))frame.contentWindow.postMessage(message,location.origin)}
 function setMode(mode){mode=mode==='batch'?'batch':'chat';let frame=document.getElementById('batchframe');
   document.body.classList.toggle('mode-batch',mode==='batch');frame.hidden=mode!=='batch';
   document.getElementById('modechat').classList.toggle('on',mode==='chat');document.getElementById('evaluationlink').classList.toggle('on',mode==='batch');
+  if(mode==='batch'&&!batchFrameListening){batchFrameListening=true;frame.addEventListener('load',resendToBatchFrame)}
   if(mode==='batch'&&!frame.getAttribute('src'))frame.setAttribute('src','/evaluation?embedded=1&lang='+encodeURIComponent(typeof uiLanguage==='string'?uiLanguage:'en')+'&model='+encodeURIComponent((typeof selectedModel==='function'&&selectedModel())||''));
   if(mode==='batch'){let model=(typeof selectedModel==='function'&&selectedModel())||'';if(model)tellBatchFrame({type:'model',value:model})}
   try{localStorage.setItem('workbench.mode',mode)}catch(e){}
@@ -152,7 +157,7 @@ function mirrorCoverageStatus(){let source=$('coveragestatus');if(!source)return
 async function restoreLastWorkspace(){
   try{
     let s=await api('/api/settings');
-    uiLanguage=['zh','en','de'].includes(s.language)?s.language:'de';$('language').value=uiLanguage;applyLanguage();
+    uiLanguage=['zh','en','de'].includes(s.language)?s.language:'de';$('language').value=uiLanguage;applyLanguage();tellBatchFrame({type:'lang',value:uiLanguage});rerenderLanguageSensitiveUI();
     // No workspace to choose: the server opens the automatic session folder.
     setSelectedModel(s.model||'claude-haiku-5-5');
     $('session').innerHTML='<option>'+ esc(s.session||'default') +'</option>';
@@ -170,6 +175,10 @@ window.addEventListener('DOMContentLoaded',()=>{bindInitialStaticI18n();mirrorCo
   try{if(location.hash==='#batch'||localStorage.getItem('workbench.mode')==='batch')setMode('batch')}catch(e){}initContextPanel();refreshAppChrome();restoreLastWorkspace()});
 function rerenderLanguageSensitiveUI(){renderMultiControls();
   refreshAppChrome();
+  // labels made once at start-up (tooltips, screen-reader names, the closed drawer's heading)
+  for(let kind of ['materials','rules']){let button=$('contextshortcut-'+kind);if(button){button.title=t(kind==='materials'?'context.materials':'rules.title');button.setAttribute('aria-label',button.title)}}
+  if(!activeContextDrawer&&$('contextdrawertitle'))$('contextdrawertitle').textContent=t('context.title');
+  if($('batchframe'))$('batchframe').title=t('evaluation.open');
   $('contextbackdrop')?.querySelector('.context-drawer')?.setAttribute('aria-label',t('context.detail'));
   localizeComposerControls();
   localizeSessionChrome();
