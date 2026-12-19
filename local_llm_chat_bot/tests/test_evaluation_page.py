@@ -66,16 +66,23 @@ class EvaluationPage(unittest.TestCase):
         self.assertEqual([v["name"] for v in self.client.get("/api/eval/gt").json()], ["R2"])
 
         change = {"key": "0804AA0001", "primary": R, "allowed": [G], "excluded": False}
-        info = self.post("/api/eval/gt/save", {"base": "R2", "name": "R2", "note": "check", "changes": [change]})
-        self.assertEqual((info["changes"], info["ambiguous"]), (1, 2))
-        version = self.client.get("/api/eval/gt/version", params={"name": "R2"}).json()
+        refused = self.client.post("/api/eval/gt/save", json={"base": "R2", "name": "R2", "changes": [change]},
+                                   headers=EN)
+        self.assertEqual(refused.status_code, 409)  # a saved version never changes
+        self.assertIn("new version", refused.json()["detail"])
+        info = self.post("/api/eval/gt/save", {"base": "R2", "name": "R2_v2", "note": "check", "changes": [change]})
+        self.assertEqual((info["name"], info["changes"], info["ambiguous"]), ("R2_v2", 1, 2))
+        original = self.client.get("/api/eval/gt/version", params={"name": "R2"}).json()
+        self.assertEqual(next(r for r in original["rows"] if r["key"] == "0804AA0001")["primary"], G)
+        version = self.client.get("/api/eval/gt/version", params={"name": "R2_v2"}).json()
+        self.assertEqual(version["info"]["source"], str(self.gt_file))  # the file it comes from, for the page
         row = next(r for r in version["rows"] if r["key"] == "0804AA0001")
         self.assertEqual((row["primary"], row["allowed"]), (R, [G, R]))
         self.assertEqual({k: version["log"][-1][k] for k in ("action", "key", "before", "after", "note")},
                          {"action": "edit", "key": "0804AA0001", "before": G, "after": f"{R} (+ {G})",
                           "note": "check"})
         unchanged = {"key": "0804AA0002", "primary": L, "allowed": [], "excluded": False}
-        info = self.post("/api/eval/gt/save", {"base": "R2", "name": "R2", "changes": [unchanged]})
+        info = self.post("/api/eval/gt/save", {"base": "R2_v2", "name": "R2_v3", "changes": [unchanged]})
         self.assertEqual(info["changes"], 1)  # no log entry without a real change
 
         info = self.post("/api/eval/gt/save", {"base": "R2", "name": "R2 strict", "note": "",
@@ -83,28 +90,26 @@ class EvaluationPage(unittest.TestCase):
                                                             "excluded": True}]})
         self.assertEqual((info["name"], info["excluded"]), ("R2 strict", 2))
         self.post("/api/eval/gt/save", {"base": "R2", "name": "R2 strict", "changes": []}, 409)
-        self.post("/api/eval/gt/save", {"base": "R2", "name": "R2", "changes": [
-            {"key": "0804AA0004", "primary": "", "allowed": [], "excluded": False}]}, 400)
-        self.post("/api/eval/gt/save", {"base": "R2", "name": "R2", "changes": [
-            {"key": "0804AA0004", "primary": "Schraube", "allowed": [], "excluded": False}]}, 400)
-        self.post("/api/eval/gt/save", {"base": "R2", "name": "R2", "changes": [
-            {"key": "nope", "primary": G, "allowed": [], "excluded": False}]}, 400)
+        for bad in ({"key": "0804AA0004", "primary": "", "allowed": [], "excluded": False},
+                    {"key": "0804AA0004", "primary": "Schraube", "allowed": [], "excluded": False},
+                    {"key": "nope", "primary": G, "allowed": [], "excluded": False}):
+            self.post("/api/eval/gt/save", {"base": "R2", "name": "R2_bad", "changes": [bad]}, 400)
 
-        md = self.client.get("/api/eval/gt/export", params={"name": "R2", "format": "md"})
+        md = self.client.get("/api/eval/gt/export", params={"name": "R2_v2", "format": "md"})
         self.assertEqual(md.status_code, 200)
         exported = self.root / "R2_export.md"
         exported.write_bytes(md.content)
-        gt = ev.load_gt(exported, "R2")
+        gt = ev.load_gt(exported, "R2_v2")
         self.assertEqual(gt.labels["0804AA0001"], (R, frozenset({R, G})))
         self.assertEqual(gt.excluded, {"0804AA0006"})
         self.assertIn("## Änderungen / Changes", md.text)
-        xlsx = self.client.get("/api/eval/gt/export", params={"name": "R2", "format": "xlsx"})
+        xlsx = self.client.get("/api/eval/gt/export", params={"name": "R2_v2", "format": "xlsx"})
         self.assertEqual(xlsx.status_code, 200)
         book = load_workbook(io.BytesIO(xlsx.content))
-        self.assertEqual(book.sheetnames, ["R2", "Changes"])
+        self.assertEqual(book.sheetnames, ["R2_v2", "Changes"])
 
         self.post("/api/eval/gt/delete", {"name": "R2 strict"})
-        self.assertEqual([v["name"] for v in self.client.get("/api/eval/gt").json()], ["R2"])
+        self.assertEqual([v["name"] for v in self.client.get("/api/eval/gt").json()], ["R2", "R2_v2", "R2_v3"])
         self.post("/api/eval/gt/delete", {"name": "R2 strict"}, 404)
 
     def test_scan_run_and_files(self):
@@ -164,18 +169,18 @@ class EvaluationPage(unittest.TestCase):
         self.assertEqual([c["name"] for c in saved["classes"]], [LA, DT, SO, "Greifer"])
         self.post("/api/eval/gt/classes", {"name": thesis["name"], "add": ["Neu"]}, 400)
         # Editor saves use the version's classes.
-        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team", "changes": [
+        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team_v2", "changes": [
             {"key": "4", "primary": "Greifer", "allowed": [], "excluded": False}]})
-        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team", "changes": [
+        self.post("/api/eval/gt/save", {"base": "Team", "name": "Team_v3", "changes": [
             {"key": "4", "primary": "Lineareinheit", "allowed": [], "excluded": False}]}, 400)
         results = self.root / "team_results"
         write_run(results / "prompt_development_Regeln_gemini_pdf_only_1.xlsx",
                   {"1": LA, "2": "drehteller", "3": SO, "4": "Greifer", "5": "Roboter"})
-        result = self.post("/api/eval/run", {"gt": "Team", "results": [str(results)], "labels": "de"})
+        result = self.post("/api/eval/run", {"gt": "Team_v2", "results": [str(results)], "labels": "de"})
         self.assertAlmostEqual(result["groups"][0]["scopes"][0]["subsets"]["all"]["acc"], 4 / 5)
         self.assertIn("LA = " + LA, result["svg"])
-        self.post("/api/eval/gt/classes", {"name": "Team", "full_names": True})
-        result = self.post("/api/eval/run", {"gt": "Team", "results": [str(results)], "labels": "de"})
+        self.post("/api/eval/gt/classes", {"name": "Team_v2", "full_names": True})
+        result = self.post("/api/eval/run", {"gt": "Team_v2", "results": [str(results)], "labels": "de"})
         self.assertNotIn("LA = ", result["svg"])
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required for JavaScript checks")

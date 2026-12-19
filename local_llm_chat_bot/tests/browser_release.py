@@ -1468,8 +1468,12 @@ class BrowserRelease(unittest.TestCase):
         self.page.click('.chip[data-key="0804AA0001"][data-class="Greifer"]')
         self.assertIn("1 unsaved", self.page.locator("#rowcount").inner_text())
         self.page.fill("#note", "browser check")
-        self.page.click("#savebutton")
+        self.assertEqual(self.page.locator("#newname").input_value(), "R2_v2")  # suggested name
+        self.assertEqual(self.page.locator("#savebutton").count(), 0)  # no overwriting
+        self.page.click("#t_save_as")
         self.page.wait_for_function("document.getElementById('savemsg').textContent.includes('Saved')")
+        self.assertEqual(self.page.locator("#version").input_value(), "R2_v2")
+        self.assertEqual(self.page.locator("#newname").input_value(), "R2_v3")
         self.page.click("#t_log")
         self.assertIn("browser check", self.page.locator("#log").text_content())
         self.assertIn("Roboter (+ Greifer)", self.page.locator("#log").text_content())
@@ -1494,14 +1498,14 @@ class BrowserRelease(unittest.TestCase):
             with self.page.expect_download() as info:
                 self.page.click(f'button[onclick="{handler}"]')
             download = info.value
-            self.assertEqual(download.suggested_filename, "Evaluation_R2_confusion" + suffix)
+            self.assertEqual(download.suggested_filename, "Evaluation_R2_v2_confusion" + suffix)
             target = OUTPUT / download.suggested_filename
             download.save_as(target)
             self.assertGreater(target.stat().st_size, 2000)
-        self.assertEqual((OUTPUT / "Evaluation_R2_confusion.png").read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((OUTPUT / "Evaluation_R2_v2_confusion.png").read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
         with self.page.expect_download() as info:
             self.page.locator("#evalresult a").first.click()
-        self.assertEqual(info.value.suggested_filename, "Evaluation_R2.xlsx")
+        self.assertEqual(info.value.suggested_filename, "Evaluation_R2_v2.xlsx")
         self.completed("figure and Excel downloaded")
 
     def test_batch_classification_page_runs_and_hands_files_to_the_evaluation(self):
