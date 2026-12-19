@@ -14,7 +14,7 @@ button.ghost:hover{background:var(--c-1d2b43);border-color:var(--c-456183)}
 button.danger{background:var(--c-7f1d1d)}
 button:disabled{opacity:.5;cursor:default}
 input:disabled{opacity:.55;cursor:not-allowed}
-.helptext.fieldhelp{flex-basis:100%;max-width:none;margin:2px 0 0}
+#helppop{position:fixed;z-index:50;max-width:340px;padding:9px 12px;border-radius:8px;background:var(--c-111a2c);color:var(--c-cbd9e9);border:1px solid var(--c-283750);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:12.5px;line-height:1.5}
 .help{cursor:pointer;color:var(--c-7fa7d9,#7fa7d9);margin-left:2px;user-select:none}.helptext{max-width:900px;margin:6px 0 2px;line-height:1.5}
 input,select,textarea{background:var(--c-0f172a);border:1px solid var(--c-3b4960);border-radius:8px;padding:7px 8px;color:var(--c-f8fafc)}
 input[type=checkbox]{width:auto}
@@ -105,7 +105,6 @@ html.embedded .topbar:before,html.embedded .topbar .brand,html.embedded #t_title
    <label><span id="t_b_workers"></span><input id="b_workers" type="number" min="1" max="16" value="4"></label>
    <label><span id="t_b_retry"></span><input id="b_retry" type="number" min="0" max="5" value="2"></label>
    <label><span id="t_b_maxrows"></span><input id="b_maxrows" type="number" min="1"></label></div>
-  <p class="muted helptext" id="b_numhelp" hidden></p>
   <div class="row" style="margin-top:12px"><button onclick="startBatch()" id="b_start"></button><button class="danger" onclick="stopBatch()" id="b_stop" disabled></button></div>
   <div class="status" id="batchmsg"></div>
  </div>
@@ -285,18 +284,24 @@ function setExcluded(el){let e=edit(el.dataset.key);e.excluded=el.checked;render
 function discardChanges(){edits={};renderRows();msg('savemsg','')}
 // Edits never change a saved version: they are saved under a new name (suggested: R1 -> R1_v2).
 function toggleHelp(id){let box=$(id);if(box)box.hidden=!box.hidden}
-// Short help (i) behind the batch fields: grid fields open it under their own row, the numbers under the number row.
-const FIELD_HELP={b_excel:'h_excel',b_mode:'h_mode',b_textdir:'h_textdir',b_prompt:'h_prompt'};
-const NUMBER_HELP={b_runs:'h_runs',b_temp:'h_temp',b_tokens:'h_tokens',b_workers:'h_workers',b_retry:'h_retry',b_maxrows:'h_maxrows'};
-function fieldHelpBox(id){if(NUMBER_HELP[id])return $('b_numhelp');let row=$(id).closest('.row'),box=row.querySelector('.fieldhelp');
-  if(!box){box=document.createElement('p');box.className='muted helptext fieldhelp';box.hidden=true;row.append(box)}return box}
-function showFieldHelp(id){let key=FIELD_HELP[id]||NUMBER_HELP[id],box=fieldHelpBox(id);
-  if(!box.hidden&&box.dataset.key===key){box.hidden=true;return}box.dataset.key=key;box.textContent=t(key);box.hidden=false}
-function renderFieldHelp(){for(let id of [...Object.keys(FIELD_HELP),...Object.keys(NUMBER_HELP)]){let label=$('t_'+id);if(!label)continue;
-  let key=FIELD_HELP[id]||NUMBER_HELP[id],icon=document.createElement('span');icon.className='help';icon.textContent='ⓘ';icon.dataset.help=id;
-  icon.setAttribute('role','button');icon.tabIndex=0;icon.title=t(key);icon.onclick=e=>{e.preventDefault();showFieldHelp(id)};
+// Short help (i) behind the batch fields: a small box opens next to the (i); click again, Esc or a click elsewhere closes it.
+const FIELD_HELP={b_excel:'h_excel',b_mode:'h_mode',b_textdir:'h_textdir',b_prompt:'h_prompt',b_runs:'h_runs',b_temp:'h_temp',b_tokens:'h_tokens',b_workers:'h_workers',b_retry:'h_retry',b_maxrows:'h_maxrows'};
+function helpPop(){let pop=$('helppop');if(!pop){pop=document.createElement('div');pop.id='helppop';pop.setAttribute('role','tooltip');pop.hidden=true;document.body.append(pop)}return pop}
+function closeFieldHelp(){let pop=$('helppop');if(pop){pop.hidden=true;pop.dataset.for=''}}
+function showFieldHelp(id){let pop=helpPop(),icon=document.querySelector(`.help[data-help="${id}"]`);
+  if(!pop.hidden&&pop.dataset.for===id){closeFieldHelp();return}
+  pop.dataset.for=id;pop.textContent=t(FIELD_HELP[id]);pop.hidden=false;if(!icon)return;
+  let r=icon.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,left=Math.min(Math.max(8,r.left-12),innerWidth-w-8),top=r.bottom+6;
+  if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);pop.style.left=left+'px';pop.style.top=top+'px'}
+function renderFieldHelp(){for(let id of Object.keys(FIELD_HELP)){let label=$('t_'+id);if(!label)continue;
+  let icon=document.createElement('span');icon.className='help';icon.textContent='ⓘ';icon.dataset.help=id;
+  icon.setAttribute('role','button');icon.tabIndex=0;icon.setAttribute('aria-label',t(FIELD_HELP[id]));
+  icon.onclick=e=>{e.preventDefault();e.stopPropagation();showFieldHelp(id)};
   icon.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();showFieldHelp(id)}};label.append(' ',icon)}
-  for(let box of document.querySelectorAll('.fieldhelp,#b_numhelp'))if(box.dataset.key)box.textContent=t(box.dataset.key)}
+  let pop=$('helppop');if(pop&&!pop.hidden&&pop.dataset.for)pop.textContent=t(FIELD_HELP[pop.dataset.for])}
+document.addEventListener('click',e=>{if(!e.target.closest('#helppop'))closeFieldHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFieldHelp()});
+addEventListener('scroll',closeFieldHelp,true);addEventListener('resize',closeFieldHelp);
 function fitClasses(){let a=$('b_classes');if(!a||!a.offsetParent)return;a.style.height='auto';if(a.scrollHeight>a.clientHeight)a.style.height=(a.scrollHeight+4)+'px'}
 function suggestName(){if(!current)return '';let base=current.info.name.replace(/_v\d+$/,''),names=new Set(versions.map(v=>v.name)),n=2;while(names.has(base+'_v'+n))n++;return base+'_v'+n}
 async function saveVersion(){
