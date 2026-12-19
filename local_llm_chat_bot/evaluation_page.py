@@ -265,7 +265,9 @@ class SaveRequest(BaseModel):
 def save_version(request: SaveRequest) -> dict[str, Any]:
     data = read_version(request.base)
     name = check_name(request.name)
-    if name != data["name"] and version_path(name).exists():
+    if name == data["name"]:  # a saved version never changes: edits go into a new version
+        raise HTTPException(409, msg("save_as_new"))
+    if version_path(name).exists():
         raise HTTPException(409, msg("version_exists", name=name))
     rows = {row["key"]: row for row in data["rows"]}
     log = list(data.get("log", []))
