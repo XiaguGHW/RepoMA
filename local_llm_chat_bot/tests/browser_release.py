@@ -1402,6 +1402,20 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(background(), dark)
         self.completed("theme switch")
 
+    def test_export_buttons_download_and_say_so(self):
+        """Exporting the chat downloads the Markdown file and shows a notice, every time."""
+        with self.page.expect_download() as info:
+            self.page.click('button.header-action[onclick="exportSession()"]')
+        self.assertRegex(info.value.suggested_filename, r"^session_transcript_\d{8}_\d{6}\.md$")
+        self.assertIn("#", Path(info.value.path()).read_text(encoding="utf-8").splitlines()[0])
+        self.page.wait_for_function("document.getElementById('notice-toast').className.includes('ok')")
+        self.assertIn(info.value.suggested_filename, self.page.locator("#notice-toast").inner_text())
+        with self.page.expect_download() as again:  # works every time
+            self.page.click('button.header-action[onclick="exportSession()"]')
+        self.assertTrue(again.value.suggested_filename.endswith(".md"))
+        self.assertEqual(self.page.locator('#sessionexport button[onclick="exportSession()"]').count(), 1)
+        self.completed("export download")
+
     def test_restart_shows_the_saved_language_everywhere_also_in_batch_mode(self):
         """Elements drawn before the saved language is read (status, tooltips, the batch page) follow it.
 

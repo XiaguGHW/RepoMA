@@ -3589,11 +3589,16 @@ def clear_bg():
     return status_data(data)
 
 
+def export_payload(target: Path) -> dict[str, str]:
+    """Where the export was kept, plus its name and text: the page offers it as a download."""
+    return {"path": str(target), "name": target.name, "content": target.read_text(encoding="utf-8")}
+
+
 @app.post("/api/export/session")
 def export_session():
     ensure_current_page()
     target = write_session_export(session())
-    return {"path": str(target)}
+    return export_payload(target)
 
 
 @app.post("/api/export/bg-analysis")
@@ -3601,7 +3606,7 @@ def export_bg_analysis():
     ensure_current_page()
     data = session()
     target = write_bg_analysis_export(data["state"], data.get("language", "zh"))
-    return {"path": str(target)}
+    return export_payload(target)
 
 
 @app.post("/api/chat")
