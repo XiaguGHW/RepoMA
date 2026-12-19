@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-19T22:25:34.774073</dc:date>
+    <dc:date>2026-12-19T22:30:20.616799</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ Q 1.417323 2.834646 1.417323 6.23622
 L 1.417323 27.779528 
 Q 1.417323 31.181102 4.818898 31.181102 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 4.818898 68.031496 
@@ -53,7 +53,7 @@ Q 1.417323 39.685039 1.417323 43.086614
 L 1.417323 64.629921 
 Q 1.417323 68.031496 4.818898 68.031496 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 4.818898 150.23622 
@@ -66,7 +66,7 @@ Q 1.417323 76.535433 1.417323 79.937008
 L 1.417323 146.834646 
 Q 1.417323 150.23622 4.818898 150.23622 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 145.133858 110.551181 
@@ -79,7 +79,7 @@ Q 141.732283 76.535433 141.732283 79.937008
 L 141.732283 107.149606 
 Q 141.732283 110.551181 145.133858 110.551181 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 302.88189 110.551181 
@@ -92,7 +92,7 @@ Q 299.480315 76.535433 299.480315 79.937008
 L 299.480315 107.149606 
 Q 299.480315 110.551181 302.88189 110.551181 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 145.133858 150.23622 
@@ -105,7 +105,7 @@ Q 141.732283 116.220472 141.732283 119.622047
 L 141.732283 146.834646 
 Q 141.732283 150.23622 145.133858 150.23622 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 302.88189 150.23622 
@@ -118,7 +118,7 @@ Q 299.480315 116.220472 299.480315 119.622047
 L 299.480315 146.834646 
 Q 299.480315 150.23622 302.88189 150.23622 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 44.503937 151.653543 
@@ -129,7 +129,7 @@ L 66.614173 172.913386
 L 29.76378 161.220472 
 L 44.503937 161.220472 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 4.818898 260.787402 
@@ -142,7 +142,7 @@ Q 1.417323 175.748031 1.417323 179.149606
 L 1.417323 257.385827 
 Q 1.417323 260.787402 4.818898 260.787402 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 145.133858 215.433071 
@@ -155,7 +155,7 @@ Q 141.732283 175.748031 141.732283 179.149606
 L 141.732283 212.031496 
 Q 141.732283 215.433071 145.133858 215.433071 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 250.299213 215.433071 
@@ -168,7 +168,7 @@ Q 246.897638 175.748031 246.897638 179.149606
 L 246.897638 212.031496 
 Q 246.897638 215.433071 250.299213 215.433071 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 355.464567 215.433071 
@@ -181,7 +181,7 @@ Q 352.062992 175.748031 352.062992 179.149606
 L 352.062992 212.031496 
 Q 352.062992 215.433071 355.464567 215.433071 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 145.133858 260.787402 
@@ -194,7 +194,7 @@ Q 141.732283 221.102362 141.732283 224.503937
 L 141.732283 257.385827 
 Q 141.732283 260.787402 145.133858 260.787402 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 250.299213 260.787402 
@@ -207,7 +207,7 @@ Q 246.897638 221.102362 246.897638 224.503937
 L 246.897638 257.385827 
 Q 246.897638 260.787402 250.299213 260.787402 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 355.464567 260.787402 
@@ -220,7 +220,7 @@ Q 352.062992 221.102362 352.062992 224.503937
 L 352.062992 257.385827 
 Q 352.062992 260.787402 355.464567 260.787402 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 44.503937 262.204724 
@@ -231,7 +231,7 @@ L 66.614173 283.464567
 L 29.76378 271.771654 
 L 44.503937 271.771654 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
     <path d="M 4.818898 348.661417 
@@ -244,7 +244,7 @@ Q 1.417323 286.299213 1.417323 289.700787
 L 1.417323 345.259843 
 Q 1.417323 348.661417 4.818898 348.661417 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
     <path d="M 145.133858 340.15748 
@@ -257,7 +257,7 @@ Q 141.732283 294.80315 141.732283 298.204724
 L 141.732283 336.755906 
 Q 141.732283 340.15748 145.133858 340.15748 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_20">
     <path d="M 250.299213 340.15748 
@@ -270,7 +270,7 @@ Q 246.897638 294.80315 246.897638 298.204724
 L 246.897638 336.755906 
 Q 246.897638 340.15748 250.299213 340.15748 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_21">
     <path d="M 355.464567 340.15748 
@@ -283,7 +283,7 @@ Q 352.062992 294.80315 352.062992 298.204724
 L 352.062992 336.755906 
 Q 352.062992 340.15748 355.464567 340.15748 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #f2f7fc; stroke: #2e75b6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_22">
     <path d="M 4.818898 385.511811 
@@ -296,7 +296,7 @@ Q 1.417323 357.165354 1.417323 360.566929
 L 1.417323 382.110236 
 Q 1.417323 385.511811 4.818898 385.511811 
 z
-" clip-path="url(#pa93b5447ca)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p753cfdbb43)" style="fill: #deebf7; stroke: #1f4e79; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="226.771654" y="16.06294" transform="rotate(-0 226.771654 16.06294)">Chapter 2: State of the Art</text>
@@ -408,138 +408,10 @@ z
    <g id="text_32">
     <text style="font-weight: 700; font-size: 9.5px; font-family: 'Liberation Sans'; text-anchor: middle" x="226.771654" y="373.795223" transform="rotate(-0 226.771654 373.795223)">Chapter 7: Summary and Outlook</text>
    </g>
-   <g id="text_33">
-    <g id="patch_24">
-     <path d="M 277.01758 87.122486 
-L 292.810236 87.122486 
-Q 293.860236 87.122486 293.860236 86.072486 
-L 293.860236 78.10315 
-Q 293.860236 77.05315 292.810236 77.05315 
-L 277.01758 77.05315 
-Q 275.96758 77.05315 275.96758 78.10315 
-L 275.96758 86.072486 
-Q 275.96758 87.122486 277.01758 87.122486 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="292.110236" y="83.899341" transform="rotate(-0 292.110236 83.899341)">RQ1</text>
-   </g>
-   <g id="text_34">
-    <g id="patch_25">
-     <path d="M 277.01758 126.807525 
-L 292.810236 126.807525 
-Q 293.860236 126.807525 293.860236 125.757525 
-L 293.860236 117.788189 
-Q 293.860236 116.738189 292.810236 116.738189 
-L 277.01758 116.738189 
-Q 275.96758 116.738189 275.96758 117.788189 
-L 275.96758 125.757525 
-Q 275.96758 126.807525 277.01758 126.807525 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="292.110236" y="123.58438" transform="rotate(-0 292.110236 123.58438)">RQ1</text>
-   </g>
-   <g id="text_35">
-    <g id="patch_26">
-     <path d="M 434.765611 126.807525 
-L 450.558268 126.807525 
-Q 451.608268 126.807525 451.608268 125.757525 
-L 451.608268 117.788189 
-Q 451.608268 116.738189 450.558268 116.738189 
-L 434.765611 116.738189 
-Q 433.715611 116.738189 433.715611 117.788189 
-L 433.715611 125.757525 
-Q 433.715611 126.807525 434.765611 126.807525 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="449.858268" y="123.58438" transform="rotate(-0 449.858268 123.58438)">RQ1</text>
-   </g>
-   <g id="text_36">
-    <g id="patch_27">
-     <path d="M 224.434903 186.335084 
-L 240.227559 186.335084 
-Q 241.277559 186.335084 241.277559 185.285084 
-L 241.277559 177.315748 
-Q 241.277559 176.265748 240.227559 176.265748 
-L 224.434903 176.265748 
-Q 223.384903 176.265748 223.384903 177.315748 
-L 223.384903 185.285084 
-Q 223.384903 186.335084 224.434903 186.335084 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="239.527559" y="183.111939" transform="rotate(-0 239.527559 183.111939)">RQ3</text>
-   </g>
-   <g id="text_37">
-    <g id="patch_28">
-     <path d="M 329.600257 186.335084 
-L 345.392913 186.335084 
-Q 346.442913 186.335084 346.442913 185.285084 
-L 346.442913 177.315748 
-Q 346.442913 176.265748 345.392913 176.265748 
-L 329.600257 176.265748 
-Q 328.550257 176.265748 328.550257 177.315748 
-L 328.550257 185.285084 
-Q 328.550257 186.335084 329.600257 186.335084 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="344.692913" y="183.111939" transform="rotate(-0 344.692913 183.111939)">RQ3</text>
-   </g>
-   <g id="text_38">
-    <g id="patch_29">
-     <path d="M 434.765611 186.335084 
-L 450.558268 186.335084 
-Q 451.608268 186.335084 451.608268 185.285084 
-L 451.608268 177.315748 
-Q 451.608268 176.265748 450.558268 176.265748 
-L 434.765611 176.265748 
-Q 433.715611 176.265748 433.715611 177.315748 
-L 433.715611 185.285084 
-Q 433.715611 186.335084 434.765611 186.335084 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="449.858268" y="183.111939" transform="rotate(-0 449.858268 183.111939)">RQ2</text>
-   </g>
-   <g id="text_39">
-    <g id="patch_30">
-     <path d="M 224.434903 231.689415 
-L 240.227559 231.689415 
-Q 241.277559 231.689415 241.277559 230.639415 
-L 241.277559 222.670079 
-Q 241.277559 221.620079 240.227559 221.620079 
-L 224.434903 221.620079 
-Q 223.384903 221.620079 223.384903 222.670079 
-L 223.384903 230.639415 
-Q 223.384903 231.689415 224.434903 231.689415 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="239.527559" y="228.46627" transform="rotate(-0 239.527559 228.46627)">RQ2</text>
-   </g>
-   <g id="text_40">
-    <g id="patch_31">
-     <path d="M 329.600257 231.689415 
-L 345.392913 231.689415 
-Q 346.442913 231.689415 346.442913 230.639415 
-L 346.442913 222.670079 
-Q 346.442913 221.620079 345.392913 221.620079 
-L 329.600257 221.620079 
-Q 328.550257 221.620079 328.550257 222.670079 
-L 328.550257 230.639415 
-Q 328.550257 231.689415 329.600257 231.689415 
-z
-" style="fill: #1f4e79"/>
-    </g>
-    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: end; fill: #ffffff" x="344.692913" y="228.46627" transform="rotate(-0 344.692913 228.46627)">RQ2</text>
-   </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pa93b5447ca">
+  <clipPath id="p753cfdbb43">
    <rect x="0" y="0" width="453.543307" height="386.929134"/>
   </clipPath>
  </defs>

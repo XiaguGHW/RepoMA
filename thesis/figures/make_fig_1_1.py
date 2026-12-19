@@ -19,8 +19,7 @@ def modules(y, h, items):
         t, s = it[0], it[1]
         x = RX + i * (w + GAP)
         box(ax, x, y, w, h, t, fill=LIGHT2, edge=MID, sub=s or None, fs=FS - 0.5, subfs=FS - 2)
-        if len(it) > 2:
-            tag(ax, x + w, y + h, it[2])
+        # RQ-Etiketten bewusst weggelassen (it[2] wird ignoriert)
 
 
 y = H - 1.1
