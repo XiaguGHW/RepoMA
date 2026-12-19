@@ -19,8 +19,8 @@ band(3.8, 3.0, "Development of the labels")
 bw, bh, y1, gap, x0 = 3.6, 2.0, 4.0, 0.55, 0.3
 xs = [x0 + i * (bw + gap) for i in range(4)]
 top = [("Initial labels", "designation and\ndocumentation (4.3)"),
-       ("First reference", "workshop review\nagainst the codebook (4.4)\nE1 115 · E2 45 · M 25"),
-       ("Interim reference", "non-blind check of\nLLM deviations: 12 changed\nE1 110 · E2 44 · M 31")]
+       ("First reference", "workshop review against\nthe codebook (4.4)"),
+       ("Interim reference", "non-blind check of LLM\ndeviations (12 assemblies)")]
 for x, (t, s) in zip(xs, top):
     box(ax, x, y1, bw, bh, t, fill=LIGHT2, edge=MID, bold=True, fs=T, sub=s, subfs=S)
 for i in range(2):
@@ -38,7 +38,7 @@ box(ax, xs[1], y2, bw, bh, "Blind review", fill=LIGHT2, edge=MID, bold=True, fs=
     sub="two reviewers, source\nof the label unknown;\nthird decides (α = 0.952)", subfs=S)
 wl = xs[3] + bw - xs[2]
 box(ax, xs[2], y2, wl, bh, "Final reference (allowed label sets)", fill=DARK, edge=DARK, bold=True, fs=T,
-    color="white", sub="used for all results in Chapter 5\nE1 105 · E2 53 · M 27  (unambiguous 158 · ambiguous 27)",
+    color="white", sub="used for all results in Chapter 5",
     subfs=S, subcolor="white")
 arrow(ax, (xs[0] + bw, y2 + bh / 2), (xs[1], y2 + bh / 2))
 arrow(ax, (xs[1] + bw, y2 + bh / 2), (xs[2], y2 + bh / 2))
