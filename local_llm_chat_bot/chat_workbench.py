@@ -56,7 +56,7 @@ try:
                                     ui_message)
     from workbench_models import (BGRequest, CacheConfirmRequest, CacheFileRequest, ChatCancelRequest,
                                   ChatRequest, CodebookEditRequest, CodebookPrepareRequest, CompareRequest,
-                                  CoverageRequest, LanguageRequest, ModelSwitchRequest, ModelTestRequest,
+                                  CoverageRequest, ExportRequest, LanguageRequest, ModelSwitchRequest, ModelTestRequest,
                                   OperationCancelRequest, PathRequest, SessionDeleteRequest, SessionOpenRequest,
                                   SessionPinRequest, SessionRenameRequest, Setup, TargetRequest)
     from workbench_model_calls import (check_answer_size, check_request, commit_answer, model_request_failed,
@@ -3125,9 +3125,11 @@ def run_model_test(request: ModelTestRequest, key: str, base_url: str):
 
 
 @app.get("/api/pick/{kind}")
-def pick(kind: str, request: Request):
-    """Use the local Python GUI only as a native path chooser, never for files."""
-    if kind not in {"file", "folder"}:
+def pick(kind: str, request: Request, name: str = ""):
+    """Use the local Python GUI only as a native path chooser, never for files.
+
+    kind "save" asks where an export goes (a .md file; name is the suggested file name)."""
+    if kind not in {"file", "folder", "save"}:
         raise HTTPException(400, ui_message(ACTIVE, 'error.picker_type'))
     try:
         import tkinter as tk
@@ -3136,7 +3138,14 @@ def pick(kind: str, request: Request):
         root.withdraw()
         root.attributes("-topmost", True)
         language = request.headers.get('X-Workbench-Language') or ACTIVE.get('language', 'de')
-        value = filedialog.askopenfilename(title=ui_message(language, 'picker.file_title')) if kind == "file" else filedialog.askdirectory(title=ui_message(language, 'picker.folder_title'))
+        if kind == "save":
+            value = filedialog.asksaveasfilename(title=ui_message(language, 'picker.save_title'),
+                                                 initialfile=Path(name).name or "export.md", defaultextension=".md",
+                                                 filetypes=[("Markdown", "*.md")])
+        elif kind == "file":
+            value = filedialog.askopenfilename(title=ui_message(language, 'picker.file_title'))
+        else:
+            value = filedialog.askdirectory(title=ui_message(language, 'picker.folder_title'))
         root.destroy()
     except Exception as exc:
         raise HTTPException(501, ui_message(ACTIVE, 'error.picker_failed', detail=error_copy(exc, ACTIVE))) from exc
@@ -3589,19 +3598,37 @@ def clear_bg():
     return status_data(data)
 
 
+def export_payload(target: Path, request: ExportRequest | None) -> dict[str, str]:
+    """The export stays in the workspace; it is also saved where the user chose, or returned for a download."""
+    content = target.read_text(encoding="utf-8")
+    chosen = (request.path if request else "").strip().strip('"')
+    if not chosen:
+        return {"path": str(target), "name": target.name, "content": content}
+    destination = Path(chosen).expanduser()
+    if destination.suffix.lower() != ".md":
+        destination = destination.with_name(destination.name + ".md")
+    if not destination.parent.is_dir():
+        raise HTTPException(400, ui_message(ACTIVE, 'export.folder_missing', path=str(destination.parent)))
+    try:
+        destination.write_text(content, encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(400, ui_message(ACTIVE, 'export.save_failed', path=str(destination), detail=str(exc))) from exc
+    return {"path": str(target), "name": target.name, "saved": str(destination)}
+
+
 @app.post("/api/export/session")
-def export_session():
+def export_session(request: ExportRequest | None = None):
     ensure_current_page()
     target = write_session_export(session())
-    return {"path": str(target)}
+    return export_payload(target, request)
 
 
 @app.post("/api/export/bg-analysis")
-def export_bg_analysis():
+def export_bg_analysis(request: ExportRequest | None = None):
     ensure_current_page()
     data = session()
     target = write_bg_analysis_export(data["state"], data.get("language", "zh"))
-    return {"path": str(target)}
+    return export_payload(target, request)
 
 
 @app.post("/api/chat")

@@ -22,6 +22,10 @@ class PathRequest(BaseModel):
     path: str
 
 
+class ExportRequest(BaseModel):
+    path: str = ""  # where the user chose to save the export; empty: the page downloads it
+
+
 class ModelTestRequest(BaseModel):
     model: str
 
