@@ -614,7 +614,7 @@ def _run_batch(job: Any) -> None:
     try:
         paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing)
         BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths],
-                     file_status=[_file_status(p) for p in paths])
+                     file_status=[_file_status(p, job.classes) for p in paths])
     except Exception as exc:  # shown on the page; details in the log
         logging.getLogger(bc.__name__).exception("Batch classification failed")
         BATCH.update(status="error", error=f"{type(exc).__name__}: {exc}")
@@ -625,11 +625,22 @@ def _run_batch(job: Any) -> None:
         handler.close()
 
 
-def _file_status(path: Path) -> dict[str, Any]:
-    """Completeness of one result file for the page; an unreadable file is reported, not raised."""
+def _file_status(path: Path, classes: list[str] | None = None) -> dict[str, Any]:
+    """Completeness of one result file for the page; an unreadable file is reported, not raised.
+
+    With the locked class list: answers outside it are counted (label -> rows); the file stays as it is."""
     import batch_classification as bc
     try:
-        return bc.result_file_status(path)
+        status = bc.result_file_status(path)
+        if classes:
+            allowed = {rule_files.class_key(name) for name in [*classes, rule_files.NO_CLASS_FALLBACK]}
+            outside: dict[str, int] = {}
+            for row in bc.load_dataset(path, "Sheet1").rows:
+                label = bc.clean_cell_text(row.get("Predicted_Label"))
+                if label and rule_files.class_key(label) not in allowed:
+                    outside[label] = outside.get(label, 0) + 1
+            status["outside"] = outside
+        return status
     except Exception as exc:  # locked by Excel, deleted, not a result file
         return {"path": str(path), "name": path.name, "rows": 0, "missing": 0, "unanswerable": 0, "model": "",
                 "error": f"{type(exc).__name__}: {exc}"}
@@ -674,7 +685,40 @@ def rule_file_info(request: RuleClassesRequest) -> dict[str, Any]:
             known = {**json.loads(cache.read_text(encoding="utf-8")), "cached": True}
         except (OSError, ValueError):
             known = {}
+    locked = _locked_path(text)
+    if locked.is_file():
+        try:
+            known["locked_classes"] = rule_files.clean_classes(json.loads(locked.read_text(encoding="utf-8")).get("classes"))
+        except (OSError, ValueError, AttributeError):
+            pass
     return {**_rule_info(text), **known}
+
+
+def _locked_path(text: str) -> Path:
+    """The class list the user locked for this rule text (same content = same file, also after a restart)."""
+    return _state_home() / "rule_classes" / f"{rule_files.content_key(text)}.locked.json"
+
+
+class RuleLockRequest(BaseModel):
+    rule_file: str
+    classes: list[str] = []
+    locked: bool = True
+
+
+@router.post("/api/batch/rules/lock")
+def rule_file_lock(request: RuleLockRequest) -> dict[str, Any]:
+    """Lock (store) or unlock (forget) the class list of one rule text."""
+    _path_value, text = _rule_text(request.rule_file)
+    path = _locked_path(text)
+    classes = rule_files.clean_classes(request.classes)
+    if request.locked:
+        if not classes:
+            raise HTTPException(400, msg("classes_empty"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"classes": classes}, ensure_ascii=False, indent=2), encoding="utf-8")
+    elif path.is_file():
+        path.unlink()
+    return {"locked": request.locked, "classes": classes}
 
 
 @router.post("/api/batch/rules/classes")

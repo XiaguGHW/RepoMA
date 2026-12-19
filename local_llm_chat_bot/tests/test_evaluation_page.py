@@ -318,6 +318,33 @@ class BatchPage(unittest.TestCase):
         self.assertEqual(bad.status_code, 400)
         self.assertIn("Rule file", bad.json()["detail"])
 
+    def test_locked_classes_are_kept_per_rule_text_and_check_the_answers(self):
+        thesis = self.tmp / "P2.txt"
+        thesis.write_text('Klassen ... {"class_label": "..."}', encoding="utf-8")
+        empty = self.client.post("/api/batch/rules/lock", json={"rule_file": str(thesis), "classes": [" "]}, headers=EN)
+        self.assertEqual(empty.status_code, 400)
+        self.assertIn("class list is empty", empty.json()["detail"])
+        locked = self.client.post("/api/batch/rules/lock", json={"rule_file": str(thesis), "classes": ["Roboter", "roboter", "Sonstiges"]})
+        self.assertEqual(locked.json()["classes"], ["Roboter", "Sonstiges"])
+        self.assertEqual(self.client.post("/api/batch/rules", json={"rule_file": str(thesis)}).json()["locked_classes"],
+                         ["Roboter", "Sonstiges"])
+        # Same text under another name: the same locked list; other text: none.
+        copy = self.tmp / "P2_copy.txt"
+        copy.write_text(thesis.read_text(encoding="utf-8"), encoding="utf-8")
+        self.assertIn("locked_classes", self.client.post("/api/batch/rules", json={"rule_file": str(copy)}).json())
+        thesis.write_text('Klassen neu {"class_label": "..."}', encoding="utf-8")
+        self.assertNotIn("locked_classes", self.client.post("/api/batch/rules", json={"rule_file": str(thesis)}).json())
+        self.client.post("/api/batch/rules/lock", json={"rule_file": str(copy), "locked": False})
+        self.assertNotIn("locked_classes", self.client.post("/api/batch/rules", json={"rule_file": str(copy)}).json())
+        # The file brings its format: sent as it is; answers outside the list are counted, the file stays unchanged.
+        started = self.client.post("/api/batch/start", json={**self.body, "prompt_file": str(copy), "runs": 1,
+                                                            "classes": ["Roboter", "Sonstiges"]})
+        self.assertEqual(started.status_code, 200, started.text)
+        done = self.wait()
+        self.assertEqual(done["status"], "done")
+        self.assertEqual(FakeFarm.systems[-1], copy.read_text(encoding="utf-8"))
+        self.assertEqual(done["file_status"][0]["outside"], {"Greifer": 2})
+
     def test_invalid_input_is_refused(self):
         for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Rule file"),
                              ({"mode": "text"}, "Text folder"), ({"model": "bad model!"}, "Model"),
