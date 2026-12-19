@@ -3,9 +3,9 @@ const $=id=>document.getElementById(id);let busy=false,lastQuestion='',compareSl
 // Single source of translated copy. Compatibility adapters are temporary;
 // new UI components must use t('area.item', parameters).
 const CATALOG=__WORKBENCH_I18N_JSON__;
-// Colour theme: dark (default), light or the system setting; stored per browser.
+// Colour theme: light (default), dark or the system setting; stored per browser.
 const THEME_KEY='workbench.theme';
-function storedTheme(){try{let v=localStorage.getItem(THEME_KEY);return ['dark','light','system'].includes(v)?v:'dark'}catch(e){return 'dark'}}
+function storedTheme(){try{let v=localStorage.getItem(THEME_KEY);return ['dark','light','system'].includes(v)?v:'light'}catch(e){return 'light'}}
 function applyTheme(choice=storedTheme()){let light=choice==='light'||(choice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=light?'light':'dark';let picker=document.getElementById('themepicker');if(picker)picker.value=choice}
 function changeTheme(choice){try{localStorage.setItem(THEME_KEY,choice)}catch(e){}applyTheme(choice);tellBatchFrame({type:'theme',value:choice})}
 // Batch & evaluation runs embedded below the same top bar; switching keeps both pages as they are.
