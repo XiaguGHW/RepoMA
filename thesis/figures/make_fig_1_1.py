@@ -45,11 +45,10 @@ modules(y5, 1.4, [("Comparison with humans", "LLMs vs. workshop", "RQ2"), ("Erro
 block_arrow(ax, L + LW / 2, y5 - 0.05, 2.6, 0.75)
 
 # Kapitel 6
-y6 = y5 - 0.9 - 2.2
-chapter(y6, 2.2, "Chapter 6:\nDiscussion and\nConclusion")
-ax.annotate("", xy=(RX + RW / 2, y6 + 1.95), xytext=(RX + RW / 2, y5 - 0.05),
-            arrowprops=dict(arrowstyle="-|>", color=MID, lw=1.2))
-modules(y6 + 0.3, 1.6, [("Answers to\nRQ1–RQ3", ""), ("Limitations", ""), ("Implications and\napplication", ""), ("Conclusion and\noutlook", "")])
+y6 = y5 - 0.9 - 2.6
+chapter(y6, 2.6, "Chapter 6:\nDiscussion and\nConclusion")
+modules(y6 + 1.4, 1.2, [("Answers to RQ1–RQ3", ""), ("Limitations", "")])
+modules(y6, 1.2, [("Implications and application", ""), ("Conclusion and outlook", "")])
 
-crop(fig, ax, y6 - 0.05, H)
+crop(fig, ax, y6 - 0.1, H)
 save(fig, "fig_1_1_structure")
