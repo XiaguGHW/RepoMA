@@ -46,12 +46,10 @@ block_arrow(ax, L + LW / 2, y5 - 0.05, 2.6, 0.75)
 
 # Kapitel 6
 y6 = y5 - 0.9 - 2.2
-chapter(y6, 2.2, "Chapter 6:\nDiscussion")
+chapter(y6, 2.2, "Chapter 6:\nDiscussion and\nConclusion")
 ax.annotate("", xy=(RX + RW / 2, y6 + 1.95), xytext=(RX + RW / 2, y5 - 0.05),
             arrowprops=dict(arrowstyle="-|>", color=MID, lw=1.2))
-modules(y6 + 0.3, 1.6, [("Answers to RQ1–RQ3", ""), ("Limitations", ""), ("Implications for BMG", "Bosch Assembly Assistant")])
+modules(y6 + 0.3, 1.6, [("Answers to RQ1–RQ3", ""), ("Limitations and\nimplications", "BMG, Assembly Assistant"), ("Conclusion and outlook", "")])
 
-y7 = y6 - 0.3 - 1.0
-chapter(y7, 1.0, "Chapter 7: Summary and Outlook", full=True)
-crop(fig, ax, y7 - 0.05, H)
+crop(fig, ax, y6 - 0.05, H)
 save(fig, "fig_1_1_structure")
