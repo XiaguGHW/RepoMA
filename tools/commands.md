@@ -7,14 +7,14 @@
 ## 19.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
 **1) 分类**：`run_name_only_p3.py` 放到你跑最终 text-only/pdf-only 实验的那个脚本文件夹（里面有 `llm_connector_with_prompt_caching.py` 和 `.env`），在那里运行。
 - `--prompt-file`：和 P3 正式运行用的是同一个 P3 文件
-- `--names-from`：任意一个模型的 P3 结果文件，115 BG 一个 + 70 BG 一个（只用来取 SAP/Teamcenter 和 Benennung D/E，自动跳过 14 个 prompt_engineering BG）
+- `--input`（= `--names-from`）：直接用实验输入文件 `classification_experiment_dataset_v2.xlsx`（115+14 BG）和 `Experiment_Dataset_70BG.xlsx`（70 BG）。只读 SAP/Teamcenter 和 Benennung D/E，Ground Truth 列不读；自动跳过 14 个 prompt_engineering=yes。终端应显示「zusammen 185 BG」。表不是第一个/Sheet1 时加 `--sheet <名>`
 - 先用 `--max-bgs 5` 试一个模型，看输出 Excel 的 Predicted_Label 和 Token_Usage_JSON 正常再全跑
 - Temperature 默认 0.0：先看旧 P3 结果文件的 Temperature 列，不一样就加 `--temperature <值>`
 - GPT/DeepSeek 的模型 ID 默认 `gpt-5.5-2026-04-24`、`deepseek-v4-flash-2026-04-23`；和你正式运行用的不同就加 `--model-id`（一次一个模型）
 ```powershell
 Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/18_name_only/run_name_only_p3.py" -OutFile run_name_only_p3.py
-python run_name_only_p3.py --prompt-file "<P3文件路径>" --names-from "<P3结果_115BG>.xlsx" --names-from "<P3结果_70BG>.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
-python run_name_only_p3.py --prompt-file "<P3文件路径>" --names-from "<P3结果_115BG>.xlsx" --names-from "<P3结果_70BG>.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
+python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
+python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
 ```
 （试跑的文件跑完全部后删掉或挪走，07_Name_only 里每个模型只留一个完整文件。）
 

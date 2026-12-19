@@ -76,11 +76,12 @@ def find_col(cols: list[str], *needles: str) -> str | None:
     return None
 
 
-def load_records(files: list[Path]) -> list[dict[str, str]]:
+def load_records(files: list[Path], sheet: str | None = None) -> list[dict[str, str]]:
     seen, out = set(), []
     for f in files:
         xl = pd.ExcelFile(f)
-        sh = "Sheet1" if "Sheet1" in xl.sheet_names else xl.sheet_names[0]
+        sh = sheet if sheet in xl.sheet_names else ("Sheet1" if "Sheet1" in xl.sheet_names else xl.sheet_names[0])
+        print(f"  {f.name}: Blatt '{sh}' (vorhanden: {xl.sheet_names})")
         df = pd.read_excel(f, sheet_name=sh, dtype=str)
         cols = list(df.columns)
         c_sap, c_tc = find_col(cols, "sap"), find_col(cols, "teamcenter")
@@ -197,8 +198,11 @@ def run_model(alias: str, records, prompt, args, conn_cls, stamp) -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prompt-file", type=Path, required=True, help="dieselbe P3-Datei wie in den übrigen P3-Läufen")
-    ap.add_argument("--names-from", type=Path, action="append", required=True,
-                    help="Ergebnisdatei(en) mit SAP/Teamcenter und Benennung (D/E); mehrfach angeben (115 + 70 BG)")
+    ap.add_argument("--names-from", "--input", dest="names_from", type=Path, action="append", required=True,
+                    help="Eingabedatei(en) des Experiments (z. B. classification_experiment_dataset_v2.xlsx und "
+                         "Experiment_Dataset_70BG.xlsx) oder Ergebnisdateien; benötigt nur SAP/Teamcenter und "
+                         "Benennung (D/E). Ground-Truth-Spalten werden nicht gelesen. Mehrfach angeben.")
+    ap.add_argument("--sheet", default=None, help="Blattname, falls nicht Sheet1/erstes Blatt")
     ap.add_argument("--models", nargs="+", choices=[*MODELS, "all"], default=["all"])
     ap.add_argument("--model-id", default=None, help="Modell-ID überschreiben (nur mit einem Modell)")
     ap.add_argument("--api-model", default=None)
@@ -224,7 +228,7 @@ def main() -> None:
     if not prompt:
         sys.exit(f"Prompt-Datei leer: {args.prompt_file}")
     print("Baugruppen einlesen:")
-    records = load_records(args.names_from)
+    records = load_records(args.names_from, args.sheet)
     if args.max_bgs:
         records = records[: args.max_bgs]
     print(f"zusammen {len(records)} BG (Soll: 185)")
