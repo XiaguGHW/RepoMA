@@ -38,10 +38,10 @@ box(ax, xs[3], y5, bw, bh, "Evaluation", fill=DARK, edge=DARK, bold=True, fs=T, 
     sub="accuracy vs. humans, errors,\ncost and time (5.6–5.8)", subfs=S, subcolor="white")
 arrow(ax, (xs[0] + wl, y5 + bh / 2), (xs[2], y5 + bh / 2))
 arrow(ax, (xs[2] + bw, y5 + bh / 2), (xs[3], y5 + bh / 2))
-arrow(ax, (xs[1] + bw / 2, y4), (xs[1] + bw / 2, y5 + bh))                       # Datensatz -> LLM
-arrow(ax, (xs[2] + bw / 2, y4), (xs[2] + bw / 2, y5 + bh))                       # Workshop-Labels -> Endreview
-arrow(ax, (xs[3] + bw / 2, y4), (xs[3] + bw / 2, y5 + bh), ls=(0, (3, 2)))       # menschliche Urteile -> Vergleich
-for x, lab in ((xs[1], "assemblies"), (xs[2], "human labels"), (xs[3], "agreement")):
-    ax.text(x + bw / 2 + 0.12, 2.65, lab, ha="left", va="center", fontsize=S, color="#595959", style="italic")
+# ein einziger Übergang Kap. 4 -> Kap. 5 (Ende Zeile 1 -> Anfang Zeile 2), ohne Beschriftung
+ym = 2.65
+xe, xl = xs[3] + bw / 2, xs[0] + wl * 0.78
+ax.plot([xe, xe, xl], [y4, ym, ym], color=MID, lw=1.2, solid_joinstyle="miter")
+arrow(ax, (xl, ym), (xl, y5 + bh))
 crop(fig, ax, 0, H)
 save(fig, "fig_3_1_research_approach_v2")
