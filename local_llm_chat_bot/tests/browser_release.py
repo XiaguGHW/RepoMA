@@ -1403,7 +1403,14 @@ class BrowserRelease(unittest.TestCase):
         self.completed("theme switch")
 
     def test_restart_shows_the_saved_language_everywhere_also_in_batch_mode(self):
-        """Elements drawn before the saved language is read (status, tooltips, the batch page) follow it."""
+        """Elements drawn before the saved language is read (status, tooltips, the batch page) follow it.
+
+        The batch page is made to load late (as on a slow computer): the language must still reach it."""
+        def late(route):
+            time.sleep(2)
+            route.continue_()
+        self.page.route("**/evaluation?embedded=1*", late)
+        self.addCleanup(self.page.unroute, "**/evaluation?embedded=1*")
         for language, status, frame_tab in (("en", "Running locally", "Batch classification"),
                                             ("zh", "本地运行", "批量分类")):
             self.page.select_option("#language", language)

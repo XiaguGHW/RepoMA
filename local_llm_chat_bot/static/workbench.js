@@ -9,10 +9,15 @@ function storedTheme(){try{let v=localStorage.getItem(THEME_KEY);return ['dark',
 function applyTheme(choice=storedTheme()){let light=choice==='light'||(choice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.dataset.theme=light?'light':'dark';let picker=document.getElementById('themepicker');if(picker)picker.value=choice}
 function changeTheme(choice){try{localStorage.setItem(THEME_KEY,choice)}catch(e){}applyTheme(choice);tellBatchFrame({type:'theme',value:choice})}
 // Batch & evaluation runs embedded below the same top bar; switching keeps both pages as they are.
-function tellBatchFrame(message){let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage(message,location.origin)}
+// The batch page may still be loading when the language (or theme, model) is sent: keep the latest
+// message of each kind and send them again once the page has loaded, so none is lost.
+let batchFrameMessages={},batchFrameListening=false;
+function tellBatchFrame(message){batchFrameMessages[message.type]=message;let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow&&frame.getAttribute('src'))frame.contentWindow.postMessage(message,location.origin)}
+function resendToBatchFrame(){let frame=document.getElementById('batchframe');if(frame&&frame.contentWindow)for(let message of Object.values(batchFrameMessages))frame.contentWindow.postMessage(message,location.origin)}
 function setMode(mode){mode=mode==='batch'?'batch':'chat';let frame=document.getElementById('batchframe');
   document.body.classList.toggle('mode-batch',mode==='batch');frame.hidden=mode!=='batch';
   document.getElementById('modechat').classList.toggle('on',mode==='chat');document.getElementById('evaluationlink').classList.toggle('on',mode==='batch');
+  if(mode==='batch'&&!batchFrameListening){batchFrameListening=true;frame.addEventListener('load',resendToBatchFrame)}
   if(mode==='batch'&&!frame.getAttribute('src'))frame.setAttribute('src','/evaluation?embedded=1&lang='+encodeURIComponent(typeof uiLanguage==='string'?uiLanguage:'en')+'&model='+encodeURIComponent((typeof selectedModel==='function'&&selectedModel())||''));
   if(mode==='batch'){let model=(typeof selectedModel==='function'&&selectedModel())||'';if(model)tellBatchFrame({type:'model',value:model})}
   try{localStorage.setItem('workbench.mode',mode)}catch(e){}
