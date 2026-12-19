@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -58,10 +59,24 @@ class FarmModel:
         return self.endpoint == "azure"
 
 
+def _page_stamp(folder: Path) -> tuple:
+    stamp = []
+    for pattern in ("*.html", "*.htm"):
+        for page in folder.glob(pattern):
+            try:
+                stamp.append((page.name, page.stat().st_mtime_ns))
+            except OSError:
+                continue
+    return tuple(sorted(stamp))
+
+
 def load_table(path: Path = TABLE) -> dict[str, Any]:
-    """The table, re-read when the file changes; an empty table if it is missing or broken."""
+    """The table, re-read when the file changes; an empty table if it is missing or broken.
+
+    A saved "Model Endpoint Reference" page next to it adds the models it lists that the
+    table does not have (``page_source`` says what was read); listed models stay as they are."""
     try:
-        stamp = path.stat().st_mtime_ns
+        stamp = (path.stat().st_mtime_ns, _page_stamp(path.parent))
     except OSError:
         return {"groups": []}
     if _cache.get("path") == str(path) and _cache.get("stamp") == stamp:
@@ -73,8 +88,48 @@ def load_table(path: Path = TABLE) -> dict[str, Any]:
     except (OSError, ValueError) as exc:
         logging.warning("Model table %s is unreadable (%s); using model-name rules only", path, exc)
         data = {"groups": []}
+    data = merge_endpoint_page(data, path.parent)
     _cache.update(path=str(path), stamp=stamp, data=data)
     return data
+
+
+def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
+    """Add the models of a saved Model Endpoint Reference page that the table does not list."""
+    import model_page
+    source: dict[str, Any] = {"kind": "bundled"}
+    page = model_page.find_endpoint_page(folder)
+    if page is None:
+        return {**data, "page_source": source}
+    try:
+        models, updated = model_page.parse_endpoint_html(page.read_text(encoding="utf-8", errors="replace"))
+    except Exception as exc:  # a broken page must never break the menus
+        logging.warning("Model page %s is unreadable: %s", page.name, exc)
+        return {**data, "page_source": {"kind": "bundled", "page_error": f"{page.name}: {type(exc).__name__}"}}
+    if not models:
+        return {**data, "page_source": {"kind": "bundled", "page_error": f"{page.name}: 0 models"}}
+    groups = [dict(group, models=list(group.get("models", []))) for group in data.get("groups", [])
+              if isinstance(group, dict)]
+    listed = {str(m.get("id") or "").strip().lower() for g in groups for m in g["models"] if isinstance(m, dict)}
+    names = {str(m.get("label") or "").strip().casefold() for g in groups for m in g["models"] if isinstance(m, dict)}
+    by_group = {str(g.get("group") or ""): g for g in groups}
+    labels = {"anthropic": "Anthropic (Claude)", "google": "Google (Gemini)", "openai": "OpenAI (GPT)",
+              "open": "Open models (DeepSeek, Llama, Qwen, GLM)"}
+    added = 0
+    for model in models:
+        if model["id"] in listed or model["label"].casefold() in names:
+            continue  # listed already (also under another ID): stays as it is
+        group = by_group.get(model["group"])
+        if group is None:
+            group = {"group": model["group"], "label": labels.get(model["group"], model["group"]), "models": []}
+            groups.append(group)
+            by_group[model["group"]] = group
+        group["models"].append({key: value for key, value in model.items() if key != "group"})
+        listed.add(model["id"])
+        names.add(model["label"].casefold())
+        added += 1
+    saved = updated or date.fromtimestamp(page.stat().st_mtime).isoformat()
+    source = {"kind": "page", "file": page.name, "date": saved, "models": len(models), "added": added}
+    return {**data, "groups": groups, "page_source": source}
 
 
 def _entry(model: dict[str, Any], group: str) -> FarmModel | None:

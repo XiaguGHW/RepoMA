@@ -493,6 +493,7 @@ def status_data(data: Session) -> dict[str, Any]:
         "unpriced_detail": usage.get("unpriced_detail", {}),
         "usage_by_model": usage.get("by_model", {}),
         "pricing_source": getattr(data.get("pricing"), "source", {"kind": "bundled"}),
+        "models_source": farm_models.load_table().get("page_source", {"kind": "bundled"}),
         "data_folder": str(app_state_home()),
         "bg_context": state.data.get("bg_context"),
         "context_issue": context_issue(data),
@@ -2842,7 +2843,9 @@ def instance_exit(request: Request):
 @app.get("/api/models")
 def model_menu():
     """Model menus grouped by maker, from farm_models.json (re-read when the file changes)."""
-    return {"groups": farm_models.menu(), "updated": farm_models.load_table().get("updated", "")}
+    table = farm_models.load_table()
+    return {"groups": farm_models.menu(), "updated": table.get("updated", ""),
+            "source": table.get("page_source", {"kind": "bundled"})}
 
 
 @app.post("/api/model")
