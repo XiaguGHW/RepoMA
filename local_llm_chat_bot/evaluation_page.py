@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 import rule_files
@@ -269,6 +269,48 @@ def delete_version(request: DeleteRequest) -> dict[str, Any]:
         raise HTTPException(404, f"Ground-truth version not found: {request.name}")
     path.unlink()
     return {"deleted": request.name}
+
+
+class ListRequest(BaseModel):
+    path: str
+
+
+@router.post("/api/eval/gt/list-status")
+def gt_in_list(request: ListRequest) -> dict[str, Any]:
+    """Does the list to classify (batch form) hold reference answers, and are they imported already?
+
+    Read like an import (first sheet); any problem simply means "nothing to offer"."""
+    ev = engine()
+    source = Path(request.path.strip().strip('"')).expanduser()
+    if not source.is_file() or source.suffix.lower() not in (".xlsx", ".xlsm"):
+        return {"available": False}
+    try:
+        with ev.using(ev.scheme_for_gt_file(source)):
+            rows, _ = ev.gt_rows(source)
+    except Exception:  # no Ground Truth column, locked, not an Excel file
+        return {"available": False}
+    labelled = sum(1 for row in rows if row.get("primary"))
+    if not labelled:
+        return {"available": False}
+
+    def same(other: str) -> bool:
+        try:
+            return bool(other) and Path(other).expanduser().resolve() == source.resolve()
+        except OSError:
+            return False
+    imported = [info["name"] for info in list_versions() if same(info.get("source", ""))]
+    return {"available": True, "path": str(source), "file": source.name, "rows": labelled,
+            "imported_as": imported[0] if imported else ""}
+
+
+@router.get("/api/template.xlsx")
+def excel_template(lang: str = "en") -> Response:
+    """One Excel template for the list to classify and the reference answers."""
+    import excel_template as template
+    classes = list(engine().scheme().classes)  # the thesis classes unless another scheme is active
+    return Response(template.build(classes, lang),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{template.FILE_NAME}"'})
 
 
 @router.get("/api/eval/gt/export")

@@ -10,6 +10,7 @@ chat_workbench.py
 code_chat_agent.py
 evaluation.py
 evaluation_page.py
+excel_template.py
 farm_models.json
 farm_models.py
 launcher_messages.txt
