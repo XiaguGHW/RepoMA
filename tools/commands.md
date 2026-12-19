@@ -675,3 +675,10 @@ python summarize_costs.py --gt R3.md --nur70 --dir "..\03_Wiederholung_10runs" -
 ## 19.12 Abb. 5.1 im einheitlichen Stil (16 cm, Blau-Palette) neu erzeugen
 cd scripts\13_confusion_human_llm
 python plot_km_r3.py --md ..\..\thesis\Konfusionsmatrizen_R3_185.md --hoch --breite-cm 16 --out fig_5_1_konfusion_r3_16cm.png
+
+## 19.12 Abb. 4.4 v2 (einheitlicher Stil) mit CAD-Bildern lokal erzeugen
+# 两个脚本放在同一个文件夹，三张 CAD 截图（顺序：E1 机器人, E2 Befestigungsteil, M Hubeinheit）也放进去。图片只在本地使用，不上传
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/thesis/figures/figstyle.py" -OutFile figstyle.py
+Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/thesis/figures/make_fig_4_4_v2.py" -OutFile make_fig_4_4_v2.py
+python make_fig_4_4_v2.py --bilder roboter.png befestigung.png hubeinheit.png
+# 输出 fig_4_4_regime_examples_v2.png / .svg / .pdf（Word 插入宽度 16 cm）
