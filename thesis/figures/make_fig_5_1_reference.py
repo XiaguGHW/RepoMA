@@ -20,7 +20,7 @@ bw, bh, y1, gap, x0 = 3.6, 2.0, 4.0, 0.55, 0.3
 xs = [x0 + i * (bw + gap) for i in range(4)]
 top = [("Initial labels", "designation and\ndocumentation (4.3)"),
        ("First reference", "workshop review against\nthe codebook (4.4)"),
-       ("Interim reference", "non-blind check of LLM\ndeviations (12 assemblies)")]
+       ("Interim reference", "non-blind check of\nLLM deviations")]
 for x, (t, s) in zip(xs, top):
     box(ax, x, y1, bw, bh, t, fill=LIGHT2, edge=MID, bold=True, fs=T, sub=s, subfs=S)
 for i in range(2):
