@@ -277,7 +277,7 @@ class ListRequest(BaseModel):
 
 @router.post("/api/eval/gt/list-status")
 def gt_in_list(request: ListRequest) -> dict[str, Any]:
-    """Does the list to classify (batch form) hold reference answers, and are they imported already?
+    """Does the list to classify (batch form) hold reference labels, and are they imported already?
 
     Read like an import (first sheet); any problem simply means "nothing to offer"."""
     ev = engine()
@@ -305,7 +305,7 @@ def gt_in_list(request: ListRequest) -> dict[str, Any]:
 
 @router.get("/api/template.xlsx")
 def excel_template(lang: str = "en") -> Response:
-    """One Excel template for the list to classify and the reference answers."""
+    """One Excel template for the list to classify and the reference labels."""
     import excel_template as template
     classes = list(engine().scheme().classes)  # the thesis classes unless another scheme is active
     return Response(template.build(classes, lang),

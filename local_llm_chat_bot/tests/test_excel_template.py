@@ -1,4 +1,4 @@
-"""One Excel template for the list to classify and the reference answers; offer its answers on the GT page."""
+"""One Excel template for the list to classify and the reference labels; offer its answers on the GT page."""
 
 from __future__ import annotations
 

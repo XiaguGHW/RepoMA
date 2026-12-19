@@ -19,37 +19,37 @@ EXAMPLES = (("0804AA0001", "AS0001", "Baugruppe Station 10", "Assembly station 1
              "Lineareinheit", "Rotationseinheit"))
 
 HELP: dict[str, dict[str, Any]] = {
-    "en": dict(sheet="Help", classes="Classes:", column="Column", batch="Batch classification", gt="Ground truth", meaning="Meaning",
+    "en": dict(sheet="Help", classes="Classes:", column="Column", batch="Batch classification", gt="Reference labels", meaning="Meaning",
                needed="required", optional="optional", unused="not used", either="required (or Teamcenter)",
                intro="Fill one row per Baugruppe on the first sheet and delete the two grey example rows. "
-                     "The same file is used as the list to classify and as reference answers. "
+                     "The same file is used as the list to classify and as reference labels. "
                      "Ground Truth is never sent to the model; leave it empty if you only want to classify.",
                rows={"SAP-Nummer": "Identifies the Baugruppe; in text mode the program looks for <SAP>.txt.",
                      "Teamcenter": "Used when the SAP number is empty.",
-                     "Benennung (D)": "German name; sent to the model with the files. Shown in the ground-truth editor.",
+                     "Benennung (D)": "German name; sent to the model with the files. Shown in the reference-label editor.",
                      "Benennung (E)": "English name; sent to the model with the files.",
                      "Data_Folder_Path": "Folder with the documents of this Baugruppe (PDF, images, text).",
                      "Ground Truth": "Correct class; choose it from the list.",
                      "Weitere zulässige Ground Truth": "Other classes that also count as correct, separated by commas."}),
-    "de": dict(sheet="Hilfe", classes="Klassen:", column="Spalte", batch="Batch-Klassifikation", gt="Ground Truth", meaning="Bedeutung",
+    "de": dict(sheet="Hilfe", classes="Klassen:", column="Spalte", batch="Batch-Klassifikation", gt="Referenzlabels", meaning="Bedeutung",
                needed="Pflicht", optional="optional", unused="nicht verwendet", either="Pflicht (oder Teamcenter)",
                intro="Auf dem ersten Blatt eine Zeile je Baugruppe ausfüllen und die zwei grauen Beispielzeilen löschen. "
-                     "Dieselbe Datei dient als Liste der zu klassifizierenden Baugruppen und als Referenzantworten. "
+                     "Dieselbe Datei dient als Liste der zu klassifizierenden Baugruppen und als Referenzlabels. "
                      "Ground Truth wird nie an das Modell gesendet; nur zum Klassifizieren leer lassen.",
                rows={"SAP-Nummer": "Kennzeichnet die Baugruppe; im Textmodus sucht das Programm <SAP>.txt.",
                      "Teamcenter": "Wird verwendet, wenn die SAP-Nummer fehlt.",
-                     "Benennung (D)": "Deutsche Benennung; geht mit den Dateien an das Modell. Im Ground-Truth-Editor sichtbar.",
+                     "Benennung (D)": "Deutsche Benennung; geht mit den Dateien an das Modell. Im Referenzlabel-Editor sichtbar.",
                      "Benennung (E)": "Englische Benennung; geht mit den Dateien an das Modell.",
                      "Data_Folder_Path": "Ordner mit den Unterlagen dieser Baugruppe (PDF, Bilder, Text).",
                      "Ground Truth": "Richtige Klasse; aus der Liste wählen.",
                      "Weitere zulässige Ground Truth": "Weitere Klassen, die auch als richtig gelten, durch Kommas getrennt."}),
-    "zh": dict(sheet="说明", classes="可选类别：", column="列", batch="批量分类", gt="标准答案", meaning="含义",
+    "zh": dict(sheet="说明", classes="可选类别：", column="列", batch="批量分类", gt="基准标签", meaning="含义",
                needed="必需", optional="可选", unused="用不到", either="必需（或填 Teamcenter）",
-               intro="在第一页每个 BG 填一行，并删掉两行灰色示例。同一个文件既是待分类清单，也是标准答案。"
+               intro="在第一页每个 BG 填一行，并删掉两行灰色示例。同一个文件既是待分类清单，也是基准标签。"
                      "Ground Truth 不会发给模型；只想分类的话可以留空。",
                rows={"SAP-Nummer": "识别 BG；文本模式下程序按它找 <SAP号>.txt。",
                      "Teamcenter": "SAP 号为空时用它代替。",
-                     "Benennung (D)": "德文名称；会和资料一起发给模型，也显示在标准答案编辑表格里。",
+                     "Benennung (D)": "德文名称；会和资料一起发给模型，也显示在基准标签编辑表格里。",
                      "Benennung (E)": "英文名称；会和资料一起发给模型。",
                      "Data_Folder_Path": "这个 BG 的资料文件夹（PDF、图片、文本）。",
                      "Ground Truth": "正确类别；从下拉列表里选。",
