@@ -29,6 +29,9 @@ from test_batch_classification import write_dataset, write_image  # noqa: E402
 from test_evaluation import G, L, R, write_gt, write_run  # noqa: E402
 
 
+EN = {"X-Workbench-Language": "en"}
+
+
 class EvaluationPage(unittest.TestCase):
     def setUp(self):
         self.fixture = FixtureEnvironment().__enter__()
@@ -300,29 +303,48 @@ class BatchPage(unittest.TestCase):
         self.assertTrue(prompt.startswith("Greifer: Backen"))
         self.assertIn("- Sonstiges", prompt)
         self.assertIn('"class_label"', prompt)
-        refused = self.client.post("/api/batch/start", json={**self.body, "prompt_file": str(codebook)})
+        refused = self.client.post("/api/batch/start", json={**self.body, "prompt_file": str(codebook)}, headers=EN)
         self.assertEqual(refused.status_code, 400)
         self.assertIn("confirm the classes", refused.json()["detail"])
         thesis = self.tmp / "P2.txt"
         thesis.write_text('Klassen ... {"class_label": "..."}', encoding="utf-8")
         self.assertTrue(self.client.post("/api/batch/rules", json={"rule_file": str(thesis)}).json()["has_format"])
-        bad = self.client.post("/api/batch/rules", json={"rule_file": str(self.tmp / "dataset.xlsx")})
+        bad = self.client.post("/api/batch/rules", json={"rule_file": str(self.tmp / "dataset.xlsx")}, headers=EN)
         self.assertEqual(bad.status_code, 400)
         self.assertIn("Rule file", bad.json()["detail"])
 
     def test_invalid_input_is_refused(self):
         for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Rule file"),
                              ({"mode": "text"}, "Text folder"), ({"model": "bad model!"}, "Model"),
-                             ({"runs": 0}, "Runs"), ({"mode": "video"}, "mode"),
-                             ({"resume": str(self.tmp / "dataset.xlsx")}, "--runs 1"),
+                             ({"runs": 0}, "runs 1–100"), ({"mode": "video"}, "Invalid option"),
+                             ({"resume": str(self.tmp / "dataset.xlsx")}, "set runs to 1"),
                              ({"sheet_name": "Other"}, "Other")):
-            response = self.client.post("/api/batch/start", json={**self.body, **change})
+            response = self.client.post("/api/batch/start", json={**self.body, **change}, headers=EN)
             self.assertEqual(response.status_code, 400, (change, response.text))
             self.assertIn(text, response.json()["detail"])
         with mock.patch.object(ep, "_farm", side_effect=OSError("BOSCH_FARM_SUBSCRIPTION_KEY missing")):
             response = self.client.post("/api/batch/start", json=self.body)
         self.assertEqual(response.status_code, 400)
         self.assertIn("SUBSCRIPTION_KEY", response.json()["detail"])
+
+    def test_messages_follow_the_page_language(self):
+        """Every refusal of the batch/evaluation page reads in the reader's language."""
+        cases = (({"input_excel": ""}, {"en": "List to classify (Excel): missing.",
+                                         "de": "Liste der zu klassifizierenden Baugruppen (Excel): fehlt.",
+                                         "zh": "待分类清单（Excel）：未填写。"}),
+                 ({"prompt_file": str(self.tmp / "nope.txt")}, {"en": "Rule file: file not found", "de": "Regeldatei: Datei nicht gefunden",
+                                                               "zh": "规则文件：找不到文件"}),
+                 ({"sheet_name": "Other"}, {"en": "Sheet “Other” not found.", "de": "Blatt „Other“ nicht gefunden.",
+                                            "zh": "找不到工作表“Other”。"}))
+        for change, expected in cases:
+            for language, text in expected.items():
+                response = self.client.post("/api/batch/start", json={**self.body, **change},
+                                            headers={"X-Workbench-Language": language})
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(text, response.json()["detail"], (change, language))
+        status = self.client.post("/api/batch/result-status", json={"path": str(self.tmp / "dataset.xlsx")},
+                                  headers={"X-Workbench-Language": "de"})
+        self.assertEqual(status.json()["detail"], "dataset.xlsx ist keine Ergebnisdatei der Batch-Klassifikation.")
 
     def test_stop_and_one_job_at_a_time(self):
         FakeFarm.gate = threading.Event()

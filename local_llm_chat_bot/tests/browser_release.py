@@ -1402,6 +1402,26 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(background(), dark)
         self.completed("theme switch")
 
+    def test_restart_shows_the_saved_language_everywhere_also_in_batch_mode(self):
+        """Elements drawn before the saved language is read (status, tooltips, the batch page) follow it."""
+        for language, status, frame_tab in (("en", "Running locally", "Batch classification"),
+                                            ("zh", "本地运行", "批量分类")):
+            self.page.select_option("#language", language)
+            self.page.evaluate("setMode('batch')")
+            self.page.reload()
+            self.page.wait_for_function(f"document.documentElement.dataset.uiLanguage === '{language}'")
+            self.page.wait_for_function("!!document.getElementById('topbarstatus').textContent")
+            self.assertIn(status, self.page.locator("#topbarstatus").inner_text())
+            self.assertNotIn("Batch & Auswertung", self.page.locator("#batchframe").get_attribute("title"))
+            frame = self.page.frame_locator("#batchframe")
+            self.page.wait_for_function(
+                "(()=>{let f=document.getElementById('batchframe').contentDocument;"
+                f"return f&&f.getElementById('tab_batch')&&f.getElementById('tab_batch').textContent==={frame_tab!r}}})()")
+            self.assertEqual(frame.locator("#tab_batch").inner_text(), frame_tab)
+            self.page.evaluate("setMode('chat')")
+        self.page.select_option("#language", "de")
+        self.completed("restart language")
+
     def test_evaluation_page_edits_ground_truth_and_exports_the_figure(self):
         from test_evaluation import G, L, R, write_gt, write_run
         gt_file = write_gt(self.f.root / "R2_gt.xlsx")

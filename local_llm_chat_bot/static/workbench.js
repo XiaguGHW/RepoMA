@@ -152,7 +152,7 @@ function mirrorCoverageStatus(){let source=$('coveragestatus');if(!source)return
 async function restoreLastWorkspace(){
   try{
     let s=await api('/api/settings');
-    uiLanguage=['zh','en','de'].includes(s.language)?s.language:'de';$('language').value=uiLanguage;applyLanguage();
+    uiLanguage=['zh','en','de'].includes(s.language)?s.language:'de';$('language').value=uiLanguage;applyLanguage();tellBatchFrame({type:'lang',value:uiLanguage});rerenderLanguageSensitiveUI();
     // No workspace to choose: the server opens the automatic session folder.
     setSelectedModel(s.model||'claude-haiku-5-5');
     $('session').innerHTML='<option>'+ esc(s.session||'default') +'</option>';
@@ -170,6 +170,10 @@ window.addEventListener('DOMContentLoaded',()=>{bindInitialStaticI18n();mirrorCo
   try{if(location.hash==='#batch'||localStorage.getItem('workbench.mode')==='batch')setMode('batch')}catch(e){}initContextPanel();refreshAppChrome();restoreLastWorkspace()});
 function rerenderLanguageSensitiveUI(){renderMultiControls();
   refreshAppChrome();
+  // labels made once at start-up (tooltips, screen-reader names, the closed drawer's heading)
+  for(let kind of ['materials','rules']){let button=$('contextshortcut-'+kind);if(button){button.title=t(kind==='materials'?'context.materials':'rules.title');button.setAttribute('aria-label',button.title)}}
+  if(!activeContextDrawer&&$('contextdrawertitle'))$('contextdrawertitle').textContent=t('context.title');
+  if($('batchframe'))$('batchframe').title=t('evaluation.open');
   $('contextbackdrop')?.querySelector('.context-drawer')?.setAttribute('aria-label',t('context.detail'));
   localizeComposerControls();
   localizeSessionChrome();

@@ -31,6 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 import rule_files
+from workbench_i18n import UIMessage
 
 STATIC = Path(__file__).resolve().parent / "static" / "evaluation.html"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,59}$")
@@ -59,8 +60,44 @@ def engine() -> Any:
     try:
         import evaluation
     except ImportError as exc:
-        raise HTTPException(503, str(exc)) from exc
+        raise HTTPException(503, msg("error", detail=str(exc))) from exc
     return evaluation
+
+
+def msg(name: str, /, **params: Any) -> UIMessage:
+    """Page message in the reader's language (the app's error handler localises it per request)."""
+    return UIMessage("eval_page." + name, **params)
+
+
+# Messages of evaluation.py / batch_classification.py / rule_files.py stay English (the thesis
+# scripts and the command line use them); the page shows the known ones in the reader's language.
+_ENGINE_MESSAGES: list[tuple[re.Pattern[str], str, tuple[str, ...]]] = [
+    (re.compile(r"Sheet '(.+)' not found\. Available: (.*)"), "sheet_missing", ("sheet", "sheets")),
+    (re.compile(r"Column '(.+)' is missing\. Available: (.*)"), "column_missing", ("column", "columns")),
+    (re.compile(r"No rows found for processing\."), "no_rows", ()),
+    (re.compile(r"Rule file: use (.+) \(got .*\)\."), "rule_suffix", ("suffixes",)),
+    (re.compile(r"Rule file has no readable text.*: (.+)"), "rule_no_text", ("file",)),
+    (re.compile(r"Prompt file is empty: (.+)"), "rule_empty", ("file",)),
+    (re.compile(r"No classes found in the rule file; enter them by hand\."), "no_classes", ()),
+    (re.compile(r"The model gave no readable class list: (.*)", re.S), "classes_unreadable", ("detail",)),
+    (re.compile(r"--temperature must be between 0 and 2\."), "temperature", ()),
+    (re.compile(r"--resume continues one result file; use --runs 1\."), "resume_one_run", ()),
+    (re.compile(r"(.+): columns SAP-Nummer/Teamcenter and Ground Truth are needed \((.*)\)"), "gt_columns",
+     ("file", "columns")),
+]
+
+
+def engine_message(exc: BaseException) -> UIMessage:
+    """A known engine error as a page message; anything else as "Error: <text>"."""
+    text = str(exc) or type(exc).__name__
+    if isinstance(exc, FileNotFoundError) and re.match(r"(Rule|Prompt) file not found: ", text):
+        return msg("field_no_file", field=msg("field.rules"), path=text.split(": ", 1)[1])
+    for pattern, key, names in _ENGINE_MESSAGES:
+        found = pattern.fullmatch(text.strip())
+        if found:  # a Python list in the text ("['A', 'B']") reads as "A, B"
+            values = [re.sub(r"^\[(.*)\]$", r"\1", value).replace("'", "") for value in found.groups()]
+            return msg(key, **dict(zip(names, values)))
+    return msg("error", detail=text)
 
 
 def now() -> str:
@@ -70,7 +107,7 @@ def now() -> str:
 def check_name(name: str) -> str:
     name = (name or "").strip()
     if not NAME.match(name):
-        raise HTTPException(400, "Version name: 1-60 letters, digits, space, _ . - (first a letter or digit).")
+        raise HTTPException(400, msg("version_name"))
     return name
 
 
@@ -92,7 +129,7 @@ def write_atomic(path: Path, data: dict[str, Any]) -> None:
 def read_version(name: str) -> dict[str, Any]:
     path = version_path(name)
     if not path.exists():
-        raise HTTPException(404, f"Ground-truth version not found: {name}")
+        raise HTTPException(404, msg("version_missing", name=name))
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -160,7 +197,7 @@ def save_classes(request: ClassesRequest) -> dict[str, Any]:
     classes = list(active.classes)
     if request.add:
         if active.thesis:
-            raise HTTPException(400, "The thesis classes are fixed.")
+            raise HTTPException(400, msg("thesis_fixed"))
         for name in (str(n).strip() for n in request.add):
             if name and ev._norm(name) not in {ev._norm(c) for c in classes}:
                 classes.append(name)
@@ -169,7 +206,7 @@ def save_classes(request: ClassesRequest) -> dict[str, Any]:
     updated = ev.ClassScheme(tuple(classes), tuple(abbr.items()), request.full_names, active.thesis)
     problems = ev.check_abbreviations(updated)
     if problems:
-        raise HTTPException(400, "; ".join(problems))
+        raise HTTPException(400, msg("abbreviations", detail="; ".join(problems)))
     data["scheme"] = ev.scheme_data(updated)
     data["updated"] = now()
     write_atomic(version_path(data["name"]), data)
@@ -186,19 +223,19 @@ def import_version(request: ImportRequest) -> dict[str, Any]:
     ev = engine()
     source = Path(request.path.strip().strip('"')).expanduser()
     if not source.is_file() or source.suffix.lower() not in (".md", ".xlsx", ".xlsm"):
-        raise HTTPException(400, f"Choose a .md or .xlsx ground-truth file: {source}")
+        raise HTTPException(400, msg("gt_file_type", file=str(source)))
     name = check_name(request.name or ev.gt_name_from_path(source))
     path = version_path(name)
     if path.exists():
-        raise HTTPException(409, f"Version {name} exists already; choose another name.")
+        raise HTTPException(409, msg("version_exists", name=name))
     try:
         active = ev.scheme_for_gt_file(source)
         with ev.using(active):
             rows, issues = ev.gt_rows(source)
-    except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
+    except Exception as exc:  # missing columns, unreadable or damaged file
+        raise HTTPException(400, engine_message(exc)) from exc
     if not rows:
-        raise HTTPException(400, f"No ground-truth rows found in {source.name}.")
+        raise HTTPException(400, msg("gt_no_rows", file=source.name))
     data = dict(name=name, source=str(source), created=now(), updated=now(), rows=rows, issues=issues,
                 log=[dict(time=now(), action="import", key="", before="", after=str(source), note="")])
     if not active.thesis:
@@ -229,7 +266,7 @@ def save_version(request: SaveRequest) -> dict[str, Any]:
     data = read_version(request.base)
     name = check_name(request.name)
     if name != data["name"] and version_path(name).exists():
-        raise HTTPException(409, f"Version {name} exists already; choose another name.")
+        raise HTTPException(409, msg("version_exists", name=name))
     rows = {row["key"]: row for row in data["rows"]}
     log = list(data.get("log", []))
     class_names = version_scheme(data).classes
@@ -238,11 +275,11 @@ def save_version(request: SaveRequest) -> dict[str, Any]:
     for change in request.changes:
         row = rows.get(change.key)
         if row is None:
-            raise HTTPException(400, f"Unknown Baugruppe: {change.key}")
+            raise HTTPException(400, msg("unknown_bg", bg=change.key))
         if change.primary and change.primary not in class_names:
-            raise HTTPException(400, f"Unknown class: {change.primary}")
+            raise HTTPException(400, msg("unknown_class", name=change.primary))
         if not change.excluded and not change.primary:
-            raise HTTPException(400, f"{change.key}: choose a ground-truth class or exclude the Baugruppe.")
+            raise HTTPException(400, msg("need_label", bg=change.key))
         allowed = {c for c in change.allowed if c in class_names} | ({change.primary} if change.primary else set())
         updated = dict(row, primary=change.primary, excluded=change.excluded,
                        allowed=[c for c in class_names if c in allowed])
@@ -266,7 +303,7 @@ class DeleteRequest(BaseModel):
 def delete_version(request: DeleteRequest) -> dict[str, Any]:
     path = version_path(request.name)
     if not path.exists():
-        raise HTTPException(404, f"Ground-truth version not found: {request.name}")
+        raise HTTPException(404, msg("version_missing", name=request.name))
     path.unlink()
     return {"deleted": request.name}
 
@@ -326,7 +363,7 @@ def export_version(name: str, format: str = "md") -> FileResponse:
         path = ev.write_gt_excel(out / f"{data['name']}.xlsx", data["name"], data["rows"], data.get("log", []))
         media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     else:
-        raise HTTPException(400, "format: md or xlsx")
+        raise HTTPException(400, msg("invalid_option"))
     return FileResponse(path, media_type=media, filename=path.name)
 
 
@@ -344,18 +381,18 @@ def prepare(request: RunRequest) -> tuple[Any, Any, list[Path], Any]:
     ev = engine()
     data = read_version(request.gt)
     if not set(request.group_by) <= {"model", "prompt", "mode", "folder"}:
-        raise HTTPException(400, "group_by: model, prompt, mode, folder")
+        raise HTTPException(400, msg("invalid_option"))
     if request.statistic not in ("auto", "per-run", "per-bg") or request.labels not in ("en", "de") \
             or request.matrix not in ("mean", "sum", "both", "none"):
-        raise HTTPException(400, "Invalid option.")
+        raise HTTPException(400, msg("invalid_option"))
     paths = [Path(p.strip().strip('"')).expanduser() for p in request.results if p.strip()]
     missing = [str(p) for p in paths if not p.exists()]
     if missing:
-        raise HTTPException(400, "Not found: " + "; ".join(missing))
+        raise HTTPException(400, msg("not_found", paths="; ".join(missing)))
     active = version_scheme(data)
     problems = ev.check_abbreviations(active)
     if problems:
-        raise HTTPException(400, "; ".join(problems))
+        raise HTTPException(400, msg("abbreviations", detail="; ".join(problems)))
     with ev.using(active):
         gt = ev.gt_from_rows(data["name"], data["rows"], data.get("issues", []))
     return ev, gt, paths, active
@@ -380,7 +417,7 @@ def run(request: RunRequest) -> dict[str, Any]:
 def _run(ev: Any, gt: Any, paths: list[Path], request: RunRequest) -> dict[str, Any]:
     found = ev.scan_results(gt, paths, request.group_by or ["model"], request.statistic)
     if not found.files:
-        raise HTTPException(400, "No result files with Baugruppen of this ground truth found.")
+        raise HTTPException(400, msg("no_matching_results"))
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_id = f"{stamp}_{gt.name}"
     suffix = 1
@@ -403,10 +440,10 @@ def _run(ev: Any, gt: Any, paths: list[Path], request: RunRequest) -> dict[str, 
 @router.get("/api/eval/file")
 def result_file(run: str, name: str) -> FileResponse:
     if not RUN.match(run) or "/" in name or "\\" in name or name.startswith("."):
-        raise HTTPException(400, "Invalid file.")
+        raise HTTPException(400, msg("invalid_file"))
     path = folder("results") / run / name
     if not path.is_file():
-        raise HTTPException(404, "File not found.")
+        raise HTTPException(404, msg("file_not_found"))
     return FileResponse(path, filename=name)
 
 
@@ -490,59 +527,60 @@ class RuleClassesRequest(BaseModel):
     refresh: bool = False
 
 
-def _path(value: str, label: str, kind: str = "file") -> Path:
+def _path(value: str, field: str, kind: str = "file") -> Path:
+    """field: list, rules, text_dir or result (named in the reader's language)."""
     path = Path((value or "").strip().strip('"')).expanduser()
+    label = msg("field." + field)
     if not str(value or "").strip():
-        raise HTTPException(400, f"{label}: missing.")
+        raise HTTPException(400, msg("field_missing", field=label))
     if kind == "file" and not path.is_file():
-        raise HTTPException(400, f"{label}: file not found: {path}")
+        raise HTTPException(400, msg("field_no_file", field=label, path=str(path)))
     if kind == "dir" and not path.is_dir():
-        raise HTTPException(400, f"{label}: folder not found: {path}")
+        raise HTTPException(400, msg("field_no_folder", field=label, path=str(path)))
     return path
 
 
 def batch_job(request: BatchRequest) -> Any:
     import batch_classification as bc
     if request.mode not in bc.MODES:
-        raise HTTPException(400, f"mode: one of {', '.join(bc.MODES)}")
+        raise HTTPException(400, msg("invalid_option"))
     if request.selection not in bc.SELECTIONS:
-        raise HTTPException(400, "selection: all, prompt_engineering or exclude_prompt_engineering")
+        raise HTTPException(400, msg("invalid_option"))
     if not request.model.strip() or not re.fullmatch(r"[A-Za-z0-9._@:/-]{1,120}", request.model.strip()):
-        raise HTTPException(400, "Model: enter the Farm model ID.")
+        raise HTTPException(400, msg("model_id"))
     if not 1 <= request.runs <= 100 or not 1 <= request.max_workers <= 16 or not 0 <= request.retry_rounds <= 5 \
             or not 1 <= request.max_output_tokens <= 64000 or (request.max_rows is not None and request.max_rows < 1):
-        raise HTTPException(400, "Runs 1-100, parallel requests 1-16, retry rounds 0-5, output tokens 1-64000.")
+        raise HTTPException(400, msg("limits"))
     if _farm is None:
-        raise HTTPException(503, "Farm settings are not available.")
+        raise HTTPException(503, msg("farm_unavailable"))
     try:
         key, base_url = _farm()
     except Exception as exc:  # missing key, unreadable .env, invalid endpoint
-        raise HTTPException(400, str(exc) or type(exc).__name__) from exc
+        raise HTTPException(400, exc if isinstance(exc, UIMessage) else msg("farm_failed", detail=str(exc) or type(exc).__name__)) from exc
     connector = BATCH_CONNECTOR
     if connector is None:
         from batch_requests import BatchConnector as connector
     output_dir = Path(request.output_dir.strip().strip('"')).expanduser() if request.output_dir.strip() \
         else bc.APP_DIR / "outputs"
     job = bc.BatchJob(
-        mode=request.mode, input_excel=_path(request.input_excel, "List to classify (Excel)"),
-        prompt_file=_path(request.prompt_file, "Rule file"), model=request.model.strip(),
+        mode=request.mode, input_excel=_path(request.input_excel, "list"),
+        prompt_file=_path(request.prompt_file, "rules"), model=request.model.strip(),
         classes=rule_files.clean_classes(request.classes) or None,
         sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
         max_output_tokens=request.max_output_tokens, output_dir=output_dir, max_rows=request.max_rows,
         max_workers=request.max_workers, selection=request.selection, retry_rounds=request.retry_rounds,
-        text_input_dir=_path(request.text_input_dir, "Text folder", "dir") if request.mode == "text" else None,
-        runs=request.runs, resume=_path(request.resume, "Resume file") if request.resume.strip() else None,
+        text_input_dir=_path(request.text_input_dir, "text_dir", "dir") if request.mode == "text" else None,
+        runs=request.runs, resume=_path(request.resume, "result") if request.resume.strip() else None,
         api_key=key, connector_factory=lambda model, api_key, session_id=None: connector(
             model, api_key, session_id=session_id, base_url=base_url))
     try:
         job.validate()
         rules = rule_files.read_rule_text(job.prompt_file)
         if not rule_files.has_answer_format(rules) and not job.classes:
-            raise ValueError("Rule file has no answer format: confirm the classes first "
-                             "(find them in the rules, or type them).")
+            raise HTTPException(400, msg("no_answer_format"))
         bc.select_rows(bc.load_dataset(job.input_excel, job.sheet_name), job.selection, job.max_rows)
     except (ValueError, OSError, KeyError) as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise HTTPException(400, engine_message(exc)) from exc
     return job
 
 
@@ -567,7 +605,7 @@ def _run_batch(job: Any) -> None:
         missing.extend(dict(run=run, file=path.name, sap=bc.clean_cell_text(row.get("SAP-Nummer")),
                             teamcenter=bc.clean_cell_text(row.get("Teamcenter")),
                             folder=bc.clean_cell_text(row.get("Data_Folder_Path")),
-                            status=bc.clean_cell_text(row.get("Processing_Status")) or "not classified")
+                            status=bc.clean_cell_text(row.get("Processing_Status")))
                        for row in rows)
         BATCH.update(missing=list(missing))
 
@@ -602,19 +640,19 @@ class ResultFileRequest(BaseModel):
 @router.post("/api/batch/result-status")
 def batch_result_status(request: ResultFileRequest) -> dict[str, Any]:
     """Rows still without an answer in an earlier result file (chosen by hand)."""
-    path = _path(request.path, "Result file")
+    path = _path(request.path, "result")
     status = _file_status(path)
     if status.get("error"):
-        raise HTTPException(400, status["error"])
+        raise HTTPException(400, msg("not_result_file", file=path.name))
     return status
 
 
 def _rule_text(value: str) -> tuple[Path, str]:
-    path = _path(value, "Rule file")
+    path = _path(value, "rules")
     try:
         return path, rule_files.read_rule_text(path)
     except (ValueError, OSError) as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise HTTPException(400, engine_message(exc)) from exc
 
 
 def _rule_info(text: str) -> dict[str, Any]:
@@ -643,13 +681,13 @@ def rule_file_classes(request: RuleClassesRequest) -> dict[str, Any]:
     _path_value, text = _rule_text(request.rule_file)
     model = request.model.strip()
     if not model or not re.fullmatch(r"[A-Za-z0-9._@:/=-]{1,160}", model):
-        raise HTTPException(400, "Model: enter the Farm model ID.")
+        raise HTTPException(400, msg("model_id"))
     if _farm is None:
-        raise HTTPException(503, "Farm settings are not available.")
+        raise HTTPException(503, msg("farm_unavailable"))
     try:
         key, base_url = _farm()
     except Exception as exc:
-        raise HTTPException(400, str(exc) or type(exc).__name__) from exc
+        raise HTTPException(400, exc if isinstance(exc, UIMessage) else msg("farm_failed", detail=str(exc) or type(exc).__name__)) from exc
     connector = BATCH_CONNECTOR
     if connector is None:
         from batch_requests import BatchConnector as connector
@@ -662,7 +700,7 @@ def rule_file_classes(request: RuleClassesRequest) -> dict[str, Any]:
     try:
         found = rule_files.detect_classes(text, ask, _state_home() / "rule_classes", refresh=request.refresh)
     except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
+        raise HTTPException(400, engine_message(exc)) from exc
     return {**_rule_info(text), **found}
 
 
@@ -670,11 +708,11 @@ def rule_file_classes(request: RuleClassesRequest) -> dict[str, Any]:
 def batch_start(request: BatchRequest) -> dict[str, Any]:
     with BATCH.lock:
         if BATCH.thread is not None and BATCH.thread.is_alive():
-            raise HTTPException(409, "A batch classification is running; stop it or wait.")
+            raise HTTPException(409, msg("batch_running"))
     job = batch_job(request)
     with BATCH.lock:
         if BATCH.thread is not None and BATCH.thread.is_alive():
-            raise HTTPException(409, "A batch classification is running; stop it or wait.")
+            raise HTTPException(409, msg("batch_running"))
         BATCH.stop.clear()
         BATCH.data = dict(status="running", started=time.time(), run=1, runs=job.runs, done=0, total=0,
                           model=job.model, mode=job.mode, output_dir=str(job.output_dir), files=[], missing=[],
