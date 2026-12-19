@@ -705,6 +705,26 @@ def load_finished_rows(path: Path) -> dict[tuple[str, str, str], dict[str, Any]]
     return {row_key(row): row for row in dataset.rows if not needs_request(row)}
 
 
+def result_file_status(path: Path) -> dict[str, Any]:
+    """How complete a result file is: rows, rows a re-run would send, model used.
+
+    ``missing`` counts exactly the rows that ``--resume`` sends again (see
+    ``needs_request``); rows stopped before their request count as missing.
+    ``unanswerable`` rows have no label either, but sending them again cannot help."""
+    rows = load_dataset(path, "Sheet1").rows
+    models: dict[str, int] = {}
+    for row in rows:
+        model = clean_cell_text(row.get("Run_Model"))
+        if model:
+            models[model] = models.get(model, 0) + 1
+    missing = sum(1 for row in rows if needs_request(row))
+    unlabelled = sum(1 for row in rows if not clean_cell_text(row.get("Predicted_Label")))
+    return {"path": str(path), "name": path.name, "rows": len(rows), "missing": missing,
+            # no label, but a re-run would not help: no input files, or still too large
+            "unanswerable": unlabelled - missing,
+            "model": max(models, key=lambda name: models[name]) if models else ""}
+
+
 # -- run --------------------------------------------------------------------
 
 @dataclass

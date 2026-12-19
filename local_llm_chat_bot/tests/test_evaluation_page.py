@@ -331,6 +331,40 @@ class BatchPage(unittest.TestCase):
         self.assertEqual(state["status"], "stopped")
         self.assertEqual(len(state["files"]), 1)
 
+    def test_result_files_show_missing_rows_and_rerun_them(self):
+        FakeFarm.gate = threading.Event()
+        self.assertEqual(self.client.post("/api/batch/start", json={**self.body, "runs": 1}).status_code, 200)
+        deadline = time.monotonic() + 10
+        while not FakeFarm.calls and time.monotonic() < deadline:  # BG1 is being answered
+            time.sleep(0.02)
+        self.client.post("/api/batch/stop", json={})
+        FakeFarm.gate.set()
+        state = self.wait()
+        self.assertEqual(state["status"], "stopped")
+        self.assertNotIn("resume", state["request"])
+        self.assertEqual(state["request"]["input_excel"], self.body["input_excel"])
+        [status] = state["file_status"]
+        self.assertEqual((status["rows"], status["missing"], status["unanswerable"], status["model"]),
+                         (3, 2, 0, "gemini-2.5-pro"))
+        # chosen by hand after a restart: same numbers
+        by_hand = self.client.post("/api/batch/result-status", json={"path": status["path"]})
+        self.assertEqual(by_hand.status_code, 200, by_hand.text)
+        self.assertEqual(by_hand.json()["missing"], 2)
+        # the page button sends the stored settings with resume = that file and one run
+        calls = len(FakeFarm.calls)
+        started = self.client.post("/api/batch/start", json={**state["request"], "runs": 1, "resume": status["path"]})
+        self.assertEqual(started.status_code, 200, started.text)
+        state = self.wait()
+        self.assertEqual(state["status"], "done", state)
+        self.assertEqual(state["files"], [status["path"]])
+        self.assertEqual(len(FakeFarm.calls) - calls, 1)  # BG2 only; BG3 has no input files
+        [after] = state["file_status"]
+        self.assertEqual((after["missing"], after["unanswerable"]), (0, 1))
+        missing_file = self.client.post("/api/batch/result-status", json={"path": str(self.tmp / "nope.xlsx")})
+        self.assertEqual(missing_file.status_code, 400)
+        not_a_result = self.client.post("/api/batch/result-status", json={"path": str(self.tmp / "P1.txt")})
+        self.assertEqual(not_a_result.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
