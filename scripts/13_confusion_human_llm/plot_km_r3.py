@@ -95,10 +95,27 @@ def main():
     ap.add_argument("--md", required=True)
     ap.add_argument("--out", default="fig_5_1_konfusion_r3.png")
     ap.add_argument("--hoch", action="store_true", help="Hochformat: 3 Zeilen x 2 Spalten (für die Word-Seite)")
+    ap.add_argument("--breite-cm", type=float, default=0,
+                    help="mit --hoch: in Endgröße zeichnen (z. B. 16 = Textbreite), Schrift dann in echten pt")
     a = ap.parse_args()
     data = parse(a.md)
     nrow, ncol = (3, 2) if a.hoch else (2, 3)
     FS[0] = 0.95 if a.hoch else 1.0
+    if a.hoch and a.breite_cm:
+        plt.rcParams["font.family"] = next((f for f in ("Arial", "Liberation Sans") if any(
+            x.name == f for x in __import__("matplotlib").font_manager.fontManager.ttflist)), "DejaVu Sans")
+        FS[0] = 0.93
+        w = a.breite_cm / 2.54
+        fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * 1.32), facecolor="white")
+        for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
+            draw(ax, data[key], title, show_rows=(k % ncol == 0))
+        fig.tight_layout(pad=0.2, h_pad=0.6, w_pad=0.4)
+        stem = a.out.rsplit(".", 1)[0]
+        fig.savefig(a.out, dpi=300, facecolor="white")
+        fig.savefig(stem + ".svg", facecolor="white")
+        fig.savefig(stem + ".pdf", facecolor="white")
+        print("gespeichert:", a.out)
+        return
     fig, axes = plt.subplots(nrow, ncol, figsize=(7.6, 11.0) if a.hoch else (15, 11), facecolor="white")
     for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
         draw(ax, data[key], title, show_rows=(k % ncol == 0))
