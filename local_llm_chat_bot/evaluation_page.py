@@ -479,7 +479,7 @@ def batch_job(request: BatchRequest) -> Any:
     output_dir = Path(request.output_dir.strip().strip('"')).expanduser() if request.output_dir.strip() \
         else bc.APP_DIR / "outputs"
     job = bc.BatchJob(
-        mode=request.mode, input_excel=_path(request.input_excel, "Dataset Excel"),
+        mode=request.mode, input_excel=_path(request.input_excel, "List to classify (Excel)"),
         prompt_file=_path(request.prompt_file, "Rule file"), model=request.model.strip(),
         classes=rule_files.clean_classes(request.classes) or None,
         sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
@@ -528,7 +528,8 @@ def _run_batch(job: Any) -> None:
 
     try:
         paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing)
-        BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths])
+        BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths],
+                     file_status=[_file_status(p) for p in paths])
     except Exception as exc:  # shown on the page; details in the log
         logging.getLogger(bc.__name__).exception("Batch classification failed")
         BATCH.update(status="error", error=f"{type(exc).__name__}: {exc}")
@@ -537,6 +538,30 @@ def _run_batch(job: Any) -> None:
         root.removeHandler(handler)
         root.setLevel(old_level)
         handler.close()
+
+
+def _file_status(path: Path) -> dict[str, Any]:
+    """Completeness of one result file for the page; an unreadable file is reported, not raised."""
+    import batch_classification as bc
+    try:
+        return bc.result_file_status(path)
+    except Exception as exc:  # locked by Excel, deleted, not a result file
+        return {"path": str(path), "name": path.name, "rows": 0, "missing": 0, "unanswerable": 0, "model": "",
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+class ResultFileRequest(BaseModel):
+    path: str
+
+
+@router.post("/api/batch/result-status")
+def batch_result_status(request: ResultFileRequest) -> dict[str, Any]:
+    """Rows still without an answer in an earlier result file (chosen by hand)."""
+    path = _path(request.path, "Result file")
+    status = _file_status(path)
+    if status.get("error"):
+        raise HTTPException(400, status["error"])
+    return status
 
 
 def _rule_text(value: str) -> tuple[Path, str]:
@@ -608,7 +633,9 @@ def batch_start(request: BatchRequest) -> dict[str, Any]:
         BATCH.stop.clear()
         BATCH.data = dict(status="running", started=time.time(), run=1, runs=job.runs, done=0, total=0,
                           model=job.model, mode=job.mode, output_dir=str(job.output_dir), files=[], missing=[],
-                          log=[], error="")
+                          file_status=[], log=[], error="",
+                          # settings of this job: "Re-run missing rows" sends exactly these again
+                          request=request.model_dump(exclude={"resume"}))
         BATCH.thread = threading.Thread(target=_run_batch, args=(job,), name="batch-classification", daemon=True)
         BATCH.thread.start()
     return BATCH.snapshot()

@@ -324,13 +324,17 @@ The top bar link "Batch & evaluation" opens `/evaluation` (`evaluation_page.py`,
 `static/evaluation.html`) with three tabs:
 
 - Batch classification: the options of `batch_classification.py` in a form
-  (dataset Excel, sheet, input mode, text folder, rule file, model, output
+  (list to classify (Excel), sheet, file type used, text folder, rule file, model, output
   folder, resume file, runs, temperature, output tokens, parallel requests,
   max. re-runs of rows without a label, max rows; the page always classifies all
   rows, the prompt_engineering selection stays in the CLI). One job at a time in a background
   thread; progress, stop, log, Baugruppen without a label with their folder,
-  result files (continue one, or hand all to the evaluation). Key, endpoint
-  and proxy come from the active `.env` like the chat.
+  result files, each with its state ("complete" or "n rows without an answer")
+  and a "Re-run missing rows" button that starts the same job again on that file
+  (resume, one run). A result file from an earlier session is chosen under the
+  collapsed "Re-run an earlier result file" (same state shown; runs fixed to 1;
+  warning when the file's model differs). Key, endpoint and proxy come from the
+  active `.env` like the chat.
 
   Rule file (`rule_files.py`): .txt, .md, .docx or .pdf, sent as the system
   prompt like the thesis scripts did. A file that asks for `class_label` itself
