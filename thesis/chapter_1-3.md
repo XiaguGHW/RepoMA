@@ -86,7 +86,9 @@ In addition to these research questions, the cost and processing time of the LLM
 
 ## 1.4 Structure of the Thesis | 论文结构
 
-Chapter 2 presents the fundamentals of functional classification, technical documentation, LLMs, prompt design, reference labels and statistical evaluation, as well as related work. Chapter 3 introduces the industrial partner, analyses the current situation at BMG and describes the research approach. Chapter 4 develops the codebook, describes the dataset and the labeling workshop, and establishes the reference labels. Chapter 5 evaluates the LLM-based classification and compares it with the human annotators. Chapter 6 discusses the results, answers the research questions and gives an outlook.
+Chapter 2 presents the fundamentals of functional classification, technical documentation, LLMs, prompt design, reference labels and statistical evaluation, as well as related work. Chapter 3 introduces the industrial partner, analyses the current situation at BMG and describes the research approach. Chapter 4 develops the codebook, describes the dataset and the labeling workshop, and establishes the reference labels. Chapter 5 evaluates the LLM-based classification and compares it with the human annotators. Chapter 6 answers the research questions, discusses the limitations of the study and its implications for BMG, and concludes with an outlook. Figure 1.1 summarises this structure.
+
+*[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
 第 2 章介绍功能分类、技术文档、LLM、prompt 设计、参考标签和统计评估的基础，以及相关研究。第 3 章介绍工业合作伙伴，分析 BMG 的现状，并说明研究方法。第 4 章建立 Codebook，介绍数据集和标注研讨会，并建立参考标签。第 5 章评估基于 LLM 的分类，并与人工标注者比较。第 6 章讨论结果，回答研究问题，并给出展望。
 

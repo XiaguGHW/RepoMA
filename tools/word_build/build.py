@@ -93,8 +93,14 @@ def table(md):
     rows=[r.strip().strip('|').split('|') for r in md.split('\n') if r.strip()]
     align=[ 'right' if c.strip().endswith(':') else 'left' for c in rows[1]]
     rows=[ [c.strip() for c in r] for i,r in enumerate(rows) if i!=1]
+    # 19.12.: '89.1 ± 0.5' und '[84.4; 93.1]' nicht umbrechen (geschützte Leerzeichen)
+    NB='\u00a0'
+    def keep(c):
+        c=c.replace(' ± ',NB+'±'+NB)
+        return re.sub(r'\[([^\]]*?); ([^\]]*?)\]',lambda m:'['+m.group(1)+';'+NB+m.group(2)+']',c)
+    rows=[[keep(c) for c in r] for r in rows]
     nc=len(rows[0])
-    def lw(t): return max([len(w) for w in re.sub(r'\*','',t).split()]+[1])
+    def lw(t): return max([len(w) for w in re.sub(r'\*','',t).split(' ')]+[1])
     lw_=[max([lw(rows[0][j])*1.2]+[lw(r[j]) for r in rows[1:] if j<len(r)]) for j in range(nc)]
     ml=[max(len(re.sub(r'\*','',r[j])) for r in rows if j<len(r)) for j in range(nc)]
     W=9360
@@ -117,7 +123,7 @@ def table(md):
             shd='<w:shd w:val="clear" w:color="auto" w:fill="E7E6E6"/>' if i==0 else ''
             jc='left' if i==0 or j==0 else align[j]
             base='<w:rFonts w:cs="Arial"/>'+('<w:b/>' if i==0 else '')+'<w:color w:val="000000"/>'
-            o+=(f'<w:tc><w:tcPr><w:tcW w:w="{ws[j]}" w:type="dxa"/>{shd}</w:tcPr><w:p><w:pPr><w:suppressAutoHyphens/><w:spacing w:after="40"/>'
+            o+=(f'<w:tc><w:tcPr><w:tcW w:w="{ws[j]}" w:type="dxa"/>{shd}</w:tcPr><w:p><w:pPr>{"<w:keepNext/>" if i<len(rows)-1 else ""}<w:suppressAutoHyphens/><w:spacing w:after="40"/>'
                 f'<w:jc w:val="{jc}"/><w:rPr><w:rFonts w:cs="Arial"/>{LANG}</w:rPr></w:pPr>{runs(c,base,fs) if c else ""}</w:p></w:tc>')
         o+='</w:tr>'
     return o+'</w:tbl>'
@@ -135,7 +141,10 @@ def image(path, cx_cm=16.0):
             f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
             f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
 
-FIGS={'Figure 3.1':R+'figures/fig_3_1_research_approach.png','fig_5_1':R+'figures/fig_5_1_konfusion_r3_hoch.png'}
+# 19.12.: einheitlicher Stil, alle Abbildungen 16 cm
+FIGS={'Figure 1.1':R+'figures/fig_1_1_structure.png','Figure 3.1':R+'figures/fig_3_1_research_approach_v2.png',
+      'Figure 5.1':R+'figures/fig_5_1_accuracy_ci.png','Figure 5.2':R+'figures/fig_5_2_konfusion_r3_16cm.png',
+      'Figure 5.3':R+'figures/fig_5_3_error_causes.png','Figure 5.4':R+'figures/fig_5_4_cost_accuracy.png'}
 PEND=[None]
 def render(bl, chap0):
     o=[]; chap=chap0
@@ -153,6 +162,10 @@ def render(bl, chap0):
             if b[1]=='Figure': PEND[0]=b[2]
             else: o.append(caption('Table',b[2],chap))
         elif k=='fig':
-            if 'Figure 3.1' in b[1]: o.append(image(FIGS['Figure 3.1'],15.0)); o.append(caption('Figure','Research approach',chap))
-            else: o.append(image(FIGS['fig_5_1'],15.0)); o.append(caption('Figure',PEND[0],chap)); PEND[0]=None
+            m=re.match(r'^\*\[(Figure \d+\.\d+): (.*?)\]\*?$',b[1].strip())
+            if m:   # Platzhalter mit eigener Beschriftung
+                o.append(image(FIGS[m.group(1)],16.5)); o.append(caption('Figure',m.group(2).strip(),chap))
+            else:   # Pfad-Platzhalter nach **Figure x.y: ...** (Beschriftung aus PEND)
+                num=re.search(r'fig_(\d+)_(\d+)_',b[1]); key=f'Figure {num.group(1)}.{num.group(2)}'
+                o.append(image(FIGS[key],16.5)); o.append(caption('Figure',PEND[0],chap)); PEND[0]=None
     return o
