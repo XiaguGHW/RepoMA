@@ -110,11 +110,11 @@ html.embedded .topbar:before,html.embedded .topbar .brand,html.embedded #t_title
 </section>
 <section class="panel" id="panel_gt">
  <div class="card"><h2 id="t_import"></h2>
+  <div class="row" id="gtfromlist" style="display:none;margin-bottom:10px"><span id="gtfromlisttext"></span><button id="gtfromlistgo" onclick="importFromList()"></button></div>
   <div class="row"><input class="grow" id="importpath" placeholder="…\R1.md / …\Experiment_Dataset.xlsx">
    <button class="ghost" onclick="pickInto('file','importpath')" id="t_choose"></button>
    <input id="importname" style="width:240px"><button onclick="importVersion()" id="t_import_go"></button></div>
   <div class="muted" id="t_import_help" style="margin-top:4px"></div>
-  <div class="row" id="gtfromlist" style="display:none;margin-top:8px"><span id="gtfromlisttext"></span><button id="gtfromlistgo" onclick="importFromList()"></button></div>
   <div class="status" id="gtmsg"></div></div>
  <div class="card" id="versionscard" style="display:none"><h2 id="t_versions"></h2>
   <div class="row"><select id="version" onchange="openVersion(this.value)" style="min-width:220px"></select>
