@@ -1426,11 +1426,13 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("window.evaluationReady === true")
         self.page.select_option("#lang", "en")
         self.page.click("#tab_gt")
-        self.assertTrue(self.page.locator("#importbox").get_attribute("open") is not None)
+        self.assertTrue(self.page.locator("#importpath").is_visible())  # import always shown, on top
+        self.assertTrue(self.page.locator("#versionscard").is_hidden())  # no version yet
         self.page.fill("#importpath", str(gt_file))
         self.page.click("#t_import_go")
         self.page.wait_for_function("document.getElementById('gtmsg').textContent.includes('R2')")
         self.assertIn("6 Baugruppen", self.page.locator("#versioninfo").inner_text())
+        self.assertTrue(self.page.locator("#versionscard").is_visible())
         self.completed("ground truth imported")
 
         self.page.fill("#search", "0804AA0001")
