@@ -47,7 +47,7 @@ The class None of the classes covers assemblies whose main function is not a han
 
 ### 4.1.2 Codebook Decision Logic
 
-The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 4.2), such as the 3D view, the drawing or the bill of materials.
+The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 3.2), such as the 3D view, the drawing or the bill of materials.
 
 Codebook 规定了固定的分类步骤。第一步，确定 BG 的运动过程和主功能。除非分类者能从图片中明确看出运动过程，否则必须在名称和图片之外，至少再参考 Teamcenter 或 DFC（4.2 节）中的一个来源，例如 3D 视图、图纸或物料清单。
 
