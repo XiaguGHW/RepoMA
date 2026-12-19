@@ -212,15 +212,19 @@ The configurations run ten times combine prompt P3 with the native input represe
 
 **Table 5.4: Results of the configurations with ten runs (P3, native input, 185 assemblies)**
 
-| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-P | Macro-R | Macro-F1 | Varying | Always wrong |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | 89.1 ± 0.47 [84.4; 93.1] | 90.3 ± 0.43 [85.0; 94.2] | 82.2 ± 1.56 [63.8; 93.6] | 90.3 | 91.2 | 90.5 | 6 | 16 |
-| Gemini 2.5 Flash (PDF) | 95.7 ± 1.52 [93.1; 97.5] | 95.3 ± 1.77 [92.3; 97.2] | 98.5 ± 1.91 [92.2; 100.0] | 95.1 | 95.6 | 95.1 | 36 | 1 |
-| Gemini 2.5 Pro (PDF) | 97.2 ± 0.66 [94.6; 98.6] | 96.8 ± 0.73 [93.7; 98.4] | 99.3 ± 1.56 [96.0; 100.0] | 96.9 | 96.7 | 96.7 | 16 | 1 |
-| GPT-5.5 (Image) | 92.6 ± 0.63 [88.5; 95.6] | 93.7 ± 0.52 [89.3; 96.7] | 86.7 ± 1.91 [70.1; 96.5] | 94.0 | 93.3 | 93.5 | 11 | 10 |
-| DeepSeek-V4-Flash (Text) | 91.2 ± 0.51 [86.6; 94.5] | 91.6 ± 0.60 [86.6; 94.9] | 88.9 ± 0.00 [72.7; 97.0] | 91.6 | 91.3 | 91.1 | 7 | 13 |
+| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-F1 | Varying | Always wrong |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 (PDF) | 89.1 ± 0.5 | 90.3 ± 0.4 | 82.2 ± 1.6 | 90.5 | 6 | 16 |
+| Gemini 2.5 Flash (PDF) | 95.7 ± 1.5 | 95.3 ± 1.8 | 98.5 ± 1.9 | 95.1 | 36 | 1 |
+| Gemini 2.5 Pro (PDF) | 97.2 ± 0.7 | 96.8 ± 0.7 | 99.3 ± 1.6 | 96.7 | 16 | 1 |
+| GPT-5.5 (Image) | 92.6 ± 0.6 | 93.7 ± 0.5 | 86.7 ± 1.9 | 93.5 | 11 | 10 |
+| DeepSeek-V4-Flash (Text) | 91.2 ± 0.5 | 91.6 ± 0.6 | 88.9 ± 0.0 | 91.1 | 7 | 13 |
 
-Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points), 95 % BCa interval in brackets. Macro-averaged metrics on the unambiguous assemblies, point estimates. Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
+Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points); 95 % BCa intervals in Figure 5.2. Macro-F1: macro-averaged F1 on the unambiguous assemblies. Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
+（19.12. 表 5.4 精简：BCa 区间移到图 5.2，删去 Macro-P / Macro-R；SD 保留一位小数。这样每行在 Word 里一行放得下，不再跨页拆行。Macro-P/R 如需保留可放附录 B。）
+
+*[Figure 5.2: Accuracy of the five configurations (mean over ten runs) and of the human annotators with 95 % BCa intervals; grey band: interval of the human annotators]*（图 5.2：五个配置（十次平均）和人工标注者的准确率及 95 % BCa 区间；灰色带为人工的区间。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
+
 （最后两列来自 stabilitaet_bg.py，18.12.；Word 里表太宽的话可以把这两列拆成正文或单独小表。）
 
 ### ② 运行之间的波动
@@ -279,9 +283,9 @@ The pairwise comparisons between the five configurations are listed in Appendix 
 
 ### ④ 如何解读（回应评论 96）
 
-The confidence intervals of the individual configurations in Table 5.4 already indicate a tendency: for Gemini 2.5 Pro, the lower bound of 94.6 % suggests that, on comparable assemblies, an accuracy well below this value would be unlikely, whereas the lower bounds of the other configurations are lower. Whether one configuration is better than another, however, can only be judged from the interval of their difference, as both were evaluated on the same assemblies. For Gemini 2.5 Pro and GPT-5.5, for example, the individual intervals overlap, while the interval of the difference excludes zero before the correction. Differences that do not remain significant after the correction, such as this one, can be taken as a tendency that would need to be confirmed on a larger set of assemblies. Overall, the two Gemini models form the leading group, the other three configurations do not differ significantly from the human annotators on all assemblies, and on the ambiguous assemblies their point estimates are below those of the human annotators.
+The confidence intervals of the individual configurations in Figure 5.2 already indicate a tendency: for Gemini 2.5 Pro, the lower bound of 94.6 % suggests that, on comparable assemblies, an accuracy well below this value would be unlikely, whereas the lower bounds of the other configurations are lower. Whether one configuration is better than another, however, can only be judged from the interval of their difference, as both were evaluated on the same assemblies. For Gemini 2.5 Pro and GPT-5.5, for example, the individual intervals overlap, while the interval of the difference excludes zero before the correction. Differences that do not remain significant after the correction, such as this one, can be taken as a tendency that would need to be confirmed on a larger set of assemblies. Overall, the two Gemini models form the leading group, the other three configurations do not differ significantly from the human annotators on all assemblies, and on the ambiguous assemblies their point estimates are below those of the human annotators.
 
-表 5.4 中各配置自身的置信区间已经能显示出一种趋势：Gemini 2.5 Pro 的下限为 94.6 %，意思是在类似的 BG 上准确率远低于这个值的可能性很小，而其他配置的下限更低。但一个配置是否优于另一个，只能看两者差值的区间来判断，因为它们是在同一批 BG 上评估的。例如 Gemini 2.5 Pro 和 GPT-5.5 各自的区间有重叠，而差值的区间在校正前不包含 0。像这样校正后不再显著的差异，可以看作一种趋势，需要在更多 BG 上验证。总体来看，两个 Gemini 模型是领先的一组；其他三个配置在全部 BG 上与人工没有显著差异；在多义 BG 上，这三个配置的点估计都低于人工。
+图 5.2 中各配置自身的置信区间已经能显示出一种趋势：Gemini 2.5 Pro 的下限为 94.6 %，意思是在类似的 BG 上准确率远低于这个值的可能性很小，而其他配置的下限更低。但一个配置是否优于另一个，只能看两者差值的区间来判断，因为它们是在同一批 BG 上评估的。例如 Gemini 2.5 Pro 和 GPT-5.5 各自的区间有重叠，而差值的区间在校正前不包含 0。像这样校正后不再显著的差异，可以看作一种趋势，需要在更多 BG 上验证。总体来看，两个 Gemini 模型是领先的一组；其他三个配置在全部 BG 上与人工没有显著差异；在多义 BG 上，这三个配置的点估计都低于人工。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -335,6 +339,8 @@ The gantry test was misapplied in ten assemblies. For these assemblies, the mode
 
 Note: assemblies misclassified at least once with prompt P3 in the input comparison or the repeated runs; one primary cause per assembly.
 
+*[Figure 5.3: Primary causes of misclassification (number of assemblies, n = 77)]*（图 5.3：错误主要原因（BG 数，n = 77）。文件 `thesis/figures/fig_5_3_error_causes.png`。与表 5.6 内容相同，二选一：保留图则表 5.6 可删，或表放附录。）
+
 Most errors therefore arose before the decision matrix was applied: in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
 
 因此大多数错误发生在应用决策矩阵之前：统计执行器，以及判断哪些资料描述的是装配体本身。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
@@ -382,6 +388,8 @@ The processing time was recorded for the runs on the 70 assemblies of the second
 | DeepSeek-V4-Flash (Text) | 22,201 | 146 | 0.004 | 0.70 | 0.8 |
 
 Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026. Time: median duration of a run on the 70 assemblies of the second batch divided by 70, with seven parallel requests (Claude Opus 4.8: runs with P2–P4); GPT-5.5: median latency per request reported by the API.
+
+*[Figure 5.4: Cost per assembly (logarithmic scale) and accuracy of the configurations; accuracy as mean over ten runs, Claude Opus 4.8 single run (open marker); dashed line and grey band: human annotators with 95 % BCa interval]*（图 5.4：每个 BG 的成本（对数刻度）与准确率；Opus 为单次运行（空心点）；虚线和灰带为人工及其区间。文件 `thesis/figures/fig_5_4_cost_accuracy.png`。）
 
 ### 与 Word 旧版（r25）相比的修改
 
