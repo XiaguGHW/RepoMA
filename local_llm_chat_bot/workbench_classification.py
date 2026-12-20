@@ -359,7 +359,10 @@ def validated_model_action(raw, prompt, *, evidence, scope, validation, repair, 
         if not scope and not validation["required"]:
             raise ValueError(problem)
         if validation["repairs"] >= 1 or not scope:
-            raise ClassificationValidationError("Classification/action validation failed: " + problem)
+            error = ClassificationValidationError("Classification/action validation failed: " + problem)
+            if not scope:  # asked to classify without locked rules: say what to do, not the check
+                error.ui_message = UIMessage('error.rules_not_locked', language)
+            raise error
         validation["repairs"] += 1
         notices.append(UIMessage('notice.repair', language, detail=problem))
         raw = repair(classification_repair_prompt(prompt, problem, required=validation["required"]))

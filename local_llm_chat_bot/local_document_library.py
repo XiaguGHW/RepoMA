@@ -697,6 +697,18 @@ class LocalDocumentLibrary:
             for item in selected[:result_limit]
         ]
 
+    def first_snippets(self, document_ids) -> builtins.list[dict]:
+        """The first excerpt of each given document, in the order given."""
+        by_id = {item["id"]: item for item in self.data["documents"]}
+        out = []
+        for document_id in document_ids:
+            document = by_id.get(document_id)
+            if document and document.get("chunks"):
+                chunk = document["chunks"][0]
+                out.append({"id": document["id"], "name": document["name"], "label": chunk["label"],
+                            "text": chunk["text"], "visual": chunk.get("visual")})
+        return out
+
     def visual_paths(self, snippets, cache_dir: Path, limit: int = MAX_VISUALS_PER_REQUEST, bilder_images=None,
                      first_per_file_ids=None):
         """Make upload-safe visual evidence for only the current request.
@@ -798,6 +810,13 @@ class LocalDocumentLibrary:
             dfc_seen.add(source_key)
             selected = visual.get("dfc_segments") or []
             attached_parts = []
+            if not selected and source.is_file():
+                # A small structure picture is not cut into parts: send it whole.
+                try:
+                    if attach(self._prepare_image(source, cache_dir), source.name):
+                        attached_parts.append(1)
+                except Exception:
+                    skipped.append(f"{source.name} 转换失败")
             for segment in selected:
                 part = segment.get("part")
                 try:

@@ -869,7 +869,10 @@
       "picker.save_title": "导出文件保存到",
       "export.saved": "已保存：{path}",
       "export.folder_missing": "找不到文件夹：{path}",
-      "export.save_failed": "无法保存到 {path}：{detail}"
+      "export.save_failed": "无法保存到 {path}：{detail}",
+      "error.rules_not_locked": "还没有锁定分类规则，所以不能给出分类。请先在右侧“分类规则”里确认并锁定规则；不分类的问题可以照常提问。",
+      "ready.no_rules": "还没有锁定分类规则：现在只能普通提问。要分类，请先在右侧“分类规则”里锁定规则。",
+      "model.failed_title": "请求失败"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1740,7 +1743,10 @@
       "picker.save_title": "Save the export as",
       "export.saved": "Saved: {path}",
       "export.folder_missing": "Folder not found: {path}",
-      "export.save_failed": "Could not save to {path}: {detail}"
+      "export.save_failed": "Could not save to {path}: {detail}",
+      "error.rules_not_locked": "No classification rules are locked, so no class can be given. Confirm and lock the rules under Classification rules on the right first; questions without a classification work as usual.",
+      "ready.no_rules": "No classification rules locked: only ordinary questions for now. To classify, lock the rules under Classification rules on the right.",
+      "model.failed_title": "Request failed"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2611,7 +2617,10 @@
       "picker.save_title": "Export speichern unter",
       "export.saved": "Gespeichert: {path}",
       "export.folder_missing": "Ordner nicht gefunden: {path}",
-      "export.save_failed": "Speichern unter {path} nicht möglich: {detail}"
+      "export.save_failed": "Speichern unter {path} nicht möglich: {detail}",
+      "error.rules_not_locked": "Es sind keine Klassifikationsregeln gesperrt, daher kann keine Klasse vergeben werden. Bitte zuerst rechts unter Klassifikationsregeln die Regeln bestätigen und sperren; Fragen ohne Klassifikation gehen wie gewohnt.",
+      "ready.no_rules": "Keine Klassifikationsregeln gesperrt: vorerst nur normale Fragen. Zum Klassifizieren rechts unter Klassifikationsregeln die Regeln sperren.",
+      "model.failed_title": "Anfrage fehlgeschlagen"
     }
   },
   "legacy_keys": {

@@ -2012,6 +2012,9 @@ def resolve_turn_scope(data: Session, focus_source_id: str) -> TurnScope:
     return TurnScope(bg_context, material_ids, focus, preferred, allowed)
 
 
+SMALL_SELECTION_FILES = 10  # up to this many files, normal chat shows each file to the model
+
+
 def gather_turn_evidence(data: Session, question: str, scope: TurnScope, report) -> tuple[list[dict], list[str], dict]:
     """Excerpts, attached pictures and the picture report for one question."""
     state, documents = data["state"], data["documents"]
@@ -2038,11 +2041,18 @@ def gather_turn_evidence(data: Session, question: str, scope: TurnScope, report)
     if bg_context:
         existing = {(item.get("visual") or {}).get("page") for item in evidence if item.get("name") == bg_context.get("codebook_name")}
         evidence.extend(item for item in relevant_codebook_page_evidence(question, bg_context) if (item.get("visual") or {}).get("page") not in existing)
+    # A small selection without rules: every file is shown to the model (one excerpt and one
+    # picture each), so a picture with no searchable text is not left out.
+    every_file = bool(bg_context) or 0 < len(material_ids) <= SMALL_SELECTION_FILES
+    if every_file and not bg_context:
+        present = {item.get("id") for item in evidence}
+        evidence.extend(traceable_evidence(data, documents.first_snippets(
+            [item for item in material_ids if item not in present])))
     report("search", ui_message(data, 'progress.visual'), 12)
     evidence = documents.ensure_ocr_for_snippets(evidence, question, classification=bool(bg_context))
     visuals = documents.visual_paths(evidence, state.root / "visual_cache",
                                      bilder_images=documents.bilder_image_paths(scope.allowed),
-                                     first_per_file_ids=set(material_ids) if bg_context else None)
+                                     first_per_file_ids=set(material_ids) if every_file else None)
     return evidence, visuals, documents.last_visual_report
 
 
@@ -2283,7 +2293,10 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         raise
     except Exception as exc:
         if bg_context or isinstance(exc, ClassificationValidationError):
-            raise ClassificationValidationError(str(exc)) from exc
+            error = ClassificationValidationError(str(exc))
+            if getattr(exc, "ui_message", None) is not None:
+                error.ui_message = exc.ui_message
+            raise error from exc
         if looks_like_action(raw):
             raise ValueError("Incomplete or invalid action JSON; no answer committed") from exc
         # Some Bosch Farm models return a normal natural-language answer despite
