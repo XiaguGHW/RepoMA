@@ -180,9 +180,13 @@ class PricingCatalog:
             value = entry.get(field + "_usd_per_million")
             try:
                 number = float(value) if value is not None and not isinstance(value, bool) else None
-                price[field + "_price"] = number if number is not None and math.isfinite(number) and number >= 0 else None
+                number = number if number is not None and math.isfinite(number) and number >= 0 else None
             except (ValueError, TypeError, OverflowError):
-                price[field + "_price"] = None
+                number = None
+            # The Bosch price list names no cache prices: cache tokens are estimated at the
+            # input price (the panel shows estimates; BMF Usage has the actual costs).
+            price[field + "_price"] = number if number is not None else input_price
+            price[field + "_estimated"] = number is None
         return price
 
     def estimate(self, model: str, input_tokens: int | None, output_tokens: int | None, *, usage=None):

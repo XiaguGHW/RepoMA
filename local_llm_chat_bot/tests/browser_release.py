@@ -486,15 +486,16 @@ class BrowserRelease(unittest.TestCase):
         }
         self.ask('Explain the fixture')
         self.assertIn('Unknown', self.page.locator('#usagedetail').inner_text())
-        self.assertIn('Known subtotal', self.page.locator('#status').inner_text())
-        self.assertIn('Unknown', self.page.locator('#status').inner_text())
         self.assertNotIn('null', self.page.locator('#usagedetail').inner_text())
         self.f.response_transform = None
         self.ask('Explain again')
-        self.assertIn('Unknown', self.page.locator('#status').inner_text())
         status = self.page.locator('#status').inner_text()
-        self.assertIn('20 + ?', status)  # new input: known 20 plus the request without usage
-        self.assertIn('10 + ?', status)  # output
+        # A request without token counts is left out and said so; no "+ ?" and no cache columns.
+        self.assertIn('1 requests returned no token counts', status)
+        self.assertNotIn('+ ?', status)
+        self.assertNotIn('Cache', status)
+        self.assertIn('BMF Reporting', status)
+        self.assertEqual(self.page.locator('#status .usage-table tbody tr').count(), 1)
         self.f.response_transform = lambda response, *_: {
             key: value for key, value in response.items() if key != 'usageMetadata'
         }

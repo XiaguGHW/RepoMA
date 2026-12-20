@@ -229,7 +229,7 @@
       "status.documents": "材料",
       "status.requests": "累计请求",
       "status.tokens": "会话累计 Token",
-      "status.cost": "会话累计费用",
+      "status.cost": "会话累计费用（估算）",
       "status.data_folder": "数据位置",
       "status.models": "模型列表",
       "status.models_page": "已保存的 Model Endpoint Reference 页面 {file}（{date}，读到 {count} 个模型，新增 {added} 个，隐藏 {hidden} 个网页上没有的）",
@@ -560,7 +560,7 @@
       "usage.reasoning": "推理",
       "usage.gemini_thinking": "Gemini 思考",
       "usage.claude_cache": "Claude 缓存读 / 写",
-      "usage.estimate": "本轮费用",
+      "usage.estimate": "本轮费用（估算）",
       "usage.section_title": "本轮（最近一次提问）",
       "evidence.visual": "已附带视觉证据",
       "evidence.none": "无可用来源",
@@ -875,7 +875,11 @@
       "ready.no_rules": "还没有锁定分类规则：现在只能普通提问。要分类，请先在右侧“分类规则”里锁定规则。",
       "model.failed_title": "请求失败",
       "model.earlier_available": "本次启动后尚未测试（上次可用：{time}）",
-      "model.earlier_failed": "本次启动后尚未测试（上次失败：{time}）"
+      "model.earlier_failed": "本次启动后尚未测试（上次失败：{time}）",
+      "usage.table_input": "输入",
+      "usage.failed_not_counted": "{count} 次请求没有返回 token 数（比如请求失败），未计入。",
+      "usage.no_price_models": "{count} 次请求所用模型不在价格表里，未计价",
+      "usage.estimate_note": "以上 token 用量和费用为估算值，实际费用以 Bosch Model Farm 的 BMF Reporting → BMF Usage 为准。"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1106,7 +1110,7 @@
       "status.documents": "Materials",
       "status.requests": "Total requests",
       "status.tokens": "Total tokens",
-      "status.cost": "Session total cost",
+      "status.cost": "Session total cost (estimate)",
       "status.data_folder": "Data folder",
       "status.models": "Model list",
       "status.models_page": "saved Model Endpoint Reference page {file} ({date}, {count} models read, {added} added, {hidden} not on the page hidden)",
@@ -1437,7 +1441,7 @@
       "usage.reasoning": "Reasoning",
       "usage.gemini_thinking": "Gemini thinking",
       "usage.claude_cache": "Claude cache read / write",
-      "usage.estimate": "Cost of this request",
+      "usage.estimate": "Cost of this request (estimate)",
       "usage.section_title": "This request (latest question)",
       "evidence.visual": "Visual evidence attached",
       "evidence.none": "No usable sources",
@@ -1752,7 +1756,11 @@
       "ready.no_rules": "No classification rules locked: only ordinary questions for now. To classify, lock the rules under Classification rules on the right.",
       "model.failed_title": "Request failed",
       "model.earlier_available": "Not tested since this start (last available: {time})",
-      "model.earlier_failed": "Not tested since this start (last test failed: {time})"
+      "model.earlier_failed": "Not tested since this start (last test failed: {time})",
+      "usage.table_input": "Input",
+      "usage.failed_not_counted": "{count} requests returned no token counts (e.g. failed) and are not counted.",
+      "usage.no_price_models": "{count} requests use a model without a price and are not priced",
+      "usage.estimate_note": "The tokens and costs above are estimates; the actual costs are shown in Bosch Model Farm under BMF Reporting → BMF Usage."
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -1983,7 +1991,7 @@
       "status.documents": "Materialien",
       "status.requests": "Anfragen gesamt",
       "status.tokens": "Token gesamt",
-      "status.cost": "Kosten der Sitzung gesamt",
+      "status.cost": "Kosten der Sitzung gesamt (geschätzt)",
       "status.data_folder": "Datenordner",
       "status.models": "Modellliste",
       "status.models_page": "gespeicherte Model-Endpoint-Reference-Seite {file} ({date}, {count} Modelle gelesen, {added} ergänzt, {hidden} nicht auf der Seite ausgeblendet)",
@@ -2314,7 +2322,7 @@
       "usage.reasoning": "Begründung",
       "usage.gemini_thinking": "Gemini-Denken",
       "usage.claude_cache": "Claude-Cache Lesen / Schreiben",
-      "usage.estimate": "Kosten dieser Anfrage",
+      "usage.estimate": "Kosten dieser Anfrage (geschätzt)",
       "usage.section_title": "Diese Anfrage (letzte Frage)",
       "evidence.visual": "Visuelle Evidenz beigefügt",
       "evidence.none": "Keine nutzbaren Quellen",
@@ -2629,7 +2637,11 @@
       "ready.no_rules": "Keine Klassifikationsregeln gesperrt: vorerst nur normale Fragen. Zum Klassifizieren rechts unter Klassifikationsregeln die Regeln sperren.",
       "model.failed_title": "Anfrage fehlgeschlagen",
       "model.earlier_available": "Seit diesem Start nicht getestet (zuletzt verfügbar: {time})",
-      "model.earlier_failed": "Seit diesem Start nicht getestet (letzter Test fehlgeschlagen: {time})"
+      "model.earlier_failed": "Seit diesem Start nicht getestet (letzter Test fehlgeschlagen: {time})",
+      "usage.table_input": "Eingabe",
+      "usage.failed_not_counted": "{count} Anfragen ohne Token-Angaben (z. B. fehlgeschlagen) sind nicht mitgezählt.",
+      "usage.no_price_models": "{count} Anfragen mit einem Modell ohne Preis sind nicht bepreist",
+      "usage.estimate_note": "Die Token und Kosten oben sind Schätzungen; maßgeblich sind die tatsächlichen Kosten in Bosch Model Farm unter BMF Reporting → BMF Usage."
     }
   },
   "legacy_keys": {
