@@ -18,8 +18,8 @@
 
 - 只有一家企业、185 个 BG；多义 BG 只有 27 个，置信区间宽。
 - 参考标签：
-  - 只复核了参与者或 LLM 提出过的标签，没人提出过的类别没有被考虑，可能漏掉合理的第二种解读；
   - 复核者人数少，且作者本人是两名复核者之一，参考在一定程度上取决于研究者自己的判断。
+  - （“只复核了被提出过的标签”不作为局限：未被提出的类别明显不符合；复核者若认为另一类别可能成立，会补进允许标签集。）
   - （非盲检查不单独作为局限：其影响已由独立盲审排除，见 5.2。）
 - 所有结果基于实验期间所用的模型版本和当时的标价。模型更新很快，新版本的准确率、成本和处理时间可能不同；评估方法本身可用于新模型。
   - EN 草稿：*All results refer to the model versions and list prices at the time of the experiments. As LLMs are updated frequently, newer versions may differ in accuracy, cost and processing time; the figures therefore describe the state at that time, whereas the evaluation approach can be applied to future models.*
