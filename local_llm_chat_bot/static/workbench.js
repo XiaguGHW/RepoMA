@@ -963,12 +963,12 @@ window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/page/bye'
 window.addEventListener('beforeunload',e=>{if(busy||batchRunningInFrame()){e.preventDefault();e.returnValue=''}});
 // ---- Several models: switch in the composer, chips, progress and the result block ----
 let multiMode=false,multiModels=[];
-try{let saved=JSON.parse(localStorage.getItem('workbench.multi')||'{}');multiMode=!!saved.on;multiModels=Array.isArray(saved.models)?saved.models.slice(0,4):[]}catch(e){}
-function saveMulti(){try{localStorage.setItem('workbench.multi',JSON.stringify({on:multiMode,models:multiModels}))}catch(e){}}
+try{localStorage.removeItem('workbench.multi')}catch(e){}  // not remembered: every start opens with one model
+function saveMulti(){}  // the model list is kept only while the page is open
 function modelLabel(id){for(let g of modelMenu||[])for(let m of g.models)if(m.id===id)return m.label;return id}
 function multiSwitch(){let box=document.createElement('div');box.id='multiswitch';box.className='mm-switch';
   box.innerHTML='<button type="button" data-mode="single"></button><button type="button" data-mode="multi"></button>';
-  box.onclick=e=>{let b=e.target.closest('button');if(!b)return;multiMode=b.dataset.mode==='multi';if(multiMode&&!multiModels.length&&selectedModel())multiModels=[selectedModel()];saveMulti();renderMultiControls()};return box}
+  box.onclick=e=>{let b=e.target.closest('button');if(!b)return;let was=multiMode;multiMode=b.dataset.mode==='multi';if(multiMode&&!was)multiModels=selectedModel()?[selectedModel()]:[];saveMulti();renderMultiControls()};return box}  // from single to several: start with the current model only
 function multiChips(){let box=document.createElement('div');box.id='multichips';box.className='mm-chips';return box}
 function renderMultiControls(){let sw=$('multiswitch'),chips=$('multichips');if(!sw||!chips)return;
   for(let b of sw.querySelectorAll('button')){b.textContent=b.dataset.mode==='multi'?t('multi.multi'):t('multi.single');b.classList.toggle('on',(b.dataset.mode==='multi')===multiMode)}
