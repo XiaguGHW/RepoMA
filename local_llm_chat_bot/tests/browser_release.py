@@ -532,6 +532,11 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator('#chat .multi-result').last.wait_for()
         self.page.click('#multiswitch button[data-mode="single"]')
         self.assertTrue(self.page.locator('#model').is_visible())
+        # A chosen model that the saved Model Endpoint Reference page no longer lists is pointed out.
+        current = self.page.evaluate("selectedModel()")
+        self.page.evaluate("modelMenuSource={kind:'page',date:'2026-12-09'};setSelectedModel('retired-model-x');renderModelMenu()")
+        self.assertIn('Model Endpoint Reference', self.page.locator('#modelmsg').inner_text())
+        self.page.evaluate("(m)=>{modelMenuSource={};setSelectedModel(m);renderModelMenu()}", current)
         self.page.set_viewport_size({"width": 1440, "height": 1000})
         self.assertFalse(self.errors, self.errors)
         self.completed('unknown usage display')

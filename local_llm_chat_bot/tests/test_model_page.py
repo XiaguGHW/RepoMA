@@ -107,6 +107,15 @@ class ModelPage(unittest.TestCase):
         self.assertEqual((models["glm-5.2"]["endpoint"], models["glm-5.2"]["group"]), ("vllm", "open"))
         self.assertNotIn("deepseek-v4-flash", models)  # same model on #1 and #6: #1 wins, one menu entry
 
+    def test_retirement_dates_as_written_on_the_page(self):
+        today = date(2026, 12, 20)
+        for text in ("No retirement date announced", "N/A", "October 13, 2027 or later", "July 21, 2027 or later",
+                     "Not sooner than September 22, 2027.", "Not sooner than December 24, 2026.",
+                     "Not sooner than December 1, 2026.", "2027-01-31", "January 31, 2027", ""):
+            self.assertFalse(model_page._retired(text, today), text)
+        for text in ("2026-01-31", "January 31, 2026", "Dec 19, 2026", "November 3 2026"):
+            self.assertTrue(model_page._retired(text, today), text)
+
     def test_without_headings_the_columns_decide(self):
         html = PAGE.replace("<h4>Available Models on Endpoint #", "<h4>Models #")
         models, _ = self.models(html)
@@ -114,12 +123,14 @@ class ModelPage(unittest.TestCase):
         self.assertEqual(models["claude-opus-5-5"]["endpoint"], "vertex")
         self.assertEqual(models["gemini-3.5-flash-lite"]["endpoint"], "vertex-openai")
 
-    def test_the_menu_keeps_listed_models_and_adds_the_new_ones(self):
+    def test_the_page_decides_the_menu_and_typed_ids_still_work(self):
         folder = Path(tempfile.mkdtemp())
         table = folder / "farm_models.json"
         table.write_text(json.dumps({"updated": "2026-12-15", "groups": [
             {"group": "anthropic", "label": "Anthropic (Claude)", "models": [
                 {"id": "claude-opus-5-5", "label": "Claude Opus 5.5 (thesis)", "endpoint": "vertex", "publisher": "anthropic"}]},
+            {"group": "google", "label": "Google (Gemini)", "models": [
+                {"id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "endpoint": "vertex", "publisher": "google"}]},
             {"group": "open", "label": "Open models", "models": [
                 {"id": "glm-5.2", "label": "GLM-5.2", "endpoint": "vllm", "model": "GLM-5.2-own"},
                 {"id": "qwen-own", "label": "Qwen3.8-27B", "endpoint": "vllm"}]}]}), encoding="utf-8")
@@ -141,7 +152,11 @@ class ModelPage(unittest.TestCase):
         flash = farm_models.resolve("gemini-3.5-flash-lite", table)
         self.assertEqual(flash.openai_base_url("https://farm/api"),
                          "https://farm/api/google/v1/endpoints/gemini-3.5-flash-lite/openapi")
+        self.assertEqual(data["page_source"]["hidden"], 1)
         menu = {g["group"]: [m["id"] for m in g["models"]] for g in farm_models.menu(table)}
+        self.assertNotIn("gemini-2.5-pro", menu["google"])  # not on the page: hidden from the menus
+        old = farm_models.resolve("gemini-2.5-pro", table)  # ... but a typed ID still works
+        self.assertEqual((old.endpoint, old.publisher), ("vertex", "google"))
         self.assertIn("gpt-6-luna-2026-09-22", menu["openai"])  # a new group from the page
         self.assertEqual(menu["anthropic"][0], "claude-opus-5-5")
         self.assertNotIn("qwen3.8-27b", menu["open"])  # listed under another ID: no second entry
@@ -151,7 +166,8 @@ class ModelPage(unittest.TestCase):
         data = farm_models.load_table(table)
         self.assertEqual(data["page_source"]["kind"], "bundled")
         self.assertIn("0 models", data["page_source"]["page_error"])
-        self.assertEqual(len(farm_models.listed_models(table)), 3)
+        self.assertEqual(len(farm_models.listed_models(table)), 4)
+        self.assertIn("gemini-2.5-pro", [m["id"] for g in farm_models.menu(table) for m in g["models"]])
 
 
 if __name__ == "__main__":
