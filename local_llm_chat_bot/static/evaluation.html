@@ -385,8 +385,8 @@ async function pickInto(kind,id){try{let r=await api('/api/pick/'+kind);if(r&&r.
 
 /* ---- evaluation ---- */
 function renderPaths(){$('paths').innerHTML=paths.map((p,i)=>`<li><button class="ghost" onclick="removePath(${i})">×</button><span>${esc(p)}</span></li>`).join('')}
-function addPath(value){let p=String(value??$('pathinput').value).trim().replace(/^"|"$/g,'');if(p&&!paths.includes(p)){paths.push(p);store('paths',paths)}$('pathinput').value='';lastScan=null;renderPaths();renderScan();updateRunButton()}
-function removePath(i){paths.splice(i,1);store('paths',paths);lastScan=null;renderPaths();renderScan();updateRunButton()}
+function addPath(value){let p=String(value??$('pathinput').value).trim().replace(/^"|"$/g,'');if(p&&!paths.includes(p))paths.push(p);$('pathinput').value='';lastScan=null;renderPaths();renderScan();updateRunButton()}
+function removePath(i){paths.splice(i,1);lastScan=null;renderPaths();renderScan();updateRunButton()}
 async function pickPath(kind){try{let r=await api('/api/pick/'+kind);if(r&&r.path)addPath(r.path)}catch(e){msg('evalmsg',e.message,'error')}}
 function request(){return {gt:$('evalversion').value,results:paths,group_by:[...document.querySelectorAll('.groupby:checked')].map(x=>x.value),statistic:$('statistic').value,stratify:$('stratify').checked,labels:$('labels').value,matrix:$('matrix').value}}
 function saveOptions(){let r=request();store('options',{group_by:r.group_by,statistic:r.statistic,stratify:r.stratify,labels:r.labels,matrix:r.matrix})}
@@ -563,7 +563,7 @@ async function startBatch(){
   catch(e){msg('batchmsg',e.message,'error');if(e.status===412){let file=ruleInfoFor;ruleInfoFor=null;rpDoc=null;loadRuleFile(file,false)}}}  // the rule file changed after locking: read it again
 async function stopBatch(){try{batch=await api('/api/batch/stop',{method:'POST',body:'{}'});renderBatch()}catch(e){msg('batchmsg',e.message,'error')}}
 function pollBatch(){clearTimeout(batchTimer);batchTimer=setTimeout(async()=>{try{batch=await api('/api/batch/status');renderBatch()}catch(e){}if(['running','stopping'].includes(batch.status))pollBatch()},1500)}
-function batchToEvaluation(){for(let f of batch.files||[])addPath(f);showTab('eval')}
+function batchToEvaluation(){paths=[];for(let f of batch.files||[])addPath(f);showTab('eval')}  // exactly this run's files
 function fileStatusText(s){if(s.error)return `<span class="error">${esc(s.error)}</span>`;let parts=[];if(s.missing)parts.push(`<span class="warn">${esc(t('b_missing_rows',{n:s.missing,rows:s.rows}))}</span>`);if(s.unanswerable)parts.push(`<span class="warn">${esc(t('b_unanswerable',{n:s.unanswerable}))}</span>`);
   let out=Object.entries(s.outside||{});if(out.length)parts.push(`<span class="warn">⚠ ${esc(t('b_outside',{n:out.reduce((a,[,c])=>a+c,0)}))} ${out.map(([l,c])=>esc(l)+' ('+c+')').join(', ')}</span>`);
   return parts.length?parts.join(' · '):`<span class="ok">${esc(t('b_complete',{rows:s.rows}))}</span>`}
@@ -591,7 +591,8 @@ function renderBatch(){
 async function init(){
   let language=new URLSearchParams(location.search).get('lang')||load('lang',null);
   if(!language){try{let s=await api('/api/settings');language=s&&s.language}catch(e){}}
-  paths=load('paths',[]);setLanguage(language||'en');restoreOptions();restoreBatchForm();updateRunButton();showTab(load('tab','batch'));
+  // The file list is not remembered: Evaluate these files fills it, otherwise the files are chosen anew.
+  paths=[];try{localStorage.removeItem('evaluation.paths')}catch(e){}setLanguage(language||'en');restoreOptions();restoreBatchForm();updateRunButton();showTab(load('tab','batch'));
   for(let id of BATCH_FIELDS)$(id).addEventListener('change',saveBatchForm);
   $('b_model').addEventListener('input',()=>store('batch_model_own',true));
   syncBatchModel();
