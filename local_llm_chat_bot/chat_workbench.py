@@ -3888,6 +3888,19 @@ def wait_port_free(port: int, seconds: float = 20.0) -> bool:
     return False
 
 
+def ocr_startup_line() -> str:
+    """One line for the black window: is text in pictures read (OCR)?"""
+    try:
+        ocr = LocalDocumentLibrary(app_state_home() / ".diagnostic_document_index.json").ocr_runtime_status()
+    except Exception as exc:  # the line must never stop the start
+        return f"OCR: not checked ({type(exc).__name__})"
+    if not ocr.get("available"):
+        return "OCR: not found - text inside pictures is not read"
+    where = "bundled with the program" if ocr.get("bundled") else str(ocr.get("command"))
+    german = "German ok" if ocr.get("german_available") else "no German (deu) data"
+    return f"OCR: Tesseract {ocr.get('version', '')} ({where}, {german})"
+
+
 def take_over_or_reuse(port: int, open_browser: bool) -> bool:
     """True when the running program is reused (its page opened); False when this start goes on.
 
@@ -3938,6 +3951,7 @@ def main() -> None:
                          "on" if farm_streaming_enabled() else "off", log_file)
         print(f"Bosch Assembly Assistant: {workbench_url(config.port)}", flush=True)
         print(f"Log file: {log_file}", flush=True)
+        print(ocr_startup_line(), flush=True)
         if config.open_browser:
             open_browser_when_ready(config.port)
         server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=config.port))

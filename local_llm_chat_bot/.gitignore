@@ -1,0 +1,2 @@
+# The portable OCR is added to the package by tools/fetch_tesseract.py, never committed.
+ocr/

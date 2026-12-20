@@ -2,6 +2,7 @@
 # folder): only what the program needs to run. Terminal/Excel tools, tests,
 # design and translation inventories stay in the repository. One relative
 # path per line, sorted. Do not add tests, runtime state, caches, or .env files.
+# The packaging workflow also adds ocr/ (portable Tesseract, tools/fetch_tesseract.py).
 Bosch_Assembly_Assistant.bat
 README_Bosch_Assembly_Assistant.md
 batch_classification.py

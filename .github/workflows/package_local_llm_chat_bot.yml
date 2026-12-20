@@ -31,6 +31,9 @@ jobs:
             mkdir -p "Bosch_Assembly_Assistant/$(dirname "$path")"
             cp "local_llm_chat_bot/$path" "Bosch_Assembly_Assistant/$path"
           done < local_llm_chat_bot/PACKAGE_MANIFEST.txt
+          # Portable OCR (Tesseract + German/English), pinned by SHA-256; nothing to install.
+          python local_llm_chat_bot/tools/fetch_tesseract.py Bosch_Assembly_Assistant/ocr
+          test -f Bosch_Assembly_Assistant/ocr/tesseract.exe
           zip -qr Bosch_Assembly_Assistant.zip Bosch_Assembly_Assistant
           rm -rf Bosch_Assembly_Assistant
       - name: Commit updated ZIP
