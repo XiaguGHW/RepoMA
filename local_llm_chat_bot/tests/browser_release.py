@@ -1777,6 +1777,14 @@ class BrowserRelease(unittest.TestCase):
         self.page.click("#rm_lock")  # Lock and use: locks the classes and closes the preview
         self.page.wait_for_function("document.getElementById('rulemodal').hidden")
         self.assertEqual(self.page.locator("#b_lock").inner_text(), "Locked ✓")
+        # Edited on disk after locking: Start refuses, reads the file again and says why.
+        (self.f.root / "P1.txt").write_text('Classify again. Answer {"class_label": "..."}', encoding="utf-8")
+        self.page.click("#b_start")
+        self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('changed after locking')")
+        self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && rpDoc.text.includes('Classify again')")
+        self.assertIn("changed since its classes were last locked", self.page.locator("#b_classnotes").inner_text())
+        self.page.click("#rm_lock")
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && document.getElementById('b_lock').textContent === 'Locked ✓'")
         self.page.click("#b_start")
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)

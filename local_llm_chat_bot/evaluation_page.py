@@ -521,6 +521,7 @@ class BatchRequest(BaseModel):
     runs: int = 1
     resume: str = ""
     classes: list[str] = []
+    rules_sha256: str = ""  # the rule text the page locked: a later change on disk stops the start
 
 
 class RuleClassesRequest(BaseModel):
@@ -725,7 +726,13 @@ def rule_file_info(request: RuleClassesRequest) -> dict[str, Any]:
             known["locked_classes"] = rule_files.clean_classes(json.loads(locked.read_text(encoding="utf-8")).get("classes"))
         except (OSError, ValueError, AttributeError):
             pass
-    return {**_rule_info(text), **known}
+    sha, changed = _text_sha(text), False
+    if not known.get("locked_classes"):
+        try:
+            changed = json.loads(_lock_record(Path(_path_value)).read_text(encoding="utf-8")).get("rules_sha256") not in (None, sha)
+        except (OSError, ValueError, AttributeError):
+            changed = False
+    return {**_rule_info(text), **known, "rules_sha256": sha, "changed_since_lock": changed}
 
 
 def _locked_path(text: str) -> Path:
@@ -872,9 +879,24 @@ def rule_file_lock(request: RuleLockRequest) -> dict[str, Any]:
             raise HTTPException(400, msg("classes_empty"))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"classes": classes}, ensure_ascii=False, indent=2), encoding="utf-8")
+        record = _lock_record(Path(_path_value))
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps({"path": str(_path_value), "rules_sha256": _text_sha(text)}), encoding="utf-8")
     elif path.is_file():
         path.unlink()
-    return {"locked": request.locked, "classes": classes}
+    return {"locked": request.locked, "classes": classes, "rules_sha256": _text_sha(text)}
+
+
+def _text_sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _lock_record(path: Path) -> Path:
+    """Which content of this file path was locked last (to say 'changed since locked')."""
+    import hashlib
+    key = hashlib.sha256(str(path.resolve()).casefold().encode("utf-8")).hexdigest()[:32]
+    return _state_home() / "rule_classes" / "by_path" / f"{key}.json"
 
 
 @router.post("/api/batch/rules/classes")
@@ -912,6 +934,8 @@ def batch_start(request: BatchRequest) -> dict[str, Any]:
         if BATCH.thread is not None and BATCH.thread.is_alive():
             raise HTTPException(409, msg("batch_running"))
     job = batch_job(request)
+    if request.rules_sha256 and request.rules_sha256 != _rules_sha(job.prompt_file):
+        raise HTTPException(412, msg("rules_changed"))
     rule_changed = _rule_changed(job)
     if rule_changed:
         logging.warning("Rule text differs from the one the result file %s was made with", job.resume)

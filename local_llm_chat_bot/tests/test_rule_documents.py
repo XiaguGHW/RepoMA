@@ -196,5 +196,29 @@ class PreviewApi(Base):
         self.wait()
 
 
+class ChangedAfterLock(Base):
+    def test_a_rule_file_changed_after_locking_stops_the_start_and_is_named(self):
+        rules = self.tmp / "P1.txt"
+        lock = self.client.post("/api/batch/rules/lock", json={"rule_file": str(rules), "classes": ["Greifer"], "locked": True}).json()
+        self.assertEqual(len(lock["rules_sha256"]), 64)
+        info = self.client.post("/api/batch/rules", json={"rule_file": str(rules)}).json()
+        self.assertEqual((info["locked_classes"], info["changed_since_lock"]), (["Greifer"], False))
+        rules.write_text('Geänderte Regeln. {"class_label": "..."}', encoding="utf-8")  # edited on disk
+        stopped = self.client.post("/api/batch/start", json={**self.body, "runs": 1, "classes": ["Greifer"],
+                                                             "rules_sha256": lock["rules_sha256"]},
+                                   headers={"X-Workbench-Language": "en"})
+        self.assertEqual(stopped.status_code, 412)
+        self.assertIn("changed after locking", stopped.json()["detail"])
+        info = self.client.post("/api/batch/rules", json={"rule_file": str(rules)}).json()
+        self.assertNotIn("locked_classes", info)
+        self.assertTrue(info["changed_since_lock"])
+        relock = self.client.post("/api/batch/rules/lock", json={"rule_file": str(rules), "classes": ["Greifer"], "locked": True}).json()
+        self.assertFalse(self.client.post("/api/batch/rules", json={"rule_file": str(rules)}).json()["changed_since_lock"])
+        started = self.client.post("/api/batch/start", json={**self.body, "runs": 1, "classes": ["Greifer"],
+                                                             "rules_sha256": relock["rules_sha256"]})
+        self.assertEqual(started.status_code, 200, started.text)
+        self.wait()
+
+
 if __name__ == "__main__":
     unittest.main()
