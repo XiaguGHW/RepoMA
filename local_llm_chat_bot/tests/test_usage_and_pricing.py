@@ -278,7 +278,7 @@ class UsagePricing(unittest.TestCase):
             self.assertEqual(usage['output_tokens'], 4)
             self.assertEqual(normalize_usage(usage), usage)
             self.assertEqual(summarize_usage([usage])['input'], 35)
-            self.assertIsNone(self.cost(raw))  # No cache prices configured.
+            self.assertIsNotNone(self.cost(raw))  # No cache prices configured: estimated at the input price.
 
     def test_cache_prices_split_uncached_input_without_double_charging(self):
         self.pricing.entries[0].update(cache_read_usd_per_million=0.5, cache_write_usd_per_million=3)

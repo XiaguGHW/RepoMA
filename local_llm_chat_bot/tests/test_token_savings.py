@@ -77,15 +77,15 @@ class UnpricedTokenTypes(unittest.TestCase):
     def setUp(self):
         self.pricing = PricingCatalog(Path(w.__file__).with_name("model_pricing.json"))
 
-    def test_cache_tokens_are_named_and_the_rest_is_priced(self):
+    def test_cache_tokens_without_a_cache_price_are_estimated_at_the_input_price(self):
         usage = {"input_tokens": 1000, "output_tokens": 500, "cache_creation_input_tokens": 2368,
                  "cache_read_input_tokens": 0}
-        self.assertIsNone(self.pricing.estimate("claude-haiku-5-5", None, None, usage=usage))
-        partial = self.pricing.partial_estimate("claude-haiku-5-5", usage)
-        self.assertEqual(partial["unpriced_tokens"], {"cache_write": 2368})
         price = self.pricing.price_for("claude-haiku-5-5")
-        expected = (1000 * price["input_price"] + 500 * price["output_price"]) / 1_000_000
-        self.assertAlmostEqual(partial["known_cost_usd"], expected)
+        self.assertTrue(price["cache_write_estimated"])
+        estimate = self.pricing.estimate("claude-haiku-5-5", None, None, usage=usage)
+        expected = ((1000 + 2368) * price["input_price"] + 500 * price["output_price"]) / 1_000_000
+        self.assertAlmostEqual(estimate["cost_usd"], expected)
+        self.assertEqual(self.pricing.partial_estimate("claude-haiku-5-5", usage)["unpriced_tokens"], {})
 
     def test_turn_summary_lists_unpriced_types_and_keeps_known_subtotal(self):
         records = [
@@ -107,11 +107,11 @@ class UnpricedTokenTypes(unittest.TestCase):
             state = ProjectState(root / "state", root / "workspace", "pricing-test")
             usage = {"input_tokens": 100, "output_tokens": 10, "cache_creation_input_tokens": 50}
             estimate = state.note_usage(usage, self.pricing, "claude-haiku-5-5")
-            self.assertIsNone(estimate["cost_usd"])
+            self.assertIsNotNone(estimate["cost_usd"])  # cache estimated at the input price
             state.note_usage({"input_tokens": 1, "output_tokens": 1}, self.pricing, "not-a-priced-model")
             aggregate = state.data["usage"]
-            self.assertEqual(aggregate["unpriced_requests"], 2)
-            self.assertEqual(aggregate["unpriced_detail"], {"cache_write": 50, "model_requests": 1})
+            self.assertEqual(aggregate["unpriced_requests"], 1)
+            self.assertEqual(aggregate["unpriced_detail"], {"model_requests": 1})
             self.assertGreater(aggregate["estimated_cost_usd"], 0)
 
 
