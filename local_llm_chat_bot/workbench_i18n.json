@@ -879,7 +879,12 @@
       "usage.table_input": "输入",
       "usage.failed_not_counted": "{count} 次请求没有返回 token 数（比如请求失败），未计入。",
       "usage.no_price_models": "{count} 次请求所用模型不在价格表里，未计价",
-      "usage.estimate_note": "以上 token 用量和费用为估算值，实际费用以 Bosch Model Farm 的 BMF Reporting → BMF Usage 为准。"
+      "usage.estimate_note": "以上 token 用量和费用为估算值，实际费用以 Bosch Model Farm 的 BMF Reporting → BMF Usage 为准。",
+      "eval_page.picture_missing": "找不到这张图片，请重新打开规则预览。",
+      "eval_page.describe_failed": "模型没能描述这张图：{detail}。可以稍后重试，其他内容不受影响。",
+      "eval_page.rule_text_empty": "规则正文是空的，不能保存。",
+      "eval_page.rule_format_removed": "原文件里的回答格式（class_label）被删掉了，模型会不知道怎么回答。请恢复后再保存。",
+      "eval_page.open_unavailable": "这里不能打开原文件（只在 Windows 上可用）。"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1760,7 +1765,12 @@
       "usage.table_input": "Input",
       "usage.failed_not_counted": "{count} requests returned no token counts (e.g. failed) and are not counted.",
       "usage.no_price_models": "{count} requests use a model without a price and are not priced",
-      "usage.estimate_note": "The tokens and costs above are estimates; the actual costs are shown in Bosch Model Farm under BMF Reporting → BMF Usage."
+      "usage.estimate_note": "The tokens and costs above are estimates; the actual costs are shown in Bosch Model Farm under BMF Reporting → BMF Usage.",
+      "eval_page.picture_missing": "This picture was not found; open the rule preview again.",
+      "eval_page.describe_failed": "The model could not describe this picture: {detail}. Try again later; nothing else changes.",
+      "eval_page.rule_text_empty": "The rule text is empty and cannot be saved.",
+      "eval_page.rule_format_removed": "The answer format of the original file (class_label) was removed, so the model would not know how to answer. Restore it, then save.",
+      "eval_page.open_unavailable": "The original file cannot be opened here (Windows only)."
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2641,7 +2651,12 @@
       "usage.table_input": "Eingabe",
       "usage.failed_not_counted": "{count} Anfragen ohne Token-Angaben (z. B. fehlgeschlagen) sind nicht mitgezählt.",
       "usage.no_price_models": "{count} Anfragen mit einem Modell ohne Preis sind nicht bepreist",
-      "usage.estimate_note": "Die Token und Kosten oben sind Schätzungen; maßgeblich sind die tatsächlichen Kosten in Bosch Model Farm unter BMF Reporting → BMF Usage."
+      "usage.estimate_note": "Die Token und Kosten oben sind Schätzungen; maßgeblich sind die tatsächlichen Kosten in Bosch Model Farm unter BMF Reporting → BMF Usage.",
+      "eval_page.picture_missing": "Dieses Bild wurde nicht gefunden; die Regelvorschau bitte neu öffnen.",
+      "eval_page.describe_failed": "Das Modell konnte dieses Bild nicht beschreiben: {detail}. Später erneut versuchen; sonst ändert sich nichts.",
+      "eval_page.rule_text_empty": "Der Regeltext ist leer und kann nicht gespeichert werden.",
+      "eval_page.rule_format_removed": "Das Antwortformat der Originaldatei (class_label) wurde entfernt; das Modell wüsste dann nicht, wie es antworten soll. Bitte wiederherstellen, dann speichern.",
+      "eval_page.open_unavailable": "Die Originaldatei lässt sich hier nicht öffnen (nur unter Windows)."
     }
   },
   "legacy_keys": {

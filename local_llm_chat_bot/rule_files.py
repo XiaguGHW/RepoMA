@@ -46,46 +46,15 @@ def read_rule_text(path: Path) -> str:
             from local_document_library import read_local_text
             text = read_local_text(path)
     elif suffix == ".docx":
-        text = _docx_text(path)
+        import rule_documents
+        text = rule_documents.docx_text(path)  # with Word's automatic numbering and text boxes
     else:
-        text = _pdf_text(path)
+        import rule_documents
+        text = rule_documents.pdf_text(path)  # page by page, each page headed "--- Seite N ---"
     text = text.strip()
     if not text:
         raise ValueError(f"Rule file has no readable text (a scanned PDF needs a text layer): {path}")
     return text
-
-
-def _docx_text(path: Path) -> str:
-    try:
-        from docx import Document
-    except ImportError as exc:
-        raise ValueError("Word rule files need python-docx (requirements.txt).") from exc
-    document = Document(str(path))
-    parts: list[str] = []
-    body = document.element.body
-    paragraphs = {id(paragraph._p): paragraph for paragraph in document.paragraphs}
-    tables = {id(table._tbl): table for table in document.tables}
-    for child in body.iterchildren():  # paragraphs and tables in document order
-        if id(child) in paragraphs:
-            text = paragraphs[id(child)].text.strip()
-            if text:
-                parts.append(text)
-        elif id(child) in tables:
-            for row in tables[id(child)].rows:
-                cells = [cell.text.strip().replace("\n", " ") for cell in row.cells]
-                cells = [cell for index, cell in enumerate(cells) if cell and cell not in cells[:index]]
-                if cells:
-                    parts.append(" | ".join(cells))
-    return "\n".join(parts)
-
-
-def _pdf_text(path: Path) -> str:
-    try:
-        import fitz
-    except ImportError as exc:
-        raise ValueError("PDF rule files need PyMuPDF (requirements.txt).") from exc
-    with fitz.open(str(path)) as document:
-        return "\n\n".join(page.get_text("text").strip() for page in document)
 
 
 def has_answer_format(text: str) -> bool:
