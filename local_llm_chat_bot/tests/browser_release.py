@@ -505,10 +505,13 @@ class BrowserRelease(unittest.TestCase):
         # Several models from the composer: switch, chips, then the normal send button.
         # (Below 1280 px two answers are tabs; wider, they stand side by side.)
         self.page.set_viewport_size({"width": 1100, "height": 900})
+        # Switching to several models starts with the current model only, not an earlier list.
+        self.page.evaluate("multiModels=['claude-haiku-5-5','claude-opus-5'];saveMulti()")
+        self.page.select_option('#model', 'gemini-2.5-pro')
         self.page.click('#multiswitch button[data-mode="multi"]')
-        self.page.evaluate("multiModels=[];saveMulti();renderMultiControls()")
-        for model in ('gemini-2.5-pro', 'gemini-3.5-flash-lite'):
-            self.page.select_option('#multichips select.mm-add', model)
+        self.assertEqual(self.page.evaluate("multiModels"), ['gemini-2.5-pro'])
+        self.page.select_option('#multichips select.mm-add', 'gemini-3.5-flash-lite')
+        self.page.click('#multiswitch button[data-mode="multi"]')  # clicking it again keeps the list
         self.assertEqual(self.page.locator('#multichips .mm-chip').count(), 2)
         self.assertFalse(self.page.locator('#model').is_visible())
         # "Test connection" tests every chosen model and marks its chip.
@@ -530,7 +533,11 @@ class BrowserRelease(unittest.TestCase):
         # A reload shows the stored turn as the same block.
         self.page.evaluate("loadHistory()")
         self.page.locator('#chat .multi-result').last.wait_for()
-        self.page.click('#multiswitch button[data-mode="single"]')
+        # Reopening the page starts with one model again, nothing is remembered.
+        self.page.reload()
+        self.page.wait_for_function("typeof multiMode!=='undefined' && document.getElementById('multiswitch')")
+        self.assertFalse(self.page.evaluate("multiMode"))
+        self.assertEqual(self.page.evaluate("multiModels"), [])
         self.assertTrue(self.page.locator('#model').is_visible())
         self.page.set_viewport_size({"width": 1440, "height": 1000})
         self.assertFalse(self.errors, self.errors)
