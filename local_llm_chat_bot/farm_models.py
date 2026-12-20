@@ -73,8 +73,9 @@ def _page_stamp(folder: Path) -> tuple:
 def load_table(path: Path = TABLE) -> dict[str, Any]:
     """The table, re-read when the file changes; an empty table if it is missing or broken.
 
-    A saved "Model Endpoint Reference" page next to it adds the models it lists that the
-    table does not have (``page_source`` says what was read); listed models stay as they are."""
+    A saved "Model Endpoint Reference" page next to it decides the menus: models it lists are
+    shown (with the table's details where the table has them), the others are hidden from the
+    menus but still known for a typed model ID (``page_source`` says what was read)."""
     try:
         stamp = (path.stat().st_mtime_ns, _page_stamp(path.parent))
     except OSError:
@@ -94,7 +95,8 @@ def load_table(path: Path = TABLE) -> dict[str, Any]:
 
 
 def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
-    """Add the models of a saved Model Endpoint Reference page that the table does not list."""
+    """The menus follow a saved Model Endpoint Reference page: table models that are not on it get
+    ``off_page`` (hidden from the menus), page models the table lacks are added."""
     import model_page
     source: dict[str, Any] = {"kind": "bundled"}
     page = model_page.find_endpoint_page(folder)
@@ -111,13 +113,28 @@ def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
               if isinstance(group, dict)]
     listed = {str(m.get("id") or "").strip().lower() for g in groups for m in g["models"] if isinstance(m, dict)}
     names = {str(m.get("label") or "").strip().casefold() for g in groups for m in g["models"] if isinstance(m, dict)}
+    page_ids = {m["id"] for m in models}
+    page_names = {m["label"].casefold() for m in models}
+    hidden = 0
+    for group in groups:
+        kept = []
+        for model in group["models"]:
+            if isinstance(model, dict):
+                on_page = (str(model.get("id") or "").strip().lower() in page_ids
+                           or str(model.get("label") or "").strip().casefold() in page_names)
+                model = {key: value for key, value in model.items() if key != "off_page"}
+                if not on_page:
+                    model["off_page"] = True
+                    hidden += 1
+            kept.append(model)
+        group["models"] = kept
     by_group = {str(g.get("group") or ""): g for g in groups}
     labels = {"anthropic": "Anthropic (Claude)", "google": "Google (Gemini)", "openai": "OpenAI (GPT)",
               "open": "Open models (DeepSeek, Llama, Qwen, GLM)"}
     added = 0
     for model in models:
         if model["id"] in listed or model["label"].casefold() in names:
-            continue  # listed already (also under another ID): stays as it is
+            continue  # listed already (also under another ID): the table's details are kept
         group = by_group.get(model["group"])
         if group is None:
             group = {"group": model["group"], "label": labels.get(model["group"], model["group"]), "models": []}
@@ -128,7 +145,8 @@ def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
         names.add(model["label"].casefold())
         added += 1
     saved = updated or date.fromtimestamp(page.stat().st_mtime).isoformat()
-    source = {"kind": "page", "file": page.name, "date": saved, "models": len(models), "added": added}
+    source = {"kind": "page", "file": page.name, "date": saved, "models": len(models), "added": added,
+              "hidden": hidden}
     return {**data, "groups": groups, "page_source": source}
 
 
@@ -156,13 +174,14 @@ def listed_models(path: Path = TABLE) -> list[FarmModel]:
 
 
 def menu(path: Path = TABLE) -> list[dict[str, Any]]:
-    """Groups for the model menus: [{group, label, models: [{id, label}]}]."""
+    """Groups for the model menus: [{group, label, models: [{id, label}]}], without hidden models."""
     groups = []
     for group in load_table(path).get("groups", []):
         if not isinstance(group, dict):
             continue
         models = [{"id": e.id, "label": e.label} for e in
-                  (_entry(m, str(group.get("group") or "")) for m in group.get("models", []) if isinstance(m, dict))
+                  (_entry(m, str(group.get("group") or "")) for m in group.get("models", [])
+                   if isinstance(m, dict) and not m.get("off_page"))
                   if e]
         if models:
             groups.append({"group": str(group.get("group") or ""), "label": str(group.get("label") or ""),

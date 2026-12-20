@@ -232,7 +232,7 @@
       "status.cost": "会话累计费用",
       "status.data_folder": "数据位置",
       "status.models": "模型列表",
-      "status.models_page": "已保存的 Model Endpoint Reference 页面 {file}（{date}，读到 {count} 个模型，新增 {added} 个）",
+      "status.models_page": "已保存的 Model Endpoint Reference 页面 {file}（{date}，读到 {count} 个模型，新增 {added} 个，隐藏 {hidden} 个网页上没有的）",
       "status.models_bundled": "随程序发布的 farm_models.json",
       "status.models_page_error": "模型页面无法识别，已使用随程序发布的模型列表（{detail}）",
       "status.pricing": "价格表",
@@ -869,7 +869,8 @@
       "picker.save_title": "导出文件保存到",
       "export.saved": "已保存：{path}",
       "export.folder_missing": "找不到文件夹：{path}",
-      "export.save_failed": "无法保存到 {path}：{detail}"
+      "export.save_failed": "无法保存到 {path}：{detail}",
+      "model.off_page": "这个模型不在 Model Endpoint Reference 页面（{date}）上，可能已经停用；请换一个，或者确认 ID 后继续手动输入。"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1103,7 +1104,7 @@
       "status.cost": "Session total cost",
       "status.data_folder": "Data folder",
       "status.models": "Model list",
-      "status.models_page": "saved Model Endpoint Reference page {file} ({date}, {count} models read, {added} added)",
+      "status.models_page": "saved Model Endpoint Reference page {file} ({date}, {count} models read, {added} added, {hidden} not on the page hidden)",
       "status.models_bundled": "bundled farm_models.json",
       "status.models_page_error": "model page not recognized; the bundled model list is used ({detail})",
       "status.pricing": "Price list",
@@ -1740,7 +1741,8 @@
       "picker.save_title": "Save the export as",
       "export.saved": "Saved: {path}",
       "export.folder_missing": "Folder not found: {path}",
-      "export.save_failed": "Could not save to {path}: {detail}"
+      "export.save_failed": "Could not save to {path}: {detail}",
+      "model.off_page": "This model is not on the Model Endpoint Reference page ({date}) and may be retired; choose another one, or keep the typed ID if you are sure."
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -1974,7 +1976,7 @@
       "status.cost": "Kosten der Sitzung gesamt",
       "status.data_folder": "Datenordner",
       "status.models": "Modellliste",
-      "status.models_page": "gespeicherte Model-Endpoint-Reference-Seite {file} ({date}, {count} Modelle gelesen, {added} ergänzt)",
+      "status.models_page": "gespeicherte Model-Endpoint-Reference-Seite {file} ({date}, {count} Modelle gelesen, {added} ergänzt, {hidden} nicht auf der Seite ausgeblendet)",
       "status.models_bundled": "mitgelieferte farm_models.json",
       "status.models_page_error": "Modellseite nicht erkannt; die mitgelieferte Modellliste wird verwendet ({detail})",
       "status.pricing": "Preisliste",
@@ -2611,7 +2613,8 @@
       "picker.save_title": "Export speichern unter",
       "export.saved": "Gespeichert: {path}",
       "export.folder_missing": "Ordner nicht gefunden: {path}",
-      "export.save_failed": "Speichern unter {path} nicht möglich: {detail}"
+      "export.save_failed": "Speichern unter {path} nicht möglich: {detail}",
+      "model.off_page": "Dieses Modell steht nicht auf der Model-Endpoint-Reference-Seite ({date}) und ist vielleicht abgeschaltet; bitte ein anderes wählen oder die eingetippte ID behalten, wenn sie sicher stimmt."
     }
   },
   "legacy_keys": {
