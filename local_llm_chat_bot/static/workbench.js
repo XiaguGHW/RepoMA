@@ -756,8 +756,11 @@ async function openLegacySession(){if(!$('session').value)return;await setup()}
 async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){setUIMessage($('modelmsg'),e.uiMessage||{text:e.message},'error')}}
 async function loadModelStatus(){try{
   let x=await api('/api/model-tests'),r=x.tests[selectedModel()];
-  let button=$('modeltestbutton');if(button)button.dataset.state=!r?'untested':r.ok?'ok':'failed';
+  // Green or red only for a test since this program start; an older result is history, not "reachable now".
+  let current=!!r&&!!x.started_at&&Date.parse(r.tested_at)>=Date.parse(x.started_at);
+  let button=$('modeltestbutton');if(button)button.dataset.state=!current?'untested':r.ok?'ok':'failed';
   if(!r){setUIMessage($('modelstatus'),{message_key:'model.untested'});return}
+  if(!current){setUIMessage($('modelstatus'),{message_key:r.ok?'model.earlier_available':'model.earlier_failed',params:{time:r.tested_at}});return}
   setUIMessage($('modelstatus'),[{message_key:r.ok?'model.last_available':'model.last_failed'},r.tested_at],r.ok?'ok':'error');
 }catch{}}
 async function testModel(){if(multiMode)return testMultiModels();try{
