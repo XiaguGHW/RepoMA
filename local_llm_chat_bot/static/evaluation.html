@@ -89,13 +89,13 @@ html.embedded .topbar:before,html.embedded .topbar .brand,html.embedded #t_title
    <label id="t_b_sheet"></label><div class="row"><input id="b_sheet" value="Experiment_Dataset" style="max-width:260px"></div>
    <label id="t_b_mode"></label><div class="row"><select id="b_mode" style="width:auto" onchange="batchModeChanged()"><option value="pdf" data-t="b_mode_pdf">PDF</option><option value="image" data-t="b_mode_image">Image</option><option value="text" data-t="b_mode_text">Text</option></select></div>
    <label id="t_b_textdir" class="textonly"></label><div class="row textonly"><input id="b_textdir" placeholder="…\texts"><button class="ghost" onclick="pickBatch('folder','b_textdir')" data-t="choose_folder"></button></div>
+   <label id="t_b_model"></label><div><div class="row"><select id="b_modelsel" onchange="batchModelChanged(true)" style="max-width:340px"><option value="claude-haiku-5-5">Claude Haiku 5.5</option><option value="__custom__"></option></select><input id="b_model" value="claude-haiku-5-5" style="max-width:320px;display:none" oninput="saveBatchForm();syncBatchModel()"></div><div id="b_model_hint" class="helptext error" style="margin-top:4px" hidden></div></div>
    <label id="t_b_prompt"></label><div class="row"><input id="b_prompt" onchange="ruleFileChanged(false)"><button class="ghost" onclick="pickBatch('file','b_prompt')" data-t="choose"></button></div>
    <span></span><div id="b_ruleinfo" class="muted"></div>
    <label id="t_b_classes" class="classrow" style="display:none"></label><div id="b_classbox" class="classrow" style="display:none"><div class="muted" id="t_b_classes_help" style="margin-bottom:4px"></div>
    <textarea id="b_classes" rows="5" style="width:100%;max-width:520px;resize:vertical" oninput="fitClasses();saveBatchForm()" onclick="unlockClasses()"></textarea>
    <div class="row"><button id="b_lock" onclick="lockClasses()"></button><button class="ghost" id="b_detect" onclick="extractClasses(true)"></button><span class="muted" id="b_lockhint"></span></div>
    <div id="b_classnotes" class="muted"></div></div>
-   <label id="t_b_model"></label><div><div class="row"><select id="b_modelsel" onchange="batchModelChanged(true)" style="max-width:340px"><option value="claude-haiku-5-5">Claude Haiku 5.5</option><option value="__custom__"></option></select><input id="b_model" value="claude-haiku-5-5" style="max-width:320px;display:none" oninput="saveBatchForm();syncBatchModel()"></div><div id="b_model_hint" class="helptext error" style="margin-top:4px" hidden></div></div>
    <label id="t_b_out"></label><div class="row"><input id="b_out"><button class="ghost" onclick="pickBatch('folder','b_out')" data-t="choose_folder"></button></div>
   </div>
   <details id="b_resumebox"><summary id="t_b_resume"></summary>
