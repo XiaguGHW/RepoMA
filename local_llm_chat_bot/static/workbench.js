@@ -83,7 +83,7 @@ function rerenderUIComponents(){
     else if(node.dataset.uiComponent==='scope_tag')fillScopeTag(node,data,false);
     else if(node.dataset.uiComponent==='notices')node.textContent=data.map(uiCopy).join('\n');
     else if(node.dataset.uiComponent==='processing'){
-      node.querySelector('[data-process-title]').textContent=t('model.processing');
+      node.querySelector('[data-process-title]').textContent=t(node.classList.contains('error')?'model.failed_title':'model.processing');
       node.querySelector('[data-process-text]').textContent=data?.phase==='complete'?t('model.done_line'):uiCopy(data)||t('model.connecting');
     }
     else if(node.dataset.uiComponent==='preview')node.querySelector('.muted').textContent=t('stream.preview');
@@ -386,10 +386,10 @@ function suggestedQuestions(docs){
 function readyCardHtml(data){
   let docs=data.docs||[],single=docs.length===1,name=single?docs[0].name:data.name;
   let chip='<button type="button" class="ready-classify" onclick="startClassification()">'+CLASSIFY_ICON+'<span>'+esc(t('classify.start'))+'</span></button>';
-  let summary=single?t('ready.summary_one',{rules:data.rules}):t('ready.summary',{count:docs.length,rules:data.rules});
+  let summary=!data.rules?t('ready.no_rules'):single?t('ready.summary_one',{rules:data.rules}):t('ready.summary',{count:docs.length,rules:data.rules});
   let questions=suggestedQuestions(docs).map(q=>'<button type="button" class="ready-question" data-question="'+escAttr(q)+'" onclick="askSuggested(this.dataset.question)">'+esc(q)+'</button>').join('');
   return '<svg class="ready-icon" viewBox="0 0 16 16" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6"/></svg>'+
-    '<div class="ready-body"><h3>'+esc(t('ready.title',{name}))+'</h3><p>'+esc(summary)+'</p><p>'+esc(t('ready.hint')).replace('{button}',chip)+'</p>'+
+    '<div class="ready-body"><h3>'+esc(t('ready.title',{name}))+'</h3><p>'+esc(summary)+'</p>'+(data.rules?'<p>'+esc(t('ready.hint')).replace('{button}',chip)+'</p>':'')+
     (questions?'<div class="ready-questions">'+questions+'</div>':'')+'</div>';
 }
 let emptyChatToken=0;
@@ -408,6 +408,8 @@ async function renderEmptyChat(){
   registerUI(card,'ready',data);chat.innerHTML='';chat.append(card);
 }
 // Status arrives after the history on confirm/reload: refresh an empty chat only.
+// A ready card stays above the conversation: it always shows the rules as they are now.
+function refreshReadyCards(){let rules=lastStatusSnapshot?.bg_context?.codebook_name||'';document.querySelectorAll('#chat .ready-card').forEach(card=>{let data=card.uiData;if(!data||data.rules===rules)return;data.rules=rules;card.innerHTML=readyCardHtml(data)})}
 function refreshEmptyChat(){let chat=$('chat');if(chat&&chat.children.length===1&&chat.firstElementChild.dataset.emptyChat&&chatIsEmpty(chat))renderEmptyChat()}
 function askSuggested(question){if(!question)return;let input=$('question');if(!input||input.disabled)return;input.value=question;input.focus();input.setSelectionRange(question.length,question.length)}
 function setScopeFocus(id){scopeFocusId=id||'';scopeOpen=false;renderScopeBar();$('question')?.focus()}
@@ -834,7 +836,7 @@ function renderCacheAuditForLanguage(x){
 function renderCoverageReport(x){lastCoverageReport=x;return renderCoverageReportForLanguage(x)}
 function renderScanDrawer(x){return renderScanDrawerForLanguage(x)}
 function renderCacheAudit(x){lastCacheAudit=x;return renderCacheAuditForLanguage(x)}
-function renderStatus(s){lastStatusSnapshot=s;let result=renderStatusForLanguage(s);renderScopeBar();refreshEmptyChat();return result}
+function renderStatus(s){lastStatusSnapshot=s;let result=renderStatusForLanguage(s);renderScopeBar();refreshReadyCards();refreshEmptyChat();return result}
 function renderUsageDetail(u,model){if(u)lastUsageSnapshot={usage:u,model};return renderUsageDetailForLanguage(u,model)}
 let lastSourcesSnapshot=null;
 function renderEvidenceSources(sources,dfcEvidence){lastSourcesSnapshot={sources,dfc:dfcEvidence};return renderEvidenceSourcesForLanguage(sources,dfcEvidence)}
@@ -1091,10 +1093,12 @@ async function chat(options={}){
     resetPreview();task.controller.abort();
     if(task.id)try{await api('/api/chat/cancel',{method:'POST',body:JSON.stringify({request_id:task.id})})}catch{}
     let code=task.stopping?'cancelled':error?.code;
-    wait.uiData={message_key:code==='cancelled'?'stream.cancelled':code==='timeout'?'stream.timeout':code==='limit'?'stream.limit':'error.operation_failed',params:{detail:error?.message_key?error:e.uiMessage||{text:e.message}}};
+    let detail=error?.message_key?error:e.uiMessage||{text:e.message};
+    // A failed request: the card's title already says so, the text gives the reason.
+    wait.uiData=['cancelled','timeout','limit'].includes(code)?{message_key:'stream.'+code,params:{detail}}:detail;
     failureText=uiCopy(wait.uiData);
     wait.querySelector('[data-process-text]').textContent=failureText;
-    if(code!=='cancelled')wait.classList.add('error');
+    if(code!=='cancelled'){wait.classList.add('error');wait.querySelector('[data-process-title]').textContent=t('model.failed_title');wait.querySelector('.process-track')?.remove()}
   }finally{
     resetPreview();let status=await settleChat(task,wait);
     if(task.stopping)updateProcessing(wait,{message_key:status?.state==='completed'?'stream.completed':'stream.cancelled'});

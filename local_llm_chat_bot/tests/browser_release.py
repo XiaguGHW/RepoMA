@@ -1250,6 +1250,12 @@ class BrowserRelease(unittest.TestCase):
             self.page.wait_for_function("!busy")
         self.assertIs(response.value.request.post_data_json["require_classification"], True)
         self.page.locator(".classification-card").first.wait_for()
+        # Without locked rules the card above the conversation says so and offers no classify chip.
+        self.page.evaluate("renderStatus({...lastStatusSnapshot,bg_context:null})")
+        self.assertIn("No classification rules locked", card.inner_text())
+        self.assertEqual(card.locator(".ready-classify").count(), 0)
+        self.page.evaluate("api('/api/status').then(renderStatus)")
+        self.page.wait_for_function("document.querySelectorAll('#chat .ready-card .ready-classify').length===1")
 
     def test_classify_button_is_the_only_classification_trigger(self):
         self.language("en")
