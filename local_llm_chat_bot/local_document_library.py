@@ -954,7 +954,9 @@ class LocalDocumentLibrary:
             return self._ocr_runtime_cache
         try:
             import pytesseract
-            candidates = [shutil.which("tesseract")]
+            # The package brings a portable Tesseract in ocr\ next to the program: used first.
+            bundled = Path(__file__).resolve().parent / "ocr" / "tesseract.exe"
+            candidates = [str(bundled), shutil.which("tesseract")]
             for root in (os.environ.get("LOCALAPPDATA"), os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
                 if root:
                     candidates.append(str(Path(root) / "Programs" / "Tesseract-OCR" / "tesseract.exe"))
@@ -964,11 +966,14 @@ class LocalDocumentLibrary:
                 self._ocr_runtime_cache = {"available": False, "status": "Tesseract executable not found", "command": "", "languages": []}
                 return self._ocr_runtime_cache
             pytesseract.pytesseract.tesseract_cmd = command
+            if Path(command) == bundled and (bundled.parent / "tessdata").is_dir():
+                os.environ.setdefault("TESSDATA_PREFIX", str(bundled.parent / "tessdata"))
             version = str(pytesseract.get_tesseract_version())
             languages = pytesseract.get_languages(config="")
             self._ocr_runtime_cache = {"available": True, "status": "ok", "command": command,
                                        "version": version, "languages": languages,
-                                       "german_available": "deu" in languages}
+                                       "german_available": "deu" in languages,
+                                       "bundled": Path(command) == bundled}
             return self._ocr_runtime_cache
         except ImportError:
             self._ocr_runtime_cache = {"available": False, "status": "pytesseract is not installed", "command": "", "languages": []}
