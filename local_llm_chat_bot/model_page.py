@@ -135,14 +135,26 @@ def _compact(text: str) -> str:
     return re.sub(r"\s+", "", text or "")
 
 
+_WRITTEN = re.compile(r"([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})")
+
+
 def _retired(text: str, today: date) -> bool:
-    match = _DATE.search(text or "")
-    if not match:
+    """A plain retirement date in the past.  "October 13, 2027 or later", "Not sooner than ...",
+    "No retirement date announced" and "N/A" leave the model in the menu while it is on the page."""
+    text = (text or "").strip()
+    if re.search(r"later|sooner|earliest|frühestens|announced", text, re.I):
         return False
+    match = _DATE.search(text)
     try:
-        return date.fromisoformat(match.group(1)) < today
+        if match:
+            return date.fromisoformat(match.group(1)) < today
+        match = _WRITTEN.search(text)
+        if match:
+            month = match.group(1)[:3].title()
+            return datetime.strptime(f"{match.group(3)} {month} {match.group(2)}", "%Y %b %d").date() < today
     except ValueError:
         return False
+    return False
 
 
 def page_date(text: str) -> str:
