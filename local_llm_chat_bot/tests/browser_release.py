@@ -1793,10 +1793,17 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn(str(self.f.root / "BG3"), status)
         self.assertEqual({c[0] for c in FakeFarm.calls}, {"gemini-2.5-flash"})
         self.completed("batch finished with the missing folder listed")
+        self.page.evaluate("addPath('C:/old/result_from_before.xlsx')")  # a file left in the list
         self.page.click('button[onclick="batchToEvaluation()"]')
         self.assertTrue(self.page.locator("#panel_eval").is_visible())
-        self.assertEqual(self.page.locator("#paths li").count(), 2)
-        self.completed("result files handed to the evaluation")
+        self.assertEqual(self.page.locator("#paths li").count(), 2)  # exactly this run's files
+        self.assertNotIn("result_from_before", self.page.locator("#paths").inner_text())
+        # Not remembered: after a reload the evaluation starts with an empty list.
+        self.page.reload()
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.page.click("#tab_eval")
+        self.assertEqual(self.page.locator("#paths li").count(), 0)
+        self.completed("result files handed to the evaluation; the list is not remembered")
 
 class RecordedResult(unittest.TextTestResult):
     def addFailure(self, test, err):
