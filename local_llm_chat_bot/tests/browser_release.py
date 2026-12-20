@@ -1257,6 +1257,19 @@ class BrowserRelease(unittest.TestCase):
         self.page.evaluate("api('/api/status').then(renderStatus)")
         self.page.wait_for_function("document.querySelectorAll('#chat .ready-card .ready-classify').length===1")
 
+    def test_connection_dot_is_green_only_after_a_test_since_this_start(self):
+        self.language("en")
+        model = self.page.evaluate("selectedModel()")
+        old = {"tests": {model: {"ok": True, "tested_at": "2020-01-01T09:00:00+01:00"}},
+               "started_at": "2026-01-01T09:00:00+01:00"}
+        self.page.route("**/api/model-tests", lambda route: route.fulfill(json=old))
+        self.page.evaluate("loadModelStatus()")
+        self.page.wait_for_function("document.getElementById('modelstatus').textContent.includes('Not tested since this start')")
+        self.assertEqual(self.page.get_attribute("#modeltestbutton", "data-state"), "untested")
+        self.page.unroute("**/api/model-tests")
+        self.button("testModel()").click()
+        self.page.wait_for_function("document.getElementById('modeltestbutton').dataset.state==='ok'")
+
     def test_classify_button_is_the_only_classification_trigger(self):
         self.language("en")
         # Without a confirmed assembly there is no classify button.

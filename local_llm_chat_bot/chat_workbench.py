@@ -3036,9 +3036,13 @@ def session_context():
             "bg_context": state.data.get("bg_context"), "context_issue": context_issue(data)}
 
 
+PROGRAM_STARTED_AT = datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 @app.get("/api/model-tests")
 def model_tests():
-    return {"tests": load_model_tests()}
+    """Saved test results; ``started_at`` lets the page show only this start's tests as current."""
+    return {"tests": load_model_tests(), "started_at": PROGRAM_STARTED_AT}
 
 
 @app.get("/api/diagnostics")
