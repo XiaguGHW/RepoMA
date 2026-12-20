@@ -1680,6 +1680,53 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(len(FakeFarm.calls), calls)
         self.completed("rule classes extracted, locked, unlocked and restored")
 
+    def test_rule_preview_shows_the_sent_text_describes_a_picture_and_saves_a_version(self):
+        import evaluation_page as ep
+        from test_evaluation_page import FakeFarm
+        from test_rule_documents import fake_ocr, word_file
+
+        class Farm(FakeFarm):
+            def ask_about_files(self, file_paths, question, system_prompt=None, generation_config=None):
+                if (system_prompt or "").startswith("You turn one picture"):
+                    return "Hat eine Achse -> Lineareinheit"
+                return super().ask_about_files(file_paths, question, system_prompt, generation_config)
+        for patcher in (patch.object(ep, "BATCH_CONNECTOR", Farm), patch.object(ep, "RULE_OCR", fake_ocr),
+                        patch.object(ep, "_farm", lambda: ("browser-key", "http://farm.test/api"))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        path = word_file(self.f.root)
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.page.select_option("#lang", "en")
+        self.page.click("#tab_batch")
+        self.page.fill("#b_prompt", str(path))
+        self.page.dispatch_event("#b_prompt", "change")
+        self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && classState==='ready'")
+        self.assertIn("Extracted from the DOCX file", self.page.locator("#rm_banner").inner_text())
+        text = self.page.input_value("#rm_text")
+        self.assertIn("1. Allgemeine Regeln", text)
+        self.assertIn("[Bild 1 – OCR]", text)
+        self.assertEqual(self.page.locator(".rm-pic").count(), 2)
+        # Converted text is not sent yet: Lock and use waits for a saved version.
+        self.assertTrue(self.page.locator("#rm_lock").is_disabled())
+        self.assertIn("not sent yet", self.page.locator("#rm_state").inner_text())
+        self.page.locator(".rm-pic button").nth(1).click()
+        self.page.wait_for_function("document.getElementById('rm_text').value.includes('vom Modell beschrieben')")
+        self.assertIn("Hat eine Achse -> Lineareinheit", self.page.input_value("#rm_text"))
+        # Closing with changes asks first; Keep editing stays.
+        self.page.click("#rm_close")
+        self.page.click("#rm_confirm button:has-text('Keep editing')")
+        self.assertFalse(self.page.locator("#rulemodal").is_hidden())
+        self.page.click("#rm_save")
+        self.page.wait_for_function("document.getElementById('b_prompt').value.endsWith('Codebook_v2.txt') && rpDoc && rpFor.endsWith('Codebook_v2.txt') && classState==='ready'")
+        self.assertIn("exactly the text that is sent", self.page.locator("#rm_state").inner_text())
+        self.assertIn("version of Codebook.docx", self.page.locator("#rm_meta").inner_text())
+        self.page.click("#rm_lock")
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && document.getElementById('b_lock').textContent === 'Locked ✓'")
+        self.assertTrue(self.page.locator("#b_preview").is_visible())
+        self.assertFalse(self.errors, self.errors)
+        self.completed("rule preview: OCR, described picture, saved version, locked")
+
     def test_batch_classification_page_runs_and_hands_files_to_the_evaluation(self):
         import evaluation_page as ep
         from test_batch_classification import write_dataset, write_image
@@ -1717,14 +1764,27 @@ class BrowserRelease(unittest.TestCase):
         self.page.dispatch_event("#b_prompt", "change")
         self.page.wait_for_function("document.getElementById('b_classes').value.includes('Greifer')")
         self.assertIn("go with every BG request", self.page.locator("#b_ruleinfo").inner_text())
+        # A newly chosen rule file opens its preview; nothing changed, so Escape closes it.
+        self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc")
+        self.page.keyboard.press("Escape")
         self.page.click("#b_start")
         self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('Lock classes')")
         # The thesis prompt brings its own answer format: its classes only check the answers.
         self.page.fill("#b_prompt", str(self.f.root / "P1.txt"))
         self.page.dispatch_event("#b_prompt", "change")
         self.page.wait_for_function("document.getElementById('t_b_classes_help').textContent.includes('its own answer format')")
-        self.page.click("#b_lock")
-        self.page.wait_for_function("document.getElementById('b_lock').textContent === 'Locked ✓'")
+        self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && rpFor.endsWith('P1.txt')")
+        self.page.click("#rm_lock")  # Lock and use: locks the classes and closes the preview
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden")
+        self.assertEqual(self.page.locator("#b_lock").inner_text(), "Locked ✓")
+        # Edited on disk after locking: Start refuses, reads the file again and says why.
+        (self.f.root / "P1.txt").write_text('Classify again. Answer {"class_label": "..."}', encoding="utf-8")
+        self.page.click("#b_start")
+        self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('changed after locking')")
+        self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && rpDoc.text.includes('Classify again')")
+        self.assertIn("changed since its classes were last locked", self.page.locator("#b_classnotes").inner_text())
+        self.page.click("#rm_lock")
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && document.getElementById('b_lock').textContent === 'Locked ✓'")
         self.page.click("#b_start")
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)

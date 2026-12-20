@@ -521,6 +521,7 @@ class BatchRequest(BaseModel):
     runs: int = 1
     resume: str = ""
     classes: list[str] = []
+    rules_sha256: str = ""  # the rule text the page locked: a later change on disk stops the start
 
 
 class RuleClassesRequest(BaseModel):
@@ -613,6 +614,7 @@ def _run_batch(job: Any) -> None:
 
     try:
         paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing)
+        _write_run_info(job, paths)
         BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths],
                      file_status=[_file_status(p, job.classes) for p in paths])
     except Exception as exc:  # shown on the page; details in the log
@@ -623,6 +625,39 @@ def _run_batch(job: Any) -> None:
         root.removeHandler(handler)
         root.setLevel(old_level)
         handler.close()
+
+
+def _rules_sha(prompt_file: Path) -> str:
+    import hashlib
+    return hashlib.sha256(rule_files.read_rule_text(prompt_file).encode("utf-8")).hexdigest()
+
+
+def _write_run_info(job: Any, paths: list[Path]) -> None:
+    """Next to each result file: which rule text (name, SHA-256), classes and model it was made with.
+    Sheet1 stays as the thesis scripts write it."""
+    try:
+        info = {"rule_file": str(job.prompt_file), "rules_sha256": _rules_sha(job.prompt_file),
+                "classes": job.classes or [], "model": job.model,
+                "written": datetime.now().astimezone().isoformat(timespec="seconds")}
+    except (OSError, ValueError):
+        return
+    for path in paths:
+        try:
+            Path(path).with_suffix(".rules.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError:
+            logging.warning("Could not write the rule info next to %s", path)
+
+
+def _rule_changed(job: Any) -> bool:
+    """True when an earlier result file was made with another rule text than the one chosen now."""
+    if not getattr(job, "resume", None):
+        return False
+    info = Path(job.resume).with_suffix(".rules.json")
+    try:
+        before = json.loads(info.read_text(encoding="utf-8")).get("rules_sha256")
+        return bool(before) and before != _rules_sha(job.prompt_file)
+    except (OSError, ValueError):
+        return False
 
 
 def _file_status(path: Path, classes: list[str] | None = None) -> dict[str, Any]:
@@ -691,12 +726,140 @@ def rule_file_info(request: RuleClassesRequest) -> dict[str, Any]:
             known["locked_classes"] = rule_files.clean_classes(json.loads(locked.read_text(encoding="utf-8")).get("classes"))
         except (OSError, ValueError, AttributeError):
             pass
-    return {**_rule_info(text), **known}
+    sha, changed = _text_sha(text), False
+    if not known.get("locked_classes"):
+        try:
+            changed = json.loads(_lock_record(Path(_path_value)).read_text(encoding="utf-8")).get("rules_sha256") not in (None, sha)
+        except (OSError, ValueError, AttributeError):
+            changed = False
+    return {**_rule_info(text), **known, "rules_sha256": sha, "changed_since_lock": changed}
 
 
 def _locked_path(text: str) -> Path:
     """The class list the user locked for this rule text (same content = same file, also after a restart)."""
     return _state_home() / "rule_classes" / f"{rule_files.content_key(text)}.locked.json"
+
+
+# -- rule preview: the text the model gets, pictures, versions ------------------------------
+
+RULE_OCR: Callable[[Path], tuple[str, str]] | None = None  # tests set a fake OCR here
+
+
+class RuleTextRequest(BaseModel):
+    rule_file: str
+    text: str = Field("", max_length=2_000_000)
+    image: int = 0
+    model: str = ""
+
+
+def _rule_ocr() -> Callable[[Path], tuple[str, str]] | None:
+    if RULE_OCR is not None:
+        return RULE_OCR
+    from local_document_library import LocalDocumentLibrary
+    library = LocalDocumentLibrary(_state_home() / ".diagnostic_document_index.json")
+    return library._ocr_page_image if library.ocr_runtime_status().get("available") else None
+
+
+def _rule_cache() -> Path:
+    return _state_home() / "rule_documents"
+
+
+@router.post("/api/batch/rules/document")
+def rule_document(request: RuleTextRequest) -> dict[str, Any]:
+    """The rule text as the model gets it, and the converted text with the pictures (OCR or to describe)."""
+    import batch_classification as bc
+    import rule_documents
+    path = _path(request.rule_file, "rules")
+    try:
+        result = rule_documents.convert(path, _rule_cache(), _rule_ocr())
+    except (ValueError, OSError) as exc:
+        raise HTTPException(400, engine_message(exc)) from exc
+    pictures = [{**{key: item[key] for key in ("id", "page", "state", "whole_page", "ocr_text")},
+                 "label": rule_documents.picture_label(item), "marker": rule_documents.picture_marker(item)}
+                for item in result["pictures"]]
+    source = rule_documents.version_source(path)
+    example = bc.build_question("pdf", {"Benennung (E)": "<Benennung (E)>", "Benennung (D)": "<Benennung (D)>"})
+    return {"file": path.name, "kind": path.suffix.lower().lstrip("."), "text": result["text"],
+            "base_text": result["base_text"], "converted": result["text"] != result["base_text"],
+            "pictures": pictures, "report": result["report"], "version_of": str(source) if source else "",
+            "has_format": rule_files.has_answer_format(result["base_text"] or result["text"]),
+            "tokens": rule_files.estimated_tokens(result["base_text"]), "question": example,
+            "format_template": rule_files.answer_format(["{CLASSES}"])}
+
+
+@router.get("/api/batch/rules/picture")
+def rule_picture(rule_file: str, image: int) -> FileResponse:
+    import rule_documents
+    path = _path(rule_file, "rules")
+    try:
+        return FileResponse(rule_documents.picture_file(path, _rule_cache(), image))
+    except (KeyError, OSError, ValueError) as exc:
+        raise HTTPException(404, msg("picture_missing")) from exc
+
+
+@router.post("/api/batch/rules/describe")
+def rule_describe(request: RuleTextRequest) -> dict[str, Any]:
+    """One picture of the rule file (a flow chart) described as text rules by the chosen model."""
+    import rule_documents
+    path = _path(request.rule_file, "rules")
+    model = request.model.strip()
+    if not model or not re.fullmatch(r"[A-Za-z0-9._@:/=-]{1,160}", model):
+        raise HTTPException(400, msg("model_id"))
+    try:
+        picture = rule_documents.picture_file(path, _rule_cache(), request.image)
+    except (KeyError, OSError, ValueError) as exc:
+        raise HTTPException(404, msg("picture_missing")) from exc
+    if _farm is None:
+        raise HTTPException(503, msg("farm_unavailable"))
+    try:
+        key, base_url = _farm()
+    except Exception as exc:
+        raise HTTPException(400, exc if isinstance(exc, UIMessage) else msg("farm_failed", detail=str(exc) or type(exc).__name__)) from exc
+    connector = BATCH_CONNECTOR
+    if connector is None:
+        from batch_requests import BatchConnector as connector
+    try:
+        text = connector(model, key, base_url=base_url).ask_about_files(
+            file_paths=[str(picture)], question=rule_documents.DESCRIBE_QUESTION,
+            system_prompt=rule_documents.DESCRIBE_SYSTEM,
+            generation_config={"temperature": 0.0, "maxOutputTokens": 4000})
+    except Exception as exc:  # network, proxy, model: the picture stays undescribed
+        raise HTTPException(502, msg("describe_failed", detail=str(exc)[:300] or type(exc).__name__)) from exc
+    text = str(text or "").strip()
+    if not text:
+        raise HTTPException(502, msg("describe_failed", detail="empty answer"))
+    return {"text": text}
+
+
+@router.post("/api/batch/rules/save")
+def rule_save(request: RuleTextRequest) -> dict[str, Any]:
+    """The checked text as a new version (.txt in AI_Bot_State/rule_versions); the original stays."""
+    import rule_documents
+    path = _path(request.rule_file, "rules")
+    try:
+        original = rule_files.read_rule_text(path)
+    except ValueError:
+        original = ""  # a scanned PDF: its text comes from OCR only
+    try:
+        target = rule_documents.save_version(path, request.text, _state_home() / "rule_versions", original)
+    except ValueError as exc:
+        if str(exc) in ("rule_text_empty", "rule_format_removed"):
+            raise HTTPException(400, msg(str(exc))) from exc
+        raise HTTPException(400, engine_message(exc)) from exc
+    return {"path": str(target), "name": target.name}
+
+
+@router.post("/api/batch/rules/open")
+def rule_open(request: RuleTextRequest) -> dict[str, Any]:
+    """Open the original rule file with its Windows program, to compare with the text."""
+    import rule_documents
+    path = _path(request.rule_file, "rules")
+    original = rule_documents.version_source(path) or path
+    starter = getattr(os, "startfile", None)
+    if starter is None or not original.is_file():
+        raise HTTPException(400, msg("open_unavailable"))
+    starter(str(original))
+    return {"opened": str(original)}
 
 
 class RuleLockRequest(BaseModel):
@@ -716,9 +879,24 @@ def rule_file_lock(request: RuleLockRequest) -> dict[str, Any]:
             raise HTTPException(400, msg("classes_empty"))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"classes": classes}, ensure_ascii=False, indent=2), encoding="utf-8")
+        record = _lock_record(Path(_path_value))
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps({"path": str(_path_value), "rules_sha256": _text_sha(text)}), encoding="utf-8")
     elif path.is_file():
         path.unlink()
-    return {"locked": request.locked, "classes": classes}
+    return {"locked": request.locked, "classes": classes, "rules_sha256": _text_sha(text)}
+
+
+def _text_sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _lock_record(path: Path) -> Path:
+    """Which content of this file path was locked last (to say 'changed since locked')."""
+    import hashlib
+    key = hashlib.sha256(str(path.resolve()).casefold().encode("utf-8")).hexdigest()[:32]
+    return _state_home() / "rule_classes" / "by_path" / f"{key}.json"
 
 
 @router.post("/api/batch/rules/classes")
@@ -756,6 +934,11 @@ def batch_start(request: BatchRequest) -> dict[str, Any]:
         if BATCH.thread is not None and BATCH.thread.is_alive():
             raise HTTPException(409, msg("batch_running"))
     job = batch_job(request)
+    if request.rules_sha256 and request.rules_sha256 != _rules_sha(job.prompt_file):
+        raise HTTPException(412, msg("rules_changed"))
+    rule_changed = _rule_changed(job)
+    if rule_changed:
+        logging.warning("Rule text differs from the one the result file %s was made with", job.resume)
     with BATCH.lock:
         if BATCH.thread is not None and BATCH.thread.is_alive():
             raise HTTPException(409, msg("batch_running"))
@@ -764,7 +947,7 @@ def batch_start(request: BatchRequest) -> dict[str, Any]:
                           model=job.model, mode=job.mode, output_dir=str(job.output_dir), files=[], missing=[],
                           file_status=[], log=[], error="",
                           # settings of this job: "Re-run missing rows" sends exactly these again
-                          request=request.model_dump(exclude={"resume"}))
+                          request=request.model_dump(exclude={"resume"}), rule_changed=rule_changed)
         BATCH.thread = threading.Thread(target=_run_batch, args=(job,), name="batch-classification", daemon=True)
         BATCH.thread.start()
     return BATCH.snapshot()
