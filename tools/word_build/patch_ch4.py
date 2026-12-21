@@ -82,3 +82,8 @@ d=open(W,encoding='utf-8').read()
 for a,b in [('An assembly is assigned to Multi-axis system (Gantry) only if', 'An assembly is assigned to Multi-axis system only if'), ('are classified as Multi-axis system (Gantry) only if', 'are classified as Multi-axis system only if'), ('once to Linear unit and once to Multi-axis system (Gantry)', 'once to Linear unit and once to Multi-axis system'), ('followed by Multi-axis system (Gantry) and', 'followed by Multi-axis system and')]:
     d=ersetze(d,a,b)
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1.1 None of the classes – klarer formuliert
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.','This class must not be used merely because an assembly is difficult to classify or several classes seem possible.')
+open(W,'w',encoding='utf-8').write(d)

@@ -25,9 +25,9 @@ Table 4.1 lists the criterion and main function of each class. Three of the clas
 
 表 4.1 列出各类别的判据和主功能。这里对其中三个类别作进一步说明，因为它们仅凭执行器数量无法确定，或容易与其他类别混淆。组合单元（Combined unit）这一类包括执行某一搬运任务特定运动过程的 BG：把平移和旋转运动组合起来，或组合多个平移运动，常带有集成的末端执行器，例如由升降轴、摆动单元和夹爪组成的 BG。它由此区别于提供可自由寻址工作空间的多轴系统（Gantry），也区别于只用旋转关节的机器人。只有通过 Gantry 检验的 BG 才归入多轴系统。该检验包含三个条件：(a) 直线轴相互正交并张成笛卡尔工作空间；(b) 其中至少两根是水平的（X 和 Y）；(c) 第一根水平轴（X）两侧都有导向。在这种门式或桥式结构中，Y 轴两端都沿 X 导向。
 
-The class None of the classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.
+The class None of the classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class must not be used merely because an assembly is difficult to classify or several classes seem possible.
 
-“None of the classes”（不属于任何类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。这一类使分类体系的覆盖范围变得可衡量。它明确不是用来处理困难或模糊情况的替代选项。
+“None of the classes”（不属于任何类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。不能仅仅因为某个 BG 难以分类，或看起来有几个类别都可能，就使用这一类。
 
 **Table 4.1: Classes of the codebook**（表 4.1：Codebook 的类别）
 
