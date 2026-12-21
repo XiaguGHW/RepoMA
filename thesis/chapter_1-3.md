@@ -346,7 +346,13 @@ The engineers suggested a pre-classification of assemblies and standardised func
 
 Figure 3.1 shows the research approach. First, a codebook was developed that defines the functional classes and the rules for assigning an assembly to them (Section 4.1). A dataset of assemblies from BMG was compiled together with their technical documentation (Section 4.2). In a labeling workshop, human annotators classified the assemblies according to the codebook (Section 4.3). Their classifications were reviewed against the codebook and the documentation, which yielded a first reference and a division of the assemblies into ambiguity regimes (Section 4.4). The agreement among the annotators is reported for the assemblies with an unambiguous classification (Section 4.5). The LLMs then classified the same assemblies under the same codebook rules, with different models, prompt variants and input representations (Section 5.1). As the LLMs could assign labels that had not been considered before, every label assigned by a human annotator or an LLM was reviewed once more, without knowing its source, to form the final reference of allowed label sets (Section 5.2). Finally, the human and LLM classifications were evaluated against this reference (Sections 5.3–5.8).
 
+The codebook was developed jointly by the author and the supervisor. The author compiled the dataset, contributed to organising the labeling workshop and evaluated it, carried out all LLM experiments and the evaluation in Chapter 5 and took part in the final review. Parts of the results are also reported in [ICED].
+
+（21.12. 新增：职责说明。[ICED] 待补作者、标题和状态后改为正式引用。）
+
 图 3.1 给出研究流程。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。汇编了 BMG 的 BG 数据集及其技术文档（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和文档复核他们的分类，得到第一版参考和 BG 的歧义区间划分（4.4 节）。标注者之间的一致性在分类明确的 BG 上报告（4.5 节）。随后 LLM 在相同的 Codebook 规则下，用不同的模型、prompt 变体和输入方式对同一批 BG 分类（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，人工标注者和 LLM 给出的每个标签都在不知道来源的情况下再次复核，形成由允许标签集构成的最终参考（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
+
+Codebook 由作者与导师共同制定。作者整理了数据集，参与组织并分析了标注研讨会，完成了第 5 章的全部 LLM 实验和评估，并参与了最终复核。部分结果也发表在 [ICED] 中。
 
 *[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach_v2.png`（脚本 make_fig_3_1.py，19.12. 统一风格）；旧版 .dot 不再使用。）
 
