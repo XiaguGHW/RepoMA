@@ -3,9 +3,9 @@
 > **来源：** 从 Word `MA_Duanni_Wang_v0.2_r26.docx` 生成，已含 r27 改动（18.12.2026，接受全部修订后的文本），每段后附中文。第 4 章以 Word 为准；改动说明见 `Erlaeuterung_Aenderungen.md`。
 > 图片只保留图题（Figure 4.1 和 4.4 含 Bosch CAD 图，不放进公开 repo）。Word 中标黄的地方用 ==…== 标出。
 
-The evaluation of the LLM-based classification requires a reliable reference. This chapter describes how a first reference was established for the investigated assemblies; the final reference used in Chapter 5 is described in Section 5.2. First, the codebook that defines the functional classes is presented, followed by the assembly dataset. The chapter then describes the design and evaluation of the workshop, during which human classifications and processing times were recorded. The chapter concludes with the implications of the results for the LLM experiments in Chapter 5.
+The evaluation of the LLM-based classification requires a reliable reference. This chapter describes how a first reference was established for the investigated assemblies; the final reference against which the classifications are evaluated is established in Section 5.2. First, the codebook that defines the functional classes is presented, followed by the assembly dataset. The chapter then describes the design and evaluation of the workshop, during which human classifications and processing times were recorded. The chapter concludes with the implications of the results for the LLM experiments in Chapter 5.
 
-评估基于 LLM 的分类需要一个可靠的参考。本章说明如何为所研究的 BG 建立第一版参考；第 5 章使用的最终参考见 5.2 节。本章首先介绍定义功能类别的 Codebook，然后介绍 BG 数据集；接着介绍研讨会的设计和评估，研讨会中记录了人工分类结果和处理时间；最后说明这些结果对第 5 章 LLM 实验的意义。
+评估基于 LLM 的分类需要一个可靠的参考。本章说明如何为所研究的 BG 建立第一版参考；评估分类结果所用的最终参考在 5.2 节确定。本章首先介绍定义功能类别的 Codebook，然后介绍 BG 数据集；接着介绍研讨会的设计和评估，研讨会中记录了人工分类结果和处理时间；最后说明这些结果对第 5 章 LLM 实验的意义。
 
 ## 4.1 Classification Scheme and Codebook
 
