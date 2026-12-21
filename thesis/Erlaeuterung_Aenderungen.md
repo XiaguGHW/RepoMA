@@ -359,3 +359,6 @@
 - 4.4：定义 E1/E2/M 的段落末尾加一句：第 5 章把 E1、E2 合并为单义，M 称为多义。
 - md 同步：chapter_1-3.md（图 3.1 文件）、chapter_4.md（图 4.2–4.4 文件说明 + 上句）、chapter_5.md 标为已过时、HANDOFF.md 目录改为第 6 章 Discussion and Conclusion。
 - Word 生成步骤：assemble.py → prune.py → swap_fig42.py → patch_ch4.py。
+
+## v0.3_r36（21.12.2026）
+- 第 4 章导语：GT 迭代那句补上最后一步（LLM 实验后的盲审确定最终参考，见 5.2）；结尾删去重复的“第 5 章还会介绍最终复核”。Word 通过 patch_ch4.py 同步。

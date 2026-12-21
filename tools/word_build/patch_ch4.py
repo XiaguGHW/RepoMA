@@ -11,3 +11,12 @@ if add.strip() not in d:
     d=d[:j]+'<w:r>'+(rpr.group(0) if rpr else '')+'<w:t xml:space="preserve">'+add+'</w:t></w:r>'+d[j:]
     open(W,'w',encoding='utf-8').write(d); print('Kap. 4 ergänzt')
 else: print('schon vorhanden')
+
+# 21.12.: Kapiteleinleitung – Entstehung der Referenz bis zur blinden Endprüfung (5.2)
+d=open(W,encoding='utf-8').read()
+for a,b in [('a subsequent review against the codebook. First, the codebook',
+             'a subsequent review against the codebook; the final reference used in Chapter 5 was established in a blind review after the LLM experiments (Section 5.2). First, the codebook'),
+            ('for the LLM experiments in Chapter 5, where a final review of the ground truth is also described.',
+             'for the LLM experiments in Chapter 5.')]:
+    if a in d: d=d.replace(a,b,1); print('ersetzt:',a[:40])
+open(W,'w',encoding='utf-8').write(d)
