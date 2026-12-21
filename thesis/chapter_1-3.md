@@ -90,6 +90,8 @@ Chapter 2 presents the fundamentals of functional classification, technical docu
 
 *[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
+<img src="figures/fig_1_1_structure.png" alt="Figure 1.1" width="720">
+
 第 2 章介绍功能分类、技术文档、LLM、prompt 设计、参考标签和统计评估的基础，以及相关研究。第 3 章介绍工业合作伙伴，分析 BMG 的现状，并说明研究方法。第 4 章建立 Codebook，介绍数据集和标注研讨会，并建立参考标签。第 5 章评估基于 LLM 的分类，并与人工标注者比较。第 6 章讨论结果，回答研究问题，并给出展望。
 
 （Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
@@ -355,6 +357,8 @@ The codebook was developed jointly by the author and the supervisor. The author 
 Codebook 由作者与导师共同制定。作者整理了数据集，参与组织并分析了标注研讨会，完成了第 5 章的全部 LLM 实验和评估，并参与了最终复核。部分结果也收录于 Fastabend et al. (2027)。
 
 *[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach_v2.png`（脚本 make_fig_3_1.py，19.12. 统一风格）；旧版 .dot 不再使用。）
+
+<img src="figures/fig_3_1_research_approach_v2.png" alt="Figure 3.1" width="720">
 
 ### ② 研究问题与方法的对应
 

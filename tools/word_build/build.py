@@ -31,6 +31,7 @@ def blocks(fn, start, end):
             if len(rest)==2: out.append(('p',rest[1].strip()))
             continue
         if t=='---': continue
+        if t.startswith('<img'): continue   # nur Vorschau im md
         if t.startswith('# '):
             out.append(('h1',re.sub(r'^# \d+ ','',t.split('\n')[0]).split('（')[0].strip())); continue
         if t.startswith('## '):

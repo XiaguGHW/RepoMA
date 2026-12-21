@@ -61,6 +61,8 @@ Third, the resulting actuator counts R and T are used to determine the class (Fi
 
 *[Figure 4.2: Codebook classification decision flowchart]*（图 4.2：Codebook 分类决策流程图。文件 `thesis/figures/fig_4_2_decision_logic_v2.png`（make_fig_4_2.py，19.12. 统一风格，已换入 Word）。）
 
+<img src="figures/fig_4_2_decision_logic_v2.png" alt="Figure 4.2" width="720">
+
 Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot on an additional linear axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
 
 最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而装在附加直线轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
@@ -120,6 +122,8 @@ Classifications were recorded in an Excel template with one row per assembly (Fi
 
 *[Figure 4.3: Simplified structure of the classification template used in the labeling workshop]*（图 4.3：标注研讨会所用分类模板的简化结构。文件 `thesis/figures/fig_4_3_workshop_template.png`，未改。）
 
+<img src="figures/fig_4_3_workshop_template.png" alt="Figure 4.3" width="720">
+
 The workshop took place over four sessions and involved 16 participants, including four engineers and 12 students. All sessions followed the same procedure. To establish a common basis for classification, participants began by spending approximately ten minutes reading the codebook. Open questions about the classification scheme were then answered and examples were discussed. They then classified the assemblies individually, using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Participants each classified a subset of the assemblies, with five to ten participants independently classifying each assembly.
 
 研讨会分四场进行，共 16 名参与者，其中 4 名工程师、12 名学生。每场流程相同。为建立共同的分类基础，参与者先用大约十分钟阅读 Codebook，然后解答关于分类体系的疑问并讨论示例。之后参与者独立分类，需要时在 Teamcenter 和 DFC 中进一步查找资料，每个 BG 的时间预算约为两分钟。每名参与者分类其中一部分 BG，每个 BG 由五到十名参与者独立分类。
@@ -143,6 +147,8 @@ Figure 4.4 illustrates the three regimes with one example each. All participants
 图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“不属于任何类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
 
 *[Figure 4.4: Examples of the three ambiguity regimes. Numbers in parentheses indicate the share of participants who chose each class (illustrative excerpt)]*（图 4.4：三个歧义区间的示例；括号内数字为选择各类别的参与者比例（示意性摘录））（文件 `thesis/figures/fig_4_4_regime_examples_v2.png`，make_fig_4_4_v2.py；CAD 图在公司电脑上用 --bilder 加入，Word 里仍是旧图，需手动替换。）
+
+<img src="figures/fig_4_4_regime_examples_v2.png" alt="Figure 4.4" width="720">
 
 The review thereby yielded a set of allowed labels for each assembly. Each assembly in regime E1 or E2 has exactly one allowed class. For assemblies in regime M, it contains all classes that were found in the review to be consistent with the documentation and the codebook.
 

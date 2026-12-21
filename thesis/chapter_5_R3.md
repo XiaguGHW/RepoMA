@@ -61,6 +61,8 @@ The reference labels used in this chapter result from several revisions, shown i
 
 *[Figure 5.1: Development of the reference labels]*（图 5.1：参考标签的形成过程（19.12. 去掉各版本的 E1/E2/M 数量，最终数字只在正文中给出）。文件 `thesis/figures/fig_5_1_reference_development.png`。上排 = 初始标签 → 第一版参考（R1）→ 中间版（R2，非盲检查）；下排 = 独立的盲审（R3），只通过“主标签”与上排相连。）
 
+<img src="figures/fig_5_1_reference_development.png" alt="Figure 5.1" width="720">
+
 In the final review, all labels that occurred in the human judgments or the LLM responses were reviewed, and this review alone decided whether a label was admissible. Every combination of an assembly and a label assigned to it, whether by a participant or by an LLM configuration, was reviewed. Two reviewers judged each combination independently as admissible or inadmissible, based on whether the label can be justified by applying the codebook rules to the documentation of the assembly. They did not know whether a label had been assigned by humans, by LLMs or by both. If both reviewers agreed, their judgment applied; otherwise, a third reviewer decided. Of the 382 combinations of assembly and label, the two reviewers agreed in 97.6 %, corresponding to a Krippendorff's α of 0.952 (95 % interval [0.917; 0.983]); the nine disagreeing cases were resolved by the third reviewer. In total, 213 labels were rated admissible and 169 inadmissible. The admissible labels form the allowed label set of an assembly. The previous primary label was retained if it remained admissible; otherwise, the first admissible label became the primary label. As a prediction counts as correct if it is contained in the allowed label set, the choice of the primary label does not affect the accuracy. Assemblies with only one admissible label are unambiguous, assemblies with several admissible labels are ambiguous.
 
 本章使用的参考标签经过了几次修订（图 5.1）。Workshop 之后，初始标签按 Codebook 复核，得到第一版参考和歧义区间（4.4 节）。LLM 实验之后，作者检查了 LLM 预测落在允许标签以外的 BG，因为其中一些预测指出了 workshop 中没有考虑到的分类，并扩充或更正了其中部分标签；这次检查不是盲审，可能偏向 LLM。因此最终参考由一次独立的盲审确定：复核人工和 LLM 给出的所有标签，旧标签只用来决定主标签。在分类完成之后才建立参考，也避免了直接把研讨会结果当作参考；否则人工判断既是评判标准，又是被评价的对象。本章所有结果都基于这一最终参考。
@@ -231,6 +233,8 @@ Note: Accuracy in % as mean over ten runs ± standard deviation across the runs 
 
 *[Figure 5.2: Accuracy of the five configurations (mean over ten runs) and of the human annotators with 95 % BCa intervals; grey band: interval of the human annotators]*（图 5.2：五个配置（十次平均）和人工标注者的准确率及 95 % BCa 区间；灰色带为人工的区间。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
 
+<img src="figures/fig_5_2_accuracy_ci.png" alt="Figure 5.2" width="720">
+
 （最后两列来自 stabilitaet_bg.py，18.12.；Word 里表太宽的话可以把这两列拆成正文或单独小表。）
 
 ### ② 运行之间的波动
@@ -319,6 +323,8 @@ Figure 5.3 shows the confusion matrices of the five configurations and of the in
 
 *[thesis/figures/fig_5_3_konfusion_r3_16cm.png（19.12. 16 cm 统一风格版；旧：fig_5_1_konfusion_r3_hoch.png，Word 用竖版；横版 fig_5_1_konfusion_r3.png，均有 .svg），脚本 scripts/13_confusion_human_llm/plot_km_r3.py，18.12. 按评论 107 重画]*
 
+<img src="figures/fig_5_3_konfusion_r3_16cm.png" alt="Figure 5.3" width="720">
+
 Note: Rows show the reference (single class or set of allowed labels), columns the prediction. Shaded cells: allowed labels; blue: allowed prediction; red: misclassification. MAS: Multi-axis system (Gantry), RU: Rotary unit, RO: Robot, GR: Gripper, LU: Linear unit, CU: Combined unit, NC: None of the classes; n: assemblies; %: accuracy. Models: mean per run over ten runs; workshop annotations: judgements per assembly weighted 1/k (Section 5.6).
 
 注：行为参考标准（单一类别或允许标签集合），列为预测。浅蓝底色为允许的标签，蓝字为允许的预测，红字为错误。缩写见英文；n 为 BG 数，% 为准确率。模型为十次运行的每次平均；研讨会标注中每个 BG 的判断按 1/k 加权（5.6 节）。
@@ -332,6 +338,8 @@ The gantry test was misapplied in ten assemblies. For these assemblies, the mode
 十个 BG 的龙门判断出了错：模型混淆了双侧导向和单侧悬臂，或受到“Portalachse”等零件名称的误导。六个 BG 的原因在资料本身：图纸和 BOM 互相矛盾，3D 模型有误，或者决定类别的部件不在资料中。例如机器人 0804KF8538 的 BOM 列出了机器人底座、板件和附件，但没有机器人本体，机器人只以参考轮廓出现在图纸中；因此 DeepSeek-V4-Flash 在文本输入下找不到执行器，预测为“不属于任何类别”。这些错误不一定反映模型推理有问题。其余四个 BG 中，模型对主功能判断错误。两个带直线轴的传感器装配体说明了这一点：0804358312 的轴只用来调整传感器位置，所以不是搬运设备，模型却把它判为直线单元；0804JL5526 的滑台确实在搬运工件，但名称“Sensor”使 Claude Haiku 4.5 在全部十次运行中都判为“不属于任何类别”。两种情况下轴都被识别出来了，但对轴的用途判断错了。
 
 *[Figure 5.4: Primary causes of misclassification (number of assemblies, n = 77)]*（图 5.4：错误主要原因（BG 数，n = 77）。文件 `thesis/figures/fig_5_4_error_causes.png`。19.12. 取代原表 5.6（内容相同）。）
+
+<img src="figures/fig_5_4_error_causes.png" alt="Figure 5.4" width="720">
 
 Most errors therefore arose before the decision matrix was applied: in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
 
@@ -382,6 +390,8 @@ The processing time was recorded for the runs on the 70 assemblies of the second
 Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026. Time: median duration of a run on the 70 assemblies of the second batch divided by 70, with seven parallel requests (Claude Opus 4.8: runs with P2–P4); GPT-5.5: median latency per request reported by the API.
 
 *[Figure 5.5: Cost per assembly (logarithmic scale) and accuracy of the configurations; accuracy as mean over ten runs, Claude Opus 4.8 single run (open marker); dashed line and grey band: human annotators with 95 % BCa interval]*（图 5.5：每个 BG 的成本（对数刻度）与准确率；Opus 为单次运行（空心点）；虚线和灰带为人工及其区间。文件 `thesis/figures/fig_5_5_cost_accuracy.png`。）
+
+<img src="figures/fig_5_5_cost_accuracy.png" alt="Figure 5.5" width="720">
 
 ### 与 Word 旧版（r25）相比的修改
 
