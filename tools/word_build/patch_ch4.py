@@ -12,10 +12,10 @@ if add.strip() not in d:
     open(W,'w',encoding='utf-8').write(d); print('Kap. 4 ergänzt')
 else: print('schon vorhanden')
 
-# 21.12.: Kapiteleinleitung – Entstehung der Referenz bis zur blinden Endprüfung (5.2)
+# 21.12.: Kapiteleinleitung verkürzt – erste Referenz hier, endgültige Referenz in 5.2
 d=open(W,encoding='utf-8').read()
-for a,b in [('a subsequent review against the codebook. First, the codebook',
-             'a subsequent review against the codebook; the final reference used in Chapter 5 was established in a blind review after the LLM experiments (Section 5.2). First, the codebook'),
+for a,b in [('The ground truth was developed through an iterative process in which initial labels based on the assembly designations and documentation were revised using the results of a labeling workshop and a subsequent review against the codebook. First, the codebook',
+             'This chapter establishes a first reference; the final reference used in Chapter 5 is described in Section 5.2. First, the codebook'),
             ('for the LLM experiments in Chapter 5, where a final review of the ground truth is also described.',
              'for the LLM experiments in Chapter 5.')]:
     if a in d: d=d.replace(a,b,1); print('ersetzt:',a[:40])
