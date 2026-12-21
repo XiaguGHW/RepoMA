@@ -87,3 +87,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.','This class must not be used merely because an assembly is difficult to classify or several classes seem possible.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: Stückliste zuerst nennen (4.1.2, 4.3, 4.4)
+d=open(W,encoding='utf-8').read()
+for a,b in [('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing and the bill of materials.', 'such as the bill of materials, the 3D view and the drawing.')]: d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)
