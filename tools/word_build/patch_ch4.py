@@ -79,6 +79,6 @@ def ersetze(d,a,b):
 
 # 21.12.: Kurzform "Multi-axis system" im Fließtext von Kap. 4 (volle Bezeichnung nur bei Erstnennung und in Tabellen/Abbildungen)
 d=open(W,encoding='utf-8').read()
-for a,b in [('It thereby differs from the Multi-axis system (Gantry), which provides', 'It thereby differs from the Multi-axis system (Gantry), hereafter Multi-axis system, which provides'), ('An assembly is assigned to Multi-axis system (Gantry) only if', 'An assembly is assigned to Multi-axis system only if'), ('are classified as Multi-axis system (Gantry) only if', 'are classified as Multi-axis system only if'), ('once to Linear unit and once to Multi-axis system (Gantry)', 'once to Linear unit and once to Multi-axis system'), ('followed by Multi-axis system (Gantry) and', 'followed by Multi-axis system and')]:
+for a,b in [('An assembly is assigned to Multi-axis system (Gantry) only if', 'An assembly is assigned to Multi-axis system only if'), ('are classified as Multi-axis system (Gantry) only if', 'are classified as Multi-axis system only if'), ('once to Linear unit and once to Multi-axis system (Gantry)', 'once to Linear unit and once to Multi-axis system'), ('followed by Multi-axis system (Gantry) and', 'followed by Multi-axis system and')]:
     d=ersetze(d,a,b)
 open(W,'w',encoding='utf-8').write(d)
