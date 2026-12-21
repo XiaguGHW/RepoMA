@@ -92,3 +92,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 for a,b in [('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing and the bill of materials.', 'such as the bill of materials, the 3D view and the drawing.')]: d=ersetze(d,a,b)
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: Roboter-Beispiele präzisiert (4.1.2 Grenzfall 6.5; 4.5.2)
+d=open(W,encoding='utf-8').read()
+for a,b in [('An articulated robot on an additional linear axis, in contrast,', 'An articulated robot mounted on a linear travel axis, in contrast,'), ('because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.', 'because the robot arms have a vertical stroke at their end, which adds a linear motion to the rotary joints.')]: d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)

@@ -63,9 +63,9 @@ Third, the resulting actuator counts R and T are used to determine the class (Fi
 
 <img src="figures/fig_4_2_decision_logic_v2.png" alt="Figure 4.2" width="720">
 
-Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot on an additional linear axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
+Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot mounted on a linear travel axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
 
-最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而装在附加直线轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
+最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而安装在直线行走轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
 
 ## 4.2 Assembly Dataset
 
@@ -174,9 +174,9 @@ The review described in Section 4.4 assigned 122 of the 199 assemblies (61.3 %) 
 
 经 4.4 节所述的复核，199 个 BG 中 122 个（61.3 %）归入 E1，49 个（24.6 %）归入 E2，28 个（14.1 %）归入 M。因此 85.9 % 的 BG 可以明确分类。复核中有两个标签因不符合 Codebook 而被修正：两个 BG 的初始标签都是组合单元，复核后一个改为直线单元，另一个改为多轴系统。这两个 BG 都归入 M，并各自保留组合单元作为额外的允许标签。M 中的其他 BG 同样保留初始标签作为主标签，并补充复核认定符合文档和 Codebook 的其他类别。第 5 章所用最终参考中的分布见 5.2 节。
 
-The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.
+The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms have a vertical stroke at their end, which adds a linear motion to the rotary joints.
 
-M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个），而被归为“不属于任何类别”的 BG 没有一个落入 M。28 个 M 类 BG 中，有 17 个的允许标签包含组合单元。最常见的允许标签组合是机器人与组合单元（6 个），其次是多轴系统与组合单元（4 个）。机器人的情况之所以有歧义，是因为这些机械臂在末端执行器处带有竖直升降机构，在旋转关节之外增加了一个直线运动。
+M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个），而被归为“不属于任何类别”的 BG 没有一个落入 M。28 个 M 类 BG 中，有 17 个的允许标签包含组合单元。最常见的允许标签组合是机器人与组合单元（6 个），其次是多轴系统与组合单元（4 个）。机器人的情况之所以有歧义，是因为这些机械臂的末端有垂直行程，在旋转关节之外增加了一个直线运动。
 
 ### 4.5.2 Inter-Annotator Agreement
 
