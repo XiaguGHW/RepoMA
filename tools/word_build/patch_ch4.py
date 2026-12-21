@@ -35,3 +35,10 @@ for a,b in [
  ('In the final reference used in Chapter 5, 105 of the 185 evaluated assemblies fall into regime E1, 53 into E2 and 27 into M (Section 5.2).','The distribution in the final reference used in Chapter 5 is reported in Section 5.2.')]:
     if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1 – Verweis auf das eingereichte ICED-Paper (Literaturfeld später ggf. per Zotero ersetzen)
+d=open(W,encoding='utf-8').read()
+a='distinctions between handling devices in the literature (Hesse &amp; Malisa, 2024).'
+if a in d and 'also described in Fastabend et al. (2027)' not in d:
+    d=d.replace(a,a+' The development of the codebook is also described in Fastabend et al. (2027).',1); print('4.1 Verweis ergänzt')
+open(W,'w',encoding='utf-8').write(d)

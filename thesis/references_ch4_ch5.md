@@ -148,3 +148,9 @@ UR  - https://platform.claude.com/docs/en/build-with-claude/pdf-support
 Y2  - 2026/11/12
 ER  - 
 ```
+
+## 补充（21.12.2026）
+
+| 正文引用 | 文献 | 注意 |
+|---|---|---|
+| Fastabend et al., 2027 | Fastabend, J., … (2027). *[标题待补]*. Submitted to the International Conference on Engineering Design (ICED 2027). | 已投稿、未发表：Zotero 类型选 Conference Paper，Extra 填 “submitted”；作者和标题向 Jonas 确认。引用位置：3.3 末尾、4.1 类别定义之后。 |
