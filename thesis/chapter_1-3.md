@@ -308,6 +308,7 @@ BMG 的 BG 数据分布在多个系统中。Teamcenter 是产品生命周期管�
 - 新增两句：两个系统按编号和项目结构组织、不按功能；数据环境零散、术语不统一（CIRP 论文访谈结果）。这样自然引出 ② 的检索问题。
 - [citation]：DFC 为内部系统，可引用内部文档，或删除。
 
+（22.12. 已过时：4.2 中这段已删除，内容并入 4.2 第三段；以下仅留档，build 仍读取。）
 在 Word 里移动时，4.2 中这段改为只留数据来源：
 > The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
 

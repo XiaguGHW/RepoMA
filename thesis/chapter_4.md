@@ -77,17 +77,9 @@ The assemblies were selected from the Teamcenter and DFC databases and came from
 
 这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
 
-Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.
+Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. For each assembly, there are at least five screenshots, one isometric view and four views taken from the corners, as well as the German and English designations. Technical drawings and bills of materials that were not available in DFC were generated directly from the engineering data in Teamcenter. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.
 
-BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批按每个类别规定的补充数量汇编，以使整个数据集的类别更均衡。
-
-The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings and bills of materials, supplemented by data sheets where available.
-
-（19.12. 与 Word 同步：此段已按 chapter_1-3.md 3.2 节的说明改写，Teamcenter / DFC 的介绍移到 3.2 节。）
-
-BG 的文档取自 Teamcenter 和 DFC（3.2 节）。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸和物料清单，有数据表的也一并收入。
-
-（待办：这一段写第 3 章时移到 3.2，并把 4.1.2 的 (Section 4.2) 改为 (Section 3.2)；[citation] 由你本地用 Zotero 补。）
+BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。每个 BG 至少有五张截图（一张等轴测视图和四张从四角拍摄的视图），以及德文和英文名称。DFC 中没有的技术图纸和物料清单，直接从 Teamcenter 的工程数据生成。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批按每个类别规定的补充数量汇编，以使整个数据集的类别更均衡。
 
 Prior to the workshops, each of the 199 assemblies was assigned an initial class label according to the classes of the codebook (Section 4.1.1), based on its designation and documentation in Teamcenter and a manual preliminary review. For the first batch, these labels were provided with the dataset; for the second batch, they were assigned by the author and in most cases match the class indicated by the designation. These initial labels are provisional because assembly designations do not always indicate the functional class. Their revision is described in Sections 4.4 and 4.5.
 

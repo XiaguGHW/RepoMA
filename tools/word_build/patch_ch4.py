@@ -123,3 +123,15 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'The dataset provides a common test basis for the human classification reported in this chapter and the LLM experiments in Chapter 5. Using an identical basis ensures that human and model classifications can be compared directly.','The dataset serves as the common basis for the human classification in this chapter and the LLM experiments in Chapter 5, so that both can be compared directly.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – Absatz zur Dokumentation in den Absatz zu den Auswahlkriterien integriert
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'a technical drawing and a bill of materials were available. In addition, data sheets','a technical drawing and a bill of materials were available. For each assembly, there are at least five screenshots, one isometric view and four views taken from the corners, as well as the German and English designations. Technical drawings and bills of materials that were not available in DFC were generated directly from the engineering data in Teamcenter. In addition, data sheets')
+for pm in re.finditer(r'<w:p[ >](?:(?!</w:p>).)*</w:p>',d,re.S):
+    if re.sub(r'<[^>]+>','',pm.group(0)).startswith('The documentation of the assemblies was collected from Teamcenter'):
+        keep=''.join(re.findall(r'<w:(?:commentRange(?:Start|End)|bookmark(?:Start|End))[^>]*/>',pm.group(0)))
+        print('Absatz gelöscht; Marken:',keep or '-')
+        assert not keep and 'commentReference' not in pm.group(0)
+        d=d[:pm.start()]+d[pm.end():]; break
+else: print('FEHLT: Absatz Dokumentation')
+open(W,'w',encoding='utf-8').write(d)
