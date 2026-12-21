@@ -52,3 +52,33 @@ if 'Three of the classes are explained' not in d:
 for a,b in [('only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).', 'only if it passes the gantry test, which comprises three conditions: (a) its linear axes are orthogonal and span a Cartesian workspace; (b) at least two of them are horizontal (X and Y); and (c) the first horizontal axis (X) is guided on both sides. In such a portal or bridge structure, both ends of the Y-axis are guided along X.'), ('are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise,', 'are classified as Multi-axis system (Gantry) only if they pass the gantry test (Section 4.1.1); otherwise,')]:
     if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
 open(W,'w',encoding='utf-8').write(d)
+
+
+def ersetze(d,a,b):
+    """Ersetzt a durch b, auch wenn der Text in Word auf mehrere Runs verteilt ist."""
+    n=0
+    while a[n:n+1] and a[n:n+1]==b[n:n+1]: n+=1
+    m=0
+    while m<min(len(a),len(b))-n and a[-1-m]==b[-1-m]: m+=1
+    for pm in re.finditer(r'<w:p[ >].*?</w:p>',d,re.S):
+        ts=list(re.finditer(r'(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)',pm.group(0)))
+        full=''.join(t.group(2) for t in ts); k=full.find(a)
+        if k<0: continue
+        s0,s1,new=k+n,k+len(a)-m,b[n:len(b)-m]
+        out=[]; last=0; pos=0; par=pm.group(0); done=False
+        for t in ts:
+            x=t.group(2); l0,l1=pos,pos+len(x); pos=l1
+            y=x
+            if l0<=s0<=l1 and not done:
+                y=x[:s0-l0]+new+x[max(0,min(len(x),s1-l0)):]; done=True
+            elif l0<s1 and l1>s0: y=x[max(0,min(len(x),s1-l0)):] if l0>=s0 else x
+            out.append(par[last:t.start()]+'<w:t xml:space="preserve">'+y+'</w:t>'); last=t.end()
+        print('ersetzt:',a[:50])
+        return d[:pm.start()]+''.join(out)+par[last:]+d[pm.end():]
+    print('FEHLT:',a[:50]); return d
+
+# 21.12.: Kurzform "Multi-axis system" im Fließtext von Kap. 4 (volle Bezeichnung nur bei Erstnennung und in Tabellen/Abbildungen)
+d=open(W,encoding='utf-8').read()
+for a,b in [('It thereby differs from the Multi-axis system (Gantry), which provides', 'It thereby differs from the Multi-axis system (Gantry), hereafter Multi-axis system, which provides'), ('An assembly is assigned to Multi-axis system (Gantry) only if', 'An assembly is assigned to Multi-axis system only if'), ('are classified as Multi-axis system (Gantry) only if', 'are classified as Multi-axis system only if'), ('once to Linear unit and once to Multi-axis system (Gantry)', 'once to Linear unit and once to Multi-axis system'), ('followed by Multi-axis system (Gantry) and', 'followed by Multi-axis system and')]:
+    d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)
