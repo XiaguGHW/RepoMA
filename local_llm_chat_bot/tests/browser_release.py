@@ -536,7 +536,8 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator('#chat .multi-result').last.wait_for()
         # Reopening the page starts with one model again, nothing is remembered.
         self.page.reload()
-        self.page.wait_for_function("typeof multiMode!=='undefined' && document.getElementById('multiswitch')")
+        self.page.wait_for_function("typeof multiMode!=='undefined' && document.getElementById('multiswitch')"
+                                    " && modelMenu.length && lastStatusSnapshot")
         self.assertFalse(self.page.evaluate("multiMode"))
         self.assertEqual(self.page.evaluate("multiModels"), [])
         self.assertTrue(self.page.locator('#model').is_visible())
