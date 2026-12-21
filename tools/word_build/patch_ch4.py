@@ -42,3 +42,13 @@ a='distinctions between handling devices in the literature (Hesse &amp; Malisa, 
 if a in d and 'also described in Fastabend et al. (2027)' not in d:
     d=d.replace(a,a+' The development of the codebook is also described in Fastabend et al. (2027).',1); print('4.1 Verweis ergänzt')
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1.1 Überleitung + Gantry-Test (a)-(c); 4.1.2 Bedingungen nicht wiederholt
+d=open(W,encoding='utf-8').read()
+i=d.index('nit class covers assemblies that perform a motion sequence'); k=d.rindex('The Combined ',0,i)
+assert i-k<600
+if 'Three classes require further explanation' not in d:
+    d=d[:k]+'Table 4.1 lists the criterion and main function of each class. Three classes require further explanation, as they cannot be identified from the actuator counts alone or are easily confused with other classes. '+d[k:]; print('4.1.1 Überleitung ergänzt')
+for a,b in [('only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).', 'only if it passes the gantry test, which comprises three conditions: (a) its linear axes are orthogonal and span a Cartesian workspace; (b) at least two of them are horizontal (X and Y); and (c) the first horizontal axis (X) is guided on both sides. In such a portal or bridge structure, both ends of the Y-axis are guided along X.'), ('are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise,', 'are classified as Multi-axis system (Gantry) only if they pass the gantry test (Section 4.1.1); otherwise,')]:
+    if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
+open(W,'w',encoding='utf-8').write(d)
