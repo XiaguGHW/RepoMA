@@ -77,15 +77,15 @@ The assemblies were selected from the Teamcenter and DFC databases and came from
 
 这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
 
-Assemblies were eligible for selection only if at least CAD screenshots were available. Technical drawings and bills of materials were included where available, as were data sheets of the actuators that determine the main function, such as drives, which exist for the majority of assemblies. As a result, the amount of documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. ==The second batch was compiled to improve the balance among classes in the overall dataset.==
+Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. ==The second batch was compiled to improve the balance among classes in the overall dataset.==
 
-BG 至少要有 CAD 截图才能入选。技术图纸和物料清单在有的情况下一并收入，决定主功能的执行器（例如驱动）的数据表也是如此，大多数 BG 都有这类数据表。因此，各 BG 的文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批是为了让整个数据集各类别更均衡而汇编的。
+BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批是为了让整个数据集各类别更均衡而汇编的。
 
-The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the material comprises the German and English designations and at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), supplemented by technical drawings, bills of materials and data sheets where available.
+The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings and bills of materials, supplemented by data sheets where available.
 
 （19.12. 与 Word 同步：此段已按 chapter_1-3.md 3.2 节的说明改写，Teamcenter / DFC 的介绍移到 3.2 节。）
 
-BG 的文档取自 Teamcenter 和 DFC（3.2 节）。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图），有技术图纸、物料清单和数据表的也一并收入。
+BG 的文档取自 Teamcenter 和 DFC（3.2 节）。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸和物料清单，有数据表的也一并收入。
 
 （待办：这一段写第 3 章时移到 3.2，并把 4.1.2 的 (Section 4.2) 改为 (Section 3.2)；[citation] 由你本地用 Zotero 补。）
 
