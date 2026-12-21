@@ -112,3 +112,9 @@ def _hl(m):
     return re.sub(r'<w:highlight w:val="yellow"/>','',m.group(0))
 d=re.sub(r'<w:r[ >](?:(?!</w:r>).)*?</w:r>',_hl,d,flags=re.S)
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – zweiter Batch bestätigt; letzte gelbe Markierung entfernen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The second batch was compiled to improve the balance among classes in the overall dataset.','The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.')
+d=d.replace('<w:highlight w:val="yellow"/>','')
+open(W,'w',encoding='utf-8').write(d)

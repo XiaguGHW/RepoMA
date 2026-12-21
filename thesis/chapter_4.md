@@ -77,9 +77,9 @@ The assemblies were selected from the Teamcenter and DFC databases and came from
 
 这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
 
-Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. ==The second batch was compiled to improve the balance among classes in the overall dataset.==
+Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.
 
-BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批是为了让整个数据集各类别更均衡而汇编的。
+BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批按每个类别规定的补充数量汇编，以使整个数据集的类别更均衡。
 
 The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings and bills of materials, supplemented by data sheets where available.
 
