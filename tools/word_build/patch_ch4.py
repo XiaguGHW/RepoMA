@@ -31,6 +31,7 @@ for a,b in [
  ('and that the reviewed ground truth provides a suitable reference for the LLM experiments in Chapter 5.','and that the first reference provides a suitable basis for the LLM experiments in Chapter 5.'),
  ('They provide the reference labels, the basis for distinguishing','They provide the first reference, the basis for distinguishing'),
  ('as it is calculated against the final reference labels.','as it is calculated against the final reference.'),
- ('against the final reference labels, compares it with the human annotators','against the final reference, compares it with the human annotators')]:
+ ('against the final reference labels, compares it with the human annotators','against the final reference, compares it with the human annotators'),
+ ('In the final reference used in Chapter 5, 105 of the 185 evaluated assemblies fall into regime E1, 53 into E2 and 27 into M (Section 5.2).','The distribution in the final reference used in Chapter 5 is reported in Section 5.2.')]:
     if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
 open(W,'w',encoding='utf-8').write(d)
