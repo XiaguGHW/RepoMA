@@ -1,7 +1,8 @@
 """Compare the local search with the scoring it replaced: python tools/eval_retrieval.py [--details]
 
 Questions: tools/retrieval_questions.json.  Texts: the German assembly records, the codebook and
-the workshop class definitions of this repository (each record or section is one excerpt).
+the workshop class definitions of this repository (each record or section is one excerpt), mixed
+with invented English manual excerpts.
 R@3 / R@6 = questions whose right excerpt is among the first 3 / 6; MRR = mean of 1/rank.
 "Weighted" counts German 90 % and English 10 %, the expected use.  Not part of the package.
 """
@@ -24,7 +25,8 @@ SECTIONS = {"C:": REPO / "docs" / "Codebook_Baugruppenklassifikation_V2_Text.md"
 
 
 def excerpts() -> list[tuple[str, str]]:
-    out = []
+    data = json.loads((HERE / "retrieval_questions.json").read_text(encoding="utf-8"))
+    out = [(f"E{number}", text) for number, text in enumerate(data["english_excerpts"], 1)]
     for block in re.split(r"\n(?=#{2,4} )", RECORDS.read_text(encoding="utf-8")):
         match = re.match(r"### Excel 第 (\d+)", block)
         if match:
@@ -74,7 +76,7 @@ def mrr(values: list[float]) -> float:
 
 if __name__ == "__main__":
     questions, ranks = evaluate()
-    groups = [("German", "lang", "de"), ("English", "lang", "en"), ("part numbers", "kind", "id"),
+    groups = [("German", "lang", "de"), ("English", "lang", "en"), ("de->en text", "kind", "english text"), ("part numbers", "kind", "id"),
               ("same words", "kind", "word"), ("compounds", "kind", "compound"), ("other words", "kind", "sense")]
     print(f"{'':14}{'n':>3}  {'R@3 old/new':>12} {'R@6 old/new':>12} {'MRR old/new':>13}")
     for label, field, value in groups:

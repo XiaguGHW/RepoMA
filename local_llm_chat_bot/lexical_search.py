@@ -5,7 +5,7 @@ repeated word counts less each time, long excerpts get no bonus.  Added for this
 
 - part and type numbers ("8MR-2211.04") are matched as a whole, besides their parts;
 - a question word inside a longer word ("Achse" in "Hubachse") counts, but less;
-- English technical words also look for their German counterpart (GLOSSARY).
+- technical words also look for their counterpart in the other language (GLOSSARY).
 
 The IDF is the always-positive form, so it also works for one or two short files.
 Compare changes with tools/eval_retrieval.py.
@@ -42,7 +42,8 @@ GLOSSARY = {
     "drawing": "zeichnung", "drive": "antrieb", "ejector": "ejektor", "electric": "elektrisch", "feed": "zuführ",
     "fixture": "aufnahme vorrichtung", "force": "kraft", "frame": "gestell rahmen", "gear": "getriebe zahnrad",
     "gantry": "portal", "grip": "greif", "gripper": "greifer", "guide": "führung", "height": "höhe",
-    "holder": "halter aufnahme", "hose": "schlauch", "interface": "schnittstelle anschluss", "housing": "gehäuse", "length": "länge", "lift": "hub",
+    "holder": "halter aufnahme", "hose": "schlauch", "housing": "gehäuse",
+    "interface": "schnittstelle anschluss", "length": "länge", "lift": "hub",
     "lifter": "ausheber hub", "load": "last", "manual": "handbuch", "material": "werkstoff material",
     "measure": "messen", "mount": "montage befestigung", "pallet": "palette", "part": "teil bauteil",
     "pillar": "säule", "plate": "platte", "pressure": "druck", "pump": "pumpe", "quantity": "menge anzahl",
@@ -52,7 +53,25 @@ GLOSSARY = {
     "supply": "versorgung", "swivel": "schwenk", "table": "tisch", "tool": "werkzeug", "torque": "drehmoment",
     "vacuum": "vakuum", "valve": "ventil", "weight": "gewicht", "width": "breite", "wire": "leitung draht",
     "workpiece": "werkstück",
+    # Manuals and data sheets.
+    "accuracy": "genauigkeit", "adjust": "einstell justier", "air": "luft druckluft", "ambient": "umgebung",
+    "angle": "winkel", "clean": "reinig", "connection": "anschluss verbindung", "current": "strom",
+    "cycle": "zyklus takt", "damage": "schaden beschädig", "delivery": "lieferung", "disposal": "entsorg",
+    "energy": "energie", "error": "fehler störung", "fasten": "befestig", "finger": "finger", "jaw": "backe",
+    "lubricate": "schmier", "maintenance": "wartung", "manufacturer": "hersteller", "maximum": "maximal höchst",
+    "motor": "motor", "noise": "lärm geräusch", "operating": "betrieb", "payload": "traglast nutzlast",
+    "permissible": "zulässig", "pitch": "steigung", "position": "position stellung", "power": "leistung",
+    "reach": "reichweite", "repair": "reparatur reparier", "repeatability": "wiederholgenauigkeit",
+    "replace": "austausch tausch ersetz", "safety": "sicherheit", "seal": "dichtung", "sensor": "sensor fühler",
+    "spare": "ersatzteil", "storage": "lagerung", "switch": "schalter", "temperature": "temperatur",
+    "tension": "spannung", "tighten": "anzieh", "tolerance": "toleranz", "transport": "transport",
+    "voltage": "spannung", "warranty": "gewährleistung garantie", "wear": "verschleiß",
 }
+
+_ENGLISH: dict[str, set[str]] = {}
+for _english, _german in GLOSSARY.items():
+    for _term in _german.split():
+        _ENGLISH.setdefault(_term, set()).add(_english)
 
 _NUMBER = re.compile(r"(?=[\w.\-/]*\d)\w+(?:[.\-/]\w+)+")
 _HAN = "\u4e00-\u9fff"
@@ -76,14 +95,18 @@ def _counts(text: str) -> tuple[Counter, int]:
 
 
 def translations(question: str) -> set[str]:
-    """German counterparts of the English technical words in the question."""
+    """Counterparts of the technical words in the question: English to German and German to English."""
     out: set[str] = set()
     for word in words(question):
         for form in (word, word[:-1] if word.endswith("s") else word, word[:-2] if word.endswith(("es", "ed")) else word):
             if form in GLOSSARY:
                 out.update(GLOSSARY[form].split())
                 break
-    return out
+        for german, english in _ENGLISH.items():
+            # "Betriebsdruck" contains two known words; short ones only count at the start or end.
+            if german in word if len(german) > 5 else word.startswith(german) or word.endswith(german):
+                out |= english
+    return out - set(words(question))
 
 
 def question_terms(question: str, extra: set[str] | frozenset[str] = frozenset(), glossary: bool = True) -> dict[str, float]:
