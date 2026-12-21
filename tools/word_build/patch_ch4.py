@@ -97,3 +97,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 for a,b in [('An articulated robot on an additional linear axis, in contrast,', 'An articulated robot mounted on a linear travel axis, in contrast,'), ('because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.', 'because the robot arms have a vertical stroke at their end, which adds a linear motion to the rotary joints.')]: d=ersetze(d,a,b)
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – Wiederholung (steht bereits in 3.1) gestrichen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'In line with the research project outlined in Section 1.1, the investigation focuses on handling technology, as handling assemblies constitute a central part of the special-purpose machinery developed at BMG. The assemblies were selected','The assemblies were selected')
+open(W,'w',encoding='utf-8').write(d)

@@ -73,9 +73,9 @@ This study uses a dataset of ==199 assemblies from== the field of handling techn
 
 本研究使用 BMG 搬运技术（Handhabungstechnik）领域 199 个 BG 的数据集。这些 BG 分两批（129 个和 70 个）汇编，并在标注研讨会中分类，两批的文档要求相同。该数据集是本章人工分类和第 5 章 LLM 实验的共同测试基础。使用同一基础，可以保证人工分类和模型分类能够直接比较。
 
-In line with the research project outlined in Section 1.1, the investigation focuses on handling technology, as handling assemblies constitute a central part of the special-purpose machinery developed at BMG. The assemblies were selected from the Teamcenter and DFC databases and came from BMG projects carried out over roughly the past five years at sites in Germany, China and Turkey. The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG; complete workstations and purchased components are not considered.
+The assemblies were selected from the Teamcenter and DFC databases and came from BMG projects carried out over roughly the past five years at sites in Germany, China and Turkey. The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG; complete workstations and purchased components are not considered.
 
-与 1.1 节介绍的研究项目一致，本研究聚焦搬运技术，因为搬运 BG 是 BMG 开发的专用机械的核心组成部分。这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
+这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
 
 Assemblies were eligible for selection only if ==CAD data, a technical drawing and a structured bill of materials were available==. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. ==The second batch was compiled to improve the balance among classes in the overall dataset.==
 
@@ -85,7 +85,7 @@ The documentation of the assemblies was collected from Teamcenter and DFC (Secti
 
 （19.12. 与 Word 同步：此段已按 chapter_1-3.md 3.2 节的说明改写，Teamcenter / DFC 的介绍移到 3.2 节。）
 
-技术信息取自两个系统。Teamcenter 是产品生命周期管理系统，用于存储 CAD 模型和图纸等工程数据。Documentation Tool for Customers（DFC）把来自 SAP 和 Autodesk Vault 的物料清单和项目结构与相关技术文档关联起来 [引用]。该系统可以用编号检索机器、工位和零部件的图纸、3D 模型和技术文档。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸、物料清单和数据表。
+BG 的文档取自 Teamcenter 和 DFC（3.2 节）。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸、物料清单和数据表。
 
 （待办：这一段写第 3 章时移到 3.2，并把 4.1.2 的 (Section 4.2) 改为 (Section 3.2)；[citation] 由你本地用 Zotero 补。）
 
