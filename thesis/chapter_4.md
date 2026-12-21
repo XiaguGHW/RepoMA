@@ -69,9 +69,9 @@ Finally, the result is cross-checked against the class definitions and eight doc
 
 ## 4.2 Assembly Dataset
 
-This study uses a dataset of 199 assemblies from the field of handling technology (Handhabungstechnik) at BMG. The assemblies were compiled and classified in labeling workshops in two batches of 129 and 70 assemblies, both subject to the same documentation requirements. The dataset provides a common test basis for the human classification reported in this chapter and the LLM experiments in Chapter 5. Using an identical basis ensures that human and model classifications can be compared directly.
+This study uses a dataset of 199 assemblies from the field of handling technology (Handhabungstechnik) at BMG. The assemblies were compiled and classified in labeling workshops in two batches of 129 and 70 assemblies, both subject to the same documentation requirements. The dataset serves as the common basis for the human classification in this chapter and the LLM experiments in Chapter 5, so that both can be compared directly.
 
-本研究使用 BMG 搬运技术（Handhabungstechnik）领域 199 个 BG 的数据集。这些 BG 分两批（129 个和 70 个）汇编，并在标注研讨会中分类，两批的文档要求相同。该数据集是本章人工分类和第 5 章 LLM 实验的共同测试基础。使用同一基础，可以保证人工分类和模型分类能够直接比较。
+本研究使用 BMG 搬运技术（Handhabungstechnik）领域 199 个 BG 的数据集。这些 BG 分两批（129 个和 70 个）汇编，并在标注研讨会中分类，两批的文档要求相同。该数据集是本章人工分类和第 5 章 LLM 实验的共同基础，因此两者可以直接比较。
 
 The assemblies were selected from the Teamcenter and DFC databases and came from BMG projects carried out over roughly the past five years at sites in Germany, China and Turkey. The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG; complete workstations and purchased components are not considered.
 

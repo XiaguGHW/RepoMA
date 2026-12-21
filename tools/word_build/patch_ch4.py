@@ -118,3 +118,8 @@ d=open(W,encoding='utf-8').read()
 d=ersetze(d,'The second batch was compiled to improve the balance among classes in the overall dataset.','The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.')
 d=d.replace('<w:highlight w:val="yellow"/>','')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – zwei Sätze zusammengeführt
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The dataset provides a common test basis for the human classification reported in this chapter and the LLM experiments in Chapter 5. Using an identical basis ensures that human and model classifications can be compared directly.','The dataset serves as the common basis for the human classification in this chapter and the LLM experiments in Chapter 5, so that both can be compared directly.')
+open(W,'w',encoding='utf-8').write(d)
