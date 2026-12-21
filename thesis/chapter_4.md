@@ -110,9 +110,9 @@ Table 4.2 shows the distribution of these initial labels across the seven classe
 
 ## 4.3 Workshop Design and Implementation
 
-The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications serve as the basis for correcting the preliminary ground truth, which consisted of the initial labels assigned before the workshop.
+The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.
 
-标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果用作修正初步 Ground Truth 的依据；初步 Ground Truth 就是研讨会前给出的初始标签。
+标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果用作修正研讨会前给出的初始标签的依据。
 
 Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the 3D view, the drawing or the bill of materials. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
 
@@ -158,11 +158,11 @@ Krippendorff's α was used to measure agreement among participants (Section 2.5)
 
 ## 4.5 Results
 
-The workshop results are organized into three parts covering the outcome of the ground truth review and the resulting distribution of ambiguity regimes, agreement among participants, and the time required for classification. All results refer to the ground truth before the LLM experiments; its final revision is described in Chapter 5.
+The workshop results are organized into three parts covering the outcome of the review and the resulting distribution of ambiguity regimes, agreement among participants, and the time required for classification. All results refer to the first reference; the final reference is described in Section 5.2.
 
-研讨会结果分为三部分：Ground Truth 复核的结果及由此得到的歧义区间分布、参与者之间的一致性，以及分类所需时间。所有结果都基于 LLM 实验之前的 Ground Truth；其最终修订见第 5 章。
+研讨会结果分为三部分：复核的结果及由此得到的歧义区间分布、参与者之间的一致性，以及分类所需时间。所有结果都基于第一版参考；最终参考见 5.2 节。
 
-### 4.5.1 Ground Truth Review and Regime Distribution
+### 4.5.1 First Reference and Regime Distribution
 
 The review described in Section 4.4 assigned 122 of the 199 assemblies (61.3 %) to regime E1, 49 (24.6 %) to E2 and 28 (14.1 %) to M. The review therefore yielded an unambiguous classification for 85.9 % of the assemblies. In the course of the review, two labels were corrected because they did not comply with the codebook: in both cases, an assembly initially labelled as Combined unit was reassigned, once to Linear unit and once to Multi-axis system (Gantry). Both assemblies fell into regime M, and Combined unit remained an additional allowed label for each. For the other assemblies in regime M, the initial label was likewise retained as the primary label and supplemented by the further classes that the review found to be consistent with the documentation and the codebook. In the final reference used in Chapter 5, 105 of the 185 evaluated assemblies fall into regime E1, 53 into E2 and 27 into M (Section 5.2).
 
@@ -174,9 +174,9 @@ M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个�
 
 ### 4.5.2 Inter-Annotator Agreement
 
-Krippendorff's α was 0.806 when calculated for the assemblies in regimes E1 and E2. This value exceeds the threshold of 0.800 and thus indicates reliable agreement (Section 2.5). The level of agreement for assemblies with an unambiguous classification indicates that the codebook supports consistent classification and that the reviewed ground truth provides a suitable reference for the LLM experiments in Chapter 5.
+Krippendorff's α was 0.806 when calculated for the assemblies in regimes E1 and E2. This value exceeds the threshold of 0.800 and thus indicates reliable agreement (Section 2.5). The level of agreement for assemblies with an unambiguous classification indicates that the codebook supports consistent classification and that the first reference provides a suitable basis for the LLM experiments in Chapter 5.
 
-对 E1 和 E2 的 BG 计算，Krippendorff's α 为 0.806。该值超过 0.800 的阈值，表明一致性可靠（2.5 节）。可明确分类的 BG 上的一致程度表明，Codebook 支持一致的分类，复核后的 Ground Truth 可以作为第 5 章 LLM 实验的合适参考。
+对 E1 和 E2 的 BG 计算，Krippendorff's α 为 0.806。该值超过 0.800 的阈值，表明一致性可靠（2.5 节）。可明确分类的 BG 上的一致程度表明，Codebook 支持一致的分类，第一版参考可以作为第 5 章 LLM 实验的合适基础。
 
 ### 4.5.3 Annotation Time
 
@@ -186,9 +186,9 @@ The engineers required a mean of 31 s per assembly and the students 42 s. These 
 
 ## 4.6 Implications for the LLM Evaluation
 
-The evaluation of LLM-based classification in Chapter 5 is guided by the workshop results. They provide the reference labels, the basis for distinguishing between unambiguous and ambiguous assemblies and a human baseline for the time required and for the classification performance. The human accuracy is reported together with the LLM results in Section 5.6, as it is calculated against the final reference labels.
+The evaluation of LLM-based classification in Chapter 5 is guided by the workshop results. They provide the first reference, the basis for distinguishing between unambiguous and ambiguous assemblies and a human baseline for the time required and for the classification performance. The human accuracy is reported together with the LLM results in Section 5.6, as it is calculated against the final reference.
 
-第 5 章对基于 LLM 的分类的评估以研讨会结果为依据。研讨会结果提供了参考标签、区分单义和多义 BG 的依据，以及人工在用时和分类表现上的基准。人工准确率与 LLM 结果一起在 5.6 节报告，因为它是按最终参考标签计算的。
+第 5 章对基于 LLM 的分类的评估以研讨会结果为依据。研讨会结果提供了第一版参考、区分单义和多义 BG 的依据，以及人工在用时和分类表现上的基准。人工准确率与 LLM 结果一起在 5.6 节报告，因为它是按最终参考计算的。
 
 Since the regimes differ in how unambiguously an assembly can be classified, the LLM results are reported for all assemblies and separately for the unambiguous assemblies (regimes E1 and E2), which have exactly one allowed class, and the ambiguous assemblies (regime M), for which the documentation and the codebook support several classes.
 
@@ -198,9 +198,9 @@ A classification therefore counts as correct if the predicted class is contained
 
 因此，预测类别包含在该 BG 的允许标签集中，就算分类正确（4.4 节）；该指标的定义见 2.6 节。
 
-Chapter 5 builds on these results. It evaluates the LLM-based classification against the final reference labels, compares it with the human annotators and compares its cost and processing time with those of the human classification.
+Chapter 5 builds on these results. It evaluates the LLM-based classification against the final reference, compares it with the human annotators and compares its cost and processing time with those of the human classification.
 
-第 5 章在这些结果的基础上展开：用最终参考标签评估基于 LLM 的分类，与人工标注者比较，并将其成本和处理时间与人工分类比较。
+第 5 章在这些结果的基础上展开：用最终参考评估基于 LLM 的分类，与人工标注者比较，并将其成本和处理时间与人工分类比较。
 
 ---
 

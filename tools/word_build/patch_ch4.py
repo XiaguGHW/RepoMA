@@ -20,3 +20,17 @@ for a,b in [('This chapter describes how this reference was established for the 
              'for the LLM experiments in Chapter 5.')]:
     if a in d: d=d.replace(a,b,1); print('ersetzt:',a[:40])
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: einheitliche Begriffe in Kap. 4 (initial labels / first reference / final reference; kein "ground truth" im Fließtext)
+d=open(W,encoding='utf-8').read()
+for a,b in [
+ ('serve as the basis for correcting the preliminary ground truth, which consisted of the initial labels assigned before the workshop.','serve as the basis for correcting the initial labels assigned before the workshop.'),
+ ('covering the outcome of the ground truth review and the resulting distribution of ambiguity regimes,','covering the outcome of the review and the resulting distribution of ambiguity regimes,'),
+ ('All results refer to the ground truth before the LLM experiments; its final revision is described in Chapter 5.','All results refer to the first reference; the final reference is described in Section 5.2.'),
+ ('Ground Truth Review and Regime Distribution','First Reference and Regime Distribution'),
+ ('and that the reviewed ground truth provides a suitable reference for the LLM experiments in Chapter 5.','and that the first reference provides a suitable basis for the LLM experiments in Chapter 5.'),
+ ('They provide the reference labels, the basis for distinguishing','They provide the first reference, the basis for distinguishing'),
+ ('as it is calculated against the final reference labels.','as it is calculated against the final reference.'),
+ ('against the final reference labels, compares it with the human annotators','against the final reference, compares it with the human annotators')]:
+    if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
+open(W,'w',encoding='utf-8').write(d)

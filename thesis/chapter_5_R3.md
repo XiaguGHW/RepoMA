@@ -4,9 +4,9 @@
 格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.6、5.8 为草稿（5.8 成本数字 18.12. 已填）；5.7 待数据。
 定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
-The LLM-based classification is evaluated in this chapter against the reference labels established in Chapter 4 and finalised after the experiments. After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
+The LLM-based classification is evaluated in this chapter against the final reference, which was established after the experiments on the basis of the first reference from Chapter 4 (Section 5.2). After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
 
-本章以第 4 章建立、并在实验后最终确定的参考标签为基准，评估基于 LLM 的分类。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后将成本和处理时间与人工分类进行比较。
+本章以最终参考为基准评估基于 LLM 的分类；最终参考在实验之后、以第 4 章的第一版参考为基础确定（5.2 节）。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后将成本和处理时间与人工分类进行比较。
 
 ---
 
@@ -14,9 +14,9 @@ The LLM-based classification is evaluated in this chapter against the reference 
 
 ### ① 数据集与排除的 14 个 BG
 
-The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4. Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies. All results refer to the final reference labels described in Section 5.2.
+The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4. Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies. All results refer to the final reference described in Section 5.2.
 
-实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 P1–P4 的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。所有结果均以 5.2 节所述的最终参考标签为准。
+实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 P1–P4 的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。所有结果均以 5.2 节所述的最终参考为准。
 
 ### ② 输出格式
 
@@ -258,9 +258,9 @@ The variation between runs was small. For four configurations, the standard devi
 
 ### ① 人工标注者的准确率
 
-The 1,146 judgments of the workshop participants on the 185 assemblies were evaluated against the same reference labels as the LLMs. As the reference labels were reviewed without knowing whether a label had been assigned by humans or by LLMs (Section 5.2), both are evaluated against the same reference without favouring either source. The human annotators reached an accuracy of 89.3 % [86.4; 91.7] on all assemblies, 88.5 % [85.3; 91.2] on the unambiguous and 94.0 % [84.5; 98.2] on the ambiguous assemblies. As in Section 5.5, the comparisons below cover the five configurations with ten runs; for each assembly, the share of correct runs of a configuration is compared with the share of admissible human judgments.
+The 1,146 judgments of the workshop participants on the 185 assemblies were evaluated against the same final reference as the LLMs. As the final reference was established without knowing whether a label had been assigned by humans or by LLMs (Section 5.2), both are evaluated against the same reference without favouring either source. The human annotators reached an accuracy of 89.3 % [86.4; 91.7] on all assemblies, 88.5 % [85.3; 91.2] on the unambiguous and 94.0 % [84.5; 98.2] on the ambiguous assemblies. As in Section 5.5, the comparisons below cover the five configurations with ten runs; for each assembly, the share of correct runs of a configuration is compared with the share of admissible human judgments.
 
-研讨会参与者对 185 个 BG 共给出 1,146 个判断，用与 LLM 相同的参考标签评估。由于复核参考标签时不知道某个标签来自人工还是 LLM（5.2 节），两者是按同一参考评估的，不偏向任何一方。人工标注者在全部 BG 上的准确率为 89.3 % [86.4; 91.7]，单义 BG 上为 88.5 % [85.3; 91.2]，多义 BG 上为 94.0 % [84.5; 98.2]。与 5.5 节一样，下面的比较涵盖五个运行十次的配置；对每个 BG，用某配置正确运行的比例与人工允许判断的比例相比较。
+研讨会参与者对 185 个 BG 共给出 1,146 个判断，用与 LLM 相同的最终参考评估。由于确定最终参考时不知道某个标签来自人工还是 LLM（5.2 节），两者是按同一参考评估的，不偏向任何一方。人工标注者在全部 BG 上的准确率为 89.3 % [86.4; 91.7]，单义 BG 上为 88.5 % [85.3; 91.2]，多义 BG 上为 94.0 % [84.5; 98.2]。与 5.5 节一样，下面的比较涵盖五个运行十次的配置；对每个 BG，用某配置正确运行的比例与人工允许判断的比例相比较。
 
 ### ② LLM 与人工的差异
 
