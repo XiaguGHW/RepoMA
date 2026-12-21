@@ -36,7 +36,8 @@ class UIValidationError(ValueError):
 
 
 def error_copy(error, data: Session):
-    value = error.detail if isinstance(error, HTTPException) else getattr(error, 'ui_message', str(error))
+    own_message = getattr(error, 'ui_message', None)
+    value = error.detail if isinstance(error, HTTPException) else str(error) if own_message is None else own_message
     if isinstance(error, StartupError):
         value = ui_message(data, error.code, **error.params)
     def redact(item):

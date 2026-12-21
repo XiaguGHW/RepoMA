@@ -2294,8 +2294,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
     except Exception as exc:
         if bg_context or isinstance(exc, ClassificationValidationError):
             error = ClassificationValidationError(str(exc))
-            if getattr(exc, "ui_message", None) is not None:
-                error.ui_message = exc.ui_message
+            error.ui_message = getattr(exc, "ui_message", None)
             raise error from exc
         if looks_like_action(raw):
             raise ValueError("Incomplete or invalid action JSON; no answer committed") from exc
