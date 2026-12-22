@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import lexical_search
+import vector_search
 
 SUPPORTED_DOCUMENT_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".csv", ".txt", ".md", ".png", ".jpg", ".jpeg", ".webp"}
 # The original 25 MB ceiling made a normal multi-page drawing package unusable.
@@ -637,8 +638,11 @@ class LocalDocumentLibrary:
         return count
 
     def search(self, question: str, limit: int = 6, preferred_ids=None, classification=False, allowed_ids=None,
-               extra_terms=None, preferred_pages=None):
+               extra_terms=None, preferred_pages=None, similarity: dict[tuple[str, int], float] | None = None):
         """Return local evidence, ranked by BM25 (lexical_search). Preferred documents are kept in the result.
+
+        ``similarity`` (vector_search: how close each excerpt's meaning is to the question) is
+        merged with the BM25 ranking by rank; without it BM25 decides alone.
 
         Chinese questions and German technical material rarely share literal
         words.  In classification mode we therefore also return a compact,
@@ -658,8 +662,15 @@ class LocalDocumentLibrary:
             text = chunk["text"].lower()
             # BOM part numbers and rule words from the session count less than the question's own words.
             score += min(1.5, 0.3 * sum(1 for term in (extra_terms or ()) if term in text))
-            if score:
-                scored.append((score, document, index, chunk))
+            scored.append((score, document, index, chunk))
+        no_word_found = not any(item[0] for item in scored)
+        if similarity:
+            numbers = vector_search.pinned_numbers(question)
+            merged = vector_search.fuse([item[0] for item in scored],
+                                        [similarity.get((item[1]["id"], item[2])) for item in scored],
+                                        [vector_search.has_number(item[3]["text"], numbers) for item in scored])
+            scored = [(score, *item[1:]) for score, item in zip(merged, scored)]
+        scored = [item for item in scored if item[0]]
         scored.sort(key=lambda item: (-item[0], item[1]["name"], item[2]))
         preferred = set(preferred_ids or [])
         selected, used = [], set()
@@ -688,10 +699,17 @@ class LocalDocumentLibrary:
                 if key not in used:
                     selected.append(item)
                     used.add(key)
+        overview = bool(similarity) and no_word_found and not classification
         if not selected and documents:
             # Nothing to look for ("Fasse das zusammen"): the beginning of every file, in turn.
             selected = [(0, document, index, chunk) for document, index, chunk in sorted(places, key=lambda item: item[1])][:limit]
-        if selected and not classification:
+        elif overview:
+            # The same question with vectors: half for the closest excerpts, half for the beginnings.
+            close = selected[:limit // 2]
+            taken = {(item[1]["id"], item[2]) for item in close}
+            selected = close + [(0, document, index, chunk) for document, index, chunk in sorted(places, key=lambda item: item[1])
+                                if (document["id"], index) not in taken][:limit - len(close)]
+        if selected and not classification and not overview:
             # A page in isolation is a frequent source of wrong technical
             # answers. Keep its immediate local context before taking more
             # distant keyword hits.

@@ -210,6 +210,51 @@ class BrowserRelease(unittest.TestCase):
             self.page.locator("#chat").inner_text(),
         )
 
+    def test_search_method_switch(self):
+        """BM25 is preset; vectors are switched on in the materials panel, prepared and shown."""
+        self.stage = "search method"
+        text = "\n\n".join(f"Abschnitt {n} " + "Rahmen und Gestell " * 170 for n in range(8))
+        (self.f.bg_a / "handbuch.txt").write_text(text, encoding="utf-8")
+        self.language("de")
+        self.open_drawer("materials")
+        self.page.locator("#contexttargetpath").fill(str(self.f.bg_a))
+        self.page.locator("#contexttargetpath").press("Enter")
+        self.page.locator("input.tree-file").first.wait_for(state="attached")
+        self.assertEqual(self.page.input_value("#retrievalmode"), "bm25")
+        self.page.locator("#confirmmaterials").click()
+        self.accept_confirm_if_shown()
+        self.page.wait_for_function("$('scanbackdrop').classList.contains('open')")
+        self.page.evaluate("closeScanReport()")
+        self.assertEqual(self.page.locator("#retrievalchip").count(), 0)
+        self.f.embedding_gate = threading.Event()
+        self.addCleanup(self.f.embedding_gate.set)
+        self.page.select_option("#retrievalmode", "hybrid")
+        self.page.wait_for_function("retrieval.state === 'preparing'")
+        self.assertIn("vorbereitet", self.page.locator("#retrievalstate").inner_text())
+        self.f.embedding_gate.set()
+        self.page.wait_for_function("retrieval.state === 'ready'")
+        for language in ["zh", "en", "de"]:
+            self.language(language)
+            self.page.wait_for_function("$('retrievalstate').textContent === t('retrieval.state_ready', retrieval)")
+            self.assertEqual(self.page.input_value("#retrievalmode"), "hybrid")
+            self.page.locator(".retrieval-field").scroll_into_view_if_needed()
+            self.page.screenshot(path=str(OUTPUT / f"search-method-{language}.png"))
+        self.close_drawer()
+        self.assertEqual(self.page.locator("#retrievalchip").inner_text(), "Suche: BM25 + Vektoren")
+        self.ask("Welche Teile hat das Gestell?")
+        self.page.screenshot(path=str(OUTPUT / "search-method-chat.png"))
+        self.f.embedding_status = 403
+        self.page.locator("#retrievalchip").click()
+        self.page.select_option("#retrievalmode", "bm25")
+        self.page.wait_for_function("retrieval.state === 'off'")
+        self.assertEqual(self.page.locator("#retrievalchip").count(), 0)
+        import shutil
+        shutil.rmtree(w.app_state_home() / "vectors")
+        self.page.select_option("#retrievalmode", "hybrid")
+        self.page.wait_for_function("retrieval.state === 'failed'")
+        self.assertIn("HTTP 403", self.page.locator("#retrievalstate .error").inner_text())
+        self.completed(self.stage)
+
     def test_user_flow(self):
         self.stage = "workspace and custom model"
         self.page.select_option("#model", "__custom__")

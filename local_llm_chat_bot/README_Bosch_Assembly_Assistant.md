@@ -206,6 +206,23 @@ Click **Batch & evaluation** in the top bar (opens in a new tab).
    first with `--resume` if possible. Then click "Evaluate". Download the
    figure as PNG or SVG and the Excel file below the results.
 
+## 6d. Search method (chat)
+
+The materials panel has the switch **Search method**:
+
+- **BM25 (default)** looks for words and part numbers, on this computer only.
+- **BM25 + vectors** also finds passages in other words and drawings with
+  hardly any text. The selected material is sent to an embedding model on
+  Bosch Farm (`gemini-embedding-2`, otherwise `gemini-embedding-001`), each
+  file once; the vectors are kept in `AI_Bot_State/vectors`. If the Farm
+  refuses, BM25 goes on alone. The cost is not part of "Tokens & cost".
+
+To check by hand whether your key may use these models:
+
+```powershell
+python vector_search.py
+```
+
 ## 7. Common problems
 
 First look at the start window or `AI_Bot_State/logs/assistant.log`: it shows the technical cause of every failed request (for example a proxy that refuses the connection), without keys or document content.

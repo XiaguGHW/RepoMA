@@ -38,6 +38,10 @@ class LanguageRequest(BaseModel):
     language: str
 
 
+class RetrievalRequest(BaseModel):
+    mode: str  # "bm25" or "hybrid"
+
+
 class SessionRenameRequest(BaseModel):
     name: str
     source: str = ""

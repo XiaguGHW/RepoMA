@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
@@ -57,7 +58,38 @@ def sse_events(response, claude, cut=False):
     return ''.join('data: '+json.dumps(event,ensure_ascii=False)+'\r\n\r\n' for event in events).encode()
 
 
+def fixture_vector(text):
+    """One place per word; words that mean the same share a place."""
+    same={'pressure':'druck','betriebsdruck':'druck','seals':'dichtung','abdichtung':'dichtung','manschette':'dichtung'}
+    vector=[0.0]*768
+    for word in re.findall(r'\w+',text.lower()):
+        word=same.get(word,word)
+        if word not in {'title','text','task','search','result','query'}:
+            vector[zlib.crc32(word.encode())%768]+=1.0
+    return vector
+
+
 class FixtureEnvironment:
+    embedding_status=200  # HTTP status of the embedding models
+    embedding_gate=None   # an Event: embedding answers wait for it
+
+    def answer_embedding(self, handler, body):
+        if self.embedding_gate:
+            self.embedding_gate.wait(20)
+        parts=body.get('content',{}).get('parts') or [{'text':item['content']} for item in body.get('instances',[])]
+        values=fixture_vector(' '.join(part.get('text','') for part in parts)+' x')
+        reply=({'embedding':{'values':values},'usageMetadata':{'promptTokenCount':7}} if 'content' in body
+               else {'predictions':[{'embeddings':{'values':values}}]}) if self.embedding_status==200 else {'error':{'message':'no'}}
+        encoded=json.dumps(reply).encode()
+        handler.send_response(self.embedding_status)
+        handler.send_header('Content-Type','application/json')
+        handler.send_header('Content-Length',str(len(encoded)))
+        handler.end_headers()
+        try:
+            handler.wfile.write(encoded)
+        except (BrokenPipeError,ConnectionResetError):
+            pass
+
     def __enter__(self):
         self.tmp=tempfile.TemporaryDirectory(prefix='Workbench 发布 Prüfung ')
         self.root=Path(self.tmp.name)
@@ -87,6 +119,9 @@ class FixtureEnvironment:
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
                 calls.append({'path':self.path,'body':body})
+                if self.path.endswith((':embedContent',':predict')):
+                    fixture.answer_embedding(self, body)
+                    return
                 streaming=(':streamGenerateContent' in self.path or self.path.endswith(':streamRawPredict'))
                 if streaming and fixture.refuse_stream:
                     self.send_response(404)
@@ -216,6 +251,8 @@ class FixtureEnvironment:
     def __exit__(self,*args):
         for p in reversed(self.patches):
             p.stop()
+        w.VECTORS.stop()
+        w.VECTORS.wait(5)
         w.ACTIVE.clear()
         w.ACTIVE.update(self.old)
         w.MODEL_WORK_IN_PROGRESS.clear()
