@@ -100,7 +100,9 @@ Figure 1.1 shows the structure of the thesis, which is based on the objective an
 
 # 2 State of the Art
 
-[待写：章引言，2–3 句]
+This chapter provides the background for the thesis. It first covers functional classification and the technical documentation of assemblies, then the LLMs and the design of prompts. The remaining sections address human annotation, the metrics and statistical methods used for the evaluation, and related work, from which the research gap is derived.
+
+本章介绍本文的理论背景。首先介绍功能分类和 BG 的技术文档，然后介绍 LLM 和 prompt 设计。其余各节讨论人工标注、评估所用的指标和统计方法，以及相关研究，并由此得出研究空缺。
 
 ## 2.1 Functional Classification and Reuse | 功能分类与复用
 
