@@ -24,7 +24,7 @@ def modules(y, h, items):
 
 y = H - 1.1
 chapter(y, 1.0, "Chapter 2: State of the Art", full=True,
-        sub="reuse · technical documentation · LLMs and prompting · human annotation · metrics · related work")
+        sub="functional classification · technical documentation · LLMs and prompting · human annotation · metrics · related work")
 y -= 1.3
 chapter(y, 1.0, "Chapter 3: Methodology", full=True, sub="industrial partner · situation analysis · research approach")
 
