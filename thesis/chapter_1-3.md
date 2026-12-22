@@ -126,9 +126,9 @@ Classifying assemblies by their main function manually requires considerable eff
 
 ### ① BG 文档的组成
 
-The technical documentation considered in this study comprises four complementary sources of assembly information: (1) three-dimensional CAD models and their views, which show the geometry and spatial arrangement; (2) technical drawings, which specify dimensions and tolerances and can clarify assembly relationships; (3) bills of materials, which identify the constituent parts, their quantities and part numbers; and (4) manufacturer data sheets, which describe the functions and technical parameters of purchased components such as drives, cylinders and grippers. In industrial practice, product data management (PDM) systems support the management of engineering documents and their relationships to product structures, including version, release and change management (Eigner & Stelzer, 2009).
+The technical documentation considered in this study comprises four complementary sources of assembly information: (a) three-dimensional CAD models and their views, which show the geometry and spatial arrangement; (b) technical drawings, which specify dimensions and tolerances and can clarify assembly relationships; (c) bills of materials, which identify the constituent parts, their quantities and part numbers; and (d) manufacturer data sheets, which describe the functions and technical parameters of purchased components such as drives, cylinders and grippers. In industrial practice, product data management (PDM) systems support the management of engineering documents and their relationships to product structures, including version, release and change management (Eigner & Stelzer, 2009).
 
-本研究考虑的技术文档包括四类互为补充的 BG 信息来源：(1) 三维 CAD 模型及其视图，呈现几何形状和空间布置；(2) 技术图纸，规定尺寸和公差，并可用于明确装配关系；(3) 物料清单，列明组成零件、数量及编号；(4) 制造商数据表，描述驱动、气缸和夹爪等外购件的功能与技术参数。在工业实践中，产品数据管理（PDM）系统支持工程文档及其与产品结构之间关系的管理，包括版本、发布和变更管理（Eigner & Stelzer, 2009）。
+本研究考虑的技术文档包括四类互为补充的 BG 信息来源：(a) 三维 CAD 模型及其视图，呈现几何形状和空间布置；(b) 技术图纸，规定尺寸和公差，并可用于明确装配关系；(c) 物料清单，列明组成零件、数量及编号；(d) 制造商数据表，描述驱动、气缸和夹爪等外购件的功能与技术参数。在工业实践中，产品数据管理（PDM）系统支持工程文档及其与产品结构之间关系的管理，包括版本、发布和变更管理（Eigner & Stelzer, 2009）。
 
 ### ② 文档中的功能信息
 
