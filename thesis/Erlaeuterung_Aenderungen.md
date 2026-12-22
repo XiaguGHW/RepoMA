@@ -407,4 +407,4 @@
 - 1.3 目标段：不再重复“能否可靠分类”，改为具体步骤（分类方案与人的一致性 → 评估 LLM → prompt 与输入的影响），并引出 RQ1–RQ3。
 - 1.4：开头引出图 1.1，写各章之间的衔接并标出 RQ1–RQ3，不再逐章罗列主题。
 - 第 2 章：新增章引言（一段）。
-- 2.1 第一段：分类规则写明出自本文的 Codebook（4.1 节），Codebook 在此首次介绍。
+- 2.1：第一段 “Accordingly, assemblies are classified by their main function, while …”；第二段 “The classes used in this thesis …”。2.1 不提 codebook，因为此时还没介绍。
