@@ -29,11 +29,11 @@ Each assembly was classified in a separate request containing the system prompt,
 
 - **PDF:** all PDF files of the assembly (drawings, bills of materials, data sheets, quotations) plus one additional PDF per assembly containing the first eight CAD screenshots and all DFC structure screenshots.
 - **Image:** the same documents, with each PDF page rendered as an image at 200 dpi, together with the CAD and DFC screenshots. The images of one assembly were sent in one request, in groups of 15 images **[待确认]**.
-- **Text:** the text of all PDF files of the assembly, combined into one text file. Pages with fewer than 20 characters of embedded text were rendered at 200 dpi and read with Tesseract OCR (Smith, 2007; languages German and English, page segmentation mode 6). The additional PDF with the screenshots was not included.
+- **Text:** the text of all PDF files of the assembly, combined into one text file. Pages with fewer than 20 characters of embedded text were rendered at 200 dpi and read with Tesseract OCR (Smith, 2007; languages German and English, page segmentation mode 6). The additional PDF with the screenshots was skipped to avoid duplicates, as the text in the original screenshots was read directly by OCR **[待确认]**.
 
 - **PDF：** 装配体的全部 PDF 文件（图纸、BOM、数据表、报价等），另加每个装配体一份 PDF，内含前八张 CAD 截图和全部 DFC 结构截图。
 - **图片：** 同样的资料，每页 PDF 以 200 dpi 渲染成图片，再加上 CAD 和 DFC 截图。一个装配体的图片在一次请求中发送，每组 15 张 **[待确认]**。
-- **文本：** 装配体全部 PDF 的文本，合并成一个文本文件。嵌入文本少于 20 个字符的页面以 200 dpi 渲染，用 Tesseract OCR 识别（Smith, 2007；德语和英语，页面分割模式 6）。含截图的附加 PDF 不包括在内。
+- **文本：** 装配体全部 PDF 的文本，合并成一个文本文件。嵌入文本少于 20 个字符的页面以 200 dpi 渲染，用 Tesseract OCR 识别（Smith, 2007；德语和英语，页面分割模式 6）。含截图的附加 PDF 被跳过以避免重复，因为原始截图中的文字已直接用 OCR 读取 **[待确认：运行时没有使用 --skip-image-folders]**。
 
 ## B.4 Request Size Limits | 请求大小限制
 
