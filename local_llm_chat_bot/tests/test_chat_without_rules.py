@@ -60,5 +60,11 @@ class ChatWithoutRules(unittest.TestCase):
         self.assertIn("Klassifikationsregeln", str(message))
 
 
+class ErrorText(unittest.TestCase):
+    def test_a_check_error_without_its_own_message_shows_the_reason(self):
+        error = ClassificationValidationError("Classification/action validation failed: no class")
+        self.assertIn("no class", str(w.error_copy(error, {"language": "de"})))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -135,11 +135,11 @@ def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
     for model in models:
         if model["id"] in listed or model["label"].casefold() in names:
             continue  # listed already (also under another ID): the table's details are kept
-        group = by_group.get(model["group"])
-        if group is None:
-            group = {"group": model["group"], "label": labels.get(model["group"], model["group"]), "models": []}
-            groups.append(group)
-            by_group[model["group"]] = group
+        if model["group"] not in by_group:
+            by_group[model["group"]] = {"group": model["group"], "models": [],
+                                        "label": labels.get(model["group"], model["group"])}
+            groups.append(by_group[model["group"]])
+        group = by_group[model["group"]]
         group["models"].append({key: value for key, value in model.items() if key != "group"})
         listed.add(model["id"])
         names.add(model["label"].casefold())
