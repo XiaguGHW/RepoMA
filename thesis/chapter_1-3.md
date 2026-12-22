@@ -183,7 +183,7 @@ Sclar et al. (2024) 表明，仅仅改变 prompt 的格式（例如分隔符或�
 
 （文献：Sclar et al. (2024) —— 已在 Word 参考文献里（arXiv 2310.11324，ICLR 2024）。论文摘要给出的最大差异是 LLaMA-2-13B 上最多 76 个准确率点；正文没写具体数字，想写的话请先在摘要里核对。）
 
-## 2.5 Human Annotation and Reference Label | 人工标注与参考标签
+## 2.5 Reference Labels and Inter-Annotator Agreement | 参考标签与标注者一致性
 
 ### ① 参考标签的问题
 To evaluate an automated classification, the correct class of each item has to be known. The class assigned to an item is called its label. Labels that serve as the standard against which the results are compared are referred to as reference labels or ground truth; they are usually created by human annotators. However, such labels are not free of error. When the labels of widely used benchmark datasets were re-examined, part of them turned out to be incorrect or incomplete, and many items were found to have more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One response is to establish the reference through an explicit review and to record a set of allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). The corresponding metric is defined in Section 2.6.
@@ -208,9 +208,9 @@ where D_o is the observed and D_e the expected disagreement among the annotators
 插在 2.5 之后；原 2.6 Related Work 顺延为 2.7，全文引用需检查。对应 Jonas 评论 82（„kommt in St.d.T“）和 85（Holm 的目的）。
 
 ### ① 评价指标
-Let C be the set of classes and N the number of items. Each item i has a predicted class ŷᵢ and a set of allowed labels Aᵢ ⊆ C. In conventional single-label classification, Aᵢ contains only the true label yᵢ. When the data contain items for which several labels are valid, evaluation practice counts a prediction as correct if it is one of these labels (Beyer et al., 2020; Shankar et al., 2020). This allowed-label-set accuracy is
+The performance of an automated classification is described by metrics that compare its predictions with the reference labels introduced in Section 2.5. The basic metric is accuracy, that is, the share of items that are classified correctly. To define it for items with one or several allowed labels, let C be the set of classes and N the number of items. Each item i has a predicted class ŷᵢ and a set of allowed labels Lᵢ ⊆ C. In conventional single-label classification, Lᵢ contains only the true label yᵢ. When the data contain items for which several labels are valid, evaluation practice counts a prediction as correct if it is one of these labels (Beyer et al., 2020; Shankar et al., 2020). This allowed-label-set accuracy is
 
-  Accuracy = |{ i : ŷᵢ ∈ Aᵢ }| / N                                   (2.2)
+  Accuracy = |{ i : ŷᵢ ∈ Lᵢ }| / N                                   (2.2)
 
 and reduces to conventional accuracy when every item has a single allowed label.
 
@@ -223,7 +223,7 @@ Precision is undefined for a class that is never predicted. Macro-averaged preci
 
   Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.4)
 
-设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Aᵢ ⊆ C。在常规单标签分类中，Aᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.2)；当每个样本只有一个允许标签时，它就等于常规准确率。
+自动分类的表现用指标来描述，这些指标把预测结果与 2.5 节介绍的参考标签比较。最基本的指标是准确率，即分类正确的样本所占的比例。为了给有一个或多个允许标签的样本定义准确率，设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Lᵢ ⊆ C。在常规单标签分类中，Lᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.2)；当每个样本只有一个允许标签时，它就等于常规准确率。
 
 各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009），对单标签样本按式 (2.3a)、(2.3b) 计算。某类别从未被预测时，precision 无定义。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.4)。
 

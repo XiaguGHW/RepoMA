@@ -423,3 +423,5 @@
 - 第 2 章公式编号改为按出现顺序：α (2.1)，Accuracy (2.2)，P/R (2.3a/b)，Macro-F1 (2.4)；公式 XML 存入 `tools/word_build/eqs.json`，Word 同步。
 - 2.5 第二段：加过渡（标签可靠性取决于标注者的一致性），并解释 chance-corrected。
 - 2.5：引出 Cohen’s κ / Fleiss’ κ 并说明为什么不适用；新增文献 Cohen (1960)、Fleiss (1971)，需加入 Zotero 和 Word 参考文献表。
+- 2.5 标题改为 “Reference Labels and Inter-Annotator Agreement”。
+- 2.6 开头加两句引入；公式符号与 ICED 论文一致：允许标签集 A_i 改为 L_i（2.6、附录 C、Word 公式）。

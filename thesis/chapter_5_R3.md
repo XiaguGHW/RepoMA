@@ -457,11 +457,11 @@ Table B.1: Configurations evaluated on the 185 assemblies
 
 ## 附录 C（随机基线，回应评论 103）
 
-For a classifier that assigns one of the |C| = 7 classes uniformly at random, the probability of a correct prediction for assembly i is |A_i| / |C|, where A_i is its allowed label set. The expected accuracy of a subset G of assemblies is the mean of these probabilities:
+For a classifier that assigns one of the |C| = 7 classes uniformly at random, the probability of a correct prediction for assembly i is |L_i| / |C|, where L_i is its allowed label set. The expected accuracy of a subset G of assemblies is the mean of these probabilities:
 
-E[Acc_G] = (1 / |G|) · Σ_{i ∈ G} |A_i| / |C|
+E[Acc_G] = (1 / |G|) · Σ_{i ∈ G} |L_i| / |C|
 
-对于从 |C| = 7 个类别中均匀随机选一个的分类器，BG i 被判对的概率是 |A_i| / |C|，A_i 为它的允许标签集。一组 BG（G）的期望准确率就是这些概率的平均值（公式同上）。
+对于从 |C| = 7 个类别中均匀随机选一个的分类器，BG i 被判对的概率是 |L_i| / |C|，L_i 为它的允许标签集。一组 BG（G）的期望准确率就是这些概率的平均值（公式同上）。
 
 Table C.1: Expected accuracy of random class assignment
 
