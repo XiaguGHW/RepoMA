@@ -24,9 +24,9 @@ In special-purpose machine building, each production system is developed for a s
 
 ### ② 研究项目、BMG 现状与按主功能分类的作用
 
-This thesis is part of a research collaboration on generative artificial intelligence (AI) for design reuse between the Institute for Engineering Design and Industrial Design (IKTD) of the University of Stuttgart and Bosch Manufacturing Solutions (BMG) (Fastabend et al., 2026a, 2026b). At BMG, engineers currently search for assemblies mainly by identification numbers and designations, whereas the function of an assembly is insufficiently represented in the existing systems (Fastabend et al., 2026b). Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
+This thesis is part of a research collaboration on generative artificial intelligence (AI) for design reuse between the Institute for Engineering Design and Industrial Design (IKTD) of the University of Stuttgart and Bosch Manufacturing Solutions (BMG). At BMG, engineers currently search for assemblies mainly by identification numbers and designations, whereas the function of an assembly is insufficiently represented in the existing systems (Fastabend et al., 2026b). Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
 
-本文是斯图加特大学设计技术与工业设计研究所（IKTD）与 Bosch Manufacturing Solutions（BMG）合作研究的一部分，该合作研究生成式人工智能（AI）在设计复用中的应用（Fastabend et al., 2026a, 2026b）。在 BMG，工程师目前主要通过编号和名称搜索 BG，而现有系统对 BG 功能的体现不足（Fastabend et al., 2026b）。按主功能对 BG 分类，被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
+本文是斯图加特大学设计技术与工业设计研究所（IKTD）与 Bosch Manufacturing Solutions（BMG）合作研究的一部分，该合作研究生成式人工智能（AI）在设计复用中的应用。在 BMG，工程师目前主要通过编号和名称搜索 BG，而现有系统对 BG 功能的体现不足（Fastabend et al., 2026b）。按主功能对 BG 分类，被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
 
 ### ③ LLM 的机会与本文的做法
 
