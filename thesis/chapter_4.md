@@ -104,9 +104,9 @@ Table 4.2 shows the distribution of these initial labels across the seven classe
 
 ## 4.3 Workshop Design and Implementation
 
-The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.
+The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications were one basis for revising the initial labels assigned before the workshop; in addition, the labels were reviewed against the codebook (Section 4.4).
 
-标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果用作修正研讨会前给出的初始标签的依据。
+标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果是修订研讨会前初始标签的依据之一；此外，还对照 Codebook 对标签进行了审查（4.4 节）。
 
 Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the bill of materials, the 3D view or the drawing. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
 

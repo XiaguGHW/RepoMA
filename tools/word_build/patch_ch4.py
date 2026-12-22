@@ -135,3 +135,8 @@ for pm in re.finditer(r'<w:p[ >](?:(?!</w:p>).)*</w:p>',d,re.S):
         d=d[:pm.start()]+d[pm.end():]; break
 else: print('FEHLT: Absatz Dokumentation')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.3 – Revision der Labels: Workshop-Ergebnisse und Prüfung gegen das Codebook
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.','The recorded classifications were one basis for revising the initial labels assigned before the workshop; in addition, the labels were reviewed against the codebook (Section 4.4).')
+open(W,'w',encoding='utf-8').write(d)
