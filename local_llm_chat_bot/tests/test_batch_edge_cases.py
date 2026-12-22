@@ -173,6 +173,18 @@ class Improved(Base):
                          ("Greifer", "Limit of this model: first pages only (a.pdf->4/12p)",
                           "a.pdf (Reduced to first 4/12 pages)"))
 
+    def test_openai_pages_are_shared_out_to_fifty_pictures(self):
+        files = [str(self.pdf(self.tmp / "gpt" / f"{number}.pdf", 12)) for number in range(8)]
+        connector, asked = br.BatchConnector("gpt-4o", "k"), []
+
+        def request(paths, _question, _system, _config, max_pages):
+            asked.append(sum(len(connector._file_to_openai_images(path, max_pages)) for path in paths))
+            return GOOD
+        with mock.patch.object(connector, "_openai_request", request):
+            connector.ask_about_files(files, "q")
+        self.assertEqual(asked, [48])
+        self.assertEqual(set(connector.shortened.values()), {(6, 12)})
+
     def test_too_large_requests_drop_more_than_one_file(self):
         units = [bc.Unit(name, [str(self.pdf(self.tmp / "many" / name))], 1, 1) for name in ("a.pdf", "b.pdf", "c.pdf")]
         reducer = bc.Reducer("pdf", units, lambda files: GOOD if len(files) == 1 else "HTTP error 413", self.tmp)

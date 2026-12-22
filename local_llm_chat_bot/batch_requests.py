@@ -41,6 +41,7 @@ CLAUDE_RAW_PDF_LIMIT_MB = 4.0
 CLAUDE_TRIMMED_PDF_BASE64_LIMIT = int(5.5 * 1024 * 1024)
 CLAUDE_TRIMMED_PDF_MAX_PAGES = 10
 OPENAI_PDF_PAGES = (10, 4)  # PDF pages sent as pictures; the second number when the first is refused
+OPENAI_MAX_IMAGES = 50  # Azure OpenAI: pictures per request (GPT-4o, GPT-4.1)
 RENDER_DPI = 150
 LARGE_REQUEST_BYTES = 10 * 1024 * 1024  # above this a closed connection means "too large", not "no network"
 CLAUDE_MAX_TOKENS_CAP = 32000
@@ -295,11 +296,16 @@ class BatchConnector:
 
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config) -> str:
         answer = ""
-        for max_pages in OPENAI_PDF_PAGES:
+        pages = [self._pdf_pages(path) for path in file_paths]
+        pictures = sum(1 for path in file_paths if self._is_image(path))
+        most = OPENAI_PDF_PAGES[0]  # fewer pages of every PDF when there are many, so no PDF is left out
+        while most > 1 and pictures + sum(min(count, most) for count in pages) > OPENAI_MAX_IMAGES:
+            most -= 1
+        for max_pages in dict.fromkeys((most, min(most, OPENAI_PDF_PAGES[-1]))):
             self.shortened = {}
             answer = self._openai_request(file_paths, user_prompt, system_prompt, generation_config, max_pages)
             # Models differ in the pictures they take: refused with many pages, try the few.
-            fewer = any(self._pdf_pages(path) > OPENAI_PDF_PAGES[-1] for path in file_paths)
+            fewer = max(pages, default=0) > OPENAI_PDF_PAGES[-1]
             if not (fewer and self._refused):
                 break
             logging.warning("%s refused the request with up to %d pages per PDF", self.model_name, max_pages)
