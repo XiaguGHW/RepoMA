@@ -21,9 +21,9 @@ All models were accessed through their application programming interfaces (APIs)
 
 ## B.2 Generation Parameters | 生成参数
 
-Each assembly was classified in a separate request containing the system prompt, the designation of the assembly and its documentation. The temperature was set to 0 for all models **[待确认：旧版 connector 对 Claude Opus 等思考模型不发送 temperature；GPT-5.5 需查请求日志]**. The maximum number of output tokens was 4,096 **[待确认]**. For the Gemini models, top-p was set to 0.95 and one candidate was requested. DeepSeek-V4-Flash was used without reasoning mode, while Gemini 2.5 Pro and GPT-5.5 generated reasoning tokens with their default settings **[待确认]**. The system prompt was cached where the platform supported prompt caching. Requests that returned an empty output were repeated individually.
+Each assembly was classified in a separate request containing the system prompt, the designation of the assembly and its documentation. The temperature was set to 0 for all models that support this parameter; GPT-5.5 only allows its default temperature. The maximum number of output tokens was 4,096 **[待确认]**. For the Gemini models, top-p was set to 0.95 and one candidate was requested. DeepSeek-V4-Flash was used without reasoning mode, while Gemini 2.5 Pro and GPT-5.5 generated reasoning tokens with their default settings **[待确认]**. The system prompt was cached where the platform supported prompt caching. Requests that returned an empty output were repeated individually.
 
-每个装配体通过一次单独的请求分类，请求包含系统 Prompt、装配体名称及其资料。所有模型的 temperature 均设为 0 **[待确认：旧版 connector 对 Claude Opus 等思考模型不发送 temperature；GPT-5.5 需查请求日志]**。最大输出 token 数为 4,096 **[待确认]**。Gemini 模型的 top-p 设为 0.95，只请求一个候选输出。DeepSeek-V4-Flash 未开启推理模式；Gemini 2.5 Pro 和 GPT-5.5 按默认设置生成推理 token **[待确认]**。在平台支持的情况下，对系统 Prompt 使用了 Prompt 缓存。返回空输出的请求单独重新运行。
+每个装配体通过一次单独的请求分类，请求包含系统 Prompt、装配体名称及其资料。所有支持该参数的模型 temperature 均设为 0；GPT-5.5 只允许默认温度。最大输出 token 数为 4,096 **[待确认]**。Gemini 模型的 top-p 设为 0.95，只请求一个候选输出。DeepSeek-V4-Flash 未开启推理模式；Gemini 2.5 Pro 和 GPT-5.5 按默认设置生成推理 token **[待确认]**。在平台支持的情况下，对系统 Prompt 使用了 Prompt 缓存。返回空输出的请求单独重新运行。
 
 ## B.3 Input Conversion | 输入转换
 
