@@ -57,7 +57,8 @@ try:
     from workbench_models import (BGRequest, CacheConfirmRequest, CacheFileRequest, ChatCancelRequest,
                                   ChatRequest, CodebookEditRequest, CodebookPrepareRequest, CompareRequest,
                                   CoverageRequest, ExportRequest, LanguageRequest, ModelSwitchRequest, ModelTestRequest,
-                                  OperationCancelRequest, PathRequest, SessionDeleteRequest, SessionOpenRequest,
+                                  OperationCancelRequest, PathRequest, RetrievalRequest,
+                                  SessionDeleteRequest, SessionOpenRequest,
                                   SessionPinRequest, SessionRenameRequest, Setup, TargetRequest)
     from workbench_model_calls import (check_answer_size, check_request, commit_answer, model_request_failed,
                                        require_model_success)
@@ -93,6 +94,7 @@ try:
     from llm_connector_with_prompt_caching import LLMConnector, farm_base_url, farm_streaming_enabled
     from workbench_logging import network_summary, setup_logging
     import farm_models
+    import vector_search
     from evaluation_page import router as evaluation_router, configure as configure_evaluation_page
     from request_runtime import (RequestControl, RequestStopped, RequestCancelled, RequestTimedOut,
                                  ResponseLimitExceeded, AnswerPreview, looks_like_action)
@@ -373,6 +375,9 @@ def local_diagnostics() -> dict[str, Any]:
             "checks": checks}
 
 
+DEFAULT_SETTINGS = {"workspace": "", "session": "default", "model": "claude-haiku-5-5", "language": "de", "retrieval": "bm25"}
+
+
 def load_workbench_settings() -> dict[str, str]:
     try:
         data = state_files.decode(state_files.SETTINGS, json.loads(workbench_settings_path().read_text(encoding="utf-8")))
@@ -381,19 +386,23 @@ def load_workbench_settings() -> dict[str, str]:
             "session": str(data.get("session", "default")) or "default",
             "model": canonical_model_id(data.get("model", "claude-haiku-5-5")) or "claude-haiku-5-5",
             "language": normalize_language(data.get("language", "de")),
-        } if isinstance(data, dict) else {"workspace": "", "session": "default", "model": "claude-haiku-5-5", "language": "de"}
+            "retrieval": "hybrid" if data.get("retrieval") == "hybrid" else "bm25",
+        } if isinstance(data, dict) else dict(DEFAULT_SETTINGS)
     except (OSError, ValueError):
-        return {"workspace": "", "session": "default", "model": "claude-haiku-5-5", "language": "de"}
+        return dict(DEFAULT_SETTINGS)
 
 
 def normalize_language(value: Any) -> str:
     return str(value or "de").lower() if str(value or "de").lower() in {"zh", "en", "de"} else "de"
 
 
-def save_workbench_settings(workspace: Path, session_name: str, model: str, language: str = "zh") -> None:
+def save_workbench_settings(workspace: Path, session_name: str, model: str, language: str = "zh",
+                            retrieval: str | None = None) -> None:
+    """``retrieval``: the search method; None keeps the saved one."""
     write_json_atomically(workbench_settings_path(), state_files.encode(state_files.SETTINGS, {
         "workspace": str(workspace), "session": session_name,
         "model": canonical_model_id(model), "language": normalize_language(language),
+        "retrieval": retrieval or load_workbench_settings()["retrieval"],
     }))
 
 
@@ -2012,6 +2021,34 @@ def resolve_turn_scope(data: Session, focus_source_id: str) -> TurnScope:
     return TurnScope(bg_context, material_ids, focus, preferred, allowed)
 
 
+# ---- search method: BM25 alone (default) or merged with vectors (vector_search) ----
+VECTORS = vector_search.VectorIndex()
+
+
+def update_vector_index(data: Session, retry: bool = False) -> None:
+    """Calculate missing vectors of the current materials in the background, if switched on."""
+    try:
+        if load_workbench_settings()["retrieval"] != "hybrid":
+            if VECTORS.status()["state"] != "off":
+                VECTORS.stop()
+            return
+        context = data["state"].data.get("bg_context") or {}
+        ids = [*(data["state"].data.get("active_source_ids") or []), context.get("codebook_id")]
+        VECTORS.prepare(data["documents"], ids, app_state_home() / "vectors", data["llm"].api_key, farm_base_url(), retry)
+    except Exception as exc:  # the chat works without vectors
+        logging.error("Vectors not started: %s: %s", type(exc).__name__, exc)
+
+
+def retrieval_status() -> dict[str, Any]:
+    return {"mode": load_workbench_settings()["retrieval"], **VECTORS.status()}
+
+
+def question_similarity(data: Session, question: str, ids: list) -> tuple[dict[tuple[str, int], float] | None, str]:
+    """How close each excerpt is to the question, or None and the reason why BM25 works alone."""
+    update_vector_index(data)
+    return VECTORS.similarity(question, data["documents"], [item for item in ids if item])
+
+
 SMALL_SELECTION_FILES = 10  # up to this many files, normal chat shows each file to the model
 
 
@@ -2027,7 +2064,8 @@ def gather_turn_evidence(data: Session, question: str, scope: TurnScope, report)
         hints = reading_hints(data, [item for item in documents.list() if item.get("id") in (state.data.get("active_source_ids") or [])])
         plans = {item["id"]: reading_plan(item, False, hints) for item in chosen_docs}
         search_terms = set(hints["bom_terms"]) | set(hints["rule_terms"])
-    evidence = traceable_evidence(data, documents.search(question, preferred_ids=scope.preferred,
+    similarity, bm25_only = question_similarity(data, question, scope.allowed)
+    evidence = traceable_evidence(data, documents.search(question, preferred_ids=scope.preferred, similarity=similarity,
                                                          classification=bool(bg_context), allowed_ids=scope.allowed,
                                                          extra_terms=search_terms,
                                                          preferred_pages={key: plan["read"] for key, plan in plans.items()}))
@@ -2053,7 +2091,7 @@ def gather_turn_evidence(data: Session, question: str, scope: TurnScope, report)
     visuals = documents.visual_paths(evidence, state.root / "visual_cache",
                                      bilder_images=documents.bilder_image_paths(scope.allowed),
                                      first_per_file_ids=set(material_ids) if every_file else None)
-    return evidence, visuals, documents.last_visual_report
+    return evidence, visuals, {**documents.last_visual_report, "bm25_only": bm25_only}
 
 
 def visual_report_notices(data: Session, visual_report: dict, *, names_separator: str = "、") -> list:
@@ -2070,6 +2108,8 @@ def visual_report_notices(data: Session, visual_report: dict, *, names_separator
             notices.append(ui_message(data, 'notice.dfc', name=item.get("name"), status=ui_state(data, item.get("ocr_status")), segments=parts))
     if visual_report.get("skipped"):
         notices.append(ui_message(data, 'notice.visual_skipped'))
+    if visual_report.get("bm25_only"):
+        notices.append(ui_message(data, 'notice.vectors_' + visual_report["bm25_only"]))
     return notices
 
 
@@ -2467,13 +2507,14 @@ def call_comparison(data: Session, question: str, models: list[str]) -> dict[str
     if not bg_context:
         raise HTTPException(400, ui_message(ACTIVE, 'error.bg_required'))
     preferred = [bg_context.get("codebook_id")] + list(bg_context.get("source_ids", []))
+    similarity, bm25_only = question_similarity(data, question, preferred)
     evidence = traceable_evidence(data, documents.search(question, preferred_ids=preferred, classification=True,
-                                                         allowed_ids=preferred))
+                                                         allowed_ids=preferred, similarity=similarity))
     evidence.extend(relevant_codebook_page_evidence(question, bg_context))
     evidence = documents.ensure_ocr_for_snippets(evidence, question, classification=True)
     visuals = documents.visual_paths(evidence, state.root / "visual_cache",
                                      bilder_images=documents.bilder_image_paths(preferred))
-    visual_report: dict[str, Any] = documents.last_visual_report
+    visual_report: dict[str, Any] = {**documents.last_visual_report, "bm25_only": bm25_only}
     coverage = load_coverage(state)
     dossier = load_bg_dossier_cache(coverage, data["model"]) if coverage_matches_current_selection(data, coverage) else None
     prompt = prompt_for(state, question, document_snippets=evidence, bg_context=bg_context,
@@ -2780,6 +2821,7 @@ def setup(request: Setup):
             save_workbench_settings(workspace, state.root.name, model, language)
             cast(dict, ACTIVE).clear()  # TypedDict has no clear() for mypy; same dict
             ACTIVE.update(candidate)
+            update_vector_index(ACTIVE)
             return status_data(ACTIVE)
     except OSError:
         raise StartupError('startup.state_unwritable', path=state_home) from None
@@ -2807,6 +2849,7 @@ UVICORN_SERVER: dict[str, Any] = {}
 
 def stop_server() -> None:
     PRESENCE.closing = True
+    VECTORS.stop()  # what is calculated so far is kept
     server = UVICORN_SERVER.get("server")
     if server is not None:
         server.should_exit = True
@@ -2897,6 +2940,7 @@ def activate_local_session(data: Session, session_name: str) -> dict:
         data["model"] = canonical_model_id(state.data.get("selected_model") or data["model"])
         data["llm"] = LLMConnector(data["model"], data["llm"].api_key, session_id=state.data["session_id"])
         save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
+        update_vector_index(data)
         return status_data(data)
 
 
@@ -3039,6 +3083,25 @@ def session_context():
 
 
 PROGRAM_STARTED_AT = datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+@app.get("/api/retrieval")
+def get_retrieval():
+    return retrieval_status()
+
+
+@app.post("/api/retrieval")
+@alongside_model_work
+def set_retrieval(request: RetrievalRequest):
+    """Switch between BM25 and BM25 + vectors; the next question uses it."""
+    if request.mode not in {"bm25", "hybrid"}:
+        raise HTTPException(400, "Unknown search method")
+    data = session()
+    with SETTINGS_GUARD:
+        save_workbench_settings(data["state"].workspace, data["state"].root.name, data["model"],
+                                data.get("language", "zh"), request.mode)
+    update_vector_index(data, retry=True)
+    return retrieval_status()
 
 
 @app.get("/api/model-tests")
@@ -3326,6 +3389,7 @@ def analyze_target(request: TargetRequest):
         archive.unlink(missing_ok=True)
         raise
     state.data, documents.data = candidate, staged.data
+    update_vector_index(data, retry=True)
     return {"sources": len(sources), "skipped": skipped[:10], "skipped_count": len(skipped), "target_kind": target_kind,
             "files": [scan_report_file(item, reading_hints(data, sources)) for item in sources],
             "classification": bool(codebook_path), "status": status_data(data)}

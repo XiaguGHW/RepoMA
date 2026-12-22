@@ -32,6 +32,7 @@ static/evaluation.html
 static/workbench.css
 static/workbench.html
 static/workbench.js
+vector_search.py
 workbench_classification.py
 workbench_frontend.py
 workbench_i18n.json

@@ -334,7 +334,7 @@ function localizeComposerControls(){setI18nText($('composermodelnote'),'model.cu
 // all confirmed materials (default) or one of them.
 let scopeFocusId='',scopeDocs=[],scopeRevision=null,scopeOpen=false;
 function renderAnswerMode(){renderScopeBar()}
-async function ensureScopeDocs(){let rev=(lastStatusSnapshot?.context_revision||'')+'|'+(lastStatusSnapshot?.documents||0);if(rev===scopeRevision)return;scopeRevision=rev;scopeFocusId='';scopeOpen=false;scopeDocs=[];if(lastStatusSnapshot?.documents){try{scopeDocs=await api('/api/documents')}catch{scopeDocs=[]}}renderScopeBar()}
+async function ensureScopeDocs(){let rev=(lastStatusSnapshot?.context_revision||'')+'|'+(lastStatusSnapshot?.documents||0);if(rev===scopeRevision)return;scopeRevision=rev;scopeFocusId='';scopeOpen=false;scopeDocs=[];if(lastStatusSnapshot?.documents){try{scopeDocs=await api('/api/documents')}catch{scopeDocs=[]}}renderScopeBar();loadRetrieval()}
 function scopeFocusDoc(){return (scopeDocs||[]).find(d=>d.id===scopeFocusId)||null}
 function renderScopeBar(){
   let bar=$('scopebar');if(!bar)return;ensureScopeDocs();
@@ -344,12 +344,14 @@ function renderScopeBar(){
   if(q)q.placeholder=focus?t('scope.placeholder_file',{name:focus.name}):choose?t('scope.placeholder_all',{count:docs.length}):t('chat.placeholder');
   // The bar carries the scope choice (several files) and the classify button
   // (any confirmed assembly, also a single file).
-  let show=choose||bg;bar.hidden=!show;if(!show){bar.innerHTML='';return}
+  let vectors=!!snap.workspace&&retrieval?.mode==='hybrid'&&docs.length>0;
+  let show=choose||bg||vectors;bar.hidden=!show;if(!show){bar.innerHTML='';return}
   let html='',menu='';
   if(choose){html+='<span class="scope-label">'+esc(t('scope.label'))+'</span><button type="button" class="scope-chip'+(focus?'':' on')+'" aria-pressed="'+!focus+'" onclick="setScopeFocus(\'\')">'+SCOPE_ICONS.all+'<span>'+esc(t('scope.all',{count:docs.length}))+'</span></button>';
   if(focus)html+='<button type="button" class="scope-chip on" aria-pressed="true" title="'+escAttr(focus.name)+'" onclick="toggleScopeMenu()">'+SCOPE_ICONS.file+'<span>'+esc(focus.name)+'</span><b role="button" aria-label="'+escAttr(t('scope.clear'))+'" onclick="event.stopPropagation();setScopeFocus(\'\')">×</b></button>';
   html+='<button type="button" class="scope-chip" aria-expanded="'+scopeOpen+'" onclick="toggleScopeMenu()">'+SCOPE_ICONS.one+'<span>'+esc(t(focus?'scope.change':'scope.one_file'))+'</span>'+SCOPE_ICONS.caret+'</button>';}
   if(scopeOpen)menu='<div class="scope-menu" role="listbox">'+docs.map(d=>'<button type="button" role="option" class="'+(d.id===scopeFocusId?'on':'')+'" data-id="'+escAttr(d.id)+'" onclick="setScopeFocus(this.dataset.id)"><span>'+SCOPE_ICONS.file+esc(d.name)+'</span><span class="muted">'+esc(roleCopy(d.material_role_label))+'</span></button>').join('')+'</div>';
+  if(vectors)html+=retrievalChipHtml();
   if(bg)html+=classifyControlHtml(snap,issue);
   bar.innerHTML=html+menu;
 }
@@ -357,6 +359,33 @@ function renderScopeBar(){
 // explanation turn (the model still classifies when explicitly asked to).
 const SCOPE_ICONS={all:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3l1.4 1.6H13c.6 0 1 .4 1 1v6c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>',file:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.5"/></svg>',one:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.4 3.4" stroke-linecap="round"/></svg>',caret:'<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>'};
 const CLASSIFY_ICON='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.2"/></svg>';
+// Search method: BM25 alone, or merged with vectors that are calculated in the background.
+let retrieval=null,retrievalTimer=null;
+function retrievalChipHtml(){
+  let key={preparing:'retrieval.chip_preparing',failed:'retrieval.chip_failed'}[retrieval.state]||'retrieval.chip';
+  return '<button type="button" id="retrievalchip" class="scope-chip" title="'+escAttr(t('retrieval.label'))+'" onclick="openContextDrawer(\'materials\')"><span>'+esc(t(key,{...retrieval,total:retrieval.total||'…'}))+'</span></button>';
+}
+function retrievalStateCopy(x){
+  if(!x||x.mode!=='hybrid'||x.state==='off')return '';
+  if(x.state==='failed')return x.error_status?t('retrieval.state_refused',{code:x.error_status}):t('retrieval.state_failed');
+  let key='retrieval.state_'+(x.state==='ready'&&x.failed?'ready_partly':x.state);return t(key,{...x,total:x.total||'…'});
+}
+function showRetrieval(x){
+  retrieval=x;clearTimeout(retrievalTimer);
+  if(x.mode==='hybrid'&&x.state==='preparing')retrievalTimer=setTimeout(loadRetrieval,1500);
+  let select=$('retrievalmode'),host=$('retrievalstate');
+  if(select)select.value=x.mode;
+  if(host)host.innerHTML='<span class="'+(x.state==='failed'?'error':x.state==='ready'?'ok':'')+'">'+esc(retrievalStateCopy(x))+'</span>';
+  renderScopeBar();
+}
+async function loadRetrieval(){try{showRetrieval(await api('/api/retrieval'))}catch{}}
+async function changeRetrieval(mode){
+  try{showRetrieval(await api('/api/retrieval',{method:'POST',body:JSON.stringify({mode})}))}
+  catch(e){if(retrieval)showRetrieval(retrieval);if($('retrievalstate'))setUIMessage($('retrievalstate'),e.uiMessage||{text:e.message},'error')}
+}
+function retrievalFieldHtml(){
+  return '<div class="field retrieval-field"><label for="retrievalmode">'+t('retrieval.label')+'</label><select id="retrievalmode" onchange="changeRetrieval(this.value)"><option value="bm25">'+t('retrieval.bm25')+'</option><option value="hybrid">'+t('retrieval.hybrid')+'</option></select><div id="retrievalstate" class="muted" aria-live="polite"></div><div class="muted">'+t('retrieval.help')+'</div></div>';
+}
 function classifyControlHtml(snap,issue){
   let last=snap.last_classification,done=!!(last&&last.current&&!issue),result='';
   if(last&&last.current)result='<span class="classify-result'+(issue?' stale':'')+'"><span class="classify-arrow">→</span><b>'+esc(last.label)+'</b>'+(last.confidence&&!issue?'<span class="classify-confidence">'+esc(t('classification.confidence'))+' '+esc(last.confidence)+'</span>':'')+'</span>';
@@ -514,7 +543,8 @@ function openContextDrawer(kind){
     body.innerHTML='<div class="muted">'+t('rules.description')+'</div><section id="rulejobpanel" class="card rulejob" aria-live="polite"></section><div class="field"><label for="rulemodel">'+t('rulejob.model_label')+'</label><select id="rulemodelselect" onchange="ruleModelPicked(this.value)">'+ruleModelOptions()+'</select><div class="row" id="rulemodelcustomrow" style="display:none;margin-top:7px"><input id="rulemodel" autocomplete="off" spellcheck="false" placeholder="'+escAttr(t('model.id_placeholder'))+'" value="'+escAttr(ruleModelValue())+'" oninput="ruleModelDraft=this.value;ruleModelPending=true;renderRuleModelHint()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmRuleModel()}"><button class="ghost" id="rulemodelconfirm" onclick="confirmRuleModel()">'+t('actions.confirm')+'</button></div><div class="muted">'+t('rulejob.model_hint')+'</div><div id="rulemodelhint" class="muted"></div></div><div class="field"><label for="contextcodebookpath">'+t('rules.file_label')+'</label><div class="row"><input id="contextcodebookpath" placeholder="'+t('rules.choose')+'" value="'+escAttr($('codebook').value)+'" oninput="contextSyncRule()"><button class="ghost" id="rulefilepick" onclick="contextPickRule()">'+t('workspace.choose')+'</button></div></div><div class="row"><button id="ruleprepare" onclick="contextSyncRule();prepareCodebook()">'+t('rules.prepare')+'</button></div><div id="contextrulemsg" class="muted" style="margin-top:10px"></div>';
     syncRuleModelSelect();renderRuleJobPanel();renderRuleModelHint();
   }else if(kind==='materials'){
-    title.textContent=t('materials.title');body.innerHTML='<div class="muted">'+t('materials.description')+'</div><div class="field"><label>'+t('materials.target_label')+'</label><div class="row"><input id="contexttargetpath" placeholder="'+t('materials.target_placeholder')+'" value="'+escAttr($('targetpath').value)+'" oninput="contextSyncTarget()" onchange="contextAutoLoadTarget()" onkeydown="if(event.key===\'Enter\')contextAutoLoadTarget()"><button class="ghost" onclick="contextPickTarget(\'file\')">'+t('materials.file')+'</button><button class="ghost" onclick="contextPickTarget(\'folder\')">'+t('materials.folder')+'</button></div></div><div id="contexttargetmsg" class="muted" style="margin:8px 0"></div><div id="contextmaterialmount"></div>';
+    title.textContent=t('materials.title');body.innerHTML='<div class="muted">'+t('materials.description')+'</div><div class="field"><label>'+t('materials.target_label')+'</label><div class="row"><input id="contexttargetpath" placeholder="'+t('materials.target_placeholder')+'" value="'+escAttr($('targetpath').value)+'" oninput="contextSyncTarget()" onchange="contextAutoLoadTarget()" onkeydown="if(event.key===\'Enter\')contextAutoLoadTarget()"><button class="ghost" onclick="contextPickTarget(\'file\')">'+t('materials.file')+'</button><button class="ghost" onclick="contextPickTarget(\'folder\')">'+t('materials.folder')+'</button></div></div><div id="contexttargetmsg" class="muted" style="margin:8px 0"></div><div id="contextmaterialmount"></div>'+retrievalFieldHtml();
+    loadRetrieval();
     moveContextElements(['treestatus','targettree','materialactions','bgstatus','coveragestatus'], $('contextmaterialmount'));
     if($('targetpath').value.trim()&&!lastTargetTreePayload&&!singleFileTarget())contextAutoLoadTarget();
   }else if(kind==='scan'){
