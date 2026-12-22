@@ -20,7 +20,7 @@ AENDERN={
  '42':'korrigiert: Abschnitt 2.1 ergänzt',
  '73':'korrigiert: menschliche Klassifikationsleistung als Vergleichsbasis ergänzt, Ergebnisse in Abschnitt 5.6',
  '50':'korrigiert: Die Einschätzung trifft die klassifizierende Person. Neben dem Bewegungsablauf sind jetzt auch die beteiligten Aktoren und die Achsanordnung genannt.'}
-NEU={'52':'korrigiert: „not covered by any of the class definitions“','63':'Ist für die Diskussion in Kapitel 6 vorgesehen.',
+NEU={'63':'Ist für die Diskussion in Kapitel 6 vorgesehen.',
  '67':'Wird im Anhang ergänzt.','71':'Wird im Anhang ergänzt.'}
 for p,t in AENDERN.items():
     i=antwort(p); c=rd('comments.xml')
