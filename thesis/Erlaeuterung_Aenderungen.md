@@ -405,3 +405,4 @@
 - 1.1 第三段：LLM 能力一句改为引用 Brown et al. (2020)，删去“直接处理技术文档”和 (Section 2.3)。
 - 1.2 末段第一句：“classify … by their main function” 改为 “identify the main function of industrial assemblies from such documentation”，减少与 1.3 目标句的重复。
 - 1.3 目标段：不再重复“能否可靠分类”，改为具体步骤（分类方案与人的一致性 → 评估 LLM → prompt 与输入的影响），并引出 RQ1–RQ3。
+- 1.4：开头引出图 1.1，写各章之间的衔接并标出 RQ1–RQ3，不再逐章罗列主题。

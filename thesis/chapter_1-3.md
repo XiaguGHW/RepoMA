@@ -86,13 +86,13 @@ In addition to these research questions, the cost and processing time of the LLM
 
 ## 1.4 Structure of the Thesis | 论文结构
 
-Chapter 2 presents the fundamentals of functional classification, technical documentation, LLMs, prompt design, reference labels and statistical evaluation, as well as related work. Chapter 3 introduces the industrial partner, analyses the current situation at BMG and describes the research approach. Chapter 4 develops the codebook, describes the dataset and the labeling workshop, and establishes the reference labels. Chapter 5 evaluates the LLM-based classification and compares it with the human annotators. Chapter 6 answers the research questions, discusses the limitations of the study and its implications for BMG, and concludes with an outlook. Figure 1.1 summarises this structure.
+Figure 1.1 shows the structure of the thesis, which is based on the objective and the research questions. Chapter 2 provides the theoretical background and identifies the research gap. Building on this, Chapter 3 analyses the situation at BMG and derives the research approach. Chapter 4 lays the foundation for the comparison: it develops the classification scheme, has it applied by human annotators in a workshop and establishes the reference labels (RQ1). On this basis, Chapter 5 evaluates the LLMs, compares them with the human annotators and examines the influence of the prompt and the input representation (RQ2 and RQ3). Finally, Chapter 6 brings the results together, answers the research questions, and discusses the limitations and the implications for practice.
 
 *[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
 <img src="figures/fig_1_1_structure.png" alt="Figure 1.1" width="720">
 
-第 2 章介绍功能分类、技术文档、LLM、prompt 设计、参考标签和统计评估的基础，以及相关研究。第 3 章介绍工业合作伙伴，分析 BMG 的现状，并说明研究方法。第 4 章建立 Codebook，介绍数据集和标注研讨会，并建立参考标签。第 5 章评估基于 LLM 的分类，并与人工标注者比较。第 6 章讨论结果，回答研究问题，并给出展望。
+图 1.1 给出论文的结构，该结构以研究目标和研究问题为基础。第 2 章介绍理论基础，并指出研究空缺。在此基础上，第 3 章分析 BMG 的现状，并得出研究方法。第 4 章为比较打下基础：建立分类方案，在研讨会中由人工标注者应用，并建立参考标签（RQ1）。在此基础上，第 5 章评估 LLM，与人工标注者比较，并考察 prompt 和输入方式的影响（RQ2 和 RQ3）。最后，第 6 章汇总结果，回答研究问题，并讨论局限和对实践的意义。
 
 （Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
 
