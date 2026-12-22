@@ -408,3 +408,4 @@
 - 1.4：开头引出图 1.1，写各章之间的衔接并标出 RQ1–RQ3，不再逐章罗列主题。
 - 第 2 章：新增章引言（一段）。
 - 2.1：第一段 “Accordingly, assemblies are classified by their main function, while …”；第二段 “The classes used in this thesis …”。2.1 不提 codebook，因为此时还没介绍。
+- 2.1 第一段末：删去夹爪 / 升降轴的例子（4.1.2 已有），只留 “The system boundary is the assembly as a whole.”
