@@ -43,7 +43,9 @@ CLAUDE_TRIMMED_PDF_MAX_PAGES = 10
 OPENAI_PDF_PAGES = (10, 4)  # PDF pages sent as pictures; the second number when the first is refused
 OPENAI_MAX_IMAGES = 50  # Azure OpenAI: pictures per request (GPT-4o, GPT-4.1)
 RENDER_DPI = 150
-LARGE_REQUEST_BYTES = 10 * 1024 * 1024  # above this a closed connection means "too large", not "no network"
+# Above this a closed connection means "too large", not "no network".  The Farm took about 10 MB
+# in the user's own tests (2026-12-22, not documented), so the line is well below that.
+LARGE_REQUEST_BYTES = 5 * 1024 * 1024
 CLAUDE_MAX_TOKENS_CAP = 32000
 CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
 OPENAI_REASONING_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1")
