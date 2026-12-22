@@ -374,7 +374,7 @@
 - 批注回复：改 5 条（α、数据集划分、2.1、人工表现、图片判断），补 4 条，删去对表扬的回复。脚本 patch_comments.py（在 patch_ch4.py 之后运行）。
 - 承诺待做：第 6 章讨论 E1/E2/M 的原因；附录加 M 组合分布图表和标注用时箱线图。
 
-## 待生成 v0.3_r39：批注回复修改清单
+## v0.3_r39（22.12.2026）第 4 章送 Jonas 版：批注回复修改清单
 - 第 13 页 4.1.1 “In welchem Kontext…”：回复改为说明正文已改（已写入 patch_comments.py）。
 - 图 4.2：菱形改为 “Main function covered by a class definition?”（图已更新，生成 r39 时自动换入）。
 - AI 使用声明：暂改为 Google Gemini and Claude …（patch_ch4.py）；定稿前问 Jonas。
