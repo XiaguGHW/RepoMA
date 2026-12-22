@@ -187,3 +187,8 @@ for pm in re.finditer(r'<w:p[ >](?:(?!</w:p>).)*</w:p>',d,re.S):
         d=d[:pm.start()]+d[pm.end():]; break
 else: print('FEHLT: Absatz 4.6')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.1.2 – Kommentar Jonas #50: Einschätzung der Person, auch Aktoren und Achsanordnung
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented','Unless the classifier judges that the motion sequence, including the actuators involved and the arrangement of the axes, can be recognized unambiguously from the image, the designation and image must be supplemented')
+open(W,'w',encoding='utf-8').write(d)

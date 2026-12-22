@@ -47,9 +47,9 @@ The class None of the classes covers assemblies whose main function is not a han
 
 ### 4.1.2 Codebook Decision Logic
 
-The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 3.2), such as the bill of materials, the 3D view or the drawing.
+The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier judges that the motion sequence, including the actuators involved and the arrangement of the axes, can be recognized unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 3.2), such as the bill of materials, the 3D view or the drawing.
 
-Codebook 规定了固定的分类步骤。第一步，确定 BG 的运动过程和主功能。除非分类者能从图片中明确看出运动过程，否则必须在名称和图片之外，至少再参考 Teamcenter 或 DFC（3.2 节）中的一个来源，例如 物料清单、3D 视图或图纸。
+Codebook 规定了固定的分类步骤。第一步，确定 BG 的运动过程和主功能。除非分类者判断能从图片中明确看出运动过程（包括所涉及的执行器和轴的布置），否则必须在名称和图片之外，至少再参考 Teamcenter 或 DFC（3.2 节）中的一个来源，例如物料清单、3D 视图或图纸。
 
 Second, the codebook requires the actuators to be counted. The count includes only actuators that perform the main function and provide an independent direction of motion. Actuators for auxiliary functions such as clamping or locking, actuators within end effectors such as those generating the gripping motion, and manual adjustment axes are excluded. When multiple actuators act in the same direction, they count as one, as in the case of two parallel cylinders that produce a single stroke.
 
@@ -110,7 +110,7 @@ The labeling workshop aimed both to validate the classification scheme using rea
 
 Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the bill of materials, the 3D view or the drawing. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
 
-分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如 物料清单、3D 视图或图纸。分类不确定、选择“不属于任何类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
+分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如物料清单、3D 视图或图纸。分类不确定、选择“不属于任何类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
 
 *[Figure 4.3: Simplified structure of the classification template used in the labeling workshop]*（图 4.3：标注研讨会所用分类模板的简化结构。文件 `thesis/figures/fig_4_3_workshop_template.png`，未改。）
 
@@ -128,7 +128,7 @@ The evaluation of the workshop results involved three steps, beginning with a re
 
 For each assembly, the participants' classifications were compared with the initial label and reviewed by two persons against the codebook and the original documentation, such as the bill of materials, the 3D view and the drawing. The reviewers based their decisions on the documentation and the codebook rules, regardless of which class received the most votes. Where the review showed that the initial label did not comply with the codebook, the label was corrected.
 
-对每个 BG，把参与者的分类结果与初始标签比较，并由两人对照 Codebook 和原始文档（例如 物料清单、3D 视图和图纸）复核。复核者依据文档和 Codebook 规则做决定，而不看哪个类别得票最多。复核发现初始标签不符合 Codebook 时，就修正该标签。
+对每个 BG，把参与者的分类结果与初始标签比较，并由两人对照 Codebook 和原始文档（例如物料清单、3D 视图和图纸）复核。复核者依据文档和 Codebook 规则做决定，而不看哪个类别得票最多。复核发现初始标签不符合 Codebook 时，就修正该标签。
 
 The review was used to assign each assembly to one of three ambiguity regimes according to how clearly a single class could be determined. In regime E1, all participants chose the same class, and the review confirmed that this class complies with the codebook. In regime E2, some participants selected a different class, but the review confirmed that applying the codebook rules yielded a single class and that the documentation did not support the alternative classifications. In regime M, participants disagreed, and the review showed that the documentation and the codebook support more than one class. Participants disagreed in both E2 and M, but the codebook resolved the disagreement only in E2. In Chapter 5, regimes E1 and E2 are combined as unambiguous assemblies and regime M is referred to as ambiguous.
 

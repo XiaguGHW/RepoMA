@@ -368,3 +368,8 @@
 - 图 4.1、4.4：类别名改为 “None of the classes”，4.4 为统一风格新版（含 CAD，只在 Word 中，不进 repo）；图 4.3：“class 7” 改为 “None of the classes”。
 - 参与者 6 名工程师 / 10 名学生；α (E1+E2) = 0.808；3.3 末尾新增分工说明和 Fastabend et al. (2027)。
 - 生成步骤：assemble.py → prune.py → swap_fig42.py → swap_figs_ch4.py → patch_ch4.py。
+
+## v0.3_r38（22.12.2026）
+- 4.1.2：判断由分类者作出，除运动过程外也写明执行器和轴的布置（Jonas 评论 #50）。
+- 批注回复：改 5 条（α、数据集划分、2.1、人工表现、图片判断），补 4 条，删去对表扬的回复。脚本 patch_comments.py（在 patch_ch4.py 之后运行）。
+- 承诺待做：第 6 章讨论 E1/E2/M 的原因；附录加 M 组合分布图表和标注用时箱线图。
