@@ -198,3 +198,8 @@ d=open(W,encoding='utf-8').read()
 d=ersetze(d,'Claude (Anthropic) and Google Gemini were used for language improvement and translation as well as for creating and laying out the figures. Claude was also used to generate Python code for the LLM experiments and the data analysis.',
  'Google Gemini and Claude were used for language improvement and translation, for creating and laying out the figures, and for generating Python code for the LLM experiments and the data analysis.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.1.2 – Verweis: zulässige Labels werden in 4.4 definiert
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'the reference allows several labels (Section 4.5.1).','the reference allows several labels (Section 4.4).')
+open(W,'w',encoding='utf-8').write(d)

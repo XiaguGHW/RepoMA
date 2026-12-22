@@ -63,9 +63,9 @@ Third, the resulting actuator counts R and T are used to determine the class (Fi
 
 <img src="figures/fig_4_2_decision_logic_v2.png" alt="Figure 4.2" width="720">
 
-Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot mounted on a linear travel axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
+Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot mounted on a linear travel axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.4). Appendix A contains the full codebook and all borderline cases.
 
-最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而安装在直线行走轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
+最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而安装在直线行走轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.4 节）。附录 A 包含完整的 Codebook 和所有边界案例。
 
 ## 4.2 Assembly Dataset
 
