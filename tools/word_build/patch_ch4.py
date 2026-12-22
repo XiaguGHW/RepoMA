@@ -203,3 +203,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'the reference allows several labels (Section 4.5.1).','the reference allows several labels (Section 4.4).')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.1 – Aufzählung der Handhabungsgeräte aus 2.1 übernommen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'distinctions between handling devices in the literature','distinctions between handling devices in the literature, such as grippers, linear, swivelling and rotary units, gantry units and industrial robots')
+open(W,'w',encoding='utf-8').write(d)

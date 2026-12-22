@@ -9,9 +9,11 @@ The evaluation of the LLM-based classification requires a reliable reference. Th
 
 ## 4.1 Classification Scheme and Codebook
 
-A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024). The development of the codebook is also described in Fastabend et al. (2027). Workshop participants and the LLM follow the same classification rules set out in the codebook.
+A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature, such as grippers, linear, swivelling and rotary units, gantry units and industrial robots (Hesse & Malisa, 2024). The development of the codebook is also described in Fastabend et al. (2027). Workshop participants and the LLM follow the same classification rules set out in the codebook.
 
-为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分（Hesse & Malisa, 2024）。Codebook 的制定过程也见 Fastabend et al. (2027)。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
+为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分，例如夹爪、直线单元、摆动和旋转单元、门架单元以及工业机器人（Hesse & Malisa, 2024）。Codebook 的制定过程也见 Fastabend et al. (2027)。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
+
+（文献：Hesse, S., & Malisa, V. (2024). *Grundlagen der Handhabungstechnik* (6. Aufl.). Hanser. DOI 10.3139/9783446480711。已核对目录（18.12.，出版社试读 PDF）：4.4 Einrichtungen zum Bewegen 下有 4.4.1 Lineareinheiten (S. 201)、4.4.2 Schwenkeinheiten (S. 213)、4.4.3 Dreheinheiten (S. 217)、4.4.6 Portaleinheiten (S. 249)；4.5 Einrichtungen zum Sichern 下有 4.5.2 Greifer (S. 340)；5.3 Industrieroboter (S. 439)。目录是功能与设备类型结合的结构，不能证明“按运动结构 / 轴数分类”，所以句子收窄为只列设备类别。）
 
 ### 4.1.1 Classes
 
