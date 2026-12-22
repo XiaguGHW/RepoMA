@@ -146,9 +146,9 @@ The review thereby yielded a set of allowed labels for each assembly. Each assem
 
 复核由此为每个 BG 得出一个允许标签集。E1 或 E2 中的每个 BG 恰好有一个允许类别；M 中的 BG，允许标签集包含复核认定符合文档和 Codebook 的所有类别。
 
-Krippendorff's α was used to measure agreement among participants (Section 2.5). The coefficient suits the workshop design for three reasons: it accommodates any number of annotators, it does not require each assembly to be classified by the same annotators, and it is defined for nominal data such as functional classes. The workshop required these properties because each assembly was classified by five to ten participants and the group of participants varied across assemblies.
+Krippendorff's α was used to measure agreement among participants (Section 2.5). The coefficient suits the workshop design for three reasons: it accommodates any number of annotators, it does not require each assembly to be classified by the same annotators, and it can be applied to nominal data, that is, categories without an inherent order, such as functional classes. The workshop required these properties because each assembly was classified by five to ten participants and the group of participants varied across assemblies.
 
-参与者之间的一致性用 Krippendorff's α 衡量（2.5 节）。这个系数适合研讨会的设计，原因有三：它允许任意数量的标注者；不要求每个 BG 由同一组标注者分类；并且适用于功能类别这样的名义数据。研讨会需要这些性质，因为每个 BG 由五到十名参与者分类，而且不同 BG 的参与者组合不同。
+参与者之间的一致性用 Krippendorff's α 衡量（2.5 节）。这个系数适合研讨会的设计，原因有三：它允许任意数量的标注者；不要求每个 BG 由同一组标注者分类；并且可用于名义数据，即没有内在顺序的类别，例如功能类别。研讨会需要这些性质，因为每个 BG 由五到十名参与者分类，而且不同 BG 的参与者组合不同。
 
 α was calculated for the assemblies in regimes E1 and E2 across the entire dataset, without distinguishing between the two batches. The review confirmed that disagreement in regime M reflects ambiguity, so an agreement coefficient for this regime alone would not be meaningful. Because the regimes were themselves assigned partly on the basis of participant agreement, restricting the calculation to E1 and E2 tends to raise α. The calculation was performed in Excel using Krippendorff's method for nominal data. The timestamps were used to determine processing times and calculate the mean time per assembly separately for engineers and students.
 

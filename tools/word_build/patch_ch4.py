@@ -160,3 +160,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 for a,b in [('to the same class, and the review confirmed that classification. For', 'to the same class, and the review confirmed that classification; the assembly therefore belongs to regime E1. For'), ('so the codebook leads to None of the classes. A secondary', 'so the codebook leads only to None of the classes; the assembly therefore belongs to regime E2. A secondary'), ('Both classes were therefore allowed.', 'Both classes were therefore allowed, and the assembly belongs to regime M.')]: d=ersetze(d,a,b)
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.4 – nominale Daten erklärt
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'and it is defined for nominal data such as functional classes.','and it can be applied to nominal data, that is, categories without an inherent order, such as functional classes.')
+open(W,'w',encoding='utf-8').write(d)
