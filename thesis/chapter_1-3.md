@@ -171,9 +171,9 @@ LLM 通过从下一个 token 的概率分布中采样来生成输出。温度参
 
 ### ① 基本策略
 
-The input that specifies the task to an LLM is called a prompt. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). For classification tasks, the prompt typically contains the class names, their definitions and rules for choosing between them, together with a specification of the output format so that the answers can be evaluated automatically. In this thesis, the prompt variants differ in how much of the classification scheme they contain, from the class names alone to the full decision logic with examples and exceptions (Section 5.3).
+The input that specifies the task to an LLM is called a prompt. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). For classification tasks, the prompt typically contains the class names, their definitions and rules for choosing between them, together with a specification of the output format so that the answers can be evaluated automatically. The four prompt variants in this thesis differ in how much of the classification scheme they contain. The first three are zero-shot prompts, ranging from the class names alone to the full decision logic, whereas the fourth is a few-shot prompt that additionally contains examples and exceptions (Section 5.3).
 
-向 LLM 说明任务的输入称为 prompt。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常包括类别名称、类别定义以及如何在类别之间选择的规则，再加上输出格式的规定，以便自动评估回答。本文的各 prompt 变体按包含多少分类方案的内容区分，从只有类别名称到完整的决策逻辑加示例和例外（5.3 节）。
+向 LLM 说明任务的输入称为 prompt。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常包括类别名称、类别定义以及如何在类别之间选择的规则，再加上输出格式的规定，以便自动评估回答。本文的四个 prompt 变体按包含多少分类方案的内容区分。前三个是 zero-shot prompt，从只有类别名称到完整的决策逻辑；第四个是 few-shot prompt，另外还包含示例和例外（5.3 节）。
 
 ### ② 措辞敏感性
 
