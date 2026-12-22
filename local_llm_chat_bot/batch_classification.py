@@ -48,7 +48,7 @@ from batch_requests import BatchConnector
 
 APP_DIR = Path(__file__).resolve().parent
 MODES = ("pdf", "image", "text")
-SUPPORTED_EXTENSIONS = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg"}, "text": {".txt"}}
+SUPPORTED_EXTENSIONS = {"pdf": {".pdf"}, "image": {".png", ".jpg", ".jpeg", ".bmp", ".webp"}, "text": {".txt"}}
 DEFAULT_SHEET = "Experiment_Dataset"
 DEFAULT_MAX_OUTPUT_TOKENS = 10000
 DEFAULT_MAX_WORKERS = 4
@@ -71,21 +71,19 @@ LABEL_ALIASES = {
     "keine der verfugbaren klassen": "Keine der verfügbaren Klassen",
 }
 
-TOO_LARGE_PATTERNS = {
-    "pdf": ("413", "request entity too large", "toobigbody", "body buffer overflow",
-            "maximum of 100 pdf pages", "too many total text bytes"),
-    "image": ("413", "request entity too large", "toobigbody", "body buffer overflow", "maximum of 100",
-              "too many total text bytes", "payload too large", "request payload size exceeds",
-              "too many images", "maximum number of images", "image exceeds", "context_length_exceeded"),
-    "text": ("413", "request entity too large"),
-}
+_TOO_LARGE_FILES = ("413", "request entity too large", "toobigbody", "body buffer overflow", "maximum of 100",
+                    "too many total text bytes", "payload too large", "request payload size exceeds",
+                    "too many images", "maximum number of images", "image exceeds", "context_length_exceeded",
+                    "prompt is too long", "exceeds the maximum number of tokens")
+TOO_LARGE_PATTERNS = {"pdf": _TOO_LARGE_FILES, "image": _TOO_LARGE_FILES, "text": ("413", "request entity too large")}
 POSSIBLE_CLASS_KEYS = {
     "pdf": ("possible_classes_if_ambiguous", "possible_classes", "zweitwahl"),
     "image": ("possible_classes_if_ambiguous", "possible_classes", "zweitwahl"),
     "text": ("possible_classes_if_ambiguous", "possible_classes", "zweitwahl", "alternative_classes"),
 }
 STAGE1_TOTAL_LIMIT = 100
-CAP_PAGES = 10
+CAP_STEPS = (50, 25, 10)  # pages per file or folder tried one after the other when a request is too large
+CAP_PAGES = CAP_STEPS[-1]
 MIN_PAGES = 4
 
 OUTPUT_COLUMNS = (
@@ -237,9 +235,9 @@ def build_question(mode: str, row: dict[str, Any], text_content: str = "") -> st
             f"Benennung (D): {german_name}\n\n")
     if mode == "text":
         return (head
-                + "--- START OF BAUGUPPPE TECHNICAL TEXT ---\n"
+                + "--- START OF BAUGRUPPE TECHNICAL TEXT ---\n"
                 + f"{text_content}\n"
-                + "--- END OF BAUGUPPPE TECHNICAL TEXT ---\n\n"
+                + "--- END OF BAUGRUPPE TECHNICAL TEXT ---\n\n"
                 + "Berücksichtige alle bereitgestellten technischen Informationen. "
                 + "Gib ausschließlich das angeforderte JSON-Objekt zurück.")
     return (head
@@ -424,7 +422,9 @@ class Unit:
 
 
 class Reducer:
-    """The scripts' three stages for oversized requests (PDF files or image groups)."""
+    """Stages for oversized requests (PDF files or image groups), keeping as many pages as possible:
+    at most 100 pages together, then at most 50, 25 and 10 per file, then the biggest files down
+    to 4 pages, then without the biggest files."""
 
     def __init__(self, mode: str, units: list[Unit], ask: Callable[[list[str]], str], temp_dir: Path | None):
         self.mode, self.units, self.ask, self.temp_dir = mode, units, ask, temp_dir
@@ -458,27 +458,29 @@ class Reducer:
         return request_is_too_large(response, self.mode)
 
     def run(self) -> str:
-        """Like the PDF script (source checked 2026-12-12): each stage that
-        succeeds overwrites the status; it is not a list of all stages."""
+        """Each stage that succeeds overwrites the status; it is not a list of all stages."""
         live = self.units
-        if (any(unit.original_pages > STAGE1_TOTAL_LIMIT for unit in live)
-                or sum(unit.original_pages for unit in live) > STAGE1_TOTAL_LIMIT):
-            capped = [unit for unit in live if unit.current_pages > CAP_PAGES]
+        if sum(unit.original_pages for unit in live) > STAGE1_TOTAL_LIMIT:
+            cap = max(CAP_PAGES, max((limit for limit in range(1, STAGE1_TOTAL_LIMIT + 1) if
+                                      sum(min(unit.original_pages, limit) for unit in live) <= STAGE1_TOTAL_LIMIT),
+                                     default=0))
+            capped = [unit for unit in live if unit.current_pages > cap]
             for unit in capped:
-                unit.current_pages = CAP_PAGES
+                unit.current_pages = cap
             if capped:
-                names = ", ".join(f"{unit.name}->{CAP_PAGES}p" for unit in capped)
-                self.status = f"Pre-capped >10p {self.noun_plural} to 10 pages ({names})"
+                names = ", ".join(f"{unit.name}->{cap}p" for unit in capped)
+                self.status = f"Pre-capped {self.noun_plural} to {cap} pages, {STAGE1_TOTAL_LIMIT} in total ({names})"
         response = self.ask(self._sent_files())
-        if self._too_large(response):
-            newly = [unit for unit in live if not unit.dropped and unit.current_pages > CAP_PAGES]
+        for cap in CAP_STEPS:
+            newly = [unit for unit in live if unit.current_pages > cap]
+            if not newly or not self._too_large(response):
+                continue
             for unit in newly:
-                unit.current_pages = CAP_PAGES
-            if newly:
-                response = self.ask(self._sent_files())
-                if not self._too_large(response):
-                    names = ", ".join(f"{unit.name}->{CAP_PAGES}p" for unit in newly)
-                    self.status = f"Reduced >10p {self.noun_plural} to first 10 pages ({names})"
+                unit.current_pages = cap
+            response = self.ask(self._sent_files())
+            if not self._too_large(response):
+                names = ", ".join(f"{unit.name}->{cap}p" for unit in newly)
+                self.status = f"Reduced >{cap}p {self.noun_plural} to first {cap} pages ({names})"
         if self._too_large(response):
             targets = sorted((unit for unit in live if not unit.dropped and unit.current_pages > MIN_PAGES),
                              key=lambda unit: unit.original_size, reverse=True)
@@ -493,21 +495,29 @@ class Reducer:
                                             for unit in live if unit.current_pages < unit.original_pages)
                         self.status = f"Step-down reduced ({summary})"
                         break
-        if self._too_large(response):
-            remaining = [unit for unit in live if not unit.dropped]
-            if remaining:
-                largest = max(remaining, key=self._current_size)
-                largest.dropped = True
-                if any(not unit.dropped for unit in live):
-                    response = self.ask(self._sent_files())
-                    self.status = f"Dropped largest {self.noun} ({largest.name}); sent remaining files."
-                else:
-                    self.status = f"Dropped largest {self.noun} ({largest.name}); no other files remaining to send."
-            else:
-                self.status = f"Request too large, but no {self.noun} found to drop."
-        if self._too_large(response) and "Dropped largest" not in self.status:
-            self.status = "Failed to send (HTTP 413/400 - too large)"
+        dropped: list[str] = []
+        while self._too_large(response) and any(not unit.dropped for unit in live):
+            largest = max((unit for unit in live if not unit.dropped), key=self._current_size)
+            largest.dropped = True
+            dropped.append(largest.name)
+            if all(unit.dropped for unit in live):
+                self.status = f"Dropped largest {self.noun} ({', '.join(dropped)}); no other files remaining to send."
+                break
+            response = self.ask(self._sent_files())
+            self.status = f"Dropped largest {self.noun} ({', '.join(dropped)}); sent remaining files."
         return response
+
+    def note_shortened(self, shortened: dict[str, tuple[int, int]]) -> None:
+        """The connector sent only the first pages of a file (limit of this model): say so in the result."""
+        names = []
+        for unit in self.units:
+            path = unit.reduced_path if unit.current_pages < unit.original_pages else unit.pages[0]
+            if self.mode == "pdf" and not unit.dropped and path in shortened:
+                unit.current_pages = min(unit.current_pages, shortened[path][0])
+                names.append(f"{unit.name}->{unit.current_pages}/{unit.original_pages}p")
+        if names:
+            note = f"Limit of this model: first pages only ({', '.join(names)})"
+            self.status = note if self.status == "Full Document" else f"{self.status}; {note}"
 
     @property
     def pages_sent_status(self) -> str:
@@ -599,6 +609,7 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             with tempfile.TemporaryDirectory(prefix="prompt_dev_retry_") as temp:
                 reducer = Reducer(mode, units, ask, Path(temp))
                 response = reducer.run()
+                reducer.note_shortened(getattr(llm, "shortened", None) or {})
             result["Files_Used"] = reducer.files_used
             result["Pages_Sent_Status"] = reducer.pages_sent_status
 
@@ -613,6 +624,9 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             parse_status, payload = "", None
         elif payload and clean_cell_text(json_value(payload, "class_label", "class")):
             result["Processing_Status"] = "SUCCESS"
+        elif getattr(llm, "cut_off", False) is True:
+            result["Processing_Status"] = (f"CHECK: answer cut off at the output limit ({settings.max_output_tokens} "
+                                           "tokens); raise the output limit")
         elif payload:
             result["Processing_Status"] = "CHECK: answer has no class label"
         else:
@@ -760,9 +774,13 @@ def needs_request(row: dict[str, Any]) -> bool:
     stay too large after every reduction step."""
     if clean_cell_text(row.get("Predicted_Label")):
         return False
-    if clean_cell_text(row.get("Processing_Status")).startswith("SKIPPED:"):
+    if no_files(row):
         return False
     return clean_cell_text(row.get("JSON_Parse_Status")) != "REQUEST_TOO_LARGE"
+
+
+def no_files(row: dict[str, Any]) -> bool:
+    return clean_cell_text(row.get("Processing_Status")).startswith("SKIPPED:")
 
 
 def missing_label_rows(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -771,9 +789,11 @@ def missing_label_rows(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def load_finished_rows(path: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
-    """Rows of an earlier result file that need no new request."""
+    """Rows of an earlier result file that need no new request.
+
+    Rows without input files are looked up again: the files may be there now (no request if not)."""
     dataset = load_dataset(path, "Sheet1")
-    return {row_key(row): row for row in dataset.rows if not needs_request(row)}
+    return {row_key(row): row for row in dataset.rows if not needs_request(row) and not no_files(row)}
 
 
 def check_resume(path: Path, selected: list[dict[str, Any]]) -> None:
@@ -787,9 +807,9 @@ def check_resume(path: Path, selected: list[dict[str, Any]]) -> None:
 def result_file_status(path: Path) -> dict[str, Any]:
     """How complete a result file is: rows, rows a re-run would send, model used.
 
-    ``missing`` counts exactly the rows that ``--resume`` sends again (see
-    ``needs_request``); rows stopped before their request count as missing.
-    ``unanswerable`` rows have no label either, but sending them again cannot help."""
+    ``missing`` counts the rows that ``--resume`` sends again (see ``needs_request``);
+    rows stopped before their request count as missing.  ``no_files`` rows had no input
+    files; ``--resume`` looks for them again.  ``unanswerable`` rows stay too large."""
     rows = load_dataset(path, "Sheet1").rows
     models: dict[str, int] = {}
     for row in rows:
@@ -798,9 +818,9 @@ def result_file_status(path: Path) -> dict[str, Any]:
             models[model] = models.get(model, 0) + 1
     missing = sum(1 for row in rows if needs_request(row))
     unlabelled = sum(1 for row in rows if not clean_cell_text(row.get("Predicted_Label")))
-    return {"path": str(path), "name": path.name, "rows": len(rows), "missing": missing,
-            # no label, but a re-run would not help: no input files, or still too large
-            "unanswerable": unlabelled - missing,
+    without_files = sum(1 for row in rows if no_files(row))
+    return {"path": str(path), "name": path.name, "rows": len(rows), "missing": missing, "no_files": without_files,
+            "unanswerable": unlabelled - missing - without_files,
             "model": max(models, key=lambda name: models[name]) if models else ""}
 
 

@@ -18,6 +18,7 @@ import openpyxl  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 import batch_classification as bc  # noqa: E402
+import batch_requests as br  # noqa: E402
 import evaluation_page as ep  # noqa: E402
 import rule_documents  # noqa: E402
 import rule_files  # noqa: E402
@@ -103,7 +104,7 @@ class Answers(Base):
                     seen.append((document[0].get_text().strip(), len(document)))
             return GOOD
         bc.run_batch(self.job(look, input_excel=self.excel(1, self.tmp / "same")))
-        self.assertEqual(seen, [("A", 10), ("B", 10)])
+        self.assertEqual(seen, [("A", 50), ("B", 50)])
 
     def test_text_files_from_older_windows_programs_are_read(self):
         (self.tmp / "txt").mkdir()
@@ -116,6 +117,82 @@ class Answers(Base):
         bc.run_batch(self.job(lambda _files, question: questions.append(question) or GOOD, mode="text",
                               input_excel=self.excel(1, self.tmp / "txt")))
         self.assertIn("--- a.txt ---\nFührung für Greifer\n\n--- b.txt ---\nZylinder ISO 21287", questions[1])
+
+
+class Improved(Base):
+    """Better than the thesis scripts on purpose."""
+
+    def test_transparent_and_turned_pictures(self):
+        import io
+
+        from PIL import Image
+        clear = Image.new("RGBA", (300, 200), (0, 0, 0, 0))
+        clear.save(self.tmp / "cad.png")
+        turned = Image.new("RGB", (300, 200), "white")
+        exif = Image.Exif()
+        exif[0x0112] = 6  # the camera was held upright
+        turned.save(self.tmp / "photo.jpg", exif=exif)
+        connector = br.BatchConnector("gemini-2.5-pro", "k")
+        data, _mime = connector._read_and_optimize_file(str(self.tmp / "cad.png"))
+        self.assertGreater(min(Image.open(io.BytesIO(data)).getpixel((5, 5))), 240)
+        data, _mime = connector._read_and_optimize_file(str(self.tmp / "photo.jpg"))
+        self.assertEqual(Image.open(io.BytesIO(data)).size, (200, 300))
+
+    def test_answers_in_several_parts_are_joined(self):
+        connector = br.BatchConnector("gemini-2.5-pro", "k")
+        parts = [{"text": "Gedanke", "thought": True}, {"text": '{"class_label": '}, {"text": '"Greifer"}'}]
+        self.assertEqual(connector._extract_gemini_text({"candidates": [{"content": {"parts": parts}}]}),
+                         '{"class_label": "Greifer"}')
+        self.assertEqual(connector._extract_claude_text({"content": [{"type": "text", "text": "a"}, {"type": "text", "text": "b"}]}), "ab")
+
+    def test_openai_model_that_refuses_many_pages_gets_four(self):
+        self.pdf(self.tmp / "bg" / "a.pdf", 12)
+        sent = []
+
+        class Refused(Exception):
+            status_code = 400
+
+        class Client:
+            def __init__(self, **_kwargs):
+                self.chat = mock.Mock(completions=self)
+
+            def create(self, **kwargs):
+                sent.append(len(kwargs["messages"][-1]["content"]) - 1)
+                if sent[-1] > 5:
+                    raise Refused("At most 5 images")
+                return mock.Mock(usage=None, choices=[mock.Mock(message=mock.Mock(content=GOOD), finish_reason="stop")])
+
+            def close(self):
+                pass
+        with mock.patch.dict(sys.modules, {"openai": mock.Mock(OpenAI=Client)}):
+            job = self.job(GOOD, model="gpt-4o", input_excel=self.excel(1, self.tmp / "bg"))
+            job.connector_factory = br.BatchConnector
+            row = self.rows(bc.run_batch(job)[0])[0]
+        self.assertEqual(sent, [10, 4])
+        self.assertEqual((row["Predicted_Label"], row["Pages_Sent_Status"], row["Files_Used"]),
+                         ("Greifer", "Limit of this model: first pages only (a.pdf->4/12p)",
+                          "a.pdf (Reduced to first 4/12 pages)"))
+
+    def test_too_large_requests_drop_more_than_one_file(self):
+        units = [bc.Unit(name, [str(self.pdf(self.tmp / "many" / name))], 1, 1) for name in ("a.pdf", "b.pdf", "c.pdf")]
+        reducer = bc.Reducer("pdf", units, lambda files: GOOD if len(files) == 1 else "HTTP error 413", self.tmp)
+        self.assertEqual(reducer.run(), GOOD)
+        self.assertEqual(sum(unit.dropped for unit in units), 2)
+
+    def test_an_answer_cut_off_at_the_limit_is_named(self):
+        job = self.job('{"class_label": "Gre', max_rows=1)
+        job.connector_factory.cut_off = True
+        self.assertIn("raise the output limit", self.rows(bc.run_batch(job)[0])[0]["Processing_Status"])
+
+    def test_rows_without_files_are_found_after_the_files_were_added(self):
+        (self.tmp / "later").mkdir()
+        excel = self.excel(1, self.tmp / "later")
+        path = bc.run_batch(self.job(GOOD, input_excel=excel))[0]
+        status = bc.result_file_status(path)
+        self.assertEqual((status["missing"], status["no_files"], status["unanswerable"], len(self.sent)), (0, 1, 0, 0))
+        self.pdf(self.tmp / "later" / "a.pdf")
+        bc.run_batch(self.job(GOOD, input_excel=excel, resume=path))
+        self.assertEqual(self.rows(path)[0]["Predicted_Label"], "Greifer")
 
 
 class LockedFile(Base):

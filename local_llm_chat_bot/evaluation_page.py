@@ -705,7 +705,7 @@ def _file_status(path: Path, classes: list[str] | None = None) -> dict[str, Any]
             status["outside"] = outside
         return status
     except Exception as exc:  # locked by Excel, deleted, not a result file
-        return {"path": str(path), "name": path.name, "rows": 0, "missing": 0, "unanswerable": 0, "model": "",
+        return {"path": str(path), "name": path.name, "rows": 0, "missing": 0, "no_files": 0, "unanswerable": 0, "model": "",
                 "error": f"{type(exc).__name__}: {exc}"}
 
 

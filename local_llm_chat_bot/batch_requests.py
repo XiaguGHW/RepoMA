@@ -1,4 +1,8 @@
-"""Model requests for batch classification, identical to the thesis scripts.
+"""Model requests for batch classification, first built like the thesis scripts.
+
+Improved since then for daily use: white behind transparent pictures, pictures turned as the camera
+stored them, up to 10 instead of 4 PDF pages for OpenAI-compatible models, temperature 0 also for
+Claude, all text parts of an answer, and a note when a file was shortened or an answer cut off.
 
 The thesis results were produced by three batch scripts and their connector
 (``docs/batch_classification_spec.md``).  This module sends the same requests:
@@ -36,7 +40,7 @@ IMAGE_JPEG_QUALITY = 85
 CLAUDE_RAW_PDF_LIMIT_MB = 4.0
 CLAUDE_TRIMMED_PDF_BASE64_LIMIT = int(5.5 * 1024 * 1024)
 CLAUDE_TRIMMED_PDF_MAX_PAGES = 10
-OPENAI_PDF_PAGES = 4
+OPENAI_PDF_PAGES = (10, 4)  # PDF pages sent as pictures; the second number when the first is refused
 RENDER_DPI = 150
 CLAUDE_MAX_TOKENS_CAP = 32000
 CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
@@ -81,11 +85,15 @@ class BatchConnector:
         self.farm = farm_models.resolve(model_name)
         self.last_usage: dict[str, Any] | None = None
         self._optimized_cache: dict[str, tuple[bytes, str]] = {}
+        self.shortened: dict[str, tuple[int, int]] = {}  # file -> (pages sent, pages) in the last request
+        self.cut_off = False  # the last answer ended at the output limit
+        self._refused = False
 
     # -- public -----------------------------------------------------------
     def ask_about_files(self, file_paths: list[str], question: str, system_prompt: str | None = None,
                         generation_config: dict[str, Any] | None = None) -> str:
         self.last_usage = None
+        self.shortened, self.cut_off = {}, False
         if self.family == "gemini":
             return self._call_gemini(file_paths, question, system_prompt, generation_config)
         if self.family == "claude":
@@ -101,10 +109,14 @@ class BatchConnector:
         if file_path in self._optimized_cache:
             return self._optimized_cache[file_path]
         try:
-            from PIL import Image
+            from PIL import Image, ImageOps
             Image.MAX_IMAGE_PIXELS = 300_000_000
             with Image.open(file_path) as opened:
-                img = opened.convert("RGB") if opened.mode != "RGB" else opened.copy()
+                img = ImageOps.exif_transpose(opened)
+                if img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info:
+                    img = img.convert("RGBA")  # a plain conversion makes the background black
+                    img = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img)
+                img = img.convert("RGB")
             if img.width > IMAGE_MAX_SIDE or img.height > IMAGE_MAX_SIDE:
                 img.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE), Image.Resampling.LANCZOS)
             buffer = io.BytesIO()
@@ -171,9 +183,12 @@ class BatchConnector:
                             break
                         jpeg = self._render_page_jpeg(fitz, source, 0)
                         logging.info("Claude: first page of %s alone is too large; sent as image", file_path)
+                        self.shortened[file_path] = (1, len(source))
                         return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                                              "data": base64.b64encode(jpeg).decode("utf-8")}}
                 trimmed = out.tobytes()
+                if out.page_count < len(source):
+                    self.shortened[file_path] = (out.page_count, len(source))
                 logging.info("Claude: %s trimmed to %d pages", Path(file_path).name, out.page_count)
             return {"type": "document", "source": {"type": "base64", "media_type": "application/pdf",
                                                     "data": base64.b64encode(trimmed).decode("utf-8")}}
@@ -181,8 +196,8 @@ class BatchConnector:
             logging.warning("Claude PDF trimming failed for %s (%s); sending it unchanged", file_path, exc)
             return document
 
-    def _file_to_openai_images(self, file_path: str) -> list[str]:
-        """JPEG base64 strings: an image file, or the first 4 pages of a PDF at 150 DPI."""
+    def _file_to_openai_images(self, file_path: str, max_pages: int = OPENAI_PDF_PAGES[0]) -> list[str]:
+        """JPEG base64 strings: an image file, or the first pages of a PDF at 150 DPI."""
         if not self._usable(file_path):
             return []
         if self._is_image(file_path):
@@ -197,7 +212,8 @@ class BatchConnector:
         images = []
         with fitz.open(file_path) as document:
             for index in range(len(document)):
-                if index >= OPENAI_PDF_PAGES:
+                if index >= max_pages:
+                    self.shortened[file_path] = (max_pages, len(document))
                     break
                 images.append(base64.b64encode(self._render_page_jpeg(fitz, document, index)).decode("utf-8"))
         return images
@@ -245,11 +261,36 @@ class BatchConnector:
                 temp_val = float(temperature)
             except (TypeError, ValueError):
                 temp_val = 0.0
-            if temp_val > 0.0:
-                payload["temperature"] = temp_val
-        return self._http_post(url, headers, payload, self._extract_claude_text)
+            payload["temperature"] = min(temp_val, 1.0)  # also 0: without it Claude uses 1, its maximum
+        reply = self._http_post(url, headers, payload, self._extract_claude_text)
+        if "temperature" in payload and reply.startswith("HTTP error 400") and "temperature" in reply.casefold():
+            logging.warning("%s takes no temperature; sent again without it", self.model_name)
+            del payload["temperature"]
+            reply = self._http_post(url, headers, payload, self._extract_claude_text)
+        return reply
 
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config) -> str:
+        answer = ""
+        for max_pages in OPENAI_PDF_PAGES:
+            self.shortened = {}
+            answer = self._openai_request(file_paths, user_prompt, system_prompt, generation_config, max_pages)
+            # Models differ in the pictures they take: refused with many pages, try the few.
+            fewer = any(self._pdf_pages(path) > OPENAI_PDF_PAGES[-1] for path in file_paths)
+            if not (fewer and self._refused):
+                break
+            logging.warning("%s refused the request with up to %d pages per PDF", self.model_name, max_pages)
+        return answer
+
+    @staticmethod
+    def _pdf_pages(path: str) -> int:
+        fitz = _fitz()
+        if fitz is None or Path(path).suffix.lower() != ".pdf":
+            return 0
+        with fitz.open(path) as document:
+            return len(document)
+
+    def _openai_request(self, file_paths, user_prompt, system_prompt, generation_config, max_pages: int) -> str:
+        self._refused = False
         try:
             from openai import OpenAI
         except ImportError:
@@ -266,7 +307,7 @@ class BatchConnector:
         temperature = config.get("temperature")
         content: list[dict[str, Any]] = [{"type": "text", "text": user_prompt}]
         for path in file_paths:
-            for image in self._file_to_openai_images(path):
+            for image in self._file_to_openai_images(path, max_pages):
                 content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{image}"}})
         messages: list[dict[str, Any]] = []
         if system_prompt:
@@ -300,10 +341,12 @@ class BatchConnector:
                         "total_tokens": usage_dict.get("total_tokens", 0),
                         "raw_usage": usage_dict,
                     }
+                self.cut_off = getattr(result.choices[0], "finish_reason", "") == "length"
                 return (result.choices[0].message.content or "").strip()
             except Exception as exc:
                 if switch_to_local_proxy(exc):
                     continue
+                self._refused = getattr(exc, "status_code", None) in (400, 413, 422)
                 logging.error("%s failed: %s", self.model_name, exc)
                 return f"Error: {exc}"
             finally:
@@ -367,9 +410,11 @@ class BatchConnector:
                 "raw_usage": usage,
             }
         candidates = rj.get("candidates") or [{}]
-        for part in (candidates[0].get("content") or {}).get("parts", []) or []:
-            if isinstance(part, dict) and "text" in part:
-                return part["text"]
+        self.cut_off = candidates[0].get("finishReason") == "MAX_TOKENS"
+        texts = [part["text"] for part in (candidates[0].get("content") or {}).get("parts", []) or []
+                 if isinstance(part, dict) and isinstance(part.get("text"), str) and not part.get("thought")]
+        if texts:  # a long answer can arrive in several parts
+            return "".join(texts)
         reason = (rj.get("candidates") or [{}])[0].get("finishReason", "unknown")
         return f"(no text content, finishReason={reason})"
 
@@ -391,7 +436,9 @@ class BatchConnector:
             }
             logging.info("Claude cache: Input Tokens %s | Output Tokens %s | New Write %s | Cache Hit %s",
                          input_t, output_t, cache_write, cache_read)
-        for block in rj.get("content", []) or []:
-            if isinstance(block, dict) and "text" in block:
-                return block["text"]
+        self.cut_off = rj.get("stop_reason") == "max_tokens"
+        texts = [block["text"] for block in rj.get("content", []) or []
+                 if isinstance(block, dict) and isinstance(block.get("text"), str)]
+        if texts:
+            return "".join(texts)
         return "(no text content)"
