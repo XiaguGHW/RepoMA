@@ -42,6 +42,7 @@ CLAUDE_TRIMMED_PDF_BASE64_LIMIT = int(5.5 * 1024 * 1024)
 CLAUDE_TRIMMED_PDF_MAX_PAGES = 10
 OPENAI_PDF_PAGES = (10, 4)  # PDF pages sent as pictures; the second number when the first is refused
 RENDER_DPI = 150
+LARGE_REQUEST_BYTES = 10 * 1024 * 1024  # above this a closed connection means "too large", not "no network"
 CLAUDE_MAX_TOKENS_CAP = 32000
 CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
 OPENAI_REASONING_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1")
@@ -72,8 +73,31 @@ def _fitz() -> Any:
     return fitz
 
 
+CLOSED_WHILE_SENDING = ("Connection aborted", "ConnectionResetError", "ConnectionAbortedError", "BrokenPipeError",
+                        "RemoteDisconnected", "RemoteProtocolError", "WriteError", "ReadError", "EOF occurred")
+
+
+def closed_while_sending(exc: BaseException) -> bool:
+    """The connection stood and was closed: some proxies do that instead of answering 413."""
+    current: BaseException | None = exc
+    for _ in range(6):
+        if current is None:
+            break
+        if any(sign in f"{current!r} {current}" for sign in CLOSED_WHILE_SENDING):
+            return True
+        current = current.__cause__ or current.__context__
+    return False
+
+
+def too_large_text(size: int, reason: str) -> str:
+    return f"HTTP error 413: request of {size / 1024 / 1024:.1f} MB {reason}"
+
+
 class BatchConnector:
     """One connector per row, like the thesis scripts (separate usage and image cache)."""
+
+    # Per address: the smallest request it refused as too large (HTTP 413) since the program started.
+    refused_sizes: dict[str, int] = {}
 
     def __init__(self, model_name: str, api_key: str, session_id: str | None = None,
                  base_url: str | None = None):
@@ -347,6 +371,10 @@ class BatchConnector:
                 if switch_to_local_proxy(exc):
                     continue
                 self._refused = getattr(exc, "status_code", None) in (400, 413, 422)
+                size = sum(len(item["image_url"]["url"]) for item in content if "image_url" in item)
+                if type(exc).__name__ == "APIConnectionError" and size > LARGE_REQUEST_BYTES and closed_while_sending(exc):
+                    self._refused = True
+                    return too_large_text(size, "refused: the connection was closed while sending")
                 logging.error("%s failed: %s", self.model_name, exc)
                 return f"Error: {exc}"
             finally:
@@ -355,14 +383,23 @@ class BatchConnector:
 
     # -- HTTP ---------------------------------------------------------------
     def _http_post(self, url: str, headers: dict[str, str], payload: dict[str, Any], extractor) -> str:
+        body = json.dumps(payload).encode("utf-8")
+        size = len(body)
+        if size >= self.refused_sizes.get(url, size + 1):  # do not upload again what was refused before
+            return too_large_text(size, "not sent: a smaller one was refused as too large")
         attempt = 1
         while attempt <= MAX_ATTEMPTS:
             try:
-                response = requests.post(url, headers=headers, json=payload, timeout=HTTP_TIMEOUT_SECONDS,
+                response = requests.post(url, headers=headers, data=body, timeout=HTTP_TIMEOUT_SECONDS,
                                          proxies=_proxies())
             except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
                 if switch_to_local_proxy(exc):
                     continue  # same attempt again, now through Px
+                if (attempt > 1 and size > LARGE_REQUEST_BYTES and closed_while_sending(exc)
+                        and not isinstance(exc, requests.exceptions.Timeout)):
+                    logging.warning("%s: connection closed twice with %.1f MB; trying fewer pages", self.model_name,
+                                    size / 1024 / 1024)
+                    return too_large_text(size, "refused: the connection was closed while sending")
                 if attempt < MAX_ATTEMPTS:
                     logging.warning("%s: %s (attempt %d/%d); retrying in %d s", self.model_name,
                                     type(exc).__name__, attempt, MAX_ATTEMPTS, 2 ** attempt)
@@ -387,6 +424,8 @@ class BatchConnector:
                 time.sleep(2 ** attempt)
                 attempt += 1
                 continue
+            if response.status_code == 413:
+                self.refused_sizes[url] = min(size, self.refused_sizes.get(url, size))
             if response.status_code in (502, 504):
                 local_proxy_hint(f"HTTP {response.status_code}")
             try:

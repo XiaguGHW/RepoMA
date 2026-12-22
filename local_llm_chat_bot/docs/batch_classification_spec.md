@@ -300,3 +300,4 @@ Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs an
 - Claude gets temperature 0 (was left out, which means 1); left out only when the model refuses it.
 - Answers in several text parts are joined; an answer cut off at the output limit is named in Processing_Status.
 - "413" inside an answer with a class label is not a "too large" error. Rows without input files are looked up again on resume. Typo BAUGUPPPE corrected.
+- A connection closed twice while sending more than 10 MB counts as "too large" (some proxies do not answer 413). A size refused with 413 is not uploaded again during the same program start.

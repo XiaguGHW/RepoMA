@@ -179,6 +179,83 @@ class Improved(Base):
         self.assertEqual(reducer.run(), GOOD)
         self.assertEqual(sum(unit.dropped for unit in units), 2)
 
+    def post(self, outcomes):
+        """requests.post with one outcome per call: a status or an exception; keeps the body sizes."""
+        import requests
+        sizes = []
+
+        def answer(_url, data=None, **_kwargs):
+            sizes.append(len(data))
+            outcome = outcomes(len(data))
+            if isinstance(outcome, Exception):
+                raise outcome
+            reply = requests.Response()
+            reply.status_code = outcome
+            reply._content = b'{"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}' if outcome == 200 else b"Too Large"
+            return reply
+        self.addCleanup(br.BatchConnector.refused_sizes.clear)
+        patches = (mock.patch.object(br.requests, "post", answer), mock.patch.object(br.time, "sleep", lambda _s: None),
+                   mock.patch.object(br, "switch_to_local_proxy", lambda _exc: False),
+                   mock.patch.object(br, "local_proxy_hint", lambda _text: None))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return sizes
+
+    def test_a_closed_connection_with_a_large_request_leads_to_fewer_pages(self):
+        import requests
+        big = self.pdf(self.tmp / "bg" / "a.pdf", 60)
+        with mock.patch.object(br, "LARGE_REQUEST_BYTES", 10_000):
+            sizes = self.post(lambda size: requests.exceptions.ConnectionError("Connection aborted.", ConnectionResetError(10054))
+                              if size > 12_000 else 200)
+            connector = br.BatchConnector("gemini-2.5-pro", "k", base_url="https://farm.example.invalid/api")
+            unit = bc.Unit("a.pdf", [str(big)], 60, big.stat().st_size)
+            reducer = bc.Reducer("pdf", [unit], lambda files: connector.ask_about_files(files, "q"), self.tmp)
+            self.assertEqual(reducer.run(), "ok")
+        self.assertLess(unit.current_pages, 60)
+        self.assertFalse(unit.dropped)
+        self.assertEqual(len(sizes), len(set(sizes[:-1])) * 2 + 1)  # each refused size twice, not four times
+
+    def test_a_server_that_closes_during_the_upload_is_recognised(self):
+        import socket
+        import threading
+
+        import requests
+        server = socket.socket()
+        self.addCleanup(server.close)
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+
+        def close_early():
+            connection, _address = server.accept()
+            connection.recv(1000)
+            connection.close()
+        threading.Thread(target=close_early, daemon=True).start()
+        session = requests.Session()
+        session.trust_env = False
+        self.addCleanup(session.close)
+        with self.assertRaises(requests.exceptions.ConnectionError) as caught:
+            session.post(f"http://127.0.0.1:{server.getsockname()[1]}/", data=b"1" * 20_000_000, timeout=10)
+        self.assertTrue(br.closed_while_sending(caught.exception))
+        with self.assertRaises(requests.exceptions.ConnectionError) as caught:
+            session.post("http://127.0.0.1:9/", data=b"1", timeout=5)
+        self.assertFalse(br.closed_while_sending(caught.exception))
+
+    def test_no_network_is_not_taken_for_too_large(self):
+        import requests
+        self.post(lambda _size: requests.exceptions.ConnectionError("NewConnectionError: Failed to establish a new connection"))
+        with mock.patch.object(br, "LARGE_REQUEST_BYTES", 1):
+            answer = br.BatchConnector("gemini-2.5-pro", "k").ask_about_files([], "q")
+        self.assertTrue(answer.startswith("Error after 4 attempts"))
+        self.assertFalse(bc.request_is_too_large(answer, "pdf"))
+
+    def test_a_refused_size_is_not_uploaded_again(self):
+        sizes = self.post(lambda size: 413 if size > 5000 else 200)
+        for text in ("x" * 9000, "y" * 9500, "z" * 100):
+            answer = br.BatchConnector("gemini-2.5-pro", "k").ask_about_files([], text)
+            self.assertEqual(bc.request_is_too_large(answer, "pdf"), len(text) > 5000)
+        self.assertEqual(len(sizes), 2)
+
     def test_an_answer_cut_off_at_the_limit_is_named(self):
         job = self.job('{"class_label": "Gre', max_rows=1)
         job.connector_factory.cut_off = True
