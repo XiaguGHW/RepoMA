@@ -140,9 +140,9 @@ The technical documentation considered in this study comprises four complementar
 
 ### ② 文档中的功能信息
 
-The main function of an assembly is not necessarily stated explicitly in any individual document. Shahwan et al. (2015, Section 4.3) note that user-defined component names may be inconsistent and are therefore unreliable for functional identification. Accordingly, assembly designations are treated in this study as clues rather than as sufficient evidence. A functional classification may require combining views and drawings to understand the arrangement of moving components, bills of materials to identify actuators, and data sheets to establish motion types and parameters such as stroke or rotation angle. The relevant evidence is thus distributed across documents and formats. This motivates the codebook requirement to consult further documentation beyond the designation and image (Section 4.1.2) and provides a rationale for examining how the input form affects the information available to an LLM (Section 2.3).
+The main function of an assembly is not necessarily stated explicitly in any individual document. Shahwan et al. (2015, Section 4.3) note that user-defined component names may be inconsistent and are therefore unreliable for functional identification. Accordingly, assembly designations are treated in this study as clues rather than as sufficient evidence. A functional classification may require combining views and drawings to understand the arrangement of moving components, bills of materials to identify actuators, and data sheets to establish motion types and parameters such as stroke or rotation angle. The relevant evidence is thus distributed across documents and formats. This motivates the requirement in this thesis to consult further documentation beyond the designation and image (Section 4.1.2) and provides a rationale for examining how the input form affects the information available to an LLM (Section 2.3).
 
-BG 的主功能未必在某一份文档中得到明确说明。Shahwan et al.（2015，第 4.3 节）指出，用户自行指定的零件名称可能不一致，因此不适合作为功能识别的可靠依据。据此，本研究将 BG 名称视为线索，而非充分证据。功能分类可能需要结合视图与图纸理解运动部件的布置，通过物料清单识别执行器，并利用数据表确认运动类型及行程、旋转角度等参数。因此，相关证据分散在不同文档与格式中。这为 Codebook 要求在名称和图片之外查阅其他文档提供了依据（4.1.2 节），也说明了为什么需要研究输入形式如何影响 LLM 可获得的信息（2.3 节）。
+BG 的主功能未必在某一份文档中得到明确说明。Shahwan et al.（2015，第 4.3 节）指出，用户自行指定的零件名称可能不一致，因此不适合作为功能识别的可靠依据。据此，本研究将 BG 名称视为线索，而非充分证据。功能分类可能需要结合视图与图纸理解运动部件的布置，通过物料清单识别执行器，并利用数据表确认运动类型及行程、旋转角度等参数。因此，相关证据分散在不同文档与格式中。这为本文要求在名称和图片之外查阅其他文档提供了依据（4.1.2 节），也说明了为什么需要研究输入形式如何影响 LLM 可获得的信息（2.3 节）。
 
 （文献，已核对 18.12.：
 - Deutsches Institut für Normung. (2024). *Technische Produktdokumentation (TPD) – Teil 1: Begriffe im Dokumentationswesen; Text Deutsch und Englisch* (DIN 199-1:2024-06). https://doi.org/10.31030/3436018 —— 替代已撤销的 2002 版；只核对了版本信息和适用范围，未逐条读正文，所以只用来支撑“术语框架”。
@@ -180,9 +180,9 @@ LLM 通过从下一个 token 的概率分布中采样来生成输出。温度参
 
 ### ① 基本策略
 
-The input that specifies the task to an LLM is called a prompt. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). For classification tasks, the prompt typically contains the class names, their definitions and rules for choosing between them, together with a specification of the output format so that the answers can be evaluated automatically. In this thesis, the prompt variants differ in how much of the codebook they contain, from the class names alone to the full decision logic with examples and exceptions (Section 5.3).
+The input that specifies the task to an LLM is called a prompt. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). For classification tasks, the prompt typically contains the class names, their definitions and rules for choosing between them, together with a specification of the output format so that the answers can be evaluated automatically. In this thesis, the prompt variants differ in how much of the classification scheme they contain, from the class names alone to the full decision logic with examples and exceptions (Section 5.3).
 
-向 LLM 说明任务的输入称为 prompt。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常包括类别名称、类别定义以及如何在类别之间选择的规则，再加上输出格式的规定，以便自动评估回答。本文的各 prompt 变体按包含多少 Codebook 内容区分，从只有类别名称到完整的决策逻辑加示例和例外（5.3 节）。
+向 LLM 说明任务的输入称为 prompt。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常包括类别名称、类别定义以及如何在类别之间选择的规则，再加上输出格式的规定，以便自动评估回答。本文的各 prompt 变体按包含多少分类方案的内容区分，从只有类别名称到完整的决策逻辑加示例和例外（5.3 节）。
 
 ### ② 措辞敏感性
 
@@ -275,9 +275,9 @@ The related work was identified through searches in scientific databases and pub
 
 ### ② 研究空缺
 
-To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Existing studies are often evaluated on publicly available datasets, which do not necessarily represent the documentation of engineering practice. Moreover, label ambiguity is often not considered, and the LLMs are rarely compared with several human annotators who apply the same classification rules. This thesis addresses these gaps by evaluating LLMs on assemblies and documentation from industrial practice, comparing them with a multi-annotated human classification under the same codebook, and representing ambiguity explicitly through sets of allowed labels (Section 1.3).
+To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Existing studies are often evaluated on publicly available datasets, which do not necessarily represent the documentation of engineering practice. Moreover, label ambiguity is often not considered, and the LLMs are rarely compared with several human annotators who apply the same classification rules. This thesis addresses these gaps by evaluating LLMs on assemblies and documentation from industrial practice, comparing them with a multi-annotated human classification under the same classification rules, and representing ambiguity explicitly through sets of allowed labels (Section 1.3).
 
-据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究往往在公开数据集上评估，而这些数据集不一定代表工程实践中的文档。此外，标签歧义往往没有被考虑，也很少把 LLM 与按相同分类规则工作的多名人工标注者进行比较。本文针对这些空缺：在来自工业实践的 BG 及其文档上评估 LLM，在同一 Codebook 下将其与多人标注的人工分类比较，并用允许标签集明确表示歧义（1.3 节）。
+据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究往往在公开数据集上评估，而这些数据集不一定代表工程实践中的文档。此外，标签歧义往往没有被考虑，也很少把 LLM 与按相同分类规则工作的多名人工标注者进行比较。本文针对这些空缺：在来自工业实践的 BG 及其文档上评估 LLM，按同样的分类规则将其与多人标注的人工分类比较，并用允许标签集明确表示歧义（1.3 节）。
 
 （依据：ICED 引言最后一段的三点空缺（PDM 多源资料、公开数据集、歧义 / 一致性 / 多人标注比较）。18.12. 已改为 ICED 的说法 “label ambiguity is often not considered”；“很少与多名人工标注者比较”同样按 ICED 写成 “rarely”。）
 

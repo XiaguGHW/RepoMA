@@ -409,3 +409,4 @@
 - 第 2 章：新增章引言（一段）。
 - 2.1：第一段 “Accordingly, assemblies are classified by their main function, while …”；第二段 “The classes used in this thesis …”。2.1 不提 codebook，因为此时还没介绍。
 - 2.1 第一段末：删去夹爪 / 升降轴的例子（4.1.2 已有），只留 “The system boundary is the assembly as a whole.”
+- 第 2 章不再提 codebook（3.3 才首次介绍）：2.2 末 “the requirement in this thesis”，2.4 “how much of the classification scheme they contain”，2.7 末 “under the same classification rules”。
