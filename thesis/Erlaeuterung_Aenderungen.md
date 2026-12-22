@@ -421,3 +421,4 @@
 - 2.4 第二段：删去首句，直接从 Sclar et al. (2024) 开始。
 - 2.5 第一段：先引入 label、reference label / ground truth 的概念，再讲标签错误和歧义。
 - 第 2 章公式编号改为按出现顺序：α (2.1)，Accuracy (2.2)，P/R (2.3a/b)，Macro-F1 (2.4)；公式 XML 存入 `tools/word_build/eqs.json`，Word 同步。
+- 2.5 第二段：加过渡（标签可靠性取决于标注者的一致性），并解释 chance-corrected。

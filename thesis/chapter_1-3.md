@@ -193,13 +193,13 @@ To evaluate an automated classification, the correct class of each item has to b
 （新增文献 Plank, B. (2022). The “Problem” of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation. *Proceedings of EMNLP 2022*, 10671–10682. DOI 10.18653/v1/2022.emnlp-main.731 —— 可选；它说明“标注分歧 ≠ 错误”，正好支撑 E2 / M 的区分。不想加就删掉这一句的引用。）
 
 ### ② 标注者一致性：Krippendorff's α
-Whether annotators apply a classification scheme consistently is measured with chance-corrected agreement coefficients, which relate the observed agreement to the agreement expected by chance (Artstein & Poesio, 2008). Krippendorff's α is defined as
+How reliable human labels are also depends on how consistently the annotators apply the classification scheme. Since some agreement would occur even if labels were assigned at random, this consistency is measured with chance-corrected coefficients. They indicate how far the observed agreement exceeds the agreement that would be expected by chance (Artstein & Poesio, 2008). This thesis uses Krippendorff's α, which is defined as
 
   α = 1 − D_o / D_e                                                    (2.1)
 
 where D_o is the observed and D_e the expected disagreement among the annotators. α equals 1 for perfect agreement and 0 for agreement at chance level (Krippendorff, 2018). Cohen's κ is defined for two annotators, and Fleiss' κ assumes the same number of ratings for every item. α, in contrast, accommodates any number of annotators, allows the items to be rated by different annotators and different numbers of annotators, and can be applied to nominal as well as ordinal or metric data (Artstein & Poesio, 2008; Krippendorff, 2018). Krippendorff (2018) recommends relying on data with α ≥ 0.800 and considering values between 0.667 and 0.800 only for tentative conclusions.
 
-标注者是否一致地使用一个分类体系，用经过机会校正的一致性系数来衡量，这类系数把观察到的一致程度和偶然情况下预期的一致程度联系起来（Artstein & Poesio, 2008）。Krippendorff's α 定义见式 (2.1)，其中 D_o 是标注者之间观察到的分歧，D_e 是预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。Cohen's κ 只适用于两名标注者，Fleiss' κ 要求每个样本的评分次数相同；而 α 允许任意数量的标注者，允许不同样本由不同的标注者、不同数量的标注者评分，并且适用于名义数据以及有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
+人工标签有多可靠，还取决于标注者应用分类方案时有多一致。由于即使随机分配标签，也会出现一定程度的一致，所以用经过机会校正的系数来衡量。这类系数表明，实际的一致程度比碰巧能达到的高出多少（Artstein & Poesio, 2008）。本文使用 Krippendorff's α，定义见式 (2.1)，其中 D_o 是标注者之间观察到的分歧，D_e 是预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。Cohen's κ 只适用于两名标注者，Fleiss' κ 要求每个样本的评分次数相同；而 α 允许任意数量的标注者，允许不同样本由不同的标注者、不同数量的标注者评分，并且适用于名义数据以及有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
 
 （文献：Krippendorff, K. (2018). *Content Analysis: An Introduction to Its Methodology* (4th ed.). SAGE —— 年份以 Zotero 抓到的为准（2018 或 2019），正文统一。Artstein, R., & Poesio, M. (2008). Inter-coder agreement for computational linguistics. *Computational Linguistics*, 34(4), 555–596. DOI 10.1162/coli.07-034-R2。4.4 的“三个理由”和 4.5.2 的阈值都引用本节；4.4 那句“适用于任意人数……”与这里重复不要紧，那里是说明本研究为什么需要这些性质。）
 
