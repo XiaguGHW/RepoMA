@@ -2444,7 +2444,8 @@ def call_multi(data: Session, question: str, models: list[str], progress=None, m
     payload: dict[str, Any] = {"kind": "classification" if classification_required else "answer",
                                "question": question, "results": answered}
     if not any(r["ok"] for r in answered):
-        raise UIRequestError(ui_message(data, 'multi.all_failed'))
+        reasons = "\n".join(f"{r['model']}: {r.get('error') or '—'}" for r in answered)
+        raise UIRequestError(ui_message(data, 'multi.all_failed', detail=reasons))
     with commit_answer(data):
         ensure_current_sources(data)
         title_session_from_question(state, question)
@@ -2875,7 +2876,9 @@ def switch_model(request: ModelSwitchRequest):
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         if data["model"] != model:
-            reset_context(data)
+            # The conversation and the materials stay; what this model still has to read is read again.
+            coverage_path(data["state"]).unlink(missing_ok=True)
+            data["state"].data["context_revision"] = uuid.uuid4().hex
         data["model"] = model
         data["state"].data["selected_model"] = model
         data["state"].save()

@@ -20,6 +20,7 @@ from functools import lru_cache
 K1, B = 1.2, 0.75
 PART_WEIGHT = 0.5      # a question word found only inside a longer word
 MIN_PART = 4           # shorter words are never looked for inside others
+MAX_TERMS = 200        # a pasted text as question: its first words are enough and keep the search fast
 EXPANSION_WEIGHT = 0.5  # synonyms and translations added to the question
 
 STOPWORDS = frozenset("""
@@ -73,7 +74,7 @@ for _english, _german in GLOSSARY.items():
     for _term in _german.split():
         _ENGLISH.setdefault(_term, set()).add(_english)
 
-_NUMBER = re.compile(r"(?=[\w.\-/]*\d)\w+(?:[.\-/]\w+)+")
+_JOINED = re.compile(r"\w+(?:[.\-/]\w+)+")
 _HAN = "\u4e00-\u9fff"
 _WORD = re.compile(rf"[^\W_{_HAN}]{{2,}}")
 _HAN_RUN = re.compile(rf"[{_HAN}]{{2,}}")
@@ -85,10 +86,11 @@ def words(text: str) -> list[str]:
     Chinese has no spaces: it is cut into overlapping pairs of characters."""
     text = text.lower()
     pairs = [run[i:i + 2] for run in _HAN_RUN.findall(text) for i in range(len(run) - 1)]
-    return _WORD.findall(text) + _NUMBER.findall(text) + pairs
+    numbers = [part for part in _JOINED.findall(text) if any(char.isdigit() for char in part)]
+    return _WORD.findall(text) + numbers + pairs
 
 
-@lru_cache(maxsize=4096)
+@lru_cache(maxsize=8192)
 def _counts(text: str) -> tuple[Counter, int]:
     counts = Counter(word for word in words(text) if word not in STOPWORDS)
     return counts, sum(counts.values())
@@ -122,20 +124,24 @@ def bm25(texts: list[str], terms: dict[str, float], part_weight: float = PART_WE
     if not texts or not terms:
         return [0.0] * len(texts)
     counted = [_counts(text) for text in texts]
-    vocabulary = set().union(*(counts for counts, _length in counted))
+    # word -> its texts and counts, so a question word touches only the texts that contain it
+    postings: dict[str, list[tuple[int, int]]] = {}
+    for index, (counts, _length) in enumerate(counted):
+        for word, number in counts.items():
+            postings.setdefault(word, []).append((index, number))
     average = sum(length for _counted, length in counted) / len(counted) or 1.0
     scores = [0.0] * len(texts)
-    for term, weight in terms.items():
-        longer = [word for word in vocabulary if len(word) > len(term) and term in word] \
+    for term, weight in list(terms.items())[:MAX_TERMS]:
+        longer = [word for word in postings if len(word) > len(term) and term in word] \
             if part_weight and len(term) >= MIN_PART and term.isalpha() else []
-        frequencies = [counts.get(term, 0) + part_weight * sum(counts.get(word, 0) for word in longer)
-                       for counts, _length in counted]
-        found = sum(1 for frequency in frequencies if frequency)
-        if not found:
+        frequencies: dict[int, float] = {}
+        for word, share in [(term, 1.0), *((word, part_weight) for word in longer)]:
+            for index, number in postings.get(word, ()):
+                frequencies[index] = frequencies.get(index, 0.0) + share * number
+        if not frequencies:
             continue
-        idf = math.log(1 + (len(texts) - found + 0.5) / (found + 0.5))
-        for index, frequency in enumerate(frequencies):
-            if frequency:
-                norm = K1 * (1 - B + B * counted[index][1] / average)
-                scores[index] += weight * idf * frequency * (K1 + 1) / (frequency + norm)
+        idf = math.log(1 + (len(texts) - len(frequencies) + 0.5) / (len(frequencies) + 0.5))
+        for index, frequency in frequencies.items():
+            norm = K1 * (1 - B + B * counted[index][1] / average)
+            scores[index] += weight * idf * frequency * (K1 + 1) / (frequency + norm)
     return scores
