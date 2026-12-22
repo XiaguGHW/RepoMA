@@ -140,3 +140,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.','The recorded classifications were one basis for revising the initial labels assigned before the workshop; in addition, the labels were reviewed against the codebook (Section 4.4).')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.3 – kein Zeitdruck: nur Workshopdauer fest, keine Mindestzahl an Baugruppen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Participants each classified','using Teamcenter and DFC for further research where required. The codebook gave approximately two minutes per assembly as a guideline, but only the length of the session was fixed; participants did not have to complete a certain number of assemblies, which was intended to avoid errors caused by time pressure. Participants each classified')
+open(W,'w',encoding='utf-8').write(d)
