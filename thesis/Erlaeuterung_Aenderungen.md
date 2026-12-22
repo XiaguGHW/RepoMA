@@ -425,3 +425,4 @@
 - 2.5：引出 Cohen’s κ / Fleiss’ κ 并说明为什么不适用；新增文献 Cohen (1960)、Fleiss (1971)，需加入 Zotero 和 Word 参考文献表。
 - 2.5 标题改为 “Reference Labels and Inter-Annotator Agreement”。
 - 2.6 开头加两句引入；公式符号与 ICED 论文一致：允许标签集 A_i 改为 L_i（2.6、附录 C、Word 公式）。
+- 2.6：用文字解释 precision、recall 和 F1 的含义。

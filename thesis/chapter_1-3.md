@@ -214,18 +214,18 @@ The performance of an automated classification is described by metrics that comp
 
 and reduces to conventional accuracy when every item has a single allowed label.
 
-Class-specific performance is described by precision and recall (Sokolova & Lapalme, 2009). For a class c and items with a single label yᵢ,
+Class-specific performance is described by precision and recall (Sokolova & Lapalme, 2009). Precision is the share of items assigned to a class that actually belong to it; recall is the share of items belonging to a class that are assigned to it. For a class c and items with a single label yᵢ, they are defined as
 
   P_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : ŷᵢ = c }|                (2.3a)
   R_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : yᵢ = c }|                (2.3b)
 
-Precision is undefined for a class that is never predicted. Macro-averaged precision and recall are the unweighted means over the classes, so that each class counts equally regardless of its frequency. For the macro-averaged F1, two definitions are in use: the harmonic mean of macro precision and macro recall, and the mean of the class-wise F1 values; this thesis uses the latter (Opitz & Burst, 2019):
+Precision is undefined for a class that is never predicted. The F1 value combines both as their harmonic mean and is therefore high only if both are high. Macro-averaged precision and recall are the unweighted means over the classes, so that each class counts equally regardless of its frequency. For the macro-averaged F1, two definitions are in use: the harmonic mean of macro precision and macro recall, and the mean of the class-wise F1 values; this thesis uses the latter (Opitz & Burst, 2019):
 
   Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.4)
 
 自动分类的表现用指标来描述，这些指标把预测结果与 2.5 节介绍的参考标签比较。最基本的指标是准确率，即分类正确的样本所占的比例。为了给有一个或多个允许标签的样本定义准确率，设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Lᵢ ⊆ C。在常规单标签分类中，Lᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.2)；当每个样本只有一个允许标签时，它就等于常规准确率。
 
-各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009），对单标签样本按式 (2.3a)、(2.3b) 计算。某类别从未被预测时，precision 无定义。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.4)。
+各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009）。Precision 是被分到某一类的样本中，真正属于该类的比例；recall 是属于某一类的样本中，被正确分到该类的比例。对单标签样本按式 (2.3a)、(2.3b) 计算。某类别从未被预测时，precision 无定义。F1 是两者的调和平均，所以只有两者都高时，F1 才高。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.4)。
 
 （说明：公式来自旧 5.2 的式 5.1–5.3，简化为通用写法；旧的 Allowed Precision / Recall 和 strict F1 不再使用。第 5 章只用单义 BG 上的宏指标，所以这里 P/R 按单标签定义即可。5.2 已写“classes that a configuration never predicts are excluded from the macro precision”，与这里的“无定义”对应。Word 里公式用公式编辑器排版。）
 
