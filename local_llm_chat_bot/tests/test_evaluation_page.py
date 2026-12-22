@@ -416,7 +416,7 @@ class BatchPage(unittest.TestCase):
         self.assertEqual(state["files"], [status["path"]])
         self.assertEqual(len(FakeFarm.calls) - calls, 1)  # BG2 only; BG3 has no input files
         [after] = state["file_status"]
-        self.assertEqual((after["missing"], after["unanswerable"]), (0, 1))
+        self.assertEqual((after["missing"], after["no_files"], after["unanswerable"]), (0, 1, 0))
         missing_file = self.client.post("/api/batch/result-status", json={"path": str(self.tmp / "nope.xlsx")})
         self.assertEqual(missing_file.status_code, 400)
         not_a_result = self.client.post("/api/batch/result-status", json={"path": str(self.tmp / "P1.txt")})

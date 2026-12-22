@@ -292,3 +292,13 @@ Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs an
 - 2026-12-15: OpenAI-compatible routing follows the Farm "Model Endpoint Reference" in both connectors (`farm_openai_base_url`): `-maas`/`-oss` → #3 `google/v1/endpoints/{id}/openapi`; `glm*`/`qwen*` → #6 vLLM `providers/bosch/msp/{id}/v1`; else #1 `openai/deployments/{name}` (with api-version). The thesis scripts sent glm to #3; GLM is now only on #6.
 - 2026-12-15: endpoint, URL ID and request name now come from `farm_models.json` (`farm_models.resolve`); the name rules above remain the fallback for unlisted IDs, and `<endpoint>:<id>=<request name>` can be typed. Proxy order shared with the chat: `WORKBENCH_PROXY` (`direct` = none) → system proxy on localhost → Px on 127.0.0.1:3128 from the start → system/direct; 407 → Px kept.
 - 2026-12-16: the prompt file is now a rule file (.txt/.md/.docx/.pdf, `rule_files.py`); files with `class_label` are sent unchanged (thesis parity), others get the answer format with the confirmed classes appended.
+
+## Deliberate differences since 2026-12-22 (user: the program is for colleagues, better beats thesis parity)
+- Pictures: white behind transparent PNGs, EXIF rotation applied, .bmp and .webp accepted in image mode.
+- PDF pages: OpenAI-compatible models get the first 10 pages per PDF (was 4), 4 when the model refuses that. Any page limit of a model is written into Files_Used and Pages_Sent_Status (was "Full Document").
+- Too large: over 100 pages the pages are shared out to 100 in total (was 10 per file), then at most 50, 25, 10 per file, then the old step-down; more than one biggest file can be dropped.
+- Claude gets temperature 0 (was left out, which means 1); left out only when the model refuses it.
+- Answers in several text parts are joined; an answer cut off at the output limit is named in Processing_Status.
+- "413" inside an answer with a class label is not a "too large" error. Rows without input files are looked up again on resume. Typo BAUGUPPPE corrected.
+- A connection closed twice while sending more than 5 MB counts as "too large" (some proxies do not answer 413). A size refused with 413 is not uploaded again during the same program start.
+- OpenAI-compatible models: at most 50 pictures per request (Azure limit), shared out over all PDFs.

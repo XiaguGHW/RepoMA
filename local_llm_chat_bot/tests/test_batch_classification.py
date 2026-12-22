@@ -147,8 +147,8 @@ class Helpers(unittest.TestCase):
                          "Gib ausschließlich das angeforderte JSON-Objekt zurück.")
         self.assertEqual(bc.build_question("image", row), bc.build_question("pdf", row))
         text = bc.build_question("text", row, "Hub 200 mm")
-        self.assertIn("\n\n--- START OF BAUGUPPPE TECHNICAL TEXT ---\nHub 200 mm\n"
-                      "--- END OF BAUGUPPPE TECHNICAL TEXT ---\n\nBerücksichtige alle bereitgestellten technischen "
+        self.assertIn("\n\n--- START OF BAUGRUPPE TECHNICAL TEXT ---\nHub 200 mm\n"
+                      "--- END OF BAUGRUPPE TECHNICAL TEXT ---\n\nBerücksichtige alle bereitgestellten technischen "
                       "Informationen. Gib ausschließlich das angeforderte JSON-Objekt zurück.", text)
 
     def test_family_detection(self):
@@ -275,7 +275,7 @@ class ImageRun(BatchBase):
         reducer = bc.Reducer("image", units, lambda files: json.dumps(ANSWER), None)
         reducer.run()
         self.assertEqual(reducer.pages_sent_status,
-                         "Pre-capped >10p folders to 10 pages (A->10p, B->10p)")
+                         "Pre-capped folders to 89 pages, 100 in total (B->89p)")
 
     def test_drop_largest_group_when_still_too_large(self):
         folder = self.tmp / "Huge"
@@ -386,12 +386,12 @@ class TextAndClaude(BatchBase):
         # The scripts set X-SESSION-ID and X-Session-ID; requests sends them as one header.
         self.assertTrue(call["headers"]["X-Session-ID"])
         body = call["body"]
-        self.assertNotIn("temperature", body)  # 0.0 is not sent to Claude, as in the scripts
+        self.assertEqual(body["temperature"], 0.0)  # without it Claude would use 1
         self.assertEqual(body["max_tokens"], 32000)
         self.assertEqual(body["system"][0]["cache_control"], {"type": "ephemeral"})
         content = body["messages"][0]["content"]
         self.assertEqual(len(content), 1)
-        self.assertIn("--- START OF BAUGUPPPE TECHNICAL TEXT ---\nHub 200 mm\n", content[0]["text"])
+        self.assertIn("--- START OF BAUGRUPPE TECHNICAL TEXT ---\nHub 200 mm\n", content[0]["text"])
         sheet = load_workbook(path)["Sheet1"]
         header = [cell.value for cell in sheet[1]]
         row = {name: sheet.cell(row=2, column=i + 1).value for i, name in enumerate(header)}
@@ -399,6 +399,12 @@ class TextAndClaude(BatchBase):
                          ("TC9.txt", 1, "Text Document Only", "Gantry"))
         missing = {name: sheet.cell(row=3, column=i + 1).value for i, name in enumerate(header)}
         self.assertEqual(missing["Processing_Status"], "SKIPPED: Text file 10.txt not found")
+
+    def test_claude_model_that_takes_no_temperature_gets_the_request_without_it(self):
+        Farm.replies = [(400, {"error": {"message": "temperature is not supported"}}), (200, CLAUDE_OK)]
+        answer = br.BatchConnector("claude-haiku-9", "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
+        self.assertIn("Gantry", answer)
+        self.assertEqual(["temperature" in call["body"] for call in Farm.calls], [True, False])
 
     def test_claude_temperature_above_zero_and_thinking_models(self):
         Farm.replies = [(200, CLAUDE_OK), (200, CLAUDE_OK)]
@@ -438,7 +444,7 @@ class PdfMode(BatchBase):
         self.pdf(folder / "sub" / "small.pdf", 6)
         write_dataset(self.tmp / "dataset.xlsx", [
             {"prompt_engineering": "yes", "SAP-Nummer": 1, "Data_Folder_Path": str(folder)}])
-        Farm.replies = [(413, "Request Entity Too Large")] * 3 + [(200, GEMINI_OK)]
+        Farm.replies = [(413, "Request Entity Too Large")] * 6 + [(200, GEMINI_OK)]
         path = bc.run_batch(self.job("pdf"))[0]
         page_counts = []
         for call in Farm.calls:
@@ -448,7 +454,7 @@ class PdfMode(BatchBase):
                 with fitz.open(stream=base64.b64decode(part["inlineData"]["data"]), filetype="pdf") as doc:
                     counts.append(len(doc))
             page_counts.append(counts)
-        self.assertEqual(page_counts, [[10, 6], [9, 6], [8, 6], [7, 6]])
+        self.assertEqual(page_counts, [[94, 6], [50, 6], [25, 6], [10, 6], [9, 6], [8, 6], [7, 6]])
         sheet = load_workbook(path)["Sheet1"]
         header = [cell.value for cell in sheet[1]]
         row = {name: sheet.cell(row=2, column=i + 1).value for i, name in enumerate(header)}
@@ -457,11 +463,14 @@ class PdfMode(BatchBase):
         self.assertEqual(row["Files_Used"], "big.pdf (Reduced to first 7/120 pages) | small.pdf")
         self.assertTrue(path.name.startswith("nachlauf_prompt_development_P1_gemini-2.5-pro_pdf_only_"))
 
-    def test_openai_gets_first_four_pages_as_images(self):
+    def test_openai_gets_first_ten_pages_as_images_and_says_so(self):
         folder = self.tmp / "BG"
-        self.pdf(folder / "a.pdf", 6)
+        self.pdf(folder / "a.pdf", 12)
+        self.pdf(folder / "b.pdf", 6)
         connector = br.BatchConnector("gpt-4o", "k", "s")
-        self.assertEqual(len(connector._file_to_openai_images(str(folder / "a.pdf"))), 4)
+        self.assertEqual([len(connector._file_to_openai_images(str(folder / name))) for name in ("a.pdf", "b.pdf")], [10, 6])
+        self.assertEqual(connector.shortened, {str(folder / "a.pdf"): (10, 12)})
+        self.assertEqual(len(connector._file_to_openai_images(str(folder / "a.pdf"), 4)), 4)
 
 
 class OpenAIRequests(BatchBase):
