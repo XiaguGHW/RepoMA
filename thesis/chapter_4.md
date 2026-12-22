@@ -192,10 +192,6 @@ Since the regimes differ in how unambiguously an assembly can be classified, the
 
 由于各区间中 BG 能被明确分类的程度不同，LLM 的结果既报告全部 BG 的，也分别报告单义 BG（E1 和 E2，恰好一个允许类别）和多义 BG（M，文档和 Codebook 支持多个类别）的。
 
-A classification therefore counts as correct if the predicted class is contained in the set of allowed labels of the assembly (Section 4.4); the metric is defined in Section 2.6.
-
-因此，预测类别包含在该 BG 的允许标签集中，就算分类正确（4.4 节）；该指标的定义见 2.6 节。
-
 Chapter 5 builds on these results. It evaluates the LLM-based classification against the final reference, compares it with the human annotators and compares its cost and processing time with those of the human classification.
 
 第 5 章在这些结果的基础上展开：用最终参考评估基于 LLM 的分类，与人工标注者比较，并将其成本和处理时间与人工分类比较。

@@ -175,3 +175,15 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'α was 0.806 when calculated for the assemblies in regimes E1 and E2.','α was 0.808 when calculated for the assemblies in regimes E1 and E2.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.6 – Wiederholung zur Korrektheit gestrichen (steht in 2.6 und 5.2)
+d=open(W,encoding='utf-8').read()
+for pm in re.finditer(r'<w:p[ >](?:(?!</w:p>).)*</w:p>',d,re.S):
+    if re.sub(r'<[^>]+>','',pm.group(0)).startswith('A classification therefore counts as correct'):
+        ids=re.findall(r'<w:commentReference w:id="(\d+)"',pm.group(0))
+        rest=re.findall(r'<w:(?:commentRange(?:Start|End)|bookmark(?:Start|End))[^>]*/>',pm.group(0))
+        print('Absatz 4.6 gelöscht; Kommentare:',ids,'Marken:',rest)
+        assert not ids and not rest
+        d=d[:pm.start()]+d[pm.end():]; break
+else: print('FEHLT: Absatz 4.6')
+open(W,'w',encoding='utf-8').write(d)
