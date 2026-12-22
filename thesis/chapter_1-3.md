@@ -90,6 +90,8 @@ Chapter 2 presents the fundamentals of functional classification, technical docu
 
 *[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
+<img src="figures/fig_1_1_structure.png" alt="Figure 1.1" width="720">
+
 第 2 章介绍功能分类、技术文档、LLM、prompt 设计、参考标签和统计评估的基础，以及相关研究。第 3 章介绍工业合作伙伴，分析 BMG 的现状，并说明研究方法。第 4 章建立 Codebook，介绍数据集和标注研讨会，并建立参考标签。第 5 章评估基于 LLM 的分类，并与人工标注者比较。第 6 章讨论结果，回答研究问题，并给出展望。
 
 （Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
@@ -306,6 +308,7 @@ BMG 的 BG 数据分布在多个系统中。Teamcenter 是产品生命周期管�
 - 新增两句：两个系统按编号和项目结构组织、不按功能；数据环境零散、术语不统一（CIRP 论文访谈结果）。这样自然引出 ② 的检索问题。
 - [citation]：DFC 为内部系统，可引用内部文档，或删除。
 
+（22.12. 已过时：4.2 中这段已删除，内容并入 4.2 第三段；以下仅留档，build 仍读取。）
 在 Word 里移动时，4.2 中这段改为只留数据来源：
 > The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
 
@@ -346,9 +349,17 @@ The engineers suggested a pre-classification of assemblies and standardised func
 
 Figure 3.1 shows the research approach. First, a codebook was developed that defines the functional classes and the rules for assigning an assembly to them (Section 4.1). A dataset of assemblies from BMG was compiled together with their technical documentation (Section 4.2). In a labeling workshop, human annotators classified the assemblies according to the codebook (Section 4.3). Their classifications were reviewed against the codebook and the documentation, which yielded a first reference and a division of the assemblies into ambiguity regimes (Section 4.4). The agreement among the annotators is reported for the assemblies with an unambiguous classification (Section 4.5). The LLMs then classified the same assemblies under the same codebook rules, with different models, prompt variants and input representations (Section 5.1). As the LLMs could assign labels that had not been considered before, every label assigned by a human annotator or an LLM was reviewed once more, without knowing its source, to form the final reference of allowed label sets (Section 5.2). Finally, the human and LLM classifications were evaluated against this reference (Sections 5.3–5.8).
 
+The codebook was developed jointly by the author and the supervisor. The author compiled the dataset, contributed to organising the labeling workshop and evaluated it, carried out all LLM experiments and the evaluation in Chapter 5 and took part in the final review. Parts of the results are also reported in Fastabend et al. (2027).
+
+（21.12. 新增：职责说明。Fastabend et al. (2027) = ICED 2027 投稿（已提交），参考文献条目待补标题和作者。）
+
 图 3.1 给出研究流程。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。汇编了 BMG 的 BG 数据集及其技术文档（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和文档复核他们的分类，得到第一版参考和 BG 的歧义区间划分（4.4 节）。标注者之间的一致性在分类明确的 BG 上报告（4.5 节）。随后 LLM 在相同的 Codebook 规则下，用不同的模型、prompt 变体和输入方式对同一批 BG 分类（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，人工标注者和 LLM 给出的每个标签都在不知道来源的情况下再次复核，形成由允许标签集构成的最终参考（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
 
+Codebook 由作者与导师共同制定。作者整理了数据集，参与组织并分析了标注研讨会，完成了第 5 章的全部 LLM 实验和评估，并参与了最终复核。部分结果也收录于 Fastabend et al. (2027)。
+
 *[Figure 3.1: Research approach]*（图 3.1：研究流程。文件：`thesis/figures/fig_3_1_research_approach_v2.png`（脚本 make_fig_3_1.py，19.12. 统一风格）；旧版 .dot 不再使用。）
+
+<img src="figures/fig_3_1_research_approach_v2.png" alt="Figure 3.1" width="720">
 
 ### ② 研究问题与方法的对应
 

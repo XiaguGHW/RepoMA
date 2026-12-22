@@ -306,6 +306,8 @@ def validate_classification(action: dict, evidence: list[dict], codebook: str,
 class ClassificationValidationError(ValueError):
     """An unvalidated classification must never become a fallback answer/plan."""
 
+    ui_message: UIMessage | None = None  # what to tell the user instead of the technical reason
+
 
 def classification_repair_prompt(base_prompt: str, reason: str, *, required: bool = True) -> str:
     obligation = ("A complete valid classification object is required; do not omit it."

@@ -9,9 +9,9 @@ The evaluation of the LLM-based classification requires a reliable reference. Th
 
 ## 4.1 Classification Scheme and Codebook
 
-A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024). Workshop participants and the LLM follow the same classification rules set out in the codebook.
+A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature (Hesse & Malisa, 2024). The development of the codebook is also described in Fastabend et al. (2027). Workshop participants and the LLM follow the same classification rules set out in the codebook.
 
-为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分（Hesse & Malisa, 2024）。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
+为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分（Hesse & Malisa, 2024）。Codebook 的制定过程也见 Fastabend et al. (2027)。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
 
 ### 4.1.1 Classes
 
@@ -21,13 +21,13 @@ Following the concept of main function introduced in Section 2.1, the classifica
 
 *[Figure 4.1: Illustrations of the seven classes]*（图 4.1：七个类别的示意图）
 
-The Combined unit class covers assemblies that perform a motion sequence specific to a handling task, combining translational and rotary movements or several translational movements, often with an integrated end effector, as in an assembly with a lifting axis, a swivel unit and a gripper. It thereby differs from the Multi-axis system (Gantry), which provides a freely addressable workspace, and from the Robot, which uses exclusively rotary joints. An assembly is assigned to Multi-axis system (Gantry) only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).
+Table 4.1 lists the criterion and main function of each class. Three of the classes are explained in more detail here, as they cannot be identified from the actuator counts alone or are easily confused with other classes. The Combined unit class covers assemblies that perform a motion sequence specific to a handling task, combining translational and rotary movements or several translational movements, often with an integrated end effector, as in an assembly with a lifting axis, a swivel unit and a gripper. It thereby differs from the Multi-axis system (Gantry), which provides a freely addressable workspace, and from the Robot, which uses exclusively rotary joints. An assembly is assigned to Multi-axis system only if it passes the gantry test, which comprises three conditions: (a) its linear axes are orthogonal and span a Cartesian workspace; (b) at least two of them are horizontal (X and Y); and (c) the first horizontal axis (X) is guided on both sides. In such a portal or bridge structure, both ends of the Y-axis are guided along X.
 
-组合单元（Combined unit）这一类包括执行某一搬运任务特定运动过程的 BG：把平移和旋转运动组合起来，或组合多个平移运动，常带有集成的末端执行器，例如由升降轴、摆动单元和夹爪组成的 BG。它由此区别于提供可自由寻址工作空间的多轴系统（Gantry），也区别于只用旋转关节的机器人。只有通过 Gantry 检验的 BG 才归入多轴系统（Gantry）：其直线轴相互正交并张成笛卡尔工作空间，至少两根是水平的（X 和 Y），且第一根水平轴（X）两侧都有导向，使 Y 轴两端都沿 X 导向（门式或桥式结构）。
+表 4.1 列出各类别的判据和主功能。这里对其中三个类别作进一步说明，因为它们仅凭执行器数量无法确定，或容易与其他类别混淆。组合单元（Combined unit）这一类包括执行某一搬运任务特定运动过程的 BG：把平移和旋转运动组合起来，或组合多个平移运动，常带有集成的末端执行器，例如由升降轴、摆动单元和夹爪组成的 BG。它由此区别于提供可自由寻址工作空间的多轴系统（Gantry），也区别于只用旋转关节的机器人。只有通过 Gantry 检验的 BG 才归入多轴系统。该检验包含三个条件：(a) 直线轴相互正交并张成笛卡尔工作空间；(b) 其中至少两根是水平的（X 和 Y）；(c) 第一根水平轴（X）两侧都有导向。在这种门式或桥式结构中，Y 轴两端都沿 X 导向。
 
-The class None of the classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.
+The class None of the classes covers assemblies whose main function is not a handling function, such as joining, testing, measuring, protective enclosures or frames, as well as handling assemblies whose kinematics are not meaningfully captured by the six handling classes. Machine frames, operator panels mounted on swivel arms and sensor units are typical examples from the dataset. This class must not be used merely because an assembly is difficult to classify or several classes seem possible.
 
-“None of the classes”（无可用类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。这一类使分类体系的覆盖范围变得可衡量。它明确不是用来处理困难或模糊情况的替代选项。
+“None of the classes”（不属于任何类别）这一类包括主功能不是搬运的 BG，例如连接、检测、测量、防护罩或机架，也包括运动学无法用六个搬运类别合理描述的搬运 BG。机架、装在摆臂上的操作面板和传感器单元是数据集中的典型例子。不能仅仅因为某个 BG 难以分类，或看起来有几个类别都可能，就使用这一类。
 
 **Table 4.1: Classes of the codebook**（表 4.1：Codebook 的类别）
 
@@ -43,49 +43,43 @@ The class None of the classes covers assemblies whose main function is not a han
 
 *Note: R = number of rotary actuators, T = number of translational actuators, counted according to the rules in Section 4.1.2. The complete definitions and characteristic features are given in Appendix A.*
 
-（表注：R 为旋转执行器数，T 为平移执行器数，按 4.1.2 节的规则计数。完整定义和特征见附录 A。各行中文：夹爪——直接接触地夹取、保持、夹紧、拾取或放置工件；直线单元——沿唯一方向运输、移动或定位零件、工具或下级 BG；旋转单元——绕唯一轴旋转、摆动、翻转或对准零件、工具或工件载体；机器人——通过至少两个旋转关节的自由编程运动实现灵活搬运、定位或加工；多轴系统（Gantry）——在可自由寻址的笛卡尔工作空间中定位、运输或搬运零件、工具或夹爪；组合单元——以任务特定的运动过程拾取、转移、翻转、对准或交接工件；无可用类别——主功能不属于搬运技术，或运动学不被其他类别覆盖。）
+（表注：R 为旋转执行器数，T 为平移执行器数，按 4.1.2 节的规则计数。完整定义和特征见附录 A。各行中文：夹爪——直接接触地夹取、保持、夹紧、拾取或放置工件；直线单元——沿唯一方向运输、移动或定位零件、工具或下级 BG；旋转单元——绕唯一轴旋转、摆动、翻转或对准零件、工具或工件载体；机器人——通过至少两个旋转关节的自由编程运动实现灵活搬运、定位或加工；多轴系统（Gantry）——在可自由寻址的笛卡尔工作空间中定位、运输或搬运零件、工具或夹爪；组合单元——以任务特定的运动过程拾取、转移、翻转、对准或交接工件；不属于任何类别——主功能不属于搬运技术，或运动学不被其他类别覆盖。）
 
 ### 4.1.2 Codebook Decision Logic
 
-The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 3.2), such as the 3D view, the drawing or the bill of materials.
+The codebook prescribes a fixed sequence of steps for classification. First, the motion sequence and the main function of the assembly are identified. Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented by at least one additional source from Teamcenter or DFC (Section 3.2), such as the bill of materials, the 3D view or the drawing.
 
-Codebook 规定了固定的分类步骤。第一步，确定 BG 的运动过程和主功能。除非分类者能从图片中明确看出运动过程，否则必须在名称和图片之外，至少再参考 Teamcenter 或 DFC（4.2 节）中的一个来源，例如 3D 视图、图纸或物料清单。
+Codebook 规定了固定的分类步骤。第一步，确定 BG 的运动过程和主功能。除非分类者能从图片中明确看出运动过程，否则必须在名称和图片之外，至少再参考 Teamcenter 或 DFC（3.2 节）中的一个来源，例如 物料清单、3D 视图或图纸。
 
 Second, the codebook requires the actuators to be counted. The count includes only actuators that perform the main function and provide an independent direction of motion. Actuators for auxiliary functions such as clamping or locking, actuators within end effectors such as those generating the gripping motion, and manual adjustment axes are excluded. When multiple actuators act in the same direction, they count as one, as in the case of two parallel cylinders that produce a single stroke.
 
 第二步，Codebook 要求对执行器计数。只计入执行主功能、并提供独立运动方向的执行器。用于夹紧或锁止等辅助功能的执行器、末端执行器内部的执行器（例如产生夹持动作的执行器）以及手动调节轴不计入。多个执行器沿同一方向作用时只算一个，例如两个并联气缸产生同一个行程。
 
-Third, the resulting actuator counts R and T are used to determine the class (Figure 4.2). If the main function is not covered by any of the class definitions, the assembly is assigned to None of the classes. For assemblies with a handling function, the class is identified using a decision table with R in the rows and T in the columns. Two cases require an additional check. An assembly with no counted actuators (R = 0, T = 0) is assigned to Gripper if it has a gripping function and to None of the classes otherwise. Assemblies with several translational axes and no rotation (R = 0, T ≥ 2) are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise, they are classified as Combined unit.
+Third, the resulting actuator counts R and T are used to determine the class (Figure 4.2). If the main function is not covered by any of the class definitions, the assembly is assigned to None of the classes. For assemblies with a handling function, the class is identified using a decision table with R in the rows and T in the columns. Two cases require an additional check. An assembly with no counted actuators (R = 0, T = 0) is assigned to Gripper if it has a gripping function and to None of the classes otherwise. Assemblies with several translational axes and no rotation (R = 0, T ≥ 2) are classified as Multi-axis system only if they pass the gantry test (Section 4.1.1); otherwise, they are classified as Combined unit.
 
-第三步，用得到的执行器数 R 和 T 确定类别（图 4.2）。如果主功能不在任何类别定义的范围内，就归入“无可用类别”。对有搬运功能的 BG，用一张行为 R、列为 T 的决策表确定类别。有两种情况需要额外检查：没有计入任何执行器的 BG（R = 0，T = 0），有夹持功能则为夹爪，否则为“无可用类别”；有多根平移轴而无旋转的 BG（R = 0，T ≥ 2），只有在各轴正交、至少两根水平、且第一根水平轴两侧导向时才归为 Gantry，否则归为组合单元。
+第三步，用得到的执行器数 R 和 T 确定类别（图 4.2）。如果主功能不在任何类别定义的范围内，就归入“不属于任何类别”。对有搬运功能的 BG，用一张行为 R、列为 T 的决策表确定类别。有两种情况需要额外检查：没有计入任何执行器的 BG（R = 0，T = 0），有夹持功能则为夹爪，否则为“不属于任何类别”；有多根平移轴而无旋转的 BG（R = 0，T ≥ 2），只有通过 Gantry 检验（4.1.1 节）时才归为多轴系统，否则归为组合单元。
 
 *[Figure 4.2: Codebook classification decision flowchart]*（图 4.2：Codebook 分类决策流程图。文件 `thesis/figures/fig_4_2_decision_logic_v2.png`（make_fig_4_2.py，19.12. 统一风格，已换入 Word）。）
 
-Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot on an additional linear axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
+<img src="figures/fig_4_2_decision_logic_v2.png" alt="Figure 4.2" width="720">
 
-最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而装在附加直线轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
+Finally, the result is cross-checked against the class definitions and eight documented borderline cases. A gripper mounted on a lifting cylinder, for example, is assigned to Linear unit because the gripper is treated as an end effector and the lifting axis is the only axis counted. An articulated robot mounted on a linear travel axis, in contrast, is classified as Combined unit, since its kinematics are no longer exclusively rotary. The codebook requires one class per assembly, with an optional second choice if the assignment is ambiguous; where the documentation supports several classes, the reference allows several labels (Section 4.5.1). Appendix A contains the full codebook and all borderline cases.
+
+最后，把结果与类别定义和八个已记录的边界案例相互核对。例如，装在升降气缸上的夹爪归为直线单元，因为夹爪被视为末端执行器，升降轴是唯一计入的轴。而安装在直线行走轴上的关节机器人则归为组合单元，因为它的运动学不再只有旋转。Codebook 要求每个 BG 给一个类别，归类有歧义时可选填第二选择；如果文档支持多个类别，参考标签就允许多个标签（4.5.1 节）。附录 A 包含完整的 Codebook 和所有边界案例。
 
 ## 4.2 Assembly Dataset
 
-This study uses a dataset of ==199 assemblies from== the field of handling technology (Handhabungstechnik) at BMG. The assemblies were compiled and classified in labeling workshops in two batches ==of 129 and 70 assemblies==, both subject to the same documentation requirements. The dataset provides a common test basis for the human classification reported in this chapter and the LLM experiments in Chapter 5. Using an identical basis ensures that human and model classifications can be compared directly.
+This study uses a dataset of 199 assemblies from the field of handling technology (Handhabungstechnik) at BMG. The assemblies were compiled and classified in labeling workshops in two batches of 129 and 70 assemblies, both subject to the same documentation requirements. The dataset serves as the common basis for the human classification in this chapter and the LLM experiments in Chapter 5, so that both can be compared directly.
 
-本研究使用 BMG 搬运技术（Handhabungstechnik）领域 199 个 BG 的数据集。这些 BG 分两批（129 个和 70 个）汇编，并在标注研讨会中分类，两批的文档要求相同。该数据集是本章人工分类和第 5 章 LLM 实验的共同测试基础。使用同一基础，可以保证人工分类和模型分类能够直接比较。
+本研究使用 BMG 搬运技术（Handhabungstechnik）领域 199 个 BG 的数据集。这些 BG 分两批（129 个和 70 个）汇编，并在标注研讨会中分类，两批的文档要求相同。该数据集是本章人工分类和第 5 章 LLM 实验的共同基础，因此两者可以直接比较。
 
-In line with the research project outlined in Section 1.1, the investigation focuses on handling technology, as handling assemblies constitute a central part of the special-purpose machinery developed at BMG. The assemblies were selected from the Teamcenter and DFC databases and came from BMG projects carried out over roughly the past five years at sites in Germany, China and Turkey. The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG; complete workstations and purchased components are not considered.
+The assemblies were selected from the Teamcenter and DFC databases and came from BMG projects carried out over roughly the past five years at sites in Germany, China and Turkey. The dataset comprises custom-engineered assemblies designed and manufactured in-house by BMG; complete workstations and purchased components are not considered.
 
-与 1.1 节介绍的研究项目一致，本研究聚焦搬运技术，因为搬运 BG 是 BMG 开发的专用机械的核心组成部分。这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
+这些 BG 选自 Teamcenter 和 DFC 数据库，来自 BMG 大约过去五年在德国、中国和土耳其各工厂开展的项目。数据集由 BMG 自行设计和制造的定制 BG 组成；完整工位和外购件不在其中。
 
-Assemblies were eligible for selection only if ==CAD data, a technical drawing and a structured bill of materials were available==. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. ==The second batch was compiled to improve the balance among classes in the overall dataset.==
+Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. For each assembly, there are at least five screenshots, one isometric view and four views taken from the corners, as well as the German and English designations. Technical drawings and bills of materials that were not available in DFC were generated manually by the author from the engineering data in Teamcenter. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies from one assembly to another. This variation reflects the conditions under which assemblies are documented in engineering practice and was retained in the dataset. The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.
 
-只有具备 CAD 数据、技术图纸和结构化物料清单的 BG 才能入选。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批是为了让整个数据集各类别更均衡而汇编的。
-
-The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
-
-（19.12. 与 Word 同步：此段已按 chapter_1-3.md 3.2 节的说明改写，Teamcenter / DFC 的介绍移到 3.2 节。）
-
-技术信息取自两个系统。Teamcenter 是产品生命周期管理系统，用于存储 CAD 模型和图纸等工程数据。Documentation Tool for Customers（DFC）把来自 SAP 和 Autodesk Vault 的物料清单和项目结构与相关技术文档关联起来 [引用]。该系统可以用编号检索机器、工位和零部件的图纸、3D 模型和技术文档。DFC 中没有的文档，直接从 Teamcenter 的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从 BG 四角拍摄的视图）、技术图纸、物料清单和数据表。
-
-（待办：这一段写第 3 章时移到 3.2，并把 4.1.2 的 (Section 4.2) 改为 (Section 3.2)；[citation] 由你本地用 Zotero 补。）
+BG 至少要有 CAD 截图、技术图纸和物料清单才能入选。每个 BG 至少有五张截图（一张等轴测视图和四张从四角拍摄的视图），以及德文和英文名称。DFC 中没有的技术图纸和物料清单，由作者从 Teamcenter 的工程数据手动生成。此外，大多数 BG 还有决定主功能的执行器（例如驱动）的数据表。因此，各 BG 的补充文档多少不一。这种差异反映了工程实践中 BG 文档的实际情况，因此保留在数据集中。第二批按每个类别规定的补充数量汇编，以使整个数据集的类别更均衡。
 
 Prior to the workshops, each of the 199 assemblies was assigned an initial class label according to the classes of the codebook (Section 4.1.1), based on its designation and documentation in Teamcenter and a manual preliminary review. For the first batch, these labels were provided with the dataset; for the second batch, they were assigned by the author and in most cases match the class indicated by the designation. These initial labels are provisional because assembly designations do not always indicate the functional class. Their revision is described in Sections 4.4 and 4.5.
 
@@ -110,15 +104,17 @@ Table 4.2 shows the distribution of these initial labels across the seven classe
 
 ## 4.3 Workshop Design and Implementation
 
-The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.
+The labeling workshop aimed both to validate the classification scheme using real assemblies and to record the classifications made by participants and the time they took for each assembly. The recorded classifications were one basis for revising the initial labels assigned before the workshop; in addition, the labels were reviewed against the codebook (Section 4.4).
 
-标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果用作修正研讨会前给出的初始标签的依据。
+标注研讨会有两个目的：用真实 BG 验证分类体系，并记录参与者的分类结果以及他们在每个 BG 上所用的时间。记录下的分类结果是修订研讨会前初始标签的依据之一；此外，还对照 Codebook 对标签进行了审查（4.4 节）。
 
-Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the 3D view, the drawing or the bill of materials. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
+Classifications were recorded in an Excel template with one row per assembly (Figure 4.3). For each assembly, participants were required to record a class and rate their confidence on a four-level scale from certain to uncertain. If a second class was plausible, it was entered as a second choice. When participants based a decision on documentation beyond the information in the template, they noted the decisive source, such as the bill of materials, the 3D view or the drawing. A short note was required for uncertain classifications, for the class None of the classes and whenever a second choice was given. The confidence rating therefore indicates how certain participants were about their classification, while the second choice records ambiguity between classes. A timestamp was recorded automatically for each entry, from which the processing time per assembly was derived.
 
-分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如 3D 视图、图纸或物料清单。分类不确定、选择“无可用类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
+分类结果记录在 Excel 模板中，每个 BG 一行（图 4.3）。参与者必须为每个 BG 填写一个类别，并用从“确定”到“不确定”的四级量表评价自己的把握。如果第二个类别也说得通，就填作第二选择。参与者依据模板以外的文档做出判断时，要注明起决定作用的来源，例如 物料清单、3D 视图或图纸。分类不确定、选择“不属于任何类别”或填写了第二选择时，都需要写一句简短说明。因此，把握评分反映参与者对自己分类的确定程度，第二选择则记录类别之间的歧义。每次填写都自动记录时间戳，由此得出每个 BG 的处理时间。
 
 *[Figure 4.3: Simplified structure of the classification template used in the labeling workshop]*（图 4.3：标注研讨会所用分类模板的简化结构。文件 `thesis/figures/fig_4_3_workshop_template.png`，未改。）
+
+<img src="figures/fig_4_3_workshop_template.png" alt="Figure 4.3" width="720">
 
 The workshop took place over four sessions and involved 16 participants, including four engineers and 12 students. All sessions followed the same procedure. To establish a common basis for classification, participants began by spending approximately ten minutes reading the codebook. Open questions about the classification scheme were then answered and examples were discussed. They then classified the assemblies individually, using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Participants each classified a subset of the assemblies, with five to ten participants independently classifying each assembly.
 
@@ -130,9 +126,9 @@ The evaluation of the workshop results involved three steps, beginning with a re
 
 研讨会结果的评估分三步：先对照 Codebook 复核分类结果，再把每个 BG 归入一个歧义区间（regime），最后衡量参与者之间的一致性。
 
-For each assembly, the participants' classifications were compared with the initial label and reviewed by two persons against the codebook and the original documentation, such as the 3D view, the drawing and the bill of materials. The reviewers based their decisions on the documentation and the codebook rules, regardless of which class received the most votes. Where the review showed that the initial label did not comply with the codebook, the label was corrected.
+For each assembly, the participants' classifications were compared with the initial label and reviewed by two persons against the codebook and the original documentation, such as the bill of materials, the 3D view and the drawing. The reviewers based their decisions on the documentation and the codebook rules, regardless of which class received the most votes. Where the review showed that the initial label did not comply with the codebook, the label was corrected.
 
-对每个 BG，把参与者的分类结果与初始标签比较，并由两人对照 Codebook 和原始文档（例如 3D 视图、图纸和物料清单）复核。复核者依据文档和 Codebook 规则做决定，而不看哪个类别得票最多。复核发现初始标签不符合 Codebook 时，就修正该标签。
+对每个 BG，把参与者的分类结果与初始标签比较，并由两人对照 Codebook 和原始文档（例如 物料清单、3D 视图和图纸）复核。复核者依据文档和 Codebook 规则做决定，而不看哪个类别得票最多。复核发现初始标签不符合 Codebook 时，就修正该标签。
 
 The review was used to assign each assembly to one of three ambiguity regimes according to how clearly a single class could be determined. In regime E1, all participants chose the same class, and the review confirmed that this class complies with the codebook. In regime E2, some participants selected a different class, but the review confirmed that applying the codebook rules yielded a single class and that the documentation did not support the alternative classifications. In regime M, participants disagreed, and the review showed that the documentation and the codebook support more than one class. Participants disagreed in both E2 and M, but the codebook resolved the disagreement only in E2. In Chapter 5, regimes E1 and E2 are combined as unambiguous assemblies and regime M is referred to as ambiguous.
 
@@ -140,9 +136,11 @@ The review was used to assign each assembly to one of three ambiguity regimes ac
 
 Figure 4.4 illustrates the three regimes with one example each. All participants assigned the articulated robot to the same class, and the review confirmed that classification. For the mounting part, one participant chose Gripper, but the assembly has no gripping function, so the codebook leads to None of the classes. A secondary rotary component in the lifting unit contributes indirectly to the lifting motion, which allows the assembly to be interpreted as either a Linear unit or a Combined unit. Both classes were therefore allowed.
 
-图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“无可用类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
+图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“不属于任何类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
 
 *[Figure 4.4: Examples of the three ambiguity regimes. Numbers in parentheses indicate the share of participants who chose each class (illustrative excerpt)]*（图 4.4：三个歧义区间的示例；括号内数字为选择各类别的参与者比例（示意性摘录））（文件 `thesis/figures/fig_4_4_regime_examples_v2.png`，make_fig_4_4_v2.py；CAD 图在公司电脑上用 --bilder 加入，Word 里仍是旧图，需手动替换。）
+
+<img src="figures/fig_4_4_regime_examples_v2.png" alt="Figure 4.4" width="720">
 
 The review thereby yielded a set of allowed labels for each assembly. Each assembly in regime E1 or E2 has exactly one allowed class. For assemblies in regime M, it contains all classes that were found in the review to be consistent with the documentation and the codebook.
 
@@ -164,13 +162,13 @@ The workshop results are organized into three parts covering the outcome of the 
 
 ### 4.5.1 First Reference and Regime Distribution
 
-The review described in Section 4.4 assigned 122 of the 199 assemblies (61.3 %) to regime E1, 49 (24.6 %) to E2 and 28 (14.1 %) to M. The review therefore yielded an unambiguous classification for 85.9 % of the assemblies. In the course of the review, two labels were corrected because they did not comply with the codebook: in both cases, an assembly initially labelled as Combined unit was reassigned, once to Linear unit and once to Multi-axis system (Gantry). Both assemblies fell into regime M, and Combined unit remained an additional allowed label for each. For the other assemblies in regime M, the initial label was likewise retained as the primary label and supplemented by the further classes that the review found to be consistent with the documentation and the codebook. The distribution in the final reference used in Chapter 5 is reported in Section 5.2.
+The review described in Section 4.4 assigned 122 of the 199 assemblies (61.3 %) to regime E1, 49 (24.6 %) to E2 and 28 (14.1 %) to M. The review therefore yielded an unambiguous classification for 85.9 % of the assemblies. In the course of the review, two labels were corrected because they did not comply with the codebook: in both cases, an assembly initially labelled as Combined unit was reassigned, once to Linear unit and once to Multi-axis system. Both assemblies fell into regime M, and Combined unit remained an additional allowed label for each. For the other assemblies in regime M, the initial label was likewise retained as the primary label and supplemented by the further classes that the review found to be consistent with the documentation and the codebook. The distribution in the final reference used in Chapter 5 is reported in Section 5.2.
 
-经 4.4 节所述的复核，199 个 BG 中 122 个（61.3 %）归入 E1，49 个（24.6 %）归入 E2，28 个（14.1 %）归入 M。因此 85.9 % 的 BG 可以明确分类。复核中有两个标签因不符合 Codebook 而被修正：两个 BG 的初始标签都是组合单元，复核后一个改为直线单元，另一个改为多轴系统（Gantry）。这两个 BG 都归入 M，并各自保留组合单元作为额外的允许标签。M 中的其他 BG 同样保留初始标签作为主标签，并补充复核认定符合文档和 Codebook 的其他类别。第 5 章所用最终参考中的分布见 5.2 节。
+经 4.4 节所述的复核，199 个 BG 中 122 个（61.3 %）归入 E1，49 个（24.6 %）归入 E2，28 个（14.1 %）归入 M。因此 85.9 % 的 BG 可以明确分类。复核中有两个标签因不符合 Codebook 而被修正：两个 BG 的初始标签都是组合单元，复核后一个改为直线单元，另一个改为多轴系统。这两个 BG 都归入 M，并各自保留组合单元作为额外的允许标签。M 中的其他 BG 同样保留初始标签作为主标签，并补充复核认定符合文档和 Codebook 的其他类别。第 5 章所用最终参考中的分布见 5.2 节。
 
-The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system (Gantry) and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.
+The highest counts in regime M were recorded for Gripper (7 assemblies), Robot and Rotary unit (6 each), while no assembly classified as None of the classes fell into regime M. Combined unit was among the allowed labels for 17 of the 28 assemblies in regime M. Robot and Combined unit formed the most common pair of allowed labels (6 assemblies), followed by Multi-axis system and Combined unit (4 assemblies). In the robot cases, this ambiguity arose because the robot arms have a vertical stroke at their end, which adds a linear motion to the rotary joints.
 
-M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个），而被归为“无可用类别”的 BG 没有一个落入 M。28 个 M 类 BG 中，有 17 个的允许标签包含组合单元。最常见的允许标签组合是机器人与组合单元（6 个），其次是多轴系统（Gantry）与组合单元（4 个）。机器人的情况之所以有歧义，是因为这些机械臂在末端执行器处带有竖直升降机构，在旋转关节之外增加了一个直线运动。
+M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个），而被归为“不属于任何类别”的 BG 没有一个落入 M。28 个 M 类 BG 中，有 17 个的允许标签包含组合单元。最常见的允许标签组合是机器人与组合单元（6 个），其次是多轴系统与组合单元（4 个）。机器人的情况之所以有歧义，是因为这些机械臂的末端有垂直行程，在旋转关节之外增加了一个直线运动。
 
 ### 4.5.2 Inter-Annotator Agreement
 

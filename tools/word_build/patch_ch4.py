@@ -35,3 +35,108 @@ for a,b in [
  ('In the final reference used in Chapter 5, 105 of the 185 evaluated assemblies fall into regime E1, 53 into E2 and 27 into M (Section 5.2).','The distribution in the final reference used in Chapter 5 is reported in Section 5.2.')]:
     if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
 open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1 – Verweis auf das eingereichte ICED-Paper (Literaturfeld später ggf. per Zotero ersetzen)
+d=open(W,encoding='utf-8').read()
+a='distinctions between handling devices in the literature (Hesse &amp; Malisa, 2024).'
+if a in d and 'also described in Fastabend et al. (2027)' not in d:
+    d=d.replace(a,a+' The development of the codebook is also described in Fastabend et al. (2027).',1); print('4.1 Verweis ergänzt')
+open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1.1 Überleitung + Gantry-Test (a)-(c); 4.1.2 Bedingungen nicht wiederholt
+d=open(W,encoding='utf-8').read()
+i=d.index('nit class covers assemblies that perform a motion sequence'); k=d.rindex('The Combined ',0,i)
+assert i-k<600
+if 'Three of the classes are explained' not in d:
+    d=d[:k]+'Table 4.1 lists the criterion and main function of each class. Three of the classes are explained in more detail here, as they cannot be identified from the actuator counts alone or are easily confused with other classes. '+d[k:]; print('4.1.1 Überleitung ergänzt')
+for a,b in [('only if it passes the gantry test: its linear axes are orthogonal and span a Cartesian workspace, at least two of them are horizontal (X and Y), and the first horizontal axis (X) is guided on both sides, so that both ends of the Y-axis are guided along X (portal or bridge structure).', 'only if it passes the gantry test, which comprises three conditions: (a) its linear axes are orthogonal and span a Cartesian workspace; (b) at least two of them are horizontal (X and Y); and (c) the first horizontal axis (X) is guided on both sides. In such a portal or bridge structure, both ends of the Y-axis are guided along X.'), ('are classified as Gantry only if the axes are orthogonal, at least two of them are horizontal and the first horizontal axis is guided on both sides; otherwise,', 'are classified as Multi-axis system (Gantry) only if they pass the gantry test (Section 4.1.1); otherwise,')]:
+    if a in d: d=d.replace(a,b); print('ersetzt:',a[:40])
+open(W,'w',encoding='utf-8').write(d)
+
+
+def ersetze(d,a,b):
+    """Ersetzt a durch b, auch wenn der Text in Word auf mehrere Runs verteilt ist."""
+    n=0
+    while a[n:n+1] and a[n:n+1]==b[n:n+1]: n+=1
+    m=0
+    while m<min(len(a),len(b))-n and a[-1-m]==b[-1-m]: m+=1
+    for pm in re.finditer(r'<w:p[ >].*?</w:p>',d,re.S):
+        ts=list(re.finditer(r'(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)',pm.group(0)))
+        full=''.join(t.group(2) for t in ts); k=full.find(a)
+        if k<0: continue
+        s0,s1,new=k+n,k+len(a)-m,b[n:len(b)-m]
+        out=[]; last=0; pos=0; par=pm.group(0); done=False
+        for t in ts:
+            x=t.group(2); l0,l1=pos,pos+len(x); pos=l1
+            y=x
+            if l0<=s0<=l1 and not done:
+                y=x[:s0-l0]+new+x[max(0,min(len(x),s1-l0)):]; done=True
+            elif l0<s1 and l1>s0: y=x[max(0,min(len(x),s1-l0)):] if l0>=s0 else x
+            out.append(par[last:t.start()]+'<w:t xml:space="preserve">'+y+'</w:t>'); last=t.end()
+        print('ersetzt:',a[:50])
+        return d[:pm.start()]+''.join(out)+par[last:]+d[pm.end():]
+    print('FEHLT:',a[:50]); return d
+
+# 21.12.: Kurzform "Multi-axis system" im Fließtext von Kap. 4 (volle Bezeichnung nur bei Erstnennung und in Tabellen/Abbildungen)
+d=open(W,encoding='utf-8').read()
+for a,b in [('An assembly is assigned to Multi-axis system (Gantry) only if', 'An assembly is assigned to Multi-axis system only if'), ('are classified as Multi-axis system (Gantry) only if', 'are classified as Multi-axis system only if'), ('once to Linear unit and once to Multi-axis system (Gantry)', 'once to Linear unit and once to Multi-axis system'), ('followed by Multi-axis system (Gantry) and', 'followed by Multi-axis system and')]:
+    d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: 4.1.1 None of the classes – klarer formuliert
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'This class makes the coverage of the scheme measurable. It is explicitly not intended as an alternative for difficult or ambiguous cases.','This class must not be used merely because an assembly is difficult to classify or several classes seem possible.')
+open(W,'w',encoding='utf-8').write(d)
+
+# 21.12.: Stückliste zuerst nennen (4.1.2, 4.3, 4.4)
+d=open(W,encoding='utf-8').read()
+for a,b in [('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing or the bill of materials.', 'such as the bill of materials, the 3D view or the drawing.'), ('such as the 3D view, the drawing and the bill of materials.', 'such as the bill of materials, the 3D view and the drawing.')]: d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: Roboter-Beispiele präzisiert (4.1.2 Grenzfall 6.5; 4.5.2)
+d=open(W,encoding='utf-8').read()
+for a,b in [('An articulated robot on an additional linear axis, in contrast,', 'An articulated robot mounted on a linear travel axis, in contrast,'), ('because the robot arms featured a vertical lifting mechanism at the end-effector, adding a linear motion to the rotary joints.', 'because the robot arms have a vertical stroke at their end, which adds a linear motion to the rotary joints.')]: d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – Wiederholung (steht bereits in 3.1) gestrichen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'In line with the research project outlined in Section 1.1, the investigation focuses on handling technology, as handling assemblies constitute a central part of the special-purpose machinery developed at BMG. The assemblies were selected','The assemblies were selected')
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – Auswahlkriterium: mindestens CAD-Screenshots; geklärte gelbe Markierungen entfernen
+d=open(W,encoding='utf-8').read()
+for a,b in [('Assemblies were eligible for selection only if CAD data, a technical drawing and a structured bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies', 'Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies'), ('For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.', 'For each assembly, the material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings and bills of materials, supplemented by data sheets where available.')]: d=ersetze(d,a,b)
+def _hl(m):
+    t=re.sub(r'<[^>]+>','',m.group(0))
+    if t.strip() and t.strip() in 'The second batch was compiled to improve the balance among classes in the overall dataset.': return m.group(0)
+    return re.sub(r'<w:highlight w:val="yellow"/>','',m.group(0))
+d=re.sub(r'<w:r[ >](?:(?!</w:r>).)*?</w:r>',_hl,d,flags=re.S)
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – zweiter Batch bestätigt; letzte gelbe Markierung entfernen
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The second batch was compiled to improve the balance among classes in the overall dataset.','The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.')
+d=d.replace('<w:highlight w:val="yellow"/>','')
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – zwei Sätze zusammengeführt
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The dataset provides a common test basis for the human classification reported in this chapter and the LLM experiments in Chapter 5. Using an identical basis ensures that human and model classifications can be compared directly.','The dataset serves as the common basis for the human classification in this chapter and the LLM experiments in Chapter 5, so that both can be compared directly.')
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.2 – Absatz zur Dokumentation in den Absatz zu den Auswahlkriterien integriert
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'a technical drawing and a bill of materials were available. In addition, data sheets','a technical drawing and a bill of materials were available. For each assembly, there are at least five screenshots, one isometric view and four views taken from the corners, as well as the German and English designations. Technical drawings and bills of materials that were not available in DFC were generated manually by the author from the engineering data in Teamcenter. In addition, data sheets')
+for pm in re.finditer(r'<w:p[ >](?:(?!</w:p>).)*</w:p>',d,re.S):
+    if re.sub(r'<[^>]+>','',pm.group(0)).startswith('The documentation of the assemblies was collected from Teamcenter'):
+        keep=''.join(re.findall(r'<w:(?:commentRange(?:Start|End)|bookmark(?:Start|End))[^>]*/>',pm.group(0)))
+        print('Absatz gelöscht; Marken:',keep or '-')
+        assert not keep and 'commentReference' not in pm.group(0)
+        d=d[:pm.start()]+d[pm.end():]; break
+else: print('FEHLT: Absatz Dokumentation')
+open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.3 – Revision der Labels: Workshop-Ergebnisse und Prüfung gegen das Codebook
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The recorded classifications serve as the basis for correcting the initial labels assigned before the workshop.','The recorded classifications were one basis for revising the initial labels assigned before the workshop; in addition, the labels were reviewed against the codebook (Section 4.4).')
+open(W,'w',encoding='utf-8').write(d)

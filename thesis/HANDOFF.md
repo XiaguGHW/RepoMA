@@ -182,3 +182,9 @@ The workshop was conducted in four sessions with a total of 16 participants, com
 Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名学生。各次 Workshop 采用相同的流程。参与者先用约 10 分钟阅读 Codebook，为分类建立统一基础；随后独立对装配体分类，必要时可在 Teamcenter 和 DFC 中查阅资料，每个装配体的时间预算约为 2 分钟。每名参与者分类一部分装配体，每个装配体由 5 至 10 名参与者独立分类。
 
 *Figure 4.3: Simplified structure of the classification template used in the labeling workshop*（用 PPT 中的模板示意图，去掉 BMG 页眉页脚；补上 Note 列或保留“Simplified”）
+
+## 收尾待办（最后整理附录和参考文献时做）
+
+- [ ] Fastabend et al. (2027)（ICED 2027，已提交）：向 Jonas 确认作者和标题，补全 `references_ch4_ch5.md` 末尾的条目并录入 Zotero。正文引用（3.3 末尾、4.1）已写好。
+- [ ] Word 中的纯文本引用换成 Zotero 引用。
+- [ ] 附录 A–E 整理。
