@@ -165,3 +165,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'and it is defined for nominal data such as functional classes.','and it can be applied to nominal data, that is, categories without an inherent order, such as functional classes.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.4 – Formulierung
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'The workshop required these properties because each assembly was classified by five to ten participants and the group of participants varied across assemblies.','These properties are needed here, as each assembly was classified by five to ten participants and the group of participants varied across assemblies.')
+open(W,'w',encoding='utf-8').write(d)
