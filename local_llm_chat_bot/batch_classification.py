@@ -43,8 +43,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import pdf_compress
 import rule_files
-from batch_requests import BatchConnector
+from batch_requests import CLAUDE_RAW_PDF_LIMIT_MB, BatchConnector
 
 APP_DIR = Path(__file__).resolve().parent
 MODES = ("pdf", "image", "text")
@@ -85,6 +86,7 @@ STAGE1_TOTAL_LIMIT = 100
 CAP_STEPS = (50, 25, 10)  # pages per file or folder tried one after the other when a request is too large
 CAP_PAGES = CAP_STEPS[-1]
 MIN_PAGES = 4
+COMPRESS_FROM_BYTES = 300_000  # smaller PDFs are not worth the time
 
 OUTPUT_COLUMNS = (
     "Predicted_Label", "Reasoning", "Confidence_Percent", "Possible_Classes_If_Ambiguous", "Processing_Status",
@@ -416,18 +418,26 @@ class Unit:
     current_pages: int = 0
     dropped: bool = False
     reduced_path: str = ""
+    source: str = ""          # PDF: the file pages are taken from (the original or a smaller copy)
+    source_pages: int = 0
+    compressed: bool = False
 
     def __post_init__(self) -> None:
-        self.current_pages = self.original_pages
+        self.current_pages = self.source_pages = self.original_pages
+        self.source = self.pages[0] if self.pages else ""
 
 
 class Reducer:
     """Stages for oversized requests (PDF files or image groups), keeping as many pages as possible:
-    at most 100 pages together, then at most 50, 25 and 10 per file, then the biggest files down
+    at most 100 pages together, then smaller pictures inside the files, then at most 50, 25 and 10 per file, then the biggest files down
     to 4 pages, then without the biggest files."""
 
-    def __init__(self, mode: str, units: list[Unit], ask: Callable[[list[str]], str], temp_dir: Path | None):
+    def __init__(self, mode: str, units: list[Unit], ask: Callable[[list[str]], str], temp_dir: Path | None,
+                 smaller: Callable[[], bool] | None = None, compress_above: int | None = None):
+        """``smaller()`` makes the files smaller without removing pages; False: nothing to gain.
+        ``compress_above``: PDFs above this size are compressed before the first request."""
         self.mode, self.units, self.ask, self.temp_dir = mode, units, ask, temp_dir
+        self.smaller, self.compress_above = smaller, compress_above
         self.noun_plural = "PDFs" if mode == "pdf" else "folders"
         self.noun = "PDF" if mode == "pdf" else "folder"
         self.status = "Full Document"
@@ -438,20 +448,40 @@ class Reducer:
             if unit.dropped:
                 continue
             if self.mode == "pdf":
-                if unit.current_pages < unit.original_pages:
-                    assert self.temp_dir is not None
-                    unit.reduced_path = write_short_pdf(unit.pages[0], unit.current_pages, self.temp_dir)
-                    files.append(unit.reduced_path)
-                else:
-                    files.append(unit.pages[0])
+                files.append(self.pdf_path(unit))
             else:
                 files.extend(unit.pages[:unit.current_pages])
         return files
 
+    def pdf_path(self, unit: Unit) -> str:
+        """The PDF with the pages to send now."""
+        if unit.current_pages >= unit.source_pages:
+            return unit.source
+        assert self.temp_dir is not None
+        unit.reduced_path = write_short_pdf(unit.source, unit.current_pages, self.temp_dir)
+        return unit.reduced_path
+
+    def _sent_path(self, unit: Unit) -> str:
+        return unit.reduced_path if unit.current_pages < unit.source_pages and unit.reduced_path else unit.source
+
+    def compress_pdfs(self, least_bytes: int) -> bool:
+        """Replace PDFs above this size by smaller copies with the same pages (see pdf_compress)."""
+        assert self.temp_dir is not None
+        done = False
+        for unit in self.units:
+            path = self.pdf_path(unit)
+            if unit.dropped or unit.compressed or os.path.getsize(path) < least_bytes:
+                continue
+            target = str(Path(tempfile.mkdtemp(dir=self.temp_dir)) / "small.pdf")
+            if pdf_compress.smaller_copy(path, target):
+                logging.info("%s compressed: %.1f MB -> %.1f MB", unit.name, os.path.getsize(path) / 1024 / 1024,
+                             os.path.getsize(target) / 1024 / 1024)
+                unit.source, unit.source_pages, unit.compressed, done = target, unit.current_pages, True, True
+        return done
+
     def _current_size(self, unit: Unit) -> int:
         if self.mode == "pdf":
-            path = unit.reduced_path if unit.current_pages < unit.original_pages and unit.reduced_path else unit.pages[0]
-            return os.path.getsize(path)
+            return os.path.getsize(self._sent_path(unit))
         return sum(os.path.getsize(page) for page in unit.pages[:unit.current_pages])
 
     def _too_large(self, response: str) -> bool:
@@ -470,7 +500,11 @@ class Reducer:
             if capped:
                 names = ", ".join(f"{unit.name}->{cap}p" for unit in capped)
                 self.status = f"Pre-capped {self.noun_plural} to {cap} pages, {STAGE1_TOTAL_LIMIT} in total ({names})"
+        if self.mode == "pdf" and self.compress_above is not None:
+            self.compress_pdfs(self.compress_above)
         response = self.ask(self._sent_files())
+        if self.smaller is not None and self._too_large(response) and self.smaller():
+            response = self.ask(self._sent_files())
         for cap in CAP_STEPS:
             newly = [unit for unit in live if unit.current_pages > cap]
             if not newly or not self._too_large(response):
@@ -511,13 +545,18 @@ class Reducer:
         """The connector sent only the first pages of a file (limit of this model): say so in the result."""
         names = []
         for unit in self.units:
-            path = unit.reduced_path if unit.current_pages < unit.original_pages else unit.pages[0]
+            path = self._sent_path(unit)
             if self.mode == "pdf" and not unit.dropped and path in shortened:
                 unit.current_pages = min(unit.current_pages, shortened[path][0])
                 names.append(f"{unit.name}->{unit.current_pages}/{unit.original_pages}p")
         if names:
             note = f"Limit of this model: first pages only ({', '.join(names)})"
             self.status = note if self.status == "Full Document" else f"{self.status}; {note}"
+
+    def note_compressed(self, pictures: bool) -> None:
+        names = [unit.name for unit in self.units if unit.compressed and not unit.dropped]
+        if names or pictures:
+            self.status += f"; compressed ({', '.join(names)})" if names else "; pictures compressed"
 
     @property
     def pages_sent_status(self) -> str:
@@ -607,9 +646,21 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             result["Pages_Sent_Status"] = "Text Document Only"
         else:
             with tempfile.TemporaryDirectory(prefix="prompt_dev_retry_") as temp:
-                reducer = Reducer(mode, units, ask, Path(temp))
+                family = getattr(llm, "family", "")
+
+                def smaller() -> bool:
+                    if getattr(llm, "compact", None) is not False:  # already smaller, or a connector without it
+                        return False
+                    llm.use_smaller_pictures()
+                    # OpenAI-compatible models get pages as pictures anyway.
+                    return mode == "image" or family == "openai" or reducer.compress_pdfs(COMPRESS_FROM_BYTES)
+
+                # For Claude the connector cuts larger PDFs: try to get them below that first.
+                above = int(CLAUDE_RAW_PDF_LIMIT_MB * 1024 * 1024) if family == "claude" else None
+                reducer = Reducer(mode, units, ask, Path(temp), smaller, above)
                 response = reducer.run()
                 reducer.note_shortened(getattr(llm, "shortened", None) or {})
+                reducer.note_compressed((mode == "image" or family == "openai") and getattr(llm, "compact", False) is True)
             result["Files_Used"] = reducer.files_used
             result["Pages_Sent_Status"] = reducer.pages_sent_status
 

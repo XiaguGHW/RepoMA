@@ -21,6 +21,7 @@ local_document_library.py
 model_page.py
 model_pricing.json
 page_presence.py
+pdf_compress.py
 price_page.py
 release_safety.py
 request_runtime.py
