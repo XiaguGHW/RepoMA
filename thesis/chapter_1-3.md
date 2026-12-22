@@ -177,9 +177,9 @@ The input that specifies the task to an LLM is called a prompt. In zero-shot pro
 
 ### ② 措辞敏感性
 
-LLMs can react strongly to changes in the prompt that do not alter its meaning. Sclar et al. (2024) showed that changes in formatting alone, such as separators or capitalization, can change accuracy considerably, and that the size of this effect differs between models. A single prompt may therefore not be sufficient to judge what a model can achieve, and comparisons between models can depend on the prompt used. For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).
+Sclar et al. (2024) showed that changes in the formatting of a prompt alone, such as separators or capitalization, can change the accuracy of LLMs considerably, and that the size of this effect differs between models. A single prompt may therefore not be sufficient to judge what a model can achieve, and comparisons between models can depend on the prompt used. For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).
 
-LLM 可能对不改变含义的 prompt 改动反应很大。Sclar et al. (2024) 表明，仅仅改变格式（例如分隔符或大小写）就可能使准确率明显变化，而且这种影响的大小因模型而异。因此只用一个 prompt 可能不足以判断模型能达到什么水平，模型之间的比较也可能取决于所用的 prompt。所以本文对每个模型比较了多个 prompt 变体（5.3 节）。
+Sclar et al. (2024) 表明，仅仅改变 prompt 的格式（例如分隔符或大小写）就可能使 LLM 的准确率明显变化，而且这种影响的大小因模型而异。因此只用一个 prompt 可能不足以判断模型能达到什么水平，模型之间的比较也可能取决于所用的 prompt。所以本文对每个模型比较了多个 prompt 变体（5.3 节）。
 
 （文献：Sclar et al. (2024) —— 已在 Word 参考文献里（arXiv 2310.11324，ICLR 2024）。论文摘要给出的最大差异是 LLaMA-2-13B 上最多 76 个准确率点；正文没写具体数字，想写的话请先在摘要里核对。）
 
