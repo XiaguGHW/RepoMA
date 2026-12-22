@@ -80,6 +80,7 @@ _ENGINE_MESSAGES: list[tuple[re.Pattern[str], str, tuple[str, ...]]] = [
     (re.compile(r"Prompt file is empty: (.+)"), "rule_empty", ("file",)),
     (re.compile(r"No classes found in the rule file; enter them by hand\."), "no_classes", ()),
     (re.compile(r"The model gave no readable class list: (.*)", re.S), "classes_unreadable", ("detail",)),
+    (re.compile(r"(\d+) finished rows of (.+) are not in the chosen list\."), "resume_other_list", ("n", "file")),
     (re.compile(r"--temperature must be between 0 and 2\."), "temperature", ()),
     (re.compile(r"--resume continues one result file; use --runs 1\."), "resume_one_run", ()),
     (re.compile(r"(.+): columns SAP-Nummer/Teamcenter and Ground Truth are needed \((.*)\)"), "gt_columns",
@@ -544,6 +545,10 @@ def _path(value: str, field: str, kind: str = "file") -> Path:
 
 
 def batch_job(request: BatchRequest) -> Any:
+    import zipfile
+
+    from openpyxl.utils.exceptions import InvalidFileException
+
     import batch_classification as bc
     if request.mode not in bc.MODES:
         raise HTTPException(400, msg("invalid_option"))
@@ -572,7 +577,9 @@ def batch_job(request: BatchRequest) -> Any:
         sheet_name=request.sheet_name.strip() or bc.DEFAULT_SHEET, temperature=request.temperature,
         max_output_tokens=request.max_output_tokens, output_dir=output_dir, max_rows=request.max_rows,
         max_workers=request.max_workers, selection=request.selection, retry_rounds=request.retry_rounds,
-        text_input_dir=_path(request.text_input_dir, "text_dir", "dir") if request.mode == "text" else None,
+        # Empty: the .txt files in each BG folder (Data_Folder_Path).
+        text_input_dir=_path(request.text_input_dir, "text_dir", "dir")
+        if request.mode == "text" and request.text_input_dir.strip() else None,
         runs=request.runs, resume=_path(request.resume, "result") if request.resume.strip() else None,
         api_key=key, connector_factory=lambda model, api_key, session_id=None: connector(
             model, api_key, session_id=session_id, base_url=base_url))
@@ -581,18 +588,38 @@ def batch_job(request: BatchRequest) -> Any:
         rules = rule_files.read_rule_text(job.prompt_file)
         if not rule_files.has_answer_format(rules) and not job.classes:
             raise HTTPException(400, msg("no_answer_format"))
-        bc.select_rows(bc.load_dataset(job.input_excel, job.sheet_name), job.selection, job.max_rows)
+        try:
+            dataset = bc.load_dataset(job.input_excel, job.sheet_name)
+        except (zipfile.BadZipFile, InvalidFileException) as exc:  # .xls, .csv, encrypted or damaged
+            raise HTTPException(400, msg("not_excel", file=job.input_excel.name)) from exc
+        selected = bc.select_rows(dataset, job.selection, job.max_rows)
+        if job.resume:
+            try:
+                bc.check_resume(job.resume, selected)
+            except (zipfile.BadZipFile, InvalidFileException) as exc:
+                raise HTTPException(400, msg("not_result_file", file=job.resume.name)) from exc
     except (ValueError, OSError, KeyError) as exc:
         raise HTTPException(400, engine_message(exc)) from exc
+    try:
+        (job.output_dir / "logs").mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryFile(dir=job.output_dir):
+            pass
+    except OSError as exc:  # drive not connected, no write access, a file with that name
+        raise HTTPException(400, msg("output_dir", path=str(job.output_dir), detail=str(exc))) from exc
     return job
 
 
 def _run_batch(job: Any) -> None:
     import batch_classification as bc
     lines: list[str] = []
-    job.output_dir.mkdir(parents=True, exist_ok=True)
-    (job.output_dir / "logs").mkdir(exist_ok=True)
-    handler = BatchLog(lines, job.output_dir / "logs" / f"prompt_dev_{datetime.now():%Y%m%d_%H%M%S}.log")
+    try:
+        (job.output_dir / "logs").mkdir(parents=True, exist_ok=True)
+        handler = BatchLog(lines, job.output_dir / "logs" / f"prompt_dev_{datetime.now():%Y%m%d_%H%M%S}.log")
+        info = _run_info(job)  # the rules as they are now: the run uses exactly these
+    except Exception as exc:  # the page must not wait for a run that never started
+        logging.getLogger(bc.__name__).exception("Batch classification could not start")
+        BATCH.update(status="error", error=f"{type(exc).__name__}: {exc}", finished_at=time.time())
+        return
     root = logging.getLogger()
     old_level = root.level
     root.addHandler(handler)
@@ -613,15 +640,16 @@ def _run_batch(job: Any) -> None:
         BATCH.update(missing=list(missing))
 
     try:
-        paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing)
-        _write_run_info(job, paths)
+        paths = bc.run_batch(job, progress=progress, stop=BATCH.stop, on_missing=on_missing,
+                             on_locked=lambda path: BATCH.update(locked_file=path))
+        _write_run_info(info, paths)
         BATCH.update(status="stopped" if BATCH.stop.is_set() else "done", files=[str(p) for p in paths],
                      file_status=[_file_status(p, job.classes) for p in paths])
     except Exception as exc:  # shown on the page; details in the log
         logging.getLogger(bc.__name__).exception("Batch classification failed")
         BATCH.update(status="error", error=f"{type(exc).__name__}: {exc}")
     finally:
-        BATCH.update(finished_at=time.time(), log=list(lines))
+        BATCH.update(finished_at=time.time(), log=list(lines), locked_file="")
         root.removeHandler(handler)
         root.setLevel(old_level)
         handler.close()
@@ -632,15 +660,15 @@ def _rules_sha(prompt_file: Path) -> str:
     return hashlib.sha256(rule_files.read_rule_text(prompt_file).encode("utf-8")).hexdigest()
 
 
-def _write_run_info(job: Any, paths: list[Path]) -> None:
+def _run_info(job: Any) -> dict[str, Any]:
+    return {"rule_file": str(job.prompt_file), "rules_sha256": _rules_sha(job.prompt_file),
+            "classes": job.classes or [], "model": job.model}
+
+
+def _write_run_info(info: dict[str, Any], paths: list[Path]) -> None:
     """Next to each result file: which rule text (name, SHA-256), classes and model it was made with.
     Sheet1 stays as the thesis scripts write it."""
-    try:
-        info = {"rule_file": str(job.prompt_file), "rules_sha256": _rules_sha(job.prompt_file),
-                "classes": job.classes or [], "model": job.model,
-                "written": datetime.now().astimezone().isoformat(timespec="seconds")}
-    except (OSError, ValueError):
-        return
+    info = {**info, "written": datetime.now().astimezone().isoformat(timespec="seconds")}
     for path in paths:
         try:
             Path(path).with_suffix(".rules.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -801,6 +829,7 @@ def rule_picture(rule_file: str, image: int) -> FileResponse:
 def rule_describe(request: RuleTextRequest) -> dict[str, Any]:
     """One picture of the rule file (a flow chart) described as text rules by the chosen model."""
     import rule_documents
+    from batch_classification import REQUEST_ERROR_PREFIXES
     path = _path(request.rule_file, "rules")
     model = request.model.strip()
     if not model or not re.fullmatch(r"[A-Za-z0-9._@:/=-]{1,160}", model):
@@ -826,8 +855,8 @@ def rule_describe(request: RuleTextRequest) -> dict[str, Any]:
     except Exception as exc:  # network, proxy, model: the picture stays undescribed
         raise HTTPException(502, msg("describe_failed", detail=str(exc)[:300] or type(exc).__name__)) from exc
     text = str(text or "").strip()
-    if not text:
-        raise HTTPException(502, msg("describe_failed", detail="empty answer"))
+    if not text or text.startswith((*REQUEST_ERROR_PREFIXES, "(no text content")):  # not a description
+        raise HTTPException(502, msg("describe_failed", detail=text[:300] or "empty answer"))
     return {"text": text}
 
 
@@ -864,6 +893,7 @@ def rule_open(request: RuleTextRequest) -> dict[str, Any]:
 
 class RuleLockRequest(BaseModel):
     rule_file: str
+    rules_sha256: str = ""  # the text the page shows; another text on disk is not locked unseen
     classes: list[str] = []
     locked: bool = True
 
@@ -875,6 +905,8 @@ def rule_file_lock(request: RuleLockRequest) -> dict[str, Any]:
     path = _locked_path(text)
     classes = rule_files.clean_classes(request.classes)
     if request.locked:
+        if request.rules_sha256 and request.rules_sha256 != _text_sha(text):
+            raise HTTPException(412, msg("rules_changed"))
         if not classes:
             raise HTTPException(400, msg("classes_empty"))
         path.parent.mkdir(parents=True, exist_ok=True)

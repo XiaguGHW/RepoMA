@@ -347,7 +347,7 @@ class BatchPage(unittest.TestCase):
 
     def test_invalid_input_is_refused(self):
         for change, text in (({"prompt_file": str(self.tmp / "nope.txt")}, "Rule file"),
-                             ({"mode": "text"}, "Text folder"), ({"model": "bad model!"}, "Model"),
+                             ({"mode": "text", "text_input_dir": str(self.tmp / "nope")}, "Text folder"), ({"model": "bad model!"}, "Model"),
                              ({"runs": 0}, "runs 1–100"), ({"mode": "video"}, "Invalid option"),
                              ({"resume": str(self.tmp / "dataset.xlsx")}, "set runs to 1"),
                              ({"sheet_name": "Other"}, "Other")):
