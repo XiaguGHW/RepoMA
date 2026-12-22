@@ -396,3 +396,6 @@
 - 第 1 章引言段：加一句为什么按主功能分类，研究问题改为 “how reliably … compared with human annotators”。
 - 1.1 最后一句：改为论文在合作项目中做什么（LLM 和人按同样规则分类同一批 BG 并比较），避免与 1.2、1.3 重复。
 - 缩写在首次出现处写全称：BMG（1.1 第二段）、LLMs（第 1 章引言段）、PLM（3.2 第一段）。
+- **缩写规则（22.12. 定）：** 专业 / 公司缩写首次出现写“全称（缩写）”，之后只用缩写；CAD、PDF、USD 和产品名（SAP、Teamcenter）不解释。
+- **缩写表（Word，r40 时改）：** 最终内容按字母顺序：AI Artificial Intelligence；API Application Programming Interface；BCa Bias-Corrected and Accelerated；BMG Bosch Manufacturing Solutions；CAD Computer-Aided Design；DFC Documentation Tool for Customers；IKTD Institute for Engineering Design and Industrial Design；LLM Large Language Model；OCR Optical Character Recognition；PDM Product Data Management；PLM Product Lifecycle Management。删除 KI、TP、TN、FP、FN。
+- **批注“FN, FP?”（缩写表，TP 旁，回复 id 133）：** 回复改为 „korrigiert: TP, TN, FP und FN werden im Text nicht mehr verwendet und sind aus dem Verzeichnis entfernt.“ 注意：TP 行删除后批注锚点要移到缩写表标题或相邻行，否则批注会丢。
