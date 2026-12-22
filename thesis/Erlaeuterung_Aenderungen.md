@@ -402,3 +402,4 @@
 - **缩写检查第 1–5 章（22.12. 完成）：** 1.1 generative artificial intelligence (AI)；2.3、3.1、5.2 去掉重复的全称（LLM、BMG、BCa）；5.1 P1–P4 加 (Section 5.3)；5.8 application programming interfaces (APIs)。第 4 章无需修改。
 - 1.1 第二段：BMG 现状一句加引用 Fastabend et al. (2026b)，“rarely recorded explicitly” 按来源改为 “insufficiently represented in the existing systems”。
 - 1.1（最终）：研究合作（IKTD–BMG）从第三段移到第二段开头，第二段顺序为 合作 → BMG 现状 → 按功能分类的作用 → 人工分类太费力；第三段只讲 LLM 和本文做法。取代上面 1.1 的两条旧记录。
+- 1.1 第三段：LLM 能力一句改为引用 Brown et al. (2020)，删去“直接处理技术文档”和 (Section 2.3)。
