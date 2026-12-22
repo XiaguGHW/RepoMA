@@ -134,16 +134,72 @@ class _Numbering:
         return text.strip()
 
 
+def paragraph_text(paragraph: Any) -> str:
+    """The text as Word shows it.  python-docx leaves out inserted text that is still marked as a
+    tracked change, and text inside content controls."""
+    element = paragraph._p
+    if all(element.find(f".//w:{tag}", _NS) is None for tag in ("ins", "moveTo", "sdt", "smartTag")):
+        return paragraph.text
+    skipped = {f"{{{_W}}}{tag}" for tag in ("del", "moveFrom", "txbxContent", "pict", "drawing")}
+    out: list[str] = []
+
+    def walk(node: Any) -> None:
+        for child in node:
+            if child.tag in skipped:
+                continue
+            if child.tag == f"{{{_W}}}t":
+                out.append(child.text or "")
+            elif child.tag == f"{{{_W}}}tab":
+                out.append("\t")
+            elif child.tag in (f"{{{_W}}}br", f"{{{_W}}}cr"):
+                out.append("\n")
+            elif child.tag != f"{{{_W}}}pPr":
+                walk(child)
+    walk(element)
+    return "".join(out)
+
+
+def cell_text(cell: Any) -> str:
+    """One table cell in one line, with the rows of a table inside it."""
+    parts = [paragraph_text(paragraph).strip() for paragraph in cell.paragraphs]
+    parts += ["; ".join(row_text(row)) for table in cell.tables for row in table.rows]
+    return " ".join(part.replace("\n", " ") for part in parts if part)
+
+
+def row_text(row: Any) -> list[str]:
+    """The cells of a row in their columns: a merged cell once, an empty cell stays empty."""
+    cells, seen = [], set()
+    for cell in row.cells:
+        if cell._tc not in seen:
+            seen.add(cell._tc)
+            cells.append(cell_text(cell))
+    return cells if any(cells) else []
+
+
+def body_children(element: Any) -> Any:
+    """Paragraphs and tables in order, also those inside content controls (not a table of contents)."""
+    for child in element.iterchildren():
+        if child.tag == f"{{{_W}}}sdt":
+            gallery = child.find("w:sdtPr/w:docPartObj/w:docPartGallery", _NS)
+            if gallery is not None and gallery.get(f"{{{_W}}}val") == "Table of Contents":
+                continue
+            content = child.find("w:sdtContent", _NS)
+            if content is not None:
+                yield from body_children(content)
+        else:
+            yield child
+
+
 def _docx_blocks(path: Path) -> tuple[list[dict[str, Any]], Any]:
     """Word body in order: {"text"} blocks and {"image": rel id} blocks right after their paragraph."""
     try:
         from docx import Document
+        from docx.table import Table
+        from docx.text.paragraph import Paragraph
     except ImportError as exc:
         raise ValueError("Word rule files need python-docx (requirements.txt).") from exc
     document = Document(str(path))
     numbering = _Numbering(document)
-    paragraphs = {id(paragraph._p): paragraph for paragraph in document.paragraphs}
-    tables = {id(table._tbl): table for table in document.tables}
     blocks: list[dict[str, Any]] = []
 
     def pictures(element: Any) -> list[str]:
@@ -159,10 +215,10 @@ def _docx_blocks(path: Path) -> tuple[list[dict[str, Any]], Any]:
                 out.append(text)
         return out
 
-    for child in document.element.body.iterchildren():
-        if id(child) in paragraphs:
-            paragraph = paragraphs[id(child)]
-            text = paragraph.text.strip()
+    for child in body_children(document.element.body):
+        if child.tag == f"{{{_W}}}p":
+            paragraph = Paragraph(child, document._body)
+            text = paragraph_text(paragraph).strip()
             label = numbering.label(paragraph) if text else ""
             if text:
                 blocks.append({"text": f"{label} {text}" if label else text})
@@ -170,10 +226,9 @@ def _docx_blocks(path: Path) -> tuple[list[dict[str, Any]], Any]:
                 blocks.append({"text": f"[Textfeld] {box}"})
             for rel in pictures(child):
                 blocks.append({"image": rel})
-        elif id(child) in tables:
-            for row in tables[id(child)].rows:
-                cells = [cell.text.strip().replace("\n", " ") for cell in row.cells]
-                cells = [cell for index, cell in enumerate(cells) if cell and cell not in cells[:index]]
+        elif child.tag == f"{{{_W}}}tbl":
+            for row in Table(child, document._body).rows:
+                cells = row_text(row)
                 if cells:
                     blocks.append({"text": " | ".join(cells)})
                 for rel in pictures(row._tr):

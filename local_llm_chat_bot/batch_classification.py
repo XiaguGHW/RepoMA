@@ -35,6 +35,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -111,6 +112,7 @@ COLUMN_WIDTHS = {
 }
 HEADER_FILL, RESULT_FILL, TECHNICAL_FILL = "1F4E78", "2F75B5", "7F8C8D"
 DEFAULT_RETRY_ROUNDS = 2
+LOCKED_TRIES, LOCKED_PAUSE = 5, 1.0  # at the end of a run, while the result file is open in Excel
 MISSING_SHEET = "Missing_Labels"
 MISSING_COLUMNS = ("SAP-Nummer", "Teamcenter", "Benennung (D)", "Benennung (E)", "Data_Folder_Path",
                    "Processing_Status", "Retry_Round")
@@ -202,6 +204,13 @@ def json_value(payload: dict[str, Any] | None, *keys: str) -> Any:
     return None
 
 
+def label_value(value: Any) -> Any:
+    """The class name of an answer; some models put the one name into a list."""
+    if isinstance(value, list) and len(value) == 1 and isinstance(value[0], str):
+        return value[0]
+    return value
+
+
 def normalise_possible_classes(value: Any) -> Any:
     if value is None:
         return None
@@ -212,7 +221,12 @@ def normalise_possible_classes(value: Any) -> Any:
 
 def request_is_too_large(response: Any, mode: str) -> bool:
     text = str(response).casefold()
-    return any(pattern in text for pattern in TOO_LARGE_PATTERNS[mode])
+    if not any(pattern in text for pattern in TOO_LARGE_PATTERNS[mode]):
+        return False
+    # "413" also occurs in part numbers (AVENTICS R413...): an answer with a class label is an answer.
+    if str(response).startswith(REQUEST_ERROR_PREFIXES):
+        return True
+    return not clean_cell_text(json_value(parse_json_response(response)[0], "class_label", "class"))
 
 
 def build_question(mode: str, row: dict[str, Any], text_content: str = "") -> str:
@@ -364,6 +378,8 @@ def pdf_page_count(path: str) -> int:
 def write_short_pdf(source: str, pages: int, folder: Path) -> str:
     import fitz  # type: ignore[import-not-found]
     target = folder / f"{Path(source).stem}_first_{pages}_pages.pdf"
+    if target.exists():  # the same file name in another subfolder, or fewer pages of this file
+        target = Path(tempfile.mkdtemp(dir=folder)) / target.name
     with fitz.open(source) as original, fitz.open() as reduced:
         reduced.insert_pdf(original, from_page=0, to_page=min(pages, len(original)) - 1)
         reduced.save(str(target))
@@ -510,6 +526,14 @@ class Reducer:
         return " | ".join(items)
 
 
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except UnicodeDecodeError:  # e.g. saved by an older Windows program
+        from local_document_library import read_local_text
+        return read_local_text(path).strip()
+
+
 def blank_result() -> dict[str, Any]:
     return {column: None for column in OUTPUT_COLUMNS}
 
@@ -541,7 +565,10 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
                     result.update(Processing_Status="SKIPPED: no text files found", File_Count=0)
                     return result
                 result["Files_Used"] = " | ".join(path.name for path in text_files)
-            text_content = text_files[0].read_text(encoding="utf-8").strip()
+            texts = [_read_text(path) for path in text_files]
+            # One file is sent as it is (thesis way); several files of a BG folder all go in, named.
+            text_content = texts[0] if len(texts) == 1 else "\n\n".join(
+                f"--- {path.name} ---\n{text}" for path, text in zip(text_files, texts))
             result["File_Count"] = len(text_files)
         elif mode == "pdf":
             pdfs = supported_files(folder, "pdf") if folder else []
@@ -591,7 +618,7 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
         else:
             result["Processing_Status"] = "CHECK: invalid JSON response"
         result.update(
-            Predicted_Label=json_value(payload, "class_label", "class"),
+            Predicted_Label=label_value(json_value(payload, "class_label", "class")),
             Reasoning=json_value(payload, "reasoning", "begruendung", "begründung"),
             Confidence_Percent=json_value(payload, "confidence_percent", "confidence", "konfidenz"),
             Possible_Classes_If_Ambiguous=normalise_possible_classes(
@@ -625,11 +652,26 @@ def _excel_value(value: Any) -> Any:
         return None
     if isinstance(value, float) and value != value:
         return None
+    if isinstance(value, (list, dict, tuple)):  # a model answered with a list instead of a text
+        value = json.dumps(value, ensure_ascii=False)
+    if isinstance(value, str):  # control characters are not allowed in a workbook
+        return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", value)
     return value
 
 
+def _append_row(sheet: Any, number: int, values: Iterable[Any]) -> None:
+    cells = [_excel_value(value) for value in values]
+    sheet.append(cells)
+    for column, value in enumerate(cells, start=1):
+        if isinstance(value, str) and value.startswith("="):  # a text, not a formula
+            sheet.cell(row=number, column=column).data_type = "s"
+
+
 class ResultWriter:
-    """Sheet1 written atomically after every finished row (crash-safe, resumable)."""
+    """Sheet1 written atomically after every finished row (crash-safe, resumable).
+
+    Excel locks an opened workbook on Windows.  The run goes on then: every row stays in
+    memory and is written with the next try; ``finish`` uses another name if it is still locked."""
 
     def __init__(self, path: Path, input_columns: list[str], rows: list[dict[str, Any]]):
         self.path = path
@@ -637,6 +679,32 @@ class ResultWriter:
         self.rows = rows
         self.missing: list[dict[str, Any]] = []
         self.lock = threading.Lock()
+        self.blocked = False  # the last try failed: the file is open in Excel
+
+    def update(self) -> None:
+        """Write now if possible; a locked file is tried again with the next row."""
+        try:
+            self.write()
+            self.blocked = False
+        except OSError as exc:
+            if not self.blocked:
+                logging.warning("Cannot write %s (%s): probably open in Excel. The run continues; close the file.",
+                                self.path, exc)
+            self.blocked = True
+
+    def finish(self) -> Path:
+        """The last write of a run: wait a little for a locked file, then save next to it."""
+        for _attempt in range(LOCKED_TRIES):
+            self.update()
+            if not self.blocked:
+                return self.path
+            time.sleep(LOCKED_PAUSE)
+        locked = self.path
+        self.path = locked.with_name(f"{locked.stem}_{datetime.now():%H-%M-%S}{locked.suffix}")
+        self.write()
+        self.blocked = False
+        logging.warning("%s stayed locked; the complete result is in %s", locked, self.path)
+        return self.path
 
     def write(self) -> None:
         from openpyxl import Workbook
@@ -647,8 +715,8 @@ class ResultWriter:
             sheet = workbook.active
             sheet.title = "Sheet1"
             sheet.append(self.columns)
-            for row in self.rows:
-                sheet.append([_excel_value(row.get(column)) for column in self.columns])
+            for number, row in enumerate(self.rows, start=2):
+                _append_row(sheet, number, (row.get(column) for column in self.columns))
             header_font = Font(color="FFFFFF", bold=True)
             for index, name in enumerate(self.columns, start=1):
                 cell = sheet.cell(row=1, column=index)
@@ -663,8 +731,8 @@ class ResultWriter:
             if self.missing:
                 extra = workbook.create_sheet(MISSING_SHEET)
                 extra.append(list(MISSING_COLUMNS))
-                for row in self.missing:
-                    extra.append([_excel_value(row.get(column)) for column in MISSING_COLUMNS])
+                for number, row in enumerate(self.missing, start=2):
+                    _append_row(extra, number, (row.get(column) for column in MISSING_COLUMNS))
                 for index, name in enumerate(MISSING_COLUMNS, start=1):
                     cell = extra.cell(row=1, column=index)
                     cell.fill = PatternFill("solid", fgColor=HEADER_FILL)
@@ -673,8 +741,11 @@ class ResultWriter:
                         {"Data_Folder_Path": 70, "Processing_Status": 45}.get(name, 18)
                 extra.freeze_panes = "A2"
             temp = self.path.with_suffix(f".tmp{os.getpid()}{self.path.suffix}")
-            workbook.save(temp)
-            os.replace(temp, self.path)
+            try:
+                workbook.save(temp)
+                os.replace(temp, self.path)
+            finally:
+                temp.unlink(missing_ok=True)
 
 
 def row_key(row: dict[str, Any]) -> tuple[str, str, str]:
@@ -703,6 +774,14 @@ def load_finished_rows(path: Path) -> dict[tuple[str, str, str], dict[str, Any]]
     """Rows of an earlier result file that need no new request."""
     dataset = load_dataset(path, "Sheet1")
     return {row_key(row): row for row in dataset.rows if not needs_request(row)}
+
+
+def check_resume(path: Path, selected: list[dict[str, Any]]) -> None:
+    """Completing a file rewrites it with the chosen list: refuse when finished rows would be lost."""
+    wanted = {row_key(row) for row in selected}
+    lost = sum(1 for key in load_finished_rows(path) if key not in wanted)
+    if lost:
+        raise ValueError(f"{lost} finished rows of {path.name} are not in the chosen list.")
 
 
 def result_file_status(path: Path) -> dict[str, Any]:
@@ -773,16 +852,20 @@ def output_path(job: BatchJob, timestamp: str, run: int) -> Path:
 
 def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = None,
               stop: threading.Event | None = None,
-              on_missing: Callable[[int, Path, list[dict[str, Any]]], None] | None = None) -> list[Path]:
+              on_missing: Callable[[int, Path, list[dict[str, Any]]], None] | None = None,
+              on_locked: Callable[[str], None] | None = None) -> list[Path]:
     """Run the job; returns the result files (one per run).
 
     ``progress(run, done, total)``; ``on_missing(run, path, rows)`` gets the rows
-    that still have no predicted label after the retry rounds."""
+    that still have no predicted label after the retry rounds; ``on_locked(path)`` tells that
+    the result file cannot be written now (open in Excel), ``on_locked("")`` that it can again."""
     job.validate()
     system_prompt = rule_files.system_prompt(rule_files.read_rule_text(job.prompt_file), job.classes)
     dataset = load_dataset(job.input_excel, job.sheet_name)
     selected = select_rows(dataset, job.selection, job.max_rows)
     job.output_dir.mkdir(parents=True, exist_ok=True)
+    if job.resume:
+        check_resume(job.resume, selected)
     finished = load_finished_rows(job.resume) if job.resume else {}
     results: list[Path] = []
     for run in range(1, job.runs + 1):
@@ -810,6 +893,12 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
         if progress:
             progress(run, done, len(frame))
 
+        def save() -> None:
+            before = writer.blocked
+            writer.update()
+            if on_locked and writer.blocked != before:
+                on_locked(str(writer.path) if writer.blocked else "")
+
         def classify(indexes: list[int], retry_round: int) -> None:
             nonlocal done
             def classify_row(index: int) -> dict[str, Any] | None:
@@ -825,7 +914,7 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
                         continue
                     index = futures[future]
                     frame[index].update(result, Retry_Round=retry_round)
-                    writer.write()
+                    save()
                     if retry_round == 0:
                         done += 1
                         if progress:
@@ -845,9 +934,14 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
                          job.retry_rounds, len(again))
             classify(again, retry_round)
         missing = missing_label_rows(frame)
+        writer.missing = missing
         if missing:
-            writer.missing = missing
-            writer.write()
+            save()
+        if writer.blocked:
+            path = writer.finish()
+            if on_locked:
+                on_locked("")
+        if missing:
             logging.warning("Run %d: %d Baugruppen still without a predicted label (sheet %s in %s)", run,
                             len(missing), MISSING_SHEET, path)
             for row in missing:

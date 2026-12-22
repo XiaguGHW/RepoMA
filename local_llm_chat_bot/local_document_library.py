@@ -1097,7 +1097,8 @@ class LocalDocumentLibrary:
         except ImportError as exc:
             raise ValueError("Word support requires python-docx. Run: python -m pip install -r requirements.txt") from exc
         document = Document(path)
-        parts = [paragraph.text for paragraph in document.paragraphs if paragraph.text.strip()]
+        import rule_documents
+        parts = [text for paragraph in document.paragraphs if (text := rule_documents.paragraph_text(paragraph)).strip()]
         for number, table in enumerate(document.tables, start=1):
             rows = [" | ".join(str(cell.text).strip().replace("\n", " ") for cell in row.cells) for row in table.rows]
             if rows:

@@ -1841,6 +1841,19 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn("What moves?", self.page.locator("#chat").inner_text())
         self.completed("failed question, refused model change, conversation kept")
 
+    def test_batch_page_escape_and_locked_file_note(self):
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady")
+        # Escape closes the rule window, also after a field help was opened once.
+        self.page.locator(".help").first.click()
+        self.page.keyboard.press("Escape")
+        self.page.evaluate("$('rulemodal').hidden=false")
+        self.page.keyboard.press("Escape")
+        self.assertTrue(self.page.evaluate("$('rulemodal').hidden"))
+        self.page.evaluate("batch={status:'running',total:4,done:2,locked_file:'C:\\\\x\\\\r.xlsx'};renderBatch()")
+        self.assertIn("r.xlsx", self.page.locator("#batchstatus .warn").inner_text())
+        self.completed("batch page: escape, locked result file")
+
 
 class RecordedResult(unittest.TextTestResult):
     def addFailure(self, test, err):
