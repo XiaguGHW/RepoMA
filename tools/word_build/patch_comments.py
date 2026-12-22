@@ -45,4 +45,10 @@ for p,t in NEU.items():
     m=re.search(r'<w:r(?: [^>]*)?>(?:(?!</w:r>).)*?<w:commentReference w:id="%s"/></w:r>'%p,d,re.S); assert m
     d=d[:m.end()]+f'<w:commentRangeEnd w:id="{n}"/>'+m.group(0).replace(f'w:id="{p}"',f'w:id="{n}"')+d[m.end():]
     wr('document.xml',d)
+# commentsExtended verweist bei mehrabsätzigen Kommentaren auf den LETZTEN Absatz
+c=rd('comments.xml'); e=rd('commentsExtended.xml')
+for m in re.finditer(r'<w:comment [^>]*>.*?</w:comment>',c,re.S):
+    ps=re.findall(r'w14:paraId="(\w+)"',m.group(0))
+    for x in ps[:-1]: e=e.replace(f'paraIdParent="{x}"',f'paraIdParent="{ps[-1]}"')
+wr('commentsExtended.xml',e)
 print('Kommentare aktualisiert')
