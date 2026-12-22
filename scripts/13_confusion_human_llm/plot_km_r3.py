@@ -78,11 +78,11 @@ def draw(ax, rows, title, show_rows):
         corr = sum(v for v, c in zip(vals, COLS) if c in allowed)
         ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7 * f, color="#333333")
     for i in range(nr + 1):
-        ax.plot([0, nc], [i, i], color=ST["grid"], lw=0.5, zorder=0)
+        ax.plot([0, nc], [i, i], color=ST["grid"], lw=0.6, zorder=0)
     for j in range(nc + 1):
-        ax.plot([j, j], [0, nr], color=ST["grid"], lw=0.5, zorder=0)
-    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color=ST["frame"], lw=1.0)
-    ax.plot([0, nc + 1.8], [n_uni, n_uni], color=ST["frame"], lw=1.0)
+        ax.plot([j, j], [0, nr], color=ST["grid"], lw=0.6, zorder=0)
+    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color=ST["frame"], lw=1.5)
+    ax.plot([0, nc + 1.8], [n_uni, n_uni], color=ST["frame"], lw=1.5)
     ax.set_xlim(0, nc + 1.8)
     ax.set_ylim(nr, 0)
     ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.45, nc + 1.35])
@@ -114,7 +114,7 @@ def main():
         plt.rcParams["font.family"] = next((f for f in ("Arial", "Liberation Sans") if any(
             x.name == f for x in __import__("matplotlib").font_manager.fontManager.ttflist)), "DejaVu Sans")
         FS[0] = 0.93
-        ST.update(ok="#1F4E79", err="#C0392B", frame="#1F4E79", grid="#C9D6E6", okfill="#DEEBF7",
+        ST.update(ok="#1F4E79", err="#C0392B", frame="black", grid="black", okfill="#DEEBF7",
                   title="#1F4E79", bold_title=True)
         w = a.breite_cm / 2.54
         fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * 1.32), facecolor="white")

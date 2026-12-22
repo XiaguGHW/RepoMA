@@ -92,9 +92,9 @@ Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary
 
 ### ③ 指标
 
-The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix C). As most ambiguous assemblies have two allowed labels, the chance level on this subset is about twice as high, so accuracies on unambiguous and ambiguous assemblies are not directly comparable.
+The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2.6): a prediction counts as correct if it is contained in the allowed label set of the assembly. It is reported for all assemblies and separately for the unambiguous and the ambiguous assemblies. For the configurations with ten runs, the accuracy is calculated per run and averaged over the runs; the standard deviation across the runs describes their variability. For the unambiguous assemblies, which have a single allowed label, macro-averaged precision, recall and F1 are reported in addition; classes that a configuration never predicts are excluded from the macro precision. The human annotators are evaluated with the same metric: for each assembly, the share of admissible judgments is calculated, and these shares are averaged over the assemblies, so that each assembly enters with equal weight regardless of its number of judgments. The macro-averaged metrics of the human annotators are calculated with the same weighting. The metric can be read as the expected accuracy of a single annotation of a randomly selected assembly. As a reference point, a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix C). As most ambiguous assemblies have two allowed labels, the chance level on this subset is about twice as high, so accuracies on unambiguous and ambiguous assemblies are not directly comparable.
 
-主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 C）。由于大多数多义 BG 有两个允许标签，这一子集上的随机水平约高出一倍，因此单义和多义 BG 上的准确率不能直接比较。
+主要指标是允许标签集准确率，下文简称准确率（2.6 节）：预测类别在该 BG 的允许标签集中即算正确。分别报告全部 BG、单义 BG 和多义 BG 上的值。对运行十次的配置，每次运行单独计算准确率再取平均；运行之间的标准差反映波动。对只有一个允许标签的单义 BG，另外报告宏平均的 precision、recall 和 F1；某配置从未预测的类别不计入宏 precision。人工标注者用同一指标评估：对每个 BG 计算允许判断所占比例，再在所有 BG 上取平均，这样每个 BG 不论判断次数多少都等权。人工的宏平均指标用同样的权重计算。该指标可理解为随机选一个 BG、随机取一次标注时的期望准确率。作为参照，从七个类别中随机选一个的分类器，期望准确率在全部 BG 上为 16.4 %，在单义 BG 上为 14.3 %，在多义 BG 上为 29.1 %（附录 C）。由于大多数多义 BG 有两个允许标签，这一子集上的随机水平约高出一倍，因此单义和多义 BG 上的准确率不能直接比较。
 
 （回应 Jonas 评论 103：随机分类的基线；计算见附录 C。）
 
@@ -214,34 +214,33 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 
 ### ① 十次运行配置的结果
 
-The configurations run ten times combine prompt P3 with the native input representation of each model (Section 5.1). Table 5.4 shows their results averaged over the ten runs, together with the standard deviation across the runs. Figure 5.2 shows the accuracies with their 95 % BCa intervals together with those of the human annotators (Section 5.6). Gemini 2.5 Pro reached the highest accuracy on all assemblies at 97.2 %, followed by Gemini 2.5 Flash at 95.7 %, GPT-5.5 at 92.6 %, DeepSeek-V4-Flash at 91.2 % and Claude Haiku 4.5 at 89.1 %. On the unambiguous assemblies, the accuracy and the macro-averaged F1 followed the same order. On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %; with only 27 assemblies, the confidence intervals on this subset are wide. Claude Opus 4.8, which was run only once, reached an accuracy of 97.3 % in this single run with the same prompt and input representation (Section 5.3), close to the ten-run mean of Gemini 2.5 Pro. Because each configuration combines a specific model with a specific input representation, differences between the configurations cannot be attributed to the model or the input alone. This applies in particular to GPT-5.5: in the single runs, its accuracy was 96.8 % with text input but 93.0 % with image input (Table 5.3), so its ten-run configuration may underestimate the accuracy that can be achieved with this model. Whether the differences are statistically significant is examined in Section 5.6, together with the comparison with the human annotators.
+The configurations run ten times combine prompt P3 with the native input representation of each model (Section 5.1). Table 5.4 shows their results averaged over the ten runs, together with the standard deviation across the runs, and includes the human annotators for comparison. Figure 5.2 shows the accuracies with their 95 % BCa intervals together with those of the human annotators (Section 5.6). Gemini 2.5 Pro reached the highest accuracy on all assemblies at 97.2 %, followed by Gemini 2.5 Flash at 95.7 %, GPT-5.5 at 92.6 %, DeepSeek-V4-Flash at 91.2 % and Claude Haiku 4.5 at 89.1 %. On the unambiguous assemblies, the accuracy and the macro-averaged precision, recall and F1 followed the same order. On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %; with only 27 assemblies, the confidence intervals on this subset are wide. Claude Opus 4.8, which was run only once, reached an accuracy of 97.3 % in this single run with the same prompt and input representation (Section 5.3), close to the ten-run mean of Gemini 2.5 Pro. Because each configuration combines a specific model with a specific input representation, differences between the configurations cannot be attributed to the model or the input alone. This applies in particular to GPT-5.5: in the single runs, its accuracy was 96.8 % with text input but 93.0 % with image input (Table 5.3), so its ten-run configuration may underestimate the accuracy that can be achieved with this model. Whether the differences are statistically significant is examined in Section 5.6, together with the comparison with the human annotators.
 
-十次运行的配置是 prompt P3 加各模型的原生输入方式（5.1 节）。表 5.4 给出十次运行的平均结果和运行之间的标准差。图 5.2 给出这些准确率及其 95 % BCa 区间，并与人工标注者（5.6 节）对照。全部 BG 上 Gemini 2.5 Pro 准确率最高，为 97.2 %，其次是 Gemini 2.5 Flash 95.7 %、GPT-5.5 92.6 %、DeepSeek-V4-Flash 91.2 % 和 Claude Haiku 4.5 89.1 %。单义 BG 上的准确率和宏平均 F1 顺序相同。多义 BG 上两个 Gemini 模型几乎全部分对，其他三个配置在 82.2 % 到 88.9 % 之间；这一子集只有 27 个 BG，置信区间很宽。只运行一次的 Claude Opus 4.8 在相同 prompt 和输入方式下，这次单次运行的准确率为 97.3 %（5.3 节），与 Gemini 2.5 Pro 的十次平均值接近。由于每个配置都是某个模型和某种输入方式的组合，配置之间的差异不能只归因于模型或输入方式。这一点对 GPT-5.5 尤其明显：单次运行中，它用文本输入的准确率是 96.8 %，用图片输入是 93.0 %（表 5.3），所以它的十次运行配置可能低估了这个模型能达到的准确率。差异是否显著在 5.6 节检验。
+十次运行的配置是 prompt P3 加各模型的原生输入方式（5.1 节）。表 5.4 给出十次运行的平均结果和运行之间的标准差，并列出人工标注者作对照。图 5.2 给出这些准确率及其 95 % BCa 区间，并与人工标注者（5.6 节）对照。全部 BG 上 Gemini 2.5 Pro 准确率最高，为 97.2 %，其次是 Gemini 2.5 Flash 95.7 %、GPT-5.5 92.6 %、DeepSeek-V4-Flash 91.2 % 和 Claude Haiku 4.5 89.1 %。单义 BG 上的准确率和宏平均 precision、recall、F1 顺序相同。多义 BG 上两个 Gemini 模型几乎全部分对，其他三个配置在 82.2 % 到 88.9 % 之间；这一子集只有 27 个 BG，置信区间很宽。只运行一次的 Claude Opus 4.8 在相同 prompt 和输入方式下，这次单次运行的准确率为 97.3 %（5.3 节），与 Gemini 2.5 Pro 的十次平均值接近。由于每个配置都是某个模型和某种输入方式的组合，配置之间的差异不能只归因于模型或输入方式。这一点对 GPT-5.5 尤其明显：单次运行中，它用文本输入的准确率是 96.8 %，用图片输入是 93.0 %（表 5.3），所以它的十次运行配置可能低估了这个模型能达到的准确率。差异是否显著在 5.6 节检验。
 
-**Table 5.4: Results of the configurations with ten runs (P3, native input, 185 assemblies)**
+**Table 5.4: Results of the configurations with ten runs and of the human annotators (%, 185 assemblies)**
 
-| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-F1 | Varying | Always wrong |
+| Configuration | All (n = 185) | Unambiguous (n = 158) | Ambiguous (n = 27) | Macro-P | Macro-R | Macro-F1 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | 89.1 ± 0.5 | 90.3 ± 0.4 | 82.2 ± 1.6 | 90.5 | 6 | 16 |
-| Gemini 2.5 Flash (PDF) | 95.7 ± 1.5 | 95.3 ± 1.8 | 98.5 ± 1.9 | 95.1 | 36 | 1 |
-| Gemini 2.5 Pro (PDF) | 97.2 ± 0.7 | 96.8 ± 0.7 | 99.3 ± 1.6 | 96.7 | 16 | 1 |
-| GPT-5.5 (Image) | 92.6 ± 0.6 | 93.7 ± 0.5 | 86.7 ± 1.9 | 93.5 | 11 | 10 |
-| DeepSeek-V4-Flash (Text) | 91.2 ± 0.5 | 91.6 ± 0.6 | 88.9 ± 0.0 | 91.1 | 7 | 13 |
+| Human annotators | 89.3 | 88.5 | 94.0 | 88.6 | 89.1 | 88.5 |
+| Claude Haiku 4.5 (PDF) | 89.1 ± 0.5 | 90.3 ± 0.4 | 82.2 ± 1.6 | 90.3 | 91.2 | 90.5 |
+| Gemini 2.5 Flash (PDF) | 95.7 ± 1.5 | 95.3 ± 1.8 | 98.5 ± 1.9 | 95.1 | 95.6 | 95.1 |
+| Gemini 2.5 Pro (PDF) | 97.2 ± 0.7 | 96.8 ± 0.7 | 99.3 ± 1.6 | 96.9 | 96.7 | 96.7 |
+| GPT-5.5 (Image) | 92.6 ± 0.6 | 93.7 ± 0.5 | 86.7 ± 1.9 | 94.0 | 93.3 | 93.5 |
+| DeepSeek-V4-Flash (Text) | 91.2 ± 0.5 | 91.6 ± 0.6 | 88.9 ± 0.0 | 91.6 | 91.3 | 91.1 |
 
-Note: Accuracy in % as mean over ten runs ± standard deviation across the runs (percentage points); 95 % BCa intervals in Figure 5.2. Macro-F1: macro-averaged F1 on the unambiguous assemblies. Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
-（19.12. 表 5.4 精简：BCa 区间移到图 5.2，删去 Macro-P / Macro-R；SD 保留一位小数。这样每行在 Word 里一行放得下，不再跨页拆行。Macro-P/R 如需保留可放附录 B。）
+Note: All, Unambiguous, Ambiguous: accuracy; for the configurations as mean over ten runs with prompt P3 ± standard deviation across the runs (percentage points); 95 % BCa intervals in Figure 5.2. Macro-P, Macro-R, Macro-F1: macro-averaged precision, recall and F1 on the unambiguous assemblies.
+（22.12. 表 5.4：加回 Macro-P / Macro-R，新增人工一行（回应 Jonas v0.1 第 21、23 页的批注）；“Varying / Always wrong”移到附录 E。人工的 P/R/F1 由 `Konfusionsmatrizen_R3_185.md` 的人工矩阵（两位小数）计算；Macro-R = 89.14，用 Excel 完整小数再核对一次。）
 
 *[Figure 5.2: Accuracy of the five configurations (mean over ten runs) and of the human annotators with 95 % BCa intervals; grey band: interval of the human annotators]*（图 5.2：五个配置（十次平均）和人工标注者的准确率及 95 % BCa 区间；灰色带为人工的区间。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
 
 <img src="figures/fig_5_2_accuracy_ci.png" alt="Figure 5.2" width="720">
 
-（最后两列来自 stabilitaet_bg.py，18.12.；Word 里表太宽的话可以把这两列拆成正文或单独小表。）
-
 ### ② 运行之间的波动
 
-The variation between runs was small. For four configurations, the standard deviation of the accuracy on all assemblies was between 0.47 and 0.66 percentage points, corresponding to about one assembly; for Gemini 2.5 Flash it was 1.52 percentage points, or about three assemblies. Although GPT-5.5 was run with its default temperature, its variation was similar to that of the configurations run at a temperature of 0. In all cases, the standard deviation was considerably smaller than the width of the confidence intervals (4.0 to 8.7 percentage points), which reflects the uncertainty due to the selection of the assemblies. Between 6 (Claude Haiku 4.5) and 36 (Gemini 2.5 Flash) assemblies received different classes across the ten runs. For Gemini 2.5 Pro and GPT-5.5, about half of them were ambiguous, and for all configurations, most of them had Combined unit as the primary or an allowed label or as one of the predictions. Not every change led to an error, as the predictions for some ambiguous assemblies alternated between allowed labels. The configurations also differed in how their errors arose: Claude Haiku 4.5, DeepSeek-V4-Flash and GPT-5.5 misclassified 16, 13 and 10 assemblies in all ten runs, whereas the two Gemini models did so for only one assembly each, and their errors occurred only in some of the runs. For the former three configurations, most errors therefore appear to be systematic and would probably not be corrected by repeating a run.
+The variation between runs was small. For four configurations, the standard deviation of the accuracy on all assemblies was between 0.47 and 0.66 percentage points, corresponding to about one assembly; for Gemini 2.5 Flash it was 1.52 percentage points, or about three assemblies. Although GPT-5.5 was run with its default temperature, its variation was similar to that of the configurations run at a temperature of 0. In all cases, the standard deviation was considerably smaller than the width of the confidence intervals (4.0 to 8.7 percentage points), which reflects the uncertainty due to the selection of the assemblies. Between 6 (Claude Haiku 4.5) and 36 (Gemini 2.5 Flash) assemblies received different classes across the ten runs (Appendix E). For Gemini 2.5 Pro and GPT-5.5, about half of them were ambiguous, and for all configurations, most of them had Combined unit as the primary or an allowed label or as one of the predictions. Not every change led to an error, as the predictions for some ambiguous assemblies alternated between allowed labels. The configurations also differed in how their errors arose: Claude Haiku 4.5, DeepSeek-V4-Flash and GPT-5.5 misclassified 16, 13 and 10 assemblies in all ten runs, whereas the two Gemini models did so for only one assembly each, and their errors occurred only in some of the runs. For the former three configurations, most errors therefore appear to be systematic and would probably not be corrected by repeating a run.
 
-运行之间的波动很小。四个配置在全部 BG 上准确率的标准差在 0.47 到 0.66 个百分点之间，约相当于一个 BG；Gemini 2.5 Flash 为 1.52 个百分点，约三个 BG。GPT-5.5 虽然用默认温度运行，其波动与温度为 0 的配置相近。所有情况下标准差都明显小于置信区间的宽度（4.0 到 8.7 个百分点），后者反映的是选取哪些 BG 带来的不确定性。十次运行中预测类别不一致的 BG 从 6 个（Claude Haiku 4.5）到 36 个（Gemini 2.5 Flash）不等。Gemini 2.5 Pro 和 GPT-5.5 的这些 BG 约一半是多义的；所有配置中，大多数这类 BG 以 Combined unit 为主标签、允许标签或预测之一。预测变化不一定导致错误，因为有些多义 BG 的预测只是在允许标签之间切换。各配置出错的方式也不同：Claude Haiku 4.5、DeepSeek-V4-Flash 和 GPT-5.5 分别有 16、13 和 10 个 BG 在十次运行中全错，而两个 Gemini 模型各只有一个，它们的错误只出现在部分运行中。因此对前三个配置来说，大多数错误看来是系统性的，重复运行很可能也无法纠正。
+运行之间的波动很小。四个配置在全部 BG 上准确率的标准差在 0.47 到 0.66 个百分点之间，约相当于一个 BG；Gemini 2.5 Flash 为 1.52 个百分点，约三个 BG。GPT-5.5 虽然用默认温度运行，其波动与温度为 0 的配置相近。所有情况下标准差都明显小于置信区间的宽度（4.0 到 8.7 个百分点），后者反映的是选取哪些 BG 带来的不确定性。十次运行中预测类别不一致的 BG 从 6 个（Claude Haiku 4.5）到 36 个（Gemini 2.5 Flash）不等（附录 E）。Gemini 2.5 Pro 和 GPT-5.5 的这些 BG 约一半是多义的；所有配置中，大多数这类 BG 以 Combined unit 为主标签、允许标签或预测之一。预测变化不一定导致错误，因为有些多义 BG 的预测只是在允许标签之间切换。各配置出错的方式也不同：Claude Haiku 4.5、DeepSeek-V4-Flash 和 GPT-5.5 分别有 16、13 和 10 个 BG 在十次运行中全错，而两个 Gemini 模型各只有一个，它们的错误只出现在部分运行中。因此对前三个配置来说，大多数错误看来是系统性的，重复运行很可能也无法纠正。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -262,9 +261,9 @@ The variation between runs was small. For four configurations, the standard devi
 
 ### ① 人工标注者的准确率
 
-The 1,146 judgments of the workshop participants on the 185 assemblies were evaluated against the same final reference as the LLMs. As the final reference was established without knowing whether a label had been assigned by humans or by LLMs (Section 5.2), both are evaluated against the same reference without favouring either source. The human annotators reached an accuracy of 89.3 % [86.4; 91.7] on all assemblies, 88.5 % [85.3; 91.2] on the unambiguous and 94.0 % [84.5; 98.2] on the ambiguous assemblies. As in Section 5.5, the comparisons below cover the five configurations with ten runs; for each assembly, the share of correct runs of a configuration is compared with the share of admissible human judgments.
+The 1,146 judgments of the workshop participants on the 185 assemblies were evaluated against the same final reference as the LLMs. As the final reference was established without knowing whether a label had been assigned by humans or by LLMs (Section 5.2), both are evaluated against the same reference without favouring either source. The human annotators reached an accuracy of 89.3 % [86.4; 91.7] on all assemblies, 88.5 % [85.3; 91.2] on the unambiguous and 94.0 % [84.5; 98.2] on the ambiguous assemblies. On the unambiguous assemblies, their macro-averaged F1 was 88.5 %, compared with 90.5 to 96.7 % for the five configurations (Table 5.4). As in Section 5.5, the comparisons below cover the five configurations with ten runs; for each assembly, the share of correct runs of a configuration is compared with the share of admissible human judgments.
 
-研讨会参与者对 185 个 BG 共给出 1,146 个判断，用与 LLM 相同的最终参考评估。由于确定最终参考时不知道某个标签来自人工还是 LLM（5.2 节），两者是按同一参考评估的，不偏向任何一方。人工标注者在全部 BG 上的准确率为 89.3 % [86.4; 91.7]，单义 BG 上为 88.5 % [85.3; 91.2]，多义 BG 上为 94.0 % [84.5; 98.2]。与 5.5 节一样，下面的比较涵盖五个运行十次的配置；对每个 BG，用某配置正确运行的比例与人工允许判断的比例相比较。
+研讨会参与者对 185 个 BG 共给出 1,146 个判断，用与 LLM 相同的最终参考评估。由于确定最终参考时不知道某个标签来自人工还是 LLM（5.2 节），两者是按同一参考评估的，不偏向任何一方。人工标注者在全部 BG 上的准确率为 89.3 % [86.4; 91.7]，单义 BG 上为 88.5 % [85.3; 91.2]，多义 BG 上为 94.0 % [84.5; 98.2]。单义 BG 上，人工的宏平均 F1 为 88.5 %，五个配置为 90.5 到 96.7 %（表 5.4）。与 5.5 节一样，下面的比较涵盖五个运行十次的配置；对每个 BG，用某配置正确运行的比例与人工允许判断的比例相比较。
 
 ### ② LLM 与人工的差异
 
@@ -473,3 +472,19 @@ Table C.1: Expected accuracy of random class assignment
 | All | 185 | 213 | 16.4 % |
 
 表 C.1：随机分配类别的期望准确率（列：BG 组 | 数量 | 允许标签总数 | 期望准确率）。多义 BG 中 26 个有 2 个允许标签，1 个有 3 个。
+
+## 附录 E（十次运行的稳定性，从表 5.4 移来，22.12.）
+
+Table E.x: Stability of the predictions across the ten runs (number of assemblies, n = 185)
+
+| Configuration | Varying | Always wrong |
+| --- | ---: | ---: |
+| Claude Haiku 4.5 (PDF) | 6 | 16 |
+| Gemini 2.5 Flash (PDF) | 36 | 1 |
+| Gemini 2.5 Pro (PDF) | 16 | 1 |
+| GPT-5.5 (Image) | 11 | 10 |
+| DeepSeek-V4-Flash (Text) | 7 | 13 |
+
+Note: Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
+
+（来自 stabilitaet_bg.py，18.12.；表号整理附录时再定。）

@@ -380,3 +380,12 @@
 - AI 使用声明：暂改为 Google Gemini and Claude …（patch_ch4.py）；定稿前问 Jonas。
 - 第 16–17 页 4.1.2 末尾：章节引用 4.5.1 → 4.4。
 - 第 21 页 4.4 “Now we know the rules…”：回复补充 4.5.1、5.2、5.7，讨论在第 6 章。
+
+## 待生成的下一版 Word：第 5 章批注（v0.1 的批注，r39 里没有）
+
+生成时把 Jonas 的第 5 章批注连同回复放到新正文的对应位置。
+
+- 旧第 21 页，5.5 “Ist strict F1 hier eine sinnvolle Metrik?”（22.12. 已改）：表 5.4 加回 Macro-P/R、新增人工一行，Varying / Always wrong 移到附录 E；5.2、5.5、5.6 正文同步。
+  建议回复：„korrigiert: Strict F1 entfernt. Tabelle 5.4 enthält jetzt Macro-Precision, -Recall und -F1 für die eindeutigen Baugruppen, auch für die menschliche Annotation. Für die mehrdeutigen Baugruppen wird nur die Accuracy angegeben.“
+- 旧第 25 页，图 5.1（现图 5.3）混淆矩阵（22.12. 已改）：格子线改为黑色。建议回复：„korrigiert: Zellen durch schwarze Linien getrennt.“
+- 发第 5 章时问 Jonas：P/R/F1 是否保留在正文（01.12. 的约定是按类别结果和矩阵里不要 P/R/F1）。
