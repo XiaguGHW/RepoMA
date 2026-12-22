@@ -29,7 +29,7 @@ arrow(ax, (cx, 6.95), (cx, 6.35))
 textbox(LX, 3.75, LW, 2.6, "Step 2", "Count the actuators realising the\nmain function: R rotary, T translational\n"
         "– auxiliary functions, end effectors\n   and manual axes excluded\n– same-direction actuators count as one")
 arrow(ax, (cx, 3.75), (cx, 3.35))
-diamond(ax, cx, 2.45, 4.4, 1.8, "Main function a\nhandling function?")
+diamond(ax, cx, 2.45, 4.4, 1.8, "Main function covered\nby a class definition?")
 arrow(ax, (cx, 1.55), (cx, 0.95))
 lab(cx + 0.15, 1.25, "no")
 res(LX, 0.1, LW, "None of the classes")

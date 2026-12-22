@@ -376,3 +376,4 @@
 
 ## 待生成 v0.3_r39：批注回复修改清单
 - 第 13 页 4.1.1 “In welchem Kontext…”：回复改为说明正文已改（已写入 patch_comments.py）。
+- 图 4.2：菱形改为 “Main function covered by a class definition?”（图已更新，生成 r39 时自动换入）。
