@@ -39,10 +39,13 @@ IMAGE_MAX_SIDE = 2048
 IMAGE_JPEG_QUALITY = 85
 CLAUDE_RAW_PDF_LIMIT_MB = 4.0
 CLAUDE_TRIMMED_PDF_BASE64_LIMIT = int(5.5 * 1024 * 1024)
-CLAUDE_TRIMMED_PDF_MAX_PAGES = 10
+CLAUDE_TRIMMED_PDF_MAX_PAGES = 100  # as many as fit into the size above; was 10
 OPENAI_PDF_PAGES = (10, 4)  # PDF pages sent as pictures; the second number when the first is refused
 OPENAI_MAX_IMAGES = 50  # Azure OpenAI: pictures per request (GPT-4o, GPT-4.1)
 RENDER_DPI = 150
+RENDER_JPEG_QUALITY = 85
+# Smaller pictures, used only after a request was refused as too large.
+COMPACT_MAX_SIDE, COMPACT_DPI, COMPACT_JPEG_QUALITY = 1536, 110, 70
 # Above this a closed connection means "too large", not "no network".  The Farm took about 10 MB
 # in the user's own tests (2026-12-22, not documented), so the line is well below that.
 LARGE_REQUEST_BYTES = 5 * 1024 * 1024
@@ -114,7 +117,8 @@ class BatchConnector:
         self._optimized_cache: dict[str, tuple[bytes, str]] = {}
         self.shortened: dict[str, tuple[int, int]] = {}  # file -> (pages sent, pages) in the last request
         self.cut_off = False  # the last answer ended at the output limit
-        self._refused = False
+        self._refused = self._refused_size = False
+        self.compact = False  # smaller pictures from now on, see use_smaller_pictures
 
     # -- public -----------------------------------------------------------
     def ask_about_files(self, file_paths: list[str], question: str, system_prompt: str | None = None,
@@ -130,6 +134,11 @@ class BatchConnector:
     def get_last_token_usage(self) -> dict[str, Any] | None:
         return self.last_usage
 
+    def use_smaller_pictures(self) -> None:
+        """After a request was refused as too large: send all pictures of this BG smaller."""
+        self.compact = True
+        self._optimized_cache.clear()
+
     # -- attachments --------------------------------------------------------
     def _read_and_optimize_file(self, file_path: str) -> tuple[bytes, str]:
         """Images: RGB, longest side at most 2048 px, always JPEG quality 85."""
@@ -144,10 +153,11 @@ class BatchConnector:
                     img = img.convert("RGBA")  # a plain conversion makes the background black
                     img = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img)
                 img = img.convert("RGB")
-            if img.width > IMAGE_MAX_SIDE or img.height > IMAGE_MAX_SIDE:
-                img.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE), Image.Resampling.LANCZOS)
+            side = COMPACT_MAX_SIDE if self.compact else IMAGE_MAX_SIDE
+            if img.width > side or img.height > side:
+                img.thumbnail((side, side), Image.Resampling.LANCZOS)
             buffer = io.BytesIO()
-            img.save(buffer, format="JPEG", quality=IMAGE_JPEG_QUALITY)
+            img.save(buffer, format="JPEG", quality=COMPACT_JPEG_QUALITY if self.compact else IMAGE_JPEG_QUALITY)
             result = (buffer.getvalue(), "image/jpeg")
             logging.info("Image %s: %.0f KB -> %.0f KB", Path(file_path).name,
                          os.path.getsize(file_path) / 1024, len(result[0]) / 1024)
@@ -178,10 +188,11 @@ class BatchConnector:
                 or "application/octet-stream"
         return {"inlineData": {"mimeType": mime, "data": base64.b64encode(data).decode("utf-8")}}
 
-    @staticmethod
-    def _render_page_jpeg(fitz: Any, document: Any, page_index: int) -> bytes:
-        pix = document[page_index].get_pixmap(matrix=fitz.Matrix(RENDER_DPI / 72, RENDER_DPI / 72))
-        return pix.tobytes("jpeg")
+    def _render_page_jpeg(self, fitz: Any, document: Any, page_index: int) -> bytes:
+        page = document[page_index]
+        scale = min((COMPACT_DPI if self.compact else RENDER_DPI) / 72, 4096 / max(page.rect.width, page.rect.height))
+        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale))
+        return pix.tobytes("jpeg", jpg_quality=COMPACT_JPEG_QUALITY if self.compact else RENDER_JPEG_QUALITY)
 
     def _file_to_claude_block(self, file_path: str) -> dict[str, Any] | None:
         if not self._usable(file_path):
@@ -306,6 +317,9 @@ class BatchConnector:
         for max_pages in dict.fromkeys((most, min(most, OPENAI_PDF_PAGES[-1]))):
             self.shortened = {}
             answer = self._openai_request(file_paths, user_prompt, system_prompt, generation_config, max_pages)
+            if self._refused_size and not self.compact:  # first smaller pictures, then fewer pages
+                self.use_smaller_pictures()
+                answer = self._openai_request(file_paths, user_prompt, system_prompt, generation_config, max_pages)
             # Models differ in the pictures they take: refused with many pages, try the few.
             fewer = max(pages, default=0) > OPENAI_PDF_PAGES[-1]
             if not (fewer and self._refused):
@@ -322,7 +336,7 @@ class BatchConnector:
             return len(document)
 
     def _openai_request(self, file_paths, user_prompt, system_prompt, generation_config, max_pages: int) -> str:
-        self._refused = False
+        self._refused = self._refused_size = False
         try:
             from openai import OpenAI
         except ImportError:
@@ -379,9 +393,10 @@ class BatchConnector:
                 if switch_to_local_proxy(exc):
                     continue
                 self._refused = getattr(exc, "status_code", None) in (400, 413, 422)
+                self._refused_size = getattr(exc, "status_code", None) == 413
                 size = sum(len(item["image_url"]["url"]) for item in content if "image_url" in item)
                 if type(exc).__name__ == "APIConnectionError" and size > LARGE_REQUEST_BYTES and closed_while_sending(exc):
-                    self._refused = True
+                    self._refused = self._refused_size = True
                     return too_large_text(size, "refused: the connection was closed while sending")
                 logging.error("%s failed: %s", self.model_name, exc)
                 return f"Error: {exc}"
