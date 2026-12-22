@@ -192,3 +192,9 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'Unless the classifier can recognize the motion sequence unambiguously from the image, the designation and image must be supplemented','Unless the classifier judges that the motion sequence, including the actuators involved and the arrangement of the axes, can be recognized unambiguously from the image, the designation and image must be supplemented')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: KI-Erklärung – vorläufige Fassung (Endfassung nach Rücksprache mit Jonas, siehe HANDOFF)
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'Claude (Anthropic) and Google Gemini were used for language improvement and translation as well as for creating and laying out the figures. Claude was also used to generate Python code for the LLM experiments and the data analysis.',
+ 'Google Gemini and Claude were used for language improvement and translation, for creating and laying out the figures, and for generating Python code for the LLM experiments and the data analysis.')
+open(W,'w',encoding='utf-8').write(d)
