@@ -155,3 +155,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'with five to ten participants independently classifying each assembly.','with five to ten participants independently classifying each assembly. The assemblies were presented to each participant in an individually randomised order, so that effects of sequence and fatigue did not always fall on the same assemblies.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.4 – Beispiele zu Abb. 4.4 jeweils dem Regime zugeordnet
+d=open(W,encoding='utf-8').read()
+for a,b in [('to the same class, and the review confirmed that classification. For', 'to the same class, and the review confirmed that classification; the assembly therefore belongs to regime E1. For'), ('so the codebook leads to None of the classes. A secondary', 'so the codebook leads only to None of the classes; the assembly therefore belongs to regime E2. A secondary'), ('Both classes were therefore allowed.', 'Both classes were therefore allowed, and the assembly belongs to regime M.')]: d=ersetze(d,a,b)
+open(W,'w',encoding='utf-8').write(d)

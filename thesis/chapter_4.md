@@ -134,9 +134,9 @@ The review was used to assign each assembly to one of three ambiguity regimes ac
 
 根据复核，按能否明确确定唯一类别，把每个 BG 归入三个歧义区间之一。E1：所有参与者选了同一类别，复核确认该类别符合 Codebook。E2：部分参与者选了别的类别，但复核确认套用 Codebook 规则只得到一个类别，文档也不支持其他分类。M：参与者意见不一，复核表明文档和 Codebook 支持不止一个类别。E2 和 M 中参与者都有分歧，但只有在 E2 中 Codebook 能消除分歧。
 
-Figure 4.4 illustrates the three regimes with one example each. All participants assigned the articulated robot to the same class, and the review confirmed that classification. For the mounting part, one participant chose Gripper, but the assembly has no gripping function, so the codebook leads to None of the classes. A secondary rotary component in the lifting unit contributes indirectly to the lifting motion, which allows the assembly to be interpreted as either a Linear unit or a Combined unit. Both classes were therefore allowed.
+Figure 4.4 illustrates the three regimes with one example each. All participants assigned the articulated robot to the same class, and the review confirmed that classification; the assembly therefore belongs to regime E1. For the mounting part, one participant chose Gripper, but the assembly has no gripping function, so the codebook leads only to None of the classes; the assembly therefore belongs to regime E2. A secondary rotary component in the lifting unit contributes indirectly to the lifting motion, which allows the assembly to be interpreted as either a Linear unit or a Combined unit. Both classes were therefore allowed, and the assembly belongs to regime M.
 
-图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 应为“不属于任何类别”。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许。
+图 4.4 用三个例子分别说明三个区间。所有参与者都把关节机器人归入同一类别，复核也确认了这一分类，因此该 BG 归入 E1。对于安装件，有一名参与者选了夹爪，但该 BG 没有夹持功能，按 Codebook 只能归为“不属于任何类别”，因此该 BG 归入 E2。升降单元中一个次要的旋转部件间接参与升降运动，使该 BG 既可以理解为直线单元，也可以理解为组合单元，因此两个类别都被允许，该 BG 归入 M。
 
 *[Figure 4.4: Examples of the three ambiguity regimes. Numbers in parentheses indicate the share of participants who chose each class (illustrative excerpt)]*（图 4.4：三个歧义区间的示例；括号内数字为选择各类别的参与者比例（示意性摘录））（文件 `thesis/figures/fig_4_4_regime_examples_v2.png`，make_fig_4_4_v2.py；CAD 图在公司电脑上用 --bilder 加入，Word 里仍是旧图，需手动替换。）
 
