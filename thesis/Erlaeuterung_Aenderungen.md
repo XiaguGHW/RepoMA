@@ -379,3 +379,4 @@
 - 图 4.2：菱形改为 “Main function covered by a class definition?”（图已更新，生成 r39 时自动换入）。
 - AI 使用声明：暂改为 Google Gemini and Claude …（patch_ch4.py）；定稿前问 Jonas。
 - 第 16–17 页 4.1.2 末尾：章节引用 4.5.1 → 4.4。
+- 第 21 页 4.4 “Now we know the rules…”：回复补充 4.5.1、5.2、5.7，讨论在第 6 章。
