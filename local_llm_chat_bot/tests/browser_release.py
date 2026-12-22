@@ -1806,6 +1806,41 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(self.page.locator("#paths li").count(), 0)
         self.completed("result files handed to the evaluation; the list is not remembered")
 
+    def test_failed_question_returns_and_a_refused_model_change_is_undone(self):
+        self.language("en")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.ask("What moves?")
+        self.page.locator("#question").fill("TEST_BAD_JSON please")
+        self.page.evaluate("void chat()")
+        self.page.wait_for_function("!busy")
+        self.assertEqual(self.page.input_value("#question"), "TEST_BAD_JSON please")
+        # While an answer is running the model cannot change: the menu goes back to the one in use.
+        used = self.page.evaluate("lastStatusSnapshot.model")
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        def slow(response, _prompt, _system):
+            release.wait(20)
+            return response
+        self.f.response_transform = slow
+        self.page.locator("#question").fill("And why?")
+        self.page.evaluate("void chat()")
+        self.page.wait_for_function("busy")
+        self.page.select_option("#model", "gemini-3.5-flash-lite")
+        self.page.wait_for_function("(m)=>selectedModel()===m", arg=used)
+        self.assertIn("active", self.page.locator("#modelmsg").inner_text())
+        release.set()
+        self.page.wait_for_function("!busy")
+        self.f.response_transform = None
+        # Afterwards the change works and the conversation stays on the page.
+        self.page.select_option("#model", "gemini-3.5-flash-lite")
+        self.page.wait_for_function("lastStatusSnapshot.model==='gemini-3.5-flash-lite'")
+        self.page.wait_for_function("document.getElementById('modelmsg').textContent.includes('unchanged')")
+        self.assertIn("What moves?", self.page.locator("#chat").inner_text())
+        self.completed("failed question, refused model change, conversation kept")
+
     def test_batch_page_escape_and_locked_file_note(self):
         self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
         self.page.wait_for_function("window.evaluationReady")

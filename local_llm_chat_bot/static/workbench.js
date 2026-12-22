@@ -215,7 +215,7 @@ function rerenderLanguageSensitiveUI(){renderMultiControls();
   refreshContextPanel();
 }
 function responseTextSummary(raw){let text=String(raw||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();return text.length>360?text.slice(0,357)+'…':text}
-function apiErrorMessage(response,body){let detail=body?.message_key?uiCopy(body):'';if(!detail&&body&&typeof body==='object')detail=typeof body.detail==='string'?body.detail:(typeof body.message==='string'?body.message:'');let summary=detail||responseTextSummary(typeof body==='string'?body:'');return `HTTP ${response.status}${response.statusText?` ${response.statusText}`:''}${summary?`${P('：')}${summary}`:`${P('：')}${t('api.failed')}`}`}
+function apiErrorMessage(response,body){let detail=body?.message_key?uiCopy(body):'';if(!detail&&body&&typeof body==='object')detail=typeof body.detail==='string'?body.detail:Array.isArray(body.detail)?body.detail.map(x=>(x.loc||[]).slice(-1)+': '+x.msg).join('; '):(typeof body.message==='string'?body.message:'');let summary=detail||responseTextSummary(typeof body==='string'?body:'');return `HTTP ${response.status}${response.statusText?` ${response.statusText}`:''}${summary?`${P('：')}${summary}`:`${P('：')}${t('api.failed')}`}`}
 async function readApiResponse(response){let raw=await response.text(),body=null;if(raw.trim()){try{body=JSON.parse(raw)}catch{body=raw}}if(!response.ok){let error=Error(apiErrorMessage(response,body));if(body?.message_key)error.uiMessage=body;throw error}if(body===null||typeof body==='string')throw Error(`HTTP ${response.status}${P('：')}${t('api.invalid_json')}${responseTextSummary(raw)?' '+responseTextSummary(raw):''}`);return body}
 // The session/context this page displays. Every request carries it; the server
 // rejects context actions from a page that another tab has made stale.
@@ -753,7 +753,10 @@ let chatGeneration=0;
 async function loadHistory(){if(ruleEditState)return;let generation=chatGeneration;try{let x=await api('/api/history');if(ruleEditState||busy||generation!==chatGeneration)return;$('chat').innerHTML='';if(!x.history.length){renderEmptyChat();return}for(let item of x.history){if(item.role==='user'&&isClassifyRequest(item.content))classifyRequestTag();else if(item.multi)$('chat').append(multiBlock(item.multi));else message(item.content,item.role==='user'?'user':'assistant')}}catch{}}
 async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');showStartupNotice(detail);return false}}
 async function openLegacySession(){if(!$('session').value)return;await setup()}
-async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){setUIMessage($('modelmsg'),e.uiMessage||{text:e.message},'error')}}
+async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){
+  // Refused while a task runs: the menu shows the model that is really in use.
+  if(e.uiMessage?.message_key==='error.busy'&&lastStatusSnapshot?.model)setSelectedModel(lastStatusSnapshot.model);
+  setUIMessage($('modelmsg'),e.uiMessage||{text:e.message},'error')}}
 async function loadModelStatus(){try{
   let x=await api('/api/model-tests'),r=x.tests[selectedModel()];
   // Green or red only for a test since this program start; an older result is history, not "reachable now".
@@ -1107,7 +1110,8 @@ async function chat(options={}){
   }finally{
     resetPreview();let status=await settleChat(task,wait);
     if(task.stopping)updateProcessing(wait,{message_key:status?.state==='completed'?'stream.completed':'stream.cancelled'});
-    else if(failureText)wait.querySelector('[data-process-text]').textContent=failureText;
+    else if(failureText){wait.querySelector('[data-process-text]').textContent=failureText;
+      if(!classify&&!options.question&&!$('question').value)$('question').value=q}  // a failed question can be sent again
     activeChat=null;busy=false;$('cancelchat').disabled=true;renderScopeBar();$('chat').scrollTop=1e9;
   }
 }

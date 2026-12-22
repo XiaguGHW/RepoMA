@@ -25,7 +25,7 @@ MAX_CHUNK_CHARS = 3500
 MAX_CHUNKS_PER_DOCUMENT = 900
 # Version 2: nonpaged text/DOCX chunks carry "section i/n", CSV chunks their row
 # range. Older index records are re-extracted locally (no model call) on reuse.
-LABEL_VERSION = 2
+LABEL_VERSION = 3
 MAX_EXCEL_ROWS_PER_SHEET = 2000
 MAX_VISUALS_PER_REQUEST = 5
 # Bosch Farm sends file attachments base64-encoded.  Keep the binary total
@@ -243,6 +243,26 @@ def _chunks(label, text):
     if current:
         result.append({"label": label, "text": current})
     return result
+
+
+def excel_rows(path: Path, only: str | None = None, first: int = 1, last: int | None = None):
+    """(sheet, row number, values) as Excel shows them: the saved result of a formula, not the formula.
+
+    A file written by a program and never opened in Excel has no saved results: the formula stays."""
+    from openpyxl import load_workbook
+    shown, written = (load_workbook(path, read_only=True, data_only=flag) for flag in (True, False))
+    try:
+        for sheet in shown.worksheets:
+            if only is not None and sheet.title != only:
+                continue
+            both = zip(*(book[sheet.title].iter_rows(min_row=first, max_row=last, values_only=True)
+                         for book in (shown, written)))
+            for number, (results, formulas) in enumerate(both, start=first):
+                yield sheet.title, number, [formula if result is None else result
+                                            for result, formula in zip(results, formulas)]
+    finally:
+        shown.close()
+        written.close()
 
 
 class LocalDocumentLibrary:
@@ -724,7 +744,7 @@ class LocalDocumentLibrary:
         skipped: builtins.list[str] = []
         grouped_image_sources = {Path(item) for item in (bilder_images or []) if Path(item).is_file()}
         image_group_reports: builtins.list[str] = []
-        title_blocks: builtins.list[tuple[Path, Path]] = []
+        title_blocks: builtins.list[tuple[Path, Path | None]] = []
         dfc_reports: builtins.list[dict] = []
         image_group_details: builtins.list[dict] = []
         short_pdfs: builtins.list[Path] = []
@@ -756,6 +776,13 @@ class LocalDocumentLibrary:
             paths.append(str(output))
             used_bytes += size
             return True
+
+        def safe(make, *arguments) -> Path | None:
+            """One damaged picture or page must not stop the whole question; attach() notes it."""
+            try:
+                return make(*arguments)
+            except Exception:
+                return None
 
         # One picture per selected file first, so no file is left without any
         # picture while another sends several (each file also has a summary).
@@ -839,13 +866,13 @@ class LocalDocumentLibrary:
             page_count = self._pdf_page_count(source)
             all_overviews_attached = True
             for page_number in range(1, page_count + 1):
-                output = self._render_pdf_page(source, page_number, cache_dir)
+                output = safe(self._render_pdf_page, source, page_number, cache_dir)
                 if not attach(output, f"{source.name} 第 {page_number} 页总览"):
                     all_overviews_attached = False
             # A readable title block is often decisive for a scanned drawing.
             # Add it only after all sheets and only if payload budget permits.
             if all_overviews_attached and page_count:
-                title_blocks.append((source, self._render_pdf_title_block(source, 1, cache_dir)))
+                title_blocks.append((source, safe(self._render_pdf_title_block, source, 1, cache_dir)))
 
         # CAD screenshots belong together. For a larger Bilder folder, a
         # contact sheet preserves the assembly overview in one attachment and
@@ -857,16 +884,16 @@ class LocalDocumentLibrary:
             sources = sorted(sources, key=lambda item: item.name.casefold())
             if len(sources) <= 4:
                 for source in sources:
-                    attach(self._prepare_image(source, cache_dir), source.name)
+                    attach(safe(self._prepare_image, source, cache_dir), source.name)
                 image_group_reports.append(f"{folder.name}: {len(sources)} 张原图")
                 image_group_details.append({"name": folder.name, "count": len(sources), "overview": False})
                 continue
-            sheet = self._render_contact_sheet(sources, cache_dir)
+            sheet = safe(self._render_contact_sheet, sources, cache_dir)
             attached_sheet = attach(sheet, f"{folder.name} 图片总览")
             details = self._evenly_spaced(sources, MAX_IMAGE_GROUP_DETAIL_VIEWS)
             details_attached = 0
             for source in details:
-                if attach(self._prepare_image(source, cache_dir), source.name):
+                if attach(safe(self._prepare_image, source, cache_dir), source.name):
                     details_attached += 1
             if attached_sheet:
                 image_group_reports.append(f"{folder.name}: {len(sources)} 张，缩略总览 + {details_attached} 张细节")
@@ -1080,33 +1107,30 @@ class LocalDocumentLibrary:
 
     def _excel(self, path: Path):
         try:
-            from openpyxl import load_workbook
+            import openpyxl  # noqa: F401
         except ImportError as exc:
             raise ValueError("Excel support requires openpyxl. Run: python -m pip install -r requirements.txt") from exc
-        workbook = load_workbook(path, read_only=True, data_only=False)
         chunks = []
-        try:
-            for sheet in workbook.worksheets:
-                rows = []
-                for number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
-                    if number > MAX_EXCEL_ROWS_PER_SHEET:
-                        rows.append((number, f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]"))
-                        break
-                    values = [str(value).replace("\n", " ")[:500] if value is not None else "" for value in row]
-                    if any(values):
-                        rows.append((number, f"Row {number}: " + " | ".join(values)))
-                # Keep ranges small enough that the matching rows can also be
-                # rendered as a visual table for the model when needed.
-                for start in range(0, len(rows), 80):
-                    end = min(len(rows), start + 80)
-                    first_row, last_row = rows[start][0], rows[end - 1][0]
-                    label = f"{path.name} — sheet {sheet.title}, rows {first_row}-{last_row}"
-                    range_chunks = _chunks(label, "\n".join(text for _, text in rows[start:end]))
-                    for chunk in range_chunks:
-                        chunk["visual"] = {"kind": "excel_range", "path": str(path), "sheet": sheet.title, "start_row": first_row, "end_row": last_row}
-                    chunks.extend(range_chunks)
-        finally:
-            workbook.close()
+        sheets: dict[str, builtins.list[tuple[int, str]]] = {}
+        for sheet, number, row in excel_rows(path, last=MAX_EXCEL_ROWS_PER_SHEET + 1):
+            rows = sheets.setdefault(sheet, [])
+            if number > MAX_EXCEL_ROWS_PER_SHEET:
+                rows.append((number, f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]"))
+                continue
+            values = [str(value).replace("\n", " ")[:500] if value is not None else "" for value in row]
+            if any(values):
+                rows.append((number, f"Row {number}: " + " | ".join(values)))
+        for sheet, rows in sheets.items():
+            # Keep ranges small enough that the matching rows can also be
+            # rendered as a visual table for the model when needed.
+            for start in range(0, len(rows), 80):
+                end = min(len(rows), start + 80)
+                first_row, last_row = rows[start][0], rows[end - 1][0]
+                label = f"{path.name} — sheet {sheet}, rows {first_row}-{last_row}"
+                range_chunks = _chunks(label, "\n".join(text for _, text in rows[start:end]))
+                for chunk in range_chunks:
+                    chunk["visual"] = {"kind": "excel_range", "path": str(path), "sheet": sheet, "start_row": first_row, "end_row": last_row}
+                chunks.extend(range_chunks)
         return chunks
 
     def _csv(self, path: Path):
@@ -1172,6 +1196,11 @@ class LocalDocumentLibrary:
     def _save_image_jpeg(image, target: Path, max_bytes=MAX_VISUAL_BYTES_PER_FILE, max_edge=2000):
         """Bound both resolution and bytes; return None if an upload-safe copy fails."""
         target.parent.mkdir(parents=True, exist_ok=True)
+        if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+            # Transparent CAD screenshots: white behind them; a plain conversion makes it black.
+            from PIL import Image
+            image = image.convert("RGBA")
+            image = Image.alpha_composite(Image.new("RGBA", image.size, "white"), image)
         rgb = image.convert("RGB")
         for edge in (max_edge, 1700, 1450, 1200, 1000, 850):
             for quality in (84, 74, 64, 54):
@@ -1185,23 +1214,16 @@ class LocalDocumentLibrary:
 
     @staticmethod
     def _render_excel_range(path: Path, visual: dict, cache_dir: Path):
-        from openpyxl import load_workbook
         from PIL import Image, ImageDraw, ImageFont
         sheet_name = visual["sheet"]
         start = int(visual["start_row"])
         end = int(visual["end_row"])
-        key = hashlib.sha256(f"{path}|{sheet_name}|{start}|{end}".encode()).hexdigest()[:12]
+        key = hashlib.sha256(f"{path}|{path.stat().st_mtime_ns}|{sheet_name}|{start}|{end}|v2".encode()).hexdigest()[:12]
         target = cache_dir / f"excel_{key}.png"
         if target.exists():
             return target
-        workbook = load_workbook(path, read_only=True, data_only=False)
-        try:
-            sheet = workbook[sheet_name]
-            values = []
-            for row in sheet.iter_rows(min_row=start, max_row=end, values_only=True):
-                values.append([str(value or "").replace("\n", " ")[:36] for value in row[:12]])
-        finally:
-            workbook.close()
+        values = [["" if value is None else str(value).replace("\n", " ")[:36] for value in row[:12]]
+                  for sheet, number, row in excel_rows(path, sheet_name, start, end)]
         font = ImageFont.load_default()
         cell_w, cell_h = 130, 22
         columns = max(1, max((len(row) for row in values), default=1))
