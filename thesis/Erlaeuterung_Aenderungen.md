@@ -389,3 +389,5 @@
   建议回复：„korrigiert: Strict F1 entfernt. Tabelle 5.4 enthält jetzt Macro-Precision, -Recall und -F1 für die eindeutigen Baugruppen, auch für die menschliche Annotation. Für die mehrdeutigen Baugruppen wird nur die Accuracy angegeben.“
 - 旧第 25 页，图 5.1（现图 5.3）混淆矩阵（22.12. 已改）：格子线改为黑色。建议回复：„korrigiert: Zellen durch schwarze Linien getrennt.“
 - 发第 5 章时问 Jonas：P/R/F1 是否保留在正文（01.12. 的约定是按类别结果和矩阵里不要 P/R/F1）。
+- **进度（22.12. 晚）：** 第 5 章批注暂停。已看：旧第 15 页表 5.1、旧第 16 页 rationale、strict F1、混淆矩阵。待确认：附录表号（模型版本 B.1，实验概览改 B.2，价格表顺延 B.3）。下一条：旧第 17 页 “S: kommt in st.d.t”。
+- **顺序：** 用户先看第 1–3 章并解决问题，然后生成一版 Word（r40，含到那时为止的全部修改）。
