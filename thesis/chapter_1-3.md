@@ -53,9 +53,9 @@ BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、
 
 ### ③ 研究空缺
 
-It is therefore unclear whether LLMs can classify industrial assemblies by their main function on the basis of such documentation as reliably as human annotators. Existing studies mostly rely on part and assembly names or on public datasets, and label ambiguity and the comparison with several human annotators are often not considered (Section 2.7).
+It is therefore unclear whether LLMs can identify the main function of industrial assemblies from such documentation as reliably as human annotators. Existing studies mostly rely on part and assembly names or on public datasets, and label ambiguity and the comparison with several human annotators are often not considered (Section 2.7).
 
-因此，LLM 能否依据这样的文档、像人工标注者一样可靠地按主功能对工业 BG 分类，目前还不清楚。已有研究大多依赖零件和装配体名称或公开数据集，而且往往没有考虑标签歧义，也没有与多名人工标注者比较（2.7 节）。
+因此，LLM 能否依据这样的文档，像人工标注者一样可靠地识别工业 BG 的主功能，目前还不清楚。已有研究大多依赖零件和装配体名称或公开数据集，而且往往没有考虑标签歧义，也没有与多名人工标注者比较（2.7 节）。
 
 ## 1.3 Objectives and Research Questions | 研究目标与研究问题
 
