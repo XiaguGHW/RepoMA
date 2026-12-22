@@ -61,9 +61,9 @@ It is therefore unclear whether LLMs can identify the main function of industria
 
 ### ① 研究目标
 
-The objective of this thesis is to evaluate whether LLMs can classify industrial assemblies by their main function on the basis of their technical documentation as reliably as human annotators.
+The objective of this thesis is to address this gap by systematically comparing how LLMs and human annotators classify assemblies from industrial practice. To this end, a rule-based classification scheme is established, and the consistency with which humans apply it is examined. The LLMs are then evaluated on the same assemblies, and the influence of the prompt and the input representation is analysed. This leads to three research questions:
 
-本文的目标是评估 LLM 能否像人工标注者一样可靠地，依据技术文档按主功能对工业 BG 进行分类。
+本文的目标是针对这一空缺，系统地比较 LLM 和人工标注者对来自工业实践的 BG 的分类。为此，先建立一套基于规则的分类方案，并考察人应用它时的一致性；然后在同一批 BG 上评估 LLM，并分析 prompt 和输入方式的影响。由此得出三个研究问题：
 
 ### ② 研究问题
 
