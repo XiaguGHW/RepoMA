@@ -170,3 +170,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'The workshop required these properties because each assembly was classified by five to ten participants and the group of participants varied across assemblies.','These properties match the workshop data, as each assembly was classified by five to ten participants and the group of participants varied across assemblies.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.5.2 – Alpha (E1+E2) endgültig 0.808 (inkl. M: 0.751, nicht berichtet, Jonas Kommentar 27)
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'α was 0.806 when calculated for the assemblies in regimes E1 and E2.','α was 0.808 when calculated for the assemblies in regimes E1 and E2.')
+open(W,'w',encoding='utf-8').write(d)

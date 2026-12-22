@@ -172,9 +172,9 @@ M 中数量最多的是夹爪（7 个）、机器人和旋转单元（各 6 个�
 
 ### 4.5.2 Inter-Annotator Agreement
 
-Krippendorff's α was 0.806 when calculated for the assemblies in regimes E1 and E2. This value exceeds the threshold of 0.800 and thus indicates reliable agreement (Section 2.5). The level of agreement for assemblies with an unambiguous classification indicates that the codebook supports consistent classification and that the first reference provides a suitable basis for the LLM experiments in Chapter 5.
+Krippendorff's α was 0.808 when calculated for the assemblies in regimes E1 and E2. This value exceeds the threshold of 0.800 and thus indicates reliable agreement (Section 2.5). The level of agreement for assemblies with an unambiguous classification indicates that the codebook supports consistent classification and that the first reference provides a suitable basis for the LLM experiments in Chapter 5.
 
-对 E1 和 E2 的 BG 计算，Krippendorff's α 为 0.806。该值超过 0.800 的阈值，表明一致性可靠（2.5 节）。可明确分类的 BG 上的一致程度表明，Codebook 支持一致的分类，第一版参考可以作为第 5 章 LLM 实验的合适基础。
+对 E1 和 E2 的 BG 计算，Krippendorff's α 为 0.808。该值超过 0.800 的阈值，表明一致性可靠（2.5 节）。可明确分类的 BG 上的一致程度表明，Codebook 支持一致的分类，第一版参考可以作为第 5 章 LLM 实验的合适基础。
 
 ### 4.5.3 Annotation Time
 
