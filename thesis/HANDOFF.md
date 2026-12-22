@@ -192,3 +192,4 @@ Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名�
 - [ ] 附录：M 类允许标签组合的分布表 → 已做好，`thesis/Anhang_Verteilung_M.md`，整理附录时放入。
 - [ ] 附录：标注用时箱线图（工程师 / 学生，第 22 页 4.5.3，已回复 Jonas 会补）。需要公司电脑上的研讨会 Excel（每条分类的用时）；**12 月底 Bosch 账号到期前**运行脚本出图。脚本待写。
 - [ ] 第 6 章：讨论 BG 落入 E1/E2/M 的原因，以及哪些有数据支持（已回复 Jonas）。
+- [ ] **重要，12 月底 Bosch 账号到期前核实：Claude 的 temperature。** `scripts/llm_connector_with_prompt_caching.py` 第 223–232 行：temperature = 0 时 Claude 请求**不发送**该参数（“omitting field to avoid Farm 400”），Opus 4.8 也不发送；此时用接口默认值（Anthropic 默认 1.0），而结果 Excel 的 Temperature 列仍写 0。5.1 写“所有支持该参数的模型都设为 0”。核实：实验实际用的 connector 是否相同；日志里是否有 “Claude temperature=0/default: omitting field”。若属实，要改 5.1、5.5（GPT 默认温度与其他配置对比那句）、附录 B.2，并告诉 Jonas（ICED 稿也写了 temperature 0.0）。
