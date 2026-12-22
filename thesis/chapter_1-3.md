@@ -195,11 +195,11 @@ To evaluate an automated classification, the correct class of each item has to b
 ### ② 标注者一致性：Krippendorff's α
 Whether annotators apply a classification scheme consistently is measured with chance-corrected agreement coefficients, which relate the observed agreement to the agreement expected by chance (Artstein & Poesio, 2008). Krippendorff's α is defined as
 
-  α = 1 − D_o / D_e                                                    (2.4)
+  α = 1 − D_o / D_e                                                    (2.1)
 
 where D_o is the observed and D_e the expected disagreement among the annotators. α equals 1 for perfect agreement and 0 for agreement at chance level (Krippendorff, 2018). Cohen's κ is defined for two annotators, and Fleiss' κ assumes the same number of ratings for every item. α, in contrast, accommodates any number of annotators, allows the items to be rated by different annotators and different numbers of annotators, and can be applied to nominal as well as ordinal or metric data (Artstein & Poesio, 2008; Krippendorff, 2018). Krippendorff (2018) recommends relying on data with α ≥ 0.800 and considering values between 0.667 and 0.800 only for tentative conclusions.
 
-标注者是否一致地使用一个分类体系，用经过机会校正的一致性系数来衡量，这类系数把观察到的一致程度和偶然情况下预期的一致程度联系起来（Artstein & Poesio, 2008）。Krippendorff's α 定义见式 (2.4)，其中 D_o 是标注者之间观察到的分歧，D_e 是预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。Cohen's κ 只适用于两名标注者，Fleiss' κ 要求每个样本的评分次数相同；而 α 允许任意数量的标注者，允许不同样本由不同的标注者、不同数量的标注者评分，并且适用于名义数据以及有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
+标注者是否一致地使用一个分类体系，用经过机会校正的一致性系数来衡量，这类系数把观察到的一致程度和偶然情况下预期的一致程度联系起来（Artstein & Poesio, 2008）。Krippendorff's α 定义见式 (2.1)，其中 D_o 是标注者之间观察到的分歧，D_e 是预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。Cohen's κ 只适用于两名标注者，Fleiss' κ 要求每个样本的评分次数相同；而 α 允许任意数量的标注者，允许不同样本由不同的标注者、不同数量的标注者评分，并且适用于名义数据以及有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
 
 （文献：Krippendorff, K. (2018). *Content Analysis: An Introduction to Its Methodology* (4th ed.). SAGE —— 年份以 Zotero 抓到的为准（2018 或 2019），正文统一。Artstein, R., & Poesio, M. (2008). Inter-coder agreement for computational linguistics. *Computational Linguistics*, 34(4), 555–596. DOI 10.1162/coli.07-034-R2。4.4 的“三个理由”和 4.5.2 的阈值都引用本节；4.4 那句“适用于任意人数……”与这里重复不要紧，那里是说明本研究为什么需要这些性质。）
 
@@ -210,22 +210,22 @@ where D_o is the observed and D_e the expected disagreement among the annotators
 ### ① 评价指标
 Let C be the set of classes and N the number of items. Each item i has a predicted class ŷᵢ and a set of allowed labels Aᵢ ⊆ C. In conventional single-label classification, Aᵢ contains only the true label yᵢ. When the data contain items for which several labels are valid, evaluation practice counts a prediction as correct if it is one of these labels (Beyer et al., 2020; Shankar et al., 2020). This allowed-label-set accuracy is
 
-  Accuracy = |{ i : ŷᵢ ∈ Aᵢ }| / N                                   (2.1)
+  Accuracy = |{ i : ŷᵢ ∈ Aᵢ }| / N                                   (2.2)
 
 and reduces to conventional accuracy when every item has a single allowed label.
 
 Class-specific performance is described by precision and recall (Sokolova & Lapalme, 2009). For a class c and items with a single label yᵢ,
 
-  P_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : ŷᵢ = c }|                (2.2a)
-  R_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : yᵢ = c }|                (2.2b)
+  P_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : ŷᵢ = c }|                (2.3a)
+  R_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : yᵢ = c }|                (2.3b)
 
 Precision is undefined for a class that is never predicted. Macro-averaged precision and recall are the unweighted means over the classes, so that each class counts equally regardless of its frequency. For the macro-averaged F1, two definitions are in use: the harmonic mean of macro precision and macro recall, and the mean of the class-wise F1 values; this thesis uses the latter (Opitz & Burst, 2019):
 
-  Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.3)
+  Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.4)
 
-设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Aᵢ ⊆ C。在常规单标签分类中，Aᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.1)；当每个样本只有一个允许标签时，它就等于常规准确率。
+设 C 为类别集合，N 为样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Aᵢ ⊆ C。在常规单标签分类中，Aᵢ 只包含真实标签 yᵢ。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。这种允许标签集准确率见式 (2.2)；当每个样本只有一个允许标签时，它就等于常规准确率。
 
-各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009），对单标签样本按式 (2.2a)、(2.2b) 计算。某类别从未被预测时，precision 无定义。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.3)。
+各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009），对单标签样本按式 (2.3a)、(2.3b) 计算。某类别从未被预测时，precision 无定义。宏平均 precision 和 recall 是各类别的不加权平均，因此每个类别不论样本多少都同等计入。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；本文采用后者（Opitz & Burst, 2019），见式 (2.4)。
 
 （说明：公式来自旧 5.2 的式 5.1–5.3，简化为通用写法；旧的 Allowed Precision / Recall 和 strict F1 不再使用。第 5 章只用单义 BG 上的宏指标，所以这里 P/R 按单标签定义即可。5.2 已写“classes that a configuration never predicts are excluded from the macro precision”，与这里的“无定义”对应。Word 里公式用公式编辑器排版。）
 

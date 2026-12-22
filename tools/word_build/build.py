@@ -2,8 +2,8 @@ import re, json, html, shutil, os, struct
 from PIL import Image
 R='/home/claude/repoma/thesis/'
 CJK=re.compile(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]')
-EQS=json.load(open('/tmp/w29/m/eqs.json'))
-EQMAP={'(2.1)':0,'(2.2a)':1,'(2.3)':3,'(2.4)':4}
+EQS=json.load(open('/home/claude/repoma/tools/word_build/eqs.json'))  # 23.12.: Formelnummern in Textreihenfolge
+EQMAP={'(2.1)':4,'(2.2)':0,'(2.3a)':1,'(2.4)':3}
 
 def blocks(fn, start, end):
     s=open(R+fn,encoding='utf-8').read()
@@ -50,7 +50,7 @@ def blocks(fn, start, end):
             num=re.search(r'\((2\.\d[ab]?)\)',t).group(0)
             if num in EQMAP:
                 out.append(('eq',EQMAP[num]))
-                if num=='(2.2a)': out.append(('eq',2))
+                if num=='(2.3a)': out.append(('eq',2))
             continue
         if t.startswith('Note:') or t.startswith('Note '): out.append(('note',t)); continue
         out.append(('p',' '.join(x.strip() for x in t.split('\n'))))
