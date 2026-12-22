@@ -14,6 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import lexical_search
+
 SUPPORTED_DOCUMENT_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".xlsm", ".csv", ".txt", ".md", ".png", ".jpg", ".jpeg", ".webp"}
 # The original 25 MB ceiling made a normal multi-page drawing package unusable.
 # This remains a local index: files are never copied to the model merely because
@@ -616,30 +618,28 @@ class LocalDocumentLibrary:
 
     def search(self, question: str, limit: int = 6, preferred_ids=None, classification=False, allowed_ids=None,
                extra_terms=None, preferred_pages=None):
-        """Return local evidence. Preferred documents are kept in the result.
+        """Return local evidence, ranked by BM25 (lexical_search). Preferred documents are kept in the result.
 
         Chinese questions and German technical material rarely share literal
         words.  In classification mode we therefore also return a compact,
         diverse baseline from the selected Codebook/BG sources instead of
         silently returning only page one.
         """
-        words = _expanded_tokens(question)
-        chars = set(re.findall(r"[\u4e00-\u9fff]", question.lower()))
+        # Chinese questions keep the small Chinese-German word list; English words use the glossary.
+        chinese = re.search(r"[\u4e00-\u9fff]", question)
+        terms = lexical_search.question_terms(question, _expanded_tokens(question) - set(_tokens(question)) if chinese else frozenset())
         allowed = set(allowed_ids or [])
         documents = [item for item in self.data["documents"] if allowed_ids is None or item["id"] in allowed]
         if classification:
             documents.sort(key=lambda item: (MATERIAL_ROLE_PRIORITY.get(item.get("material_role", "other"), 50), item.get("name", "").casefold()))
+        places = [(document, index, chunk) for document in documents for index, chunk in enumerate(document.get("chunks", []))]
         scored = []
-        for document in documents:
-            for index, chunk in enumerate(document.get("chunks", [])):
-                text = chunk["text"].lower()
-                word_score = sum(1 for word in words if word in text)
-                char_score = min(8, len(chars & set(re.findall(r"[\u4e00-\u9fff]", text))))
-                # BOM part numbers and rule words from the session count less than the question's own words.
-                extra_score = min(15, 3 * sum(1 for term in (extra_terms or ()) if term in text))
-                score = word_score * 10 + char_score + extra_score
-                if score:
-                    scored.append((score, document, index, chunk))
+        for (document, index, chunk), score in zip(places, lexical_search.bm25([chunk["text"] for _d, _i, chunk in places], terms)):
+            text = chunk["text"].lower()
+            # BOM part numbers and rule words from the session count less than the question's own words.
+            score += min(1.5, 0.3 * sum(1 for term in (extra_terms or ()) if term in text))
+            if score:
+                scored.append((score, document, index, chunk))
         scored.sort(key=lambda item: (-item[0], item[1]["name"], item[2]))
         preferred = set(preferred_ids or [])
         selected, used = [], set()
@@ -669,9 +669,8 @@ class LocalDocumentLibrary:
                     selected.append(item)
                     used.add(key)
         if not selected and documents:
-            for document in documents[:2]:
-                if document.get("chunks"):
-                    selected.append((0, document, 0, document["chunks"][0]))
+            # Nothing to look for ("Fasse das zusammen"): the beginning of every file, in turn.
+            selected = [(0, document, index, chunk) for document, index, chunk in sorted(places, key=lambda item: item[1])][:limit]
         if selected and not classification:
             # A page in isolation is a frequent source of wrong technical
             # answers. Keep its immediate local context before taking more

@@ -15,6 +15,7 @@ excel_template.py
 farm_models.json
 farm_models.py
 launcher_messages.txt
+lexical_search.py
 llm_connector_with_prompt_caching.py
 local_document_library.py
 model_page.py
