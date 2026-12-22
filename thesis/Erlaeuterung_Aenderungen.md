@@ -362,3 +362,9 @@
 
 ## v0.3_r36（21.12.2026）
 - 第 4 章导语：GT 迭代那句补上最后一步（LLM 实验后的盲审确定最终参考，见 5.2）；结尾删去重复的“第 5 章还会介绍最终复核”。Word 通过 patch_ch4.py 同步。
+
+## v0.3_r37（22.12.2026）第 4 章送审版
+- 第 4 章逐节修改（4.1–4.6）全部写入 Word；md 与 Word 第 1–5 章英文正文逐段比对一致。
+- 图 4.1、4.4：类别名改为 “None of the classes”，4.4 为统一风格新版（含 CAD，只在 Word 中，不进 repo）；图 4.3：“class 7” 改为 “None of the classes”。
+- 参与者 6 名工程师 / 10 名学生；α (E1+E2) = 0.808；3.3 末尾新增分工说明和 Fastabend et al. (2027)。
+- 生成步骤：assemble.py → prune.py → swap_fig42.py → swap_figs_ch4.py → patch_ch4.py。

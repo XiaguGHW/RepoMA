@@ -33,7 +33,7 @@ hints = {
     "Confidence*": ["certain /", "rather certain /", "rather uncertain /", "uncertain"],
     "Second choice": ["if another", "class is", "plausible"],
     "Decisive source": ["if documents", "beyond the", "template", "were used"],
-    "Note": ["if uncertain,", "class 7 or", "second choice"],
+    "Note": ["if uncertain,", "None of the", "classes, or", "second choice"],
     "Timestamp": ["automatically", "for each entry"],
 }
 GAP = 12; X0 = 8; Y0 = 8
