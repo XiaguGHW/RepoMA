@@ -422,3 +422,4 @@
 - 2.5 第一段：先引入 label、reference label / ground truth 的概念，再讲标签错误和歧义。
 - 第 2 章公式编号改为按出现顺序：α (2.1)，Accuracy (2.2)，P/R (2.3a/b)，Macro-F1 (2.4)；公式 XML 存入 `tools/word_build/eqs.json`，Word 同步。
 - 2.5 第二段：加过渡（标签可靠性取决于标注者的一致性），并解释 chance-corrected。
+- 2.5：引出 Cohen’s κ / Fleiss’ κ 并说明为什么不适用；新增文献 Cohen (1960)、Fleiss (1971)，需加入 Zotero 和 Word 参考文献表。
