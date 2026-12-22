@@ -24,9 +24,9 @@ In special-purpose machine building, each production system is developed for a s
 
 ### ② 按主功能分类的作用
 
-Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). At Bosch Manufacturing Solutions (BMG), the industrial partner of this thesis, assemblies are currently found mainly through identification numbers and designations, whereas their function is rarely recorded explicitly (Section 3.2). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
+Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). At Bosch Manufacturing Solutions (BMG), the industrial partner of this thesis, engineers currently search for assemblies mainly by identification numbers and designations, whereas the function of an assembly is insufficiently represented in the existing systems (Fastabend et al., 2026b; Section 3.2). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
 
-按主功能对 BG 分类被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。在本文的工业合作伙伴 Bosch Manufacturing Solutions（BMG），目前主要通过编号和名称查找 BG，而很少明确记录它们的功能（3.2 节）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
+按主功能对 BG 分类被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。在本文的工业合作伙伴 Bosch Manufacturing Solutions（BMG），工程师目前主要通过编号和名称搜索 BG，而现有系统对 BG 功能的体现不足（Fastabend et al., 2026b；3.2 节）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
 
 ### ③ LLM 的机会与研究项目
 
