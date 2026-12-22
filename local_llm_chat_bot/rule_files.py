@@ -120,7 +120,9 @@ DETECT_QUESTION = (
 
 def parse_detected(raw: str, text: str) -> dict[str, Any]:
     """Model answer -> {"classes": [{name, quote, in_text}], "none_class"}; names checked against the text."""
-    from batch_classification import parse_json_response
+    from batch_classification import REQUEST_ERROR_PREFIXES, parse_json_response
+    if str(raw).startswith((*REQUEST_ERROR_PREFIXES, "(no text content")):  # the request failed: say why
+        raise ValueError(f"The model gave no readable class list: {str(raw)[:300]}")
     payload, _status = parse_json_response(raw)
     if not isinstance(payload, dict):
         raise ValueError(f"The model gave no readable class list: {str(raw)[:200]}")
