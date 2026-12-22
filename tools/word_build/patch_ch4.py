@@ -150,3 +150,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'involved 16 participants, including four engineers and 12 students.','involved 16 participants: six engineers and ten students.')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.3 – individuell randomisierte Reihenfolge
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'with five to ten participants independently classifying each assembly.','with five to ten participants independently classifying each assembly. The assemblies were presented to each participant in an individually randomised order, so that effects of sequence and fatigue did not always fall on the same assemblies.')
+open(W,'w',encoding='utf-8').write(d)
