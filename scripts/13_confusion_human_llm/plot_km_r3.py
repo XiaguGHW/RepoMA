@@ -74,18 +74,20 @@ def draw(ax, rows, title, show_rows):
             ok = COLS[j] in allowed
             ax.text(j + 0.5, i + 0.5, f"{v:.1f}", ha="center", va="center", fontsize=7.5 * f,
                     fontweight="bold", color=ST["ok"] if ok else ST["err"])
-        ax.text(nc + 0.45, i + 0.5, str(n), ha="center", va="center", fontsize=7 * f, color="#333333")
+        ax.text(nc + 0.5, i + 0.5, str(n), ha="center", va="center", fontsize=7 * f, color="#333333")
         corr = sum(v for v, c in zip(vals, COLS) if c in allowed)
-        ax.text(nc + 1.35, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7 * f, color="#333333")
+        ax.text(nc + 1.5, i + 0.5, f"{100 * corr / n:.0f}", ha="center", va="center", fontsize=7 * f, color="#333333")
+    W = nc + 2  # n und % als eigene Spalten innerhalb des Rahmens
     for i in range(nr + 1):
-        ax.plot([0, nc], [i, i], color=ST["grid"], lw=0.6, zorder=0)
-    for j in range(nc + 1):
+        ax.plot([0, W], [i, i], color=ST["grid"], lw=0.6, zorder=0)
+    for j in range(W + 1):
         ax.plot([j, j], [0, nr], color=ST["grid"], lw=0.6, zorder=0)
-    ax.plot([0, nc, nc, 0, 0], [0, 0, nr, nr, 0], color=ST["frame"], lw=1.5)
-    ax.plot([0, nc + 1.8], [n_uni, n_uni], color=ST["frame"], lw=1.5)
-    ax.set_xlim(0, nc + 1.8)
+    ax.plot([0, W, W, 0, 0], [0, 0, nr, nr, 0], color=ST["frame"], lw=1.2, clip_on=False, solid_joinstyle="miter")
+    ax.plot([nc, nc], [0, nr], color=ST["frame"], lw=1.2)
+    ax.plot([0, W], [n_uni, n_uni], color=ST["frame"], lw=1.2, solid_capstyle="butt")
+    ax.set_xlim(0, W)
     ax.set_ylim(nr, 0)
-    ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.45, nc + 1.35])
+    ax.set_xticks([j + 0.5 for j in range(nc)] + [nc + 0.5, nc + 1.5])
     ax.set_xticklabels([EN[c] for c in COLS] + ["n", "%"], fontsize=7.5 * f)
     ax.xaxis.tick_top()
     ax.set_yticks([i + 0.5 for i in range(nr)])
@@ -93,8 +95,8 @@ def draw(ax, rows, title, show_rows):
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
-    # Titel über der Matrix zentrieren (nicht über Matrix + n/%-Spalten)
-    ax.annotate(title, xy=(nc / 2, 1), xycoords=("data", "axes fraction"), xytext=(0, 18 * f),
+    # Titel über der ganzen Tabelle zentrieren
+    ax.annotate(title, xy=(W / 2, 1), xycoords=("data", "axes fraction"), xytext=(0, 18 * f),
                 textcoords="offset points", ha="center", va="bottom", fontsize=9 * f, color=ST["title"],
                 fontweight="bold" if ST["bold_title"] else "normal", annotation_clip=False)
 
@@ -120,7 +122,7 @@ def main():
         fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * 1.32), facecolor="white")
         for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
             draw(ax, data[key], title, show_rows=(k % ncol == 0))
-        fig.tight_layout(pad=0.2, h_pad=0.6, w_pad=0.4)
+        fig.tight_layout(pad=0.2, h_pad=0.8, w_pad=1.6)
         stem = a.out.rsplit(".", 1)[0]
         fig.savefig(a.out, dpi=300, facecolor="white")
         fig.savefig(stem + ".svg", facecolor="white")
