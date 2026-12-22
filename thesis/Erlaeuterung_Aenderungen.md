@@ -399,3 +399,4 @@
 - **缩写规则（22.12. 定）：** 专业 / 公司缩写首次出现写“全称（缩写）”，之后只用缩写；CAD、PDF、USD 和产品名（SAP、Teamcenter）不解释。
 - **缩写表（Word，r40 时改）：** 最终内容按字母顺序：AI Artificial Intelligence；API Application Programming Interface；BCa Bias-Corrected and Accelerated；BMG Bosch Manufacturing Solutions；CAD Computer-Aided Design；DFC Documentation Tool for Customers；IKTD Institute for Engineering Design and Industrial Design；LLM Large Language Model；OCR Optical Character Recognition；PDM Product Data Management；PLM Product Lifecycle Management。删除 KI、TP、TN、FP、FN。
 - **批注“FN, FP?”（缩写表，TP 旁，回复 id 133）：** 回复改为 „korrigiert: TP, TN, FP und FN werden im Text nicht mehr verwendet und sind aus dem Verzeichnis entfernt.“ 注意：TP 行删除后批注锚点要移到缩写表标题或相邻行，否则批注会丢。
+- **缩写检查第 1–5 章（22.12. 完成）：** 1.1 generative artificial intelligence (AI)；2.3、3.1、5.2 去掉重复的全称（LLM、BMG、BCa）；5.1 P1–P4 加 (Section 5.3)；5.8 application programming interfaces (APIs)。第 4 章无需修改。
