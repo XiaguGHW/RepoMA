@@ -419,3 +419,4 @@
 - 2.3 第三段：温度参数的解释改得更易懂。
 - 2.4 第一段：写明本文 P1–P3 为 zero-shot；P4 加入文字描述的边界情况及正确类别，沿用 few-shot 思路，但不是带文档的完整示例（用户 23.12. 查看最终 prompt 后确认）。附录 D 仍需最终 prompt 原文；仓库里的 `scripts/task3_prompt_development.md` 是旧草稿。
 - 2.4 第二段：删去首句，直接从 Sclar et al. (2024) 开始。
+- 2.5 第一段：先引入 label、reference label / ground truth 的概念，再讲标签错误和歧义。
