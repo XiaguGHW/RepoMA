@@ -15,6 +15,7 @@ def antwort(parent):
     pid,par=info(); r=[k for k,v in pid.items() if par.get(v)==pid[parent]]
     assert len(r)==1,(parent,r); return r[0]
 AENDERN={
+ '43':'korrigiert: Der Satz beschreibt jetzt nur noch das Klassenschema. Teilnehmende und LLM vergeben je eine Klasse, optional eine Zweitwahl; die Referenz lässt mehrere Labels zu (Abschnitt 4.1.2).',  # 22.12. vorgemerkt für r39
  '69':'korrigiert: Satz und Vergleich gestrichen. α bezieht sich auf die erste Referenz (E1 und E2 der 199 Baugruppen) und beträgt 0,808.',
  '31':'korrigiert: Datensatz als 199 Baugruppen beschrieben. Die Aufteilung (14 für die Prompt-Entwicklung, 185 für die Evaluation) steht in Abschnitt 5.1.',
  '42':'korrigiert: Abschnitt 2.1 ergänzt',
