@@ -412,3 +412,4 @@
 - 第 2 章不再提 codebook（3.3 才首次介绍）：2.2 末 “the requirement in this thesis”，2.4 “how much of the classification scheme they contain”，2.7 末 “under the same classification rules”。
 - 2.1：删去“搬运设备的区分”一段，设备清单并入 4.1（Hesse & Malisa）；自动分类一段的首句去掉与 1.1 重复的内容。
 - 2.1 标题改为 “Functional Classification of Assemblies”；末句说明 LLM 方法为什么在 2.7 讲。
+- 2.2 第一段：四类文档加编号 (1)–(4)；删去 DIN 199-1 一句及文献（没读过正文，也没有用到）。参考文献表中如有 DIN 199-1 一并删除。
