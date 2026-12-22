@@ -145,3 +145,8 @@ open(W,'w',encoding='utf-8').write(d)
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Participants each classified','using Teamcenter and DFC for further research where required. The codebook gave approximately two minutes per assembly as a guideline, but only the length of the session was fixed; participants did not have to complete a certain number of assemblies, which was intended to avoid errors caused by time pressure. Participants each classified')
 open(W,'w',encoding='utf-8').write(d)
+
+# 22.12.: 4.3 – Teilnehmende: 6 Engineers (inkl. 2 Promovierende), 10 Studierende (wie ICED)
+d=open(W,encoding='utf-8').read()
+d=ersetze(d,'involved 16 participants, including four engineers and 12 students.','involved 16 participants: six engineers and ten students.')
+open(W,'w',encoding='utf-8').write(d)

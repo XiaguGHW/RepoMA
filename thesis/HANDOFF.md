@@ -177,7 +177,7 @@ Classifications were recorded in an Excel template with one row per assembly (Fi
 
 分类结果记录在 Excel 模板中，每个装配体一行（图 4.3）。参与者必须为每个装配体填写类别和置信度，置信度分为从“确定”到“不确定”四个等级。如果另一个类别也合理，就填入“第二选择”；如果判断依据超出了模板中提供的信息，就注明起决定作用的资料来源，例如 3D 视图、图纸或物料清单。对于不确定的分类、归入“不属于任何可用类别”的装配体，以及填写了第二选择的情况，还需写一条简短备注。因此，置信度记录的是不确定性，第二选择记录的是类别之间的歧义。每条记录都会自动生成时间戳，由此得出每个装配体的处理时间。
 
-The workshop was conducted in four sessions with a total of 16 participants, comprising four engineers and 12 students. All sessions followed the same procedure. Participants first read the codebook for approximately ten minutes to establish a common basis for the classification. They then classified the assemblies individually, using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Each participant classified a subset of the assemblies, so that each assembly was classified independently by five to ten participants.
+The workshop was conducted in four sessions with a total of 16 participants, comprising six engineers and ten students. All sessions followed the same procedure. Participants first read the codebook for approximately ten minutes to establish a common basis for the classification. They then classified the assemblies individually, using Teamcenter and DFC for further research where required, with a time budget of approximately two minutes per assembly. Each participant classified a subset of the assemblies, so that each assembly was classified independently by five to ten participants.
 
 Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名学生。各次 Workshop 采用相同的流程。参与者先用约 10 分钟阅读 Codebook，为分类建立统一基础；随后独立对装配体分类，必要时可在 Teamcenter 和 DFC 中查阅资料，每个装配体的时间预算约为 2 分钟。每名参与者分类一部分装配体，每个装配体由 5 至 10 名参与者独立分类。
 
