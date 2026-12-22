@@ -161,9 +161,9 @@ Technical documents can be provided to a model in three forms: as PDF files, as 
 
 ### ③ 输出的非确定性
 
-LLMs generate their output by sampling from a probability distribution over the next token. The temperature parameter controls how strongly this sampling favours the most probable tokens, and a temperature of 0 is often used to obtain reproducible outputs. Even with such settings, however, identical requests can lead to different outputs (Atil et al., 2024). Results from a single run are therefore subject to run-to-run variation, which is why one configuration per model was run repeatedly in this thesis (Section 5.5).
+LLMs generate their output by sampling from a probability distribution over the next token. The temperature parameter controls how random this sampling is: the lower the temperature, the more often the most probable token is chosen. A temperature of 0 is therefore often used to obtain outputs that are as reproducible as possible. Even with such settings, however, identical requests can lead to different outputs (Atil et al., 2024). Results from a single run are therefore subject to run-to-run variation, which is why one configuration per model was run repeatedly in this thesis (Section 5.5).
 
-LLM 通过从下一个 token 的概率分布中采样来生成输出。温度参数控制采样在多大程度上偏向最可能的 token，温度设为 0 常用于获得可复现的输出。不过即使这样设置，相同的请求也可能得到不同的输出（Atil et al., 2024）。因此单次运行的结果会受到运行间波动的影响，这也是本文每个模型有一个配置重复运行的原因（5.5 节）。
+LLM 通过从下一个 token 的概率分布中采样来生成输出。温度参数控制这种采样的随机程度：温度越低，就越常选中概率最高的 token。因此，常把温度设为 0，以尽可能得到可复现的输出。不过即使这样设置，相同的请求也可能得到不同的输出（Atil et al., 2024）。因此单次运行的结果会受到运行间波动的影响，这也是本文每个模型有一个配置重复运行的原因（5.5 节）。
 
 （文献：Atil et al. (2024). Non-Determinism of „Deterministic“ LLM Settings. arXiv 2408.04667 —— 已在 Word 参考文献里。）
 
