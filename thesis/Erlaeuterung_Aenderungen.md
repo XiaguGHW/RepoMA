@@ -446,3 +446,4 @@
 - 2.7 末句：先写人工、再写 LLM；删去 (Section 1.3)。
 - 第 3 章：新增章引言。第 1、2 章已由用户逐段看完（23.12.）。
 - 3.1：Bosch Manufacturing Solutions (2026) 只在第二句引用一次。
+- 3.2：`[citation]`（DFC 内部来源）在 Word 里自动标黄（build.py）。

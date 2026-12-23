@@ -59,7 +59,7 @@ def blocks(fn, start, end):
 LANG='<w:lang w:val="en-US"/>'
 def esc(x): return html.escape(x,quote=False)
 def runs(text, base='', size=None):
-    parts=re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)',text)
+    parts=re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[citation\])',text)
     o=''
     for p in parts:
         if not p: continue
@@ -68,6 +68,7 @@ def runs(text, base='', size=None):
         elif p.startswith('*'): p=p[1:-1]; rp+='<w:i/>'
         elif p.startswith('`'): p=p[1:-1]
         if size: rp+=f'<w:sz w:val="{size}"/>'
+        if p=='[citation]': rp+='<w:highlight w:val="yellow"/>'  # offene Quelle gelb markieren
         o+=f'<w:r><w:rPr>{rp}{LANG}</w:rPr><w:t xml:space="preserve">{esc(p)}</w:t></w:r>'
     return o
 def para(text, style=None, jc=None, extra=''):
