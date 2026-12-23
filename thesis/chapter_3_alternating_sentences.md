@@ -41,9 +41,9 @@ In the same survey (Fastabend et al., 2026b), 78 % of engineers considered assem
 
 ### ④ 对功能分类的需求
 
-The engineers suggested a pre-classification of assemblies and standardised functional descriptions to make the search more efficient and relevant, and required that the underlying data be structured according to functional, parametric and contextual criteria (Fastabend et al., 2026b). Among the engineers, 64.6 % considered a function-based ontology of the assemblies particularly useful as a basis for more targeted and semantically consistent searches. They also noted that a prompt-based search cannot compensate for incorrect or incomplete classifications of existing assemblies (Fastabend et al., 2026a). A reliable function-based classification of the in-house assemblies is therefore an important prerequisite for their systematic reuse, which motivates the classification scheme and the experiments in Chapters 4 and 5.
+The engineers suggested a pre-classification of assemblies and standardised functional descriptions to make the search more efficient and relevant, and required that the underlying data be structured according to functional, parametric and contextual criteria (Fastabend et al., 2026b). In the study with 48 engineers, 64.6 % of the participants considered a function-based ontology of the assemblies particularly useful as a basis for more targeted and semantically consistent searches. They also noted that a prompt-based search cannot compensate for incorrect or incomplete classifications of existing assemblies (Fastabend et al., 2026a). A reliable function-based classification of the in-house assemblies is therefore an important prerequisite for their systematic reuse, which motivates the classification scheme and the experiments in Chapters 4 and 5.
 
-工程师建议对 BG 进行预分类并提供标准化的功能描述，以提高搜索效率和相关性，并要求底层数据按功能、参数和上下文标准结构化（Fastabend et al., 2026b）。64.6 % 的工程师认为，按功能建立 BG 本体结构，作为提高检索针对性和保持语义一致性的基础，特别有用。他们还指出，提示词检索无法弥补现有 BG 分类的错误或不完整（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是系统复用的重要前提，这也是第 4、5 章分类方案和实验的出发点。
+工程师建议对 BG 进行预分类并提供标准化的功能描述，以提高搜索效率和相关性，并要求底层数据按功能、参数和上下文标准结构化（Fastabend et al., 2026b）。在 48 名工程师参与的那项研究中，64.6 % 的参与者认为，按功能建立 BG 本体结构，作为提高检索针对性和保持语义一致性的基础，特别有用。他们还指出，提示词检索无法弥补现有 BG 分类的错误或不完整（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是系统复用的重要前提，这也是第 4、5 章分类方案和实验的出发点。
 
 （已确认 17.12.：BMG 目前没有对自研 BG 的功能分类，④ 可定稿。）
 
