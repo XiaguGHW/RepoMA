@@ -59,6 +59,11 @@ for blk in b13:
     new13+=B.render([blk],c)
 new13+=secs
 new5=render_ch(b5,5)
+def luft(o):
+    for i in range(1,len(o)):
+        if o[i-1].startswith('<w:tbl>') and o[i].startswith('<w:p><w:pPr><w:jc'): o[i]=o[i].replace('<w:pPr>','<w:pPr><w:spacing w:before="240"/>',1)
+    return o
+new13=luft(new13); new5=luft(new5)
 # handle figure caption state across single-block calls: fix pending figure caption for 5.1
 els2=els[:iI]+new13+els[iC4:iC5]+new5+els[iC6:]
 body2=''.join(els2)

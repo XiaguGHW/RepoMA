@@ -452,3 +452,6 @@
 - 3.2 ③：“designations varied considerably” 改为原文的具体例子（Lifting Unit / Lifter / Linear Unit）。
 - 待问 Jonas：文本输入偏好比例，CIRP 论文 36 % / 87 %，DESIGN 论文 81 %，哪个对？确认前正文不写数字。
 - 3.3：最终参考一句改为“两名复核者独立判断、不知道来源”，与 ICED 论文和 5.2 一致（原 “reviewed once more” 不准确）。
+
+## v0.3_r40（23.12.2026）
+包含到此为止第 1–5 章的全部修改、更新后的缩写表、批注 “FN, FP?” 的新回复、标黄的 [citation]。英文正文与 md 逐段一致（120 段）。生成：`bash tools/word_build/baue.sh r41`。第 5 章的 Jonas 批注尚未放入。

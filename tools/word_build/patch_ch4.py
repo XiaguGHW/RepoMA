@@ -108,6 +108,7 @@ d=open(W,encoding='utf-8').read()
 for a,b in [('Assemblies were eligible for selection only if CAD data, a technical drawing and a structured bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies', 'Assemblies were eligible for selection only if at least CAD screenshots, a technical drawing and a bill of materials were available. In addition, data sheets of the actuators that determine the main function, such as drives, are available for the majority of assemblies. As a result, the amount of supplementary documentation varies'), ('For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.', 'For each assembly, the material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings and bills of materials, supplemented by data sheets where available.')]: d=ersetze(d,a,b)
 def _hl(m):
     t=re.sub(r'<[^>]+>','',m.group(0))
+    if t.strip()=='[citation]': return m.group(0)
     if t.strip() and t.strip() in 'The second batch was compiled to improve the balance among classes in the overall dataset.': return m.group(0)
     return re.sub(r'<w:highlight w:val="yellow"/>','',m.group(0))
 d=re.sub(r'<w:r[ >](?:(?!</w:r>).)*?</w:r>',_hl,d,flags=re.S)
@@ -116,7 +117,7 @@ open(W,'w',encoding='utf-8').write(d)
 # 22.12.: 4.2 – zweiter Batch bestätigt; letzte gelbe Markierung entfernen
 d=open(W,encoding='utf-8').read()
 d=ersetze(d,'The second batch was compiled to improve the balance among classes in the overall dataset.','The second batch was compiled with a specified number of assemblies per class to improve the balance among classes in the overall dataset.')
-d=d.replace('<w:highlight w:val="yellow"/>','')
+d=re.sub(r'<w:highlight w:val="yellow"/>(?!(?:(?!</w:r>).)*\[citation\])','',d,flags=re.S)  # [citation] bleibt gelb
 open(W,'w',encoding='utf-8').write(d)
 
 # 22.12.: 4.2 – zwei Sätze zusammengeführt

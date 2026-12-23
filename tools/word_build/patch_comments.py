@@ -19,6 +19,7 @@ AENDERN={
  '69':'korrigiert: Satz und Vergleich gestrichen. α bezieht sich auf die erste Referenz (E1 und E2 der 199 Baugruppen) und beträgt 0,808.',
  '31':'korrigiert: Datensatz als 199 Baugruppen beschrieben. Die Aufteilung (14 für die Prompt-Entwicklung, 185 für die Evaluation) steht in Abschnitt 5.1.',
  '42':'korrigiert: Abschnitt 2.1 ergänzt',
+ '9':'korrigiert: TP, TN, FP und FN werden im Text nicht mehr verwendet und sind aus dem Verzeichnis entfernt.',  # r40
  '73':'korrigiert: menschliche Klassifikationsleistung als Vergleichsbasis ergänzt, Ergebnisse in Abschnitt 5.6',
  '50':'korrigiert: Die Einschätzung trifft die klassifizierende Person. Neben dem Bewegungsablauf sind jetzt auch die beteiligten Aktoren und die Achsanordnung genannt.'}
 NEU={'63':'Erste Gründe stehen in Abschnitt 4.5.1, die Verteilung der mehrdeutigen Baugruppen in 5.2 und die Fehleranalyse in 5.7. Die Diskussion der Gründe folgt in Kapitel 6.',
