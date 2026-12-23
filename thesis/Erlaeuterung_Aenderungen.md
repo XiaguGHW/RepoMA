@@ -429,3 +429,4 @@
 - 2.6：说明为什么用各类 F1 的平均（Opitz & Burst 2019：另一种算法在错误分布不均时会虚高；已核对原文）。
 - 2.6 bootstrap 段：先引入为什么需要置信区间、95 % 的含义，再讲 bootstrap 和百分位区间。
 - 2.6：百分位区间可能偏移 → “For this reason, this thesis uses the … BCa interval”。
+- 2.6 显著性段：从头解释什么是显著、为什么看 0、p 值的含义；显著性水平不再用 α（与 Krippendorff’s α 冲突），5.2 同步。
