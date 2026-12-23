@@ -1,8 +1,8 @@
 # 1 Introduction
 
-Handling assemblies are needed in industrial production systems to grip, move and position workpieces. Existing assemblies are easier to find and reuse in new projects if they are classified by their main function. This thesis examines how reliably large language models (LLMs) can use technical documentation to classify assemblies by main function and compares their performance with that of human annotators. This chapter presents the industrial context and motivation, defines the problem, formulates the objective and research questions, and outlines the structure of the thesis.
+Industrial production systems rely on handling assemblies to grip, move and position workpieces. Existing assemblies are easier to find and reuse in new projects if they are classified by their main function. This thesis examines how reliably large language models (LLMs) can use technical documentation to classify assemblies by main function and compares their performance with that of human annotators. This chapter presents the industrial context and motivation, defines the problem, formulates the objective and research questions, and outlines the structure of the thesis.
 
-在工业生产系统中，工件的夹持、移动和定位都需要搬运装配体。如果现有装配体按主功能分类，就更容易在新项目中找到并复用它们。本文考察大语言模型（LLM）依据技术文档按主功能对装配体分类的可靠性，并将其表现与人工标注者的表现进行比较。本章介绍工业背景与研究动机，说明待解决的问题，提出研究目标与研究问题，并概述论文结构。
+工业生产系统依靠搬运装配体完成工件的夹持、移动和定位。如果现有装配体按主功能分类，就更容易在新项目中找到并复用它们。本文考察大语言模型（LLM）依据技术文档按主功能对装配体分类的可靠性，并将其表现与人工标注者的表现进行比较。本章介绍工业背景与研究动机，说明待解决的问题，提出研究目标与研究问题，并概述论文结构。
 
 ## 1.1 Motivation and Industrial Context | 动机与工业背景
 
@@ -37,9 +37,9 @@ BG 的功能并非能够直接从文档中读出的客观属性。哪些功能�
 
 ### ② 文档的多样性
 
-The documentation of an assembly consists of different types of documents, such as CAD views, technical drawings, bills of materials and data sheets, whose extent and completeness vary between assemblies. Designers choose the designations, which are not always consistent (Shahwan et al., 2015), so the function usually has to be inferred by consulting several documents (Section 2.2). It is therefore not obvious how the documentation should be provided to an LLM and which information the models actually use.
+The documentation of an assembly consists of different types of documents, such as CAD views, technical drawings, bills of materials and data sheets, whose extent and completeness vary between assemblies. Designers choose the designations, which are not always consistent (Shahwan et al., 2015), so the function usually has to be inferred from several documents (Section 2.2). It is therefore not obvious how the documentation should be provided to an LLM and which information the models actually use.
 
-BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、物料清单和数据表，各 BG 文档的多少和完整程度不同。设计者自行选择名称，命名并不总是一致（Shahwan et al., 2015），因此通常需要结合多份文档推断功能（2.2 节）。所以，应该以什么形式把文档提供给 LLM、模型实际用到了哪些信息，都不是显而易见的。
+BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、物料清单和数据表，各 BG 文档的多少和完整程度不同。设计者自行选择名称，命名并不总是一致（Shahwan et al., 2015），因此通常需要从多份文档中推断功能（2.2 节）。所以，应该以什么形式把文档提供给 LLM、模型实际用到了哪些信息，都不是显而易见的。
 
 ### ③ 研究空缺
 
