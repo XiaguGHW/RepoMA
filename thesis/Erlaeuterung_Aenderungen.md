@@ -440,3 +440,4 @@
 - 2.7：开头加两句引入，接上 2.1 的已有方法。
 - 2.7 ①：分成三段（引入与检索 / 基于名称 / 基于图像）。
 - Jonas 第 5 章批注 “S: kommt in st.d.t”（旧第 17 页）：已解决，指标定义在 2.6。回复：„korrigiert: Definition der Metriken nach Abschnitt 2.6 verschoben, Abschnitt 5.2 beschreibt nur noch die Anwendung.“
+- 2.7：省略数据集名称（Oregon State Design Repository、ABC），只写类型；“frozen” 改为直白说法；Gao 暂写 2026。
