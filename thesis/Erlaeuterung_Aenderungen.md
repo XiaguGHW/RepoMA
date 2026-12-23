@@ -451,3 +451,4 @@
 - 3.2 ③：2026b 只引用一次；句子拆短；数字（78 %、83 %、84 %、48 人、169 条）已对照两篇原文。
 - 3.2 ③：“designations varied considerably” 改为原文的具体例子（Lifting Unit / Lifter / Linear Unit）。
 - 待问 Jonas：文本输入偏好比例，CIRP 论文 36 % / 87 %，DESIGN 论文 81 %，哪个对？确认前正文不写数字。
+- 3.3：最终参考一句改为“两名复核者独立判断、不知道来源”，与 ICED 论文和 5.2 一致（原 “reviewed once more” 不准确）。
