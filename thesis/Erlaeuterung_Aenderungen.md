@@ -443,3 +443,4 @@
 - 2.7：省略数据集名称（Oregon State Design Repository、ABC），只写类型；“frozen” 改为直白说法；Gao 暂写 2026。
 - 2.7：Gao et al. 不写方法名 KDH-CAD，改为描述做法。
 - 2.7：Gao、Liu 两篇简化并补结果（92.6 %；最多 +23.4 个百分点，GPT-4o，人工偏好数据集，ICLR 2026 摘要已核对）。
+- 2.7 末句：先写人工、再写 LLM；删去 (Section 1.3)。
