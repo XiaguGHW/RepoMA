@@ -198,5 +198,5 @@ Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名�
 
 - [ ] 3.2 ①（只在本地 Word 里）：DFC 那句按内部来源改写，并在 Zotero 添加该内部来源的引用。
 - [ ] Zotero：加入第 1–3 章新用到的文献（Fastabend 2026a/b/c、Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Hesse & Malisa、Pahl、Krippendorff、Efron 1987、Cohen 1960、Fleiss 1971、Meltzer、Elhambakhsh、Grandi & Riquelme、Gao、Liu、Shahwan 等），再在 Word 里插入引用。
-- [ ] 第 3 章章引言（2–3 句）未写。
+- [x] 第 3 章章引言（23.12. 已写）。
 - [ ] Gao et al.（KDH-CAD，*Computer-Aided Design* 202, 104158）：正文暂写 2026（23.12.）；在期刊页面确认该卷年份是 2026 还是 2027，再统一正文和参考文献。

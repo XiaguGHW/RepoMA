@@ -1,6 +1,8 @@
 # 3 Methodology
 
-[待写：章引言，2–3 句]
+This chapter describes the industrial setting and the methodological approach of the thesis. It introduces the industrial partner, analyses how assemblies are currently documented and searched for, and derives the research approach from this analysis.
+
+本章介绍本文的工业背景和研究方法。首先介绍工业合作伙伴，然后分析目前 BG 如何记录和检索，并由此得出研究方法。
 
 ## 3.1 Industrial Partner | 工业合作伙伴
 
