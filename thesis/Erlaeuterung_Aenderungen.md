@@ -442,3 +442,4 @@
 - Jonas 第 5 章批注 “S: kommt in st.d.t”（旧第 17 页）：已解决，指标定义在 2.6。回复：„korrigiert: Definition der Metriken nach Abschnitt 2.6 verschoben, Abschnitt 5.2 beschreibt nur noch die Anwendung.“
 - 2.7：省略数据集名称（Oregon State Design Repository、ABC），只写类型；“frozen” 改为直白说法；Gao 暂写 2026。
 - 2.7：Gao et al. 不写方法名 KDH-CAD，改为描述做法。
+- 2.7：Gao、Liu 两篇简化并补结果（92.6 %；最多 +23.4 个百分点，GPT-4o，人工偏好数据集，ICLR 2026 摘要已核对）。
