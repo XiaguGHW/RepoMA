@@ -242,7 +242,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 4. 一个括号里有多篇：在同一个输入框里连续选完再回车。
 5. 作者在句子里，如 “Shahwan et al. (2015, …)”：保留作者名，只替换括号；点开条目勾选 Omit Author。
 6. 页码或章节：点开条目填写。Pahl 为 Page 16；Shahwan（2.2）为 Section 4.3。
-7. 全部插完后点 Refresh，再对照第 5 节的表检查 References。
+7. 全部插完后点 Refresh，再对照第 5、6 节的表检查。
 
 **Fastabend 2026a/b/c：** 三篇的合著者不同，APA 样式可能不写 a/b/c，而是多列一位作者，例如 “Fastabend, Agovic, et al., 2026”。这是样式的规则，不是错误。句子里手写的 “Fastabend et al.” 要和它统一。
 
@@ -307,3 +307,104 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 
 - Cawley & Talbot (2010) 和 Miller (2024) 仍在 References 里，但第 1–5 章正文已不再引用；刷新后会消失，这是对的。
 - 3.2 节的黄色 `[citation]`（内部 DFC 资料）不在表中，要单独处理。
+
+## 6 按章节的引用核对清单
+
+按正文顺序排列，共 66 处，其中 11 处是“句中”引用（只替换括号，勾选 Omit Author）。第 1–3 章按修改版，与 r41 一致。一个括号算一处。
+
+- “插入后应为”写“同左”时，结果应和原文完全一样。
+- 几篇放在一个括号里时，APA 按字母排序，所以顺序可能和原文不同。
+- Fastabend, Roth, & Kreimeyer (2026) 的确切写法以 Zotero 输出为准。
+
+### 第 1 章
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 1-1 | 1.1 | … can lower design costs and reduce lead times | (Brière-Côté et al., 2010) | 普通 | 同左 |
+| ☐ | 1-2 | 1.1 | … and the structuring of product information | (Karhunen et al., 2024; Mustonen & Harkonen, 2024) | 普通 | 同左 |
+| ☐ | 1-3 | 1.1 | … in an incomplete and unstructured way | (Løkkegaard et al., 2023) | 普通 | 同左 |
+| ☐ | 1-4 | 1.1 | … represented in the existing systems | (Fastabend et al., 2026b)<br>搜 “Empirical Analysis” | 普通 | (Fastabend, Zheng, et al., 2026) |
+| ☐ | 1-5 | 1.1 | … them in a way that supports search and reuse | (Fastabend et al., 2026a)<br>搜 “How would engineers” | 普通 | (Fastabend, Agovic, et al., 2026) |
+| ☐ | 1-6 | 1.1 | … tasks without task-specific training data | (Brown et al., 2020) | 普通 | 同左 |
+| ☐ | 1-7 | 1.2 | … the viewpoint and the chosen system boundary | (Pahl et al., 2021, p. 16) | 普通 | 同左 |
+| ☐ | 1-8 | 1.2 | … cases does not necessarily indicate an error | (Plank, 2022) | 普通 | 同左 |
+| ☐ | 1-9 | 1.2 | … which are not always consistent | (Shahwan et al., 2015) | 普通 | 同左 |
+
+### 第 2 章
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 2-1 | 2.1 | … on where the system boundary is drawn | (Pahl et al., 2021, p. 16) | 普通 | 同左 |
+| ☐ | 2-2 | 2.1 | … geometric interfaces in CAD assembly models | (Shahwan et al., 2015) | 普通 | 同左 |
+| ☐ | 2-3 | 2.1 | … the classification from labeled examples | (Fastabend et al., 2026c)<br>搜 “Systematic review” | 普通 | (Fastabend, Roth, & Kreimeyer, 2026) |
+| ☐ | 2-4 | 2.2 | … for version, release and change management | (Eigner & Stelzer, 2009) | 普通 | 同左 |
+| ☐ | 2-5 | 2.2 | … an assembly's main function explicitly. | Shahwan et al. (2015, Section 4.3) | 句中：Omit Author | 同左 |
+| ☐ | 2-6 | 2.3 | … based on the transformer architecture | (Vaswani et al., 2017) | 普通 | 同左 |
+| ☐ | 2-7 | 2.3 | … input while keeping their parameters fixed | (Brown et al., 2020) | 普通 | 同左 |
+| ☐ | 2-8 | 2.3 | … on tasks that require several steps | (Kojima et al., 2022; Wei et al., 2022) | 普通 | 同左 |
+| ☐ | 2-9 | 2.3 | … text and sends both to the model | (Anthropic, 2026) | 普通 | 同左 |
+| ☐ | 2-10 | 2.3 | … text and the image content of the documents | (Google, 2026) | 普通 | 同左 |
+| ☐ | 2-11 | 2.3 | … with the open-source engine Tesseract | (Smith, 2007) | 普通 | 同左 |
+| ☐ | 2-12 | 2.3 | … same request can produce different outputs | (Atil et al., 2024) | 普通 | 同左 |
+| ☐ | 2-13 | 2.4 | … prompting adds solved examples of the task | (Brown et al., 2020) | 普通 | 同左 |
+| ☐ | 2-14 | 2.4 | （段落开头） | Sclar et al. (2024) | 句中：Omit Author | 同左 |
+| ☐ | 2-15 | 2.5 | … many items had more than one valid label | (Beyer et al., 2020; Shankar et al., 2020) | 普通 | 同左 |
+| ☐ | 2-16 | 2.5 | … a single reference label cannot represent | (Plank, 2022) | 普通 | 同左 |
+| ☐ | 2-17 | 2.5 | … supported by the evidence counts as correct | (Beyer et al., 2020; Shankar et al., 2020) | 普通 | 同左 |
+| ☐ | 2-18 | 2.5 | … agreement that would be expected by chance | (Artstein & Poesio, 2008) | 普通 | 同左 |
+| ☐ | 2-19 | 2.5 | … and 0 for agreement at chance level | (Krippendorff, 2018) | 普通 | 同左 |
+| ☐ | 2-20 | 2.5 | … as Cohen's κ is defined for two annotators | (Cohen, 1960) | 普通 | 同左 |
+| ☐ | 2-21 | 2.5 | … assumes an equal number of ratings per item | (Fleiss, 1971) | 普通 | 同左 |
+| ☐ | 2-22 | 2.5 | … works with nominal, ordinal and metric data | (Artstein & Poesio, 2008; Krippendorff, 2018) | 普通 | 同左 |
+| ☐ | 2-23 | 2.5 | … & Poesio, 2008; Krippendorff, 2018). | Krippendorff (2018) | 句中：Omit Author | 同左 |
+| ☐ | 2-24 | 2.6 | … as correct if it is one of these labels | (Beyer et al., 2020; Shankar et al., 2020) | 普通 | 同左 |
+| ☐ | 2-25 | 2.6 | … is described by precision and recall | (Sokolova & Lapalme, 2009) | 普通 | 同左 |
+| ☐ | 2-26 | 2.6 | … when errors are distributed very unevenly | (Opitz & Burst, 2019) | 普通 | 同左 |
+| ☐ | 2-27 | 2.6 | … the statistic again for each sample | (Efron & Tibshirani, 1993) | 普通 | 同左 |
+| ☐ | 2-28 | 2.6 | … which adjusts the limits with two quantities | (Efron, 1987) | 普通 | 同左 |
+| ☐ | 2-29 | 2.6 | … using the same items for both accuracies | (Koehn, 2004; Berg-Kirkpatrick et al., 2012) | 普通 | (Berg-Kirkpatrick et al., 2012; Koehn, 2004) |
+| ☐ | 2-30 | 2.6 | … derived from the interval of the difference | (Hall, 1992; Thulin, 2024, Sections 7.4.3 and 14.2) | 普通 | 同左 |
+| ☐ | 2-31 | 2.6 | … comparisons and subtracting one at each step | (Holm, 1979) | 普通 | 同左 |
+| ☐ | 2-32 | 2.6 | … more likely to miss real differences | (Bender & Lange, 2001) | 普通 | 同左 |
+| ☐ | 2-33 | 2.7 | … closely related study reviewed here is by | Elhambakhsh et al. (2025) | 句中：Omit Author | 同左 |
+| ☐ | 2-34 | 2.7 | … knowledge that LLMs derive from such names. | Meltzer et al. (2024) | 句中：Omit Author | 同左 |
+| ☐ | 2-35 | 2.7 | … the limits of relying on text alone. | Grandi and Riquelme (2025) | 句中：Omit Author | 同左 |
+| ☐ | 2-36 | 2.7 | … and other CAD model data in place of names. | Gao et al. (2026) | 句中：Omit Author | 同左 |
+| ☐ | 2-37 | 2.7 | … % accuracy using just 250 training samples. | Liu et al. (2026) | 句中：Omit Author | 同左 |
+
+### 第 3 章
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 3-1 | 3.1 | … projects have been realised worldwide | (Bosch Manufacturing Solutions, 2026) | 普通 | 同左 |
+| ☐ | 3-2 | 3.2 | … and that terminology varies across systems | (Fastabend et al., 2026b)<br>搜 “Empirical Analysis” | 普通 | (Fastabend, Zheng, et al., 2026) |
+| ☐ | 3-3 | 3.2 | … According to | Fastabend et al. (2026b)<br>搜 “Empirical Analysis” | 句中：Omit Author | Fastabend, Zheng, et al. (2026)（作者名手动改） |
+| ☐ | 3-4 | 3.2 | … In the same survey | (Fastabend et al., 2026b)<br>搜 “Empirical Analysis” | 普通 | (Fastabend, Zheng, et al., 2026) |
+| ☐ | 3-5 | 3.2 | … “Lifting Unit”, “Lifter” and “Linear Unit” | (Fastabend et al., 2026a)<br>搜 “How would engineers” | 普通 | (Fastabend, Agovic, et al., 2026) |
+| ☐ | 3-6 | 3.2 | … parametric and contextual criteria | (Fastabend et al., 2026b)<br>搜 “Empirical Analysis” | 普通 | (Fastabend, Zheng, et al., 2026) |
+| ☐ | 3-7 | 3.2 | … classifications of existing assemblies | (Fastabend et al., 2026a)<br>搜 “How would engineers” | 普通 | (Fastabend, Agovic, et al., 2026) |
+| ☐ | 3-8 | 3.3 | … Parts of the results are also reported in | Fastabend et al. (2027)<br>搜 “Accuracy, Ambiguity” | 句中：Omit Author | 同左 |
+
+### 第 4 章
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 4-1 | 4.1 | … units, gantry units and industrial robots | (Hesse & Malisa, 2024) | 普通 | 同左 |
+| ☐ | 4-2 | 4.1 | … of the codebook is also described in | Fastabend et al. (2027)<br>搜 “Accuracy, Ambiguity” | 句中：Omit Author | 同左 |
+
+### 第 5 章
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 5-1 | 5.1 | … requests can produce different outputs | (Atil et al., 2024) | 普通 | 同左 |
+| ☐ | 5-2 | 5.2 | … accuracies, including those of single runs | (Efron & Tibshirani, 1993) | 普通 | 同左 |
+| ☐ | 5-3 | 5.2 | … BCa interval was formed for the differences | (Koehn, 2004; Berg-Kirkpatrick et al., 2012) | 普通 | (Berg-Kirkpatrick et al., 2012; Koehn, 2004) |
+| ☐ | 5-4 | 5.2 | … interval no longer contains zero | (Hall, 1992, Section 3.12; Thulin, 2024, Sections 7.4.3 and 14.2) | 普通 | 同左 |
+| ☐ | 5-5 | 5.2 | … were adjusted with the Holm procedure | (Holm, 1979) | 普通 | 同左 |
+| ☐ | 5-6 | 5.2 | … all, unambiguous and ambiguous assemblies | (Bender & Lange, 2001) | 普通 | 同左 |
+| ☐ | 5-7 | 5.3 | … can substantially affect LLM performance | (Sclar et al., 2024) | 普通 | 同左 |
+| ☐ | 5-8 | 5.4 | … engine Tesseract to extract text from images | (Smith, 2007) | 普通 | 同左 |
+| ☐ | 5-9 | 5.8 | … AI Foundry for GPT-5.5 and DeepSeek-V4-Flash | (Google Cloud, 2026; Microsoft, 2026) | 普通 | 同左 |
+| ☐ | 5-10 | 5.8 | … from each page together with the page image | (Anthropic, 2026; Google, 2026) | 普通 | 同左 |
+
+另外：3.2 节黄色的 `[citation]`（内部 DFC 资料）单独处理。
