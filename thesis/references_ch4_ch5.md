@@ -1,4 +1,6 @@
-# 第 4、5 章引用文献（Zotero 导入用）
+# 第 1–5 章引用文献（Zotero 导入用）
+
+> 第 1–3 章的文献和“在 Word 里插入引用”的步骤在本文件后半部分（23.12.2026）。
 
 整理日期：2026-11-12。第 4 章正文没有文献引用（只引用了本文第 2.5 节等章节）；以下 16 条全部来自第 5 章。
 
@@ -154,3 +156,189 @@ ER  -
 | 正文引用 | 文献 | 注意 |
 |---|---|---|
 | Fastabend et al., 2027 | Fastabend, J., … (2027). *[标题待补]*. Submitted to the International Conference on Engineering Design (ICED 2027). | 已投稿、未发表：Zotero 类型选 Conference Paper，Extra 填 “submitted”；作者和标题向 Jonas 确认。引用位置：3.3 末尾、4.1 类别定义之后。 |
+
+---
+
+# 第 1–5 章：把纯文本引用换成 Zotero 引用（步骤，23.12.2026）
+
+适用文件：`MA_Duanni_Wang_v0.3_r41.docx`（第 1–3 章为修改版）。Word 正文里的引用目前都是普通文字，只有 References 是 Zotero 字段。上面 16 条已在 Zotero；本节补齐其余条目。
+
+> **注意：** 刷新时 Zotero 会按已插入的引用重新生成 References。没有用 Zotero 插入的文献会从表里消失。开始前先另存一份 Word。
+
+## 1 批量导入（27 条）
+
+1. 新建并选中一个分类（Sammlung），例如 `MA`。
+2. 点魔术棒（Eintrag über Identifier hinzufügen），粘贴下面整段。
+3. 按 Shift + Enter 提交。
+
+arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` 编号时没有导入成功。
+
+```
+10.1016/j.compind.2009.07.005
+10.35199/NORDDESIGN2024.56
+10.1109/TEM.2022.3155791
+10.1080/00207543.2022.2036850
+10.1017/pds.2026.10587
+10.1016/j.procir.2026.05.220
+10.1016/j.procir.2026.05.222
+10.1108/EC-03-2013-0088
+10.3139/9783446480711
+10.1007/b93672
+10.1115/DETC2025-169759
+10.1115/1.4062454
+10.18653/v1/2022.emnlp-main.731
+10.1177/001316446002000104
+10.1037/h0031619
+10.1162/coli.07-034-R2
+10.1080/01621459.1987.10478410
+10.48550/arXiv.1706.03762
+10.48550/arXiv.2005.14165
+10.48550/arXiv.2201.11903
+10.48550/arXiv.2205.11916
+10.48550/arXiv.2505.01559
+10.48550/arXiv.2606.01702
+10.48550/arXiv.2509.01350
+9781506395661
+9781461243847
+9781032512440
+```
+
+依次为：Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Fastabend 2026a、2026b、2026c、Shahwan、Hesse & Malisa、Eigner & Stelzer、Elhambakhsh、Meltzer、Plank、Cohen、Fleiss、Artstein & Poesio、Efron 1987、Vaswani、Brown、Wei、Kojima、Grandi & Riquelme、Gao、Liu、Krippendorff、Hall、Thulin。
+
+- [ ] 导入结果（失败的编号记在这里）：
+
+## 2 导入后检查
+
+| 文献 | 改成 |
+|---|---|
+| Liu et al. | Konferenz-Paper，ICLR 2026，年份 2026（arXiv 版为 2025） |
+| Gao et al. | Zeitschriftenartikel，*Computer-Aided Design*, 202, 104158，年份暂填 2026（2026/2027 待确认） |
+| Krippendorff | 4. Aufl.，年份统一为 2018（图书馆目录有写 2019 的） |
+| Mustonen & Harkonen | 年份 2024，71, 1271–1284（在线发表为 2022） |
+| Løkkegaard et al. | 年份 2023，61(4), 1358–1372（在线发表为 2022） |
+| Vaswani、Brown、Wei、Kojima | 年份 2017、2020、2022、2022；最好改为 Konferenz-Paper（NeurIPS） |
+| Eigner & Stelzer | 2. Aufl.，2009 |
+
+## 3 从剪贴板导入 RIS（3 条，没有可用编号）
+
+复制整个代码框，Datei → Aus Zwischenablage importieren（Strg + Umschalt + Alt + I）。
+
+- Bosch Manufacturing Solutions：作者须为单栏机构名；访问日期按实际日期修改。
+- Fastabend et al. 2027：标题和其余作者是占位，向 Jonas 确认后补全；Extra 填 “submitted”。
+
+```
+TY  - CHAP
+AU  - Pahl, Gerhard
+AU  - Beitz, Wolfgang
+AU  - Gericke, Kilian
+AU  - Bender, Beate
+AU  - Feldhusen, Jörg
+AU  - Grote, Karl-Heinrich
+TI  - Grundlagen technischer Systeme
+T2  - Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung
+A2  - Bender, Beate
+A2  - Gericke, Kilian
+ET  - 9
+PY  - 2021
+SP  - 9
+EP  - 25
+PB  - Springer Vieweg
+SN  - 978-3-662-57302-0
+ER  - 
+
+TY  - ELEC
+AU  - Bosch Manufacturing Solutions
+TI  - Who we are
+PY  - 2026
+UR  - https://www.boschmanufacturingsolutions.com/company/
+Y2  - 2026/12/18
+ER  - 
+
+TY  - CPAPER
+AU  - Fastabend, Jonas
+AU  - PLATZHALTER, A.
+AU  - PLATZHALTER, B.
+TI  - [TITEL FEHLT - Jonas fragen]
+T2  - International Conference on Engineering Design (ICED 2027)
+PY  - 2027
+ER  - 
+```
+
+第 5.8 节还引用两个价格页面，在浏览器打开当时使用的价格页，手动新建 Webseite（作者单栏，年份 2026，访问日期 18.12.2026）：
+
+- [ ] Google Cloud (2026)：Vertex AI 价格页
+- [ ] Microsoft (2026)：Azure AI Foundry 价格页
+
+## 4 在 Word 里插入
+
+1. 打开 Zotero，在 Word 的 Zotero 选项卡点 Document Preferences，语言选 **English (US)**。文件里现在设的是 APA + 德语，会写成 “S. 16” 和 “Aufl.”。
+2. 选中一处引用，连括号一起删掉。
+3. 点 Add/Edit Citation，输入作者名，选中条目，回车。
+4. 一个括号里有多篇：在同一个输入框里连续选完再回车。
+5. 作者在句子里，如 “Shahwan et al. (2015, …)”：保留作者名，只替换括号；点开条目勾选 Omit Author。
+6. 页码或章节：点开条目填写。Pahl 为 Page 16；Shahwan（2.2）为 Section 4.3。
+7. 全部插完后点 Refresh，再对照第 5 节的表检查 References。
+
+**Fastabend 2026a/b/c：** 三篇的合著者不同，APA 样式可能不写 a/b/c，而是多列一位作者，例如 “Fastabend, Agovic, et al., 2026”。这是样式的规则，不是错误。句子里手写的 “Fastabend et al.” 要和它统一。
+
+| md 中 | DOI 末尾 | 第二作者 | 题目 |
+|---|---|---|---|
+| 2026a | 10587 | Agovic | How would engineers use LLMs for assembly search if they could? … |
+| 2026b | 05.220 | Zheng | Empirical analysis of requirements for a CAD assembly search system |
+| 2026c | 05.222 | Roth | Systematic review of AI assisted reuse of CAD data in mechanical engineering |
+
+## 5 引用位置（核对用）
+
+由脚本从 md 提取（第 1–3 章为修改版）。同一括号里的多篇分别计数。
+
+| 正文引用 | 位置 |
+|---|---|
+| Anthropic, 2026 | 2.3、5.8 |
+| Artstein & Poesio, 2008 | 2.5（2 处） |
+| Atil et al., 2024 | 2.3、5.1 |
+| Bender & Lange, 2001 | 2.6、5.2 |
+| Berg-Kirkpatrick et al., 2012 | 2.6、5.2 |
+| Beyer et al., 2020 | 2.5（2 处）、2.6 |
+| Bosch Manufacturing Solutions, 2026 | 3.1 |
+| Brière-Côté et al., 2010 | 1.1 |
+| Brown et al., 2020 | 1.1、2.3、2.4 |
+| Cohen, 1960 | 2.5 |
+| Efron, 1987 | 2.6 |
+| Efron & Tibshirani, 1993 | 2.6、5.2 |
+| Eigner & Stelzer, 2009 | 2.2 |
+| Elhambakhsh et al., 2025 | 2.7 |
+| Fastabend et al., 2026a | 1.1、3.2（2 处） |
+| Fastabend et al., 2026b | 1.1、3.2（4 处） |
+| Fastabend et al., 2026c | 2.1 |
+| Fastabend et al., 2027 | 3.3、4.1 |
+| Fleiss, 1971 | 2.5 |
+| Gao et al., 2026 | 2.7 |
+| Google, 2026 | 2.3、5.8 |
+| Google Cloud, 2026 | 5.8 |
+| Grandi & Riquelme, 2025 | 2.7 |
+| Hall, 1992 | 2.6、5.2 |
+| Hesse & Malisa, 2024 | 4.1 |
+| Holm, 1979 | 2.6、5.2 |
+| Karhunen et al., 2024 | 1.1 |
+| Koehn, 2004 | 2.6、5.2 |
+| Kojima et al., 2022 | 2.3 |
+| Krippendorff, 2018 | 2.5（3 处） |
+| Liu et al., 2026 | 2.7 |
+| Løkkegaard et al., 2023 | 1.1 |
+| Meltzer et al., 2024 | 2.7 |
+| Microsoft, 2026 | 5.8 |
+| Mustonen & Harkonen, 2024 | 1.1 |
+| Opitz & Burst, 2019 | 2.6 |
+| Pahl et al., 2021 | 1.2、2.1 |
+| Plank, 2022 | 1.2、2.5 |
+| Sclar et al., 2024 | 2.4、5.3 |
+| Shahwan et al., 2015 | 1.2、2.1、2.2 |
+| Shankar et al., 2020 | 2.5（2 处）、2.6 |
+| Smith, 2007 | 2.3、5.4 |
+| Sokolova & Lapalme, 2009 | 2.6 |
+| Thulin, 2024 | 2.6、5.2 |
+| Vaswani et al., 2017 | 2.3 |
+| Wei et al., 2022 | 2.3 |
+
+- Cawley & Talbot (2010) 和 Miller (2024) 仍在 References 里，但第 1–5 章正文已不再引用；刷新后会消失，这是对的。
+- 3.2 节的黄色 `[citation]`（内部 DFC 资料）不在表中，要单独处理。
