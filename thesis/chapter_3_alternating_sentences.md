@@ -8,9 +8,9 @@ This chapter sets out the industrial context and research approach of the thesis
 
 ### ① BMG 与专用机械制造
 
-This thesis was carried out at BMG, a global supplier of special-purpose machinery within the Bosch Group that develops and integrates assembly and testing systems for production. The company reports that more than 5,000 manufacturing systems and 10,000 successful projects have been completed worldwide (Bosch Manufacturing Solutions, 2026). Since each system is designed for a specific product and production process, assemblies are developed for individual projects, which makes their later reuse both promising and difficult. Handling assemblies play a central role in these systems by moving, turning, gripping or positioning workpieces between process steps and are the focus of this thesis.
+This thesis was carried out at BMG, a global supplier of special-purpose machinery within the Bosch Group that develops and integrates assembly and testing systems for production. The company reports that more than 5,000 manufacturing systems and 10,000 successful projects have been realised worldwide (Bosch Manufacturing Solutions, 2026). Since each system is designed for a specific product and production process, assemblies are developed for individual projects, which makes their later reuse both promising and difficult. Handling assemblies play a central role in these systems by moving, turning, gripping or positioning workpieces between process steps and are the focus of this thesis.
 
-本研究在 BMG 完成。BMG 是博世集团内的全球性专用机械供应商，开发并集成用于生产的装配和检测系统。该公司报告称，已在全球完成 5,000 多套制造系统和 10,000 个成功项目（Bosch Manufacturing Solutions, 2026）。由于每套系统都是针对特定产品和生产工艺设计的，BG 是为单个项目开发的，这使它们日后的复用既有前景又有难度。搬运 BG 在各工序之间移动、转动、夹持或定位工件，在这些系统中发挥核心作用，也是本文的研究重点。
+本研究在 BMG 完成。BMG 是博世集团内的全球性专用机械供应商，开发并集成用于生产的装配和检测系统。该公司报告称，已在全球建成 5,000 多套制造系统，并成功实施了 10,000 个项目（Bosch Manufacturing Solutions, 2026）。由于每套系统都是针对特定产品和生产工艺设计的，BG 是为单个项目开发的，这使它们日后的复用既有前景又有难度。搬运 BG 在各工序之间移动、转动、夹持或定位工件，在这些系统中发挥核心作用，也是本文的研究重点。
 
 （文献：Bosch Manufacturing Solutions. (2026). *Who we are*. https://www.boschmanufacturingsolutions.com/company/ —— 官网写 “More than 5,000 manufacturing systems and 10,000 successful projects worldwide”；“global supplier in the area of special purpose machinery … individual & intelligent assembly and testing solutions” 见官网 Services 页。Zotero 条目类型 Web Page，访问日期写上。18.12.：数字按官网原文的两组数字分开写；不写供货对象、员工数和站点（没有可公开引用的来源，正文不需要）。研究项目（1.1）由谁主持、在哪里，写第 1 章时补。）
 
@@ -18,7 +18,7 @@ This thesis was carried out at BMG, a global supplier of special-purpose machine
 
 ### ① 文档系统（由 4.2 改写，Jonas 评论 35）
 
-BMG stores assembly data in several different systems. Teamcenter serves as the product lifecycle management (PLM) system in which engineering data such as CAD models and drawings are stored. By linking bills of materials and project structures from SAP and Autodesk Vault to the corresponding technical documentation, the Documentation Tool for Customers (DFC) enables users to retrieve drawings, 3D models and documents for machines, workstations and components by identification number [citation]. Both systems organise the data mainly by identification numbers and project structures rather than by the function of an assembly. Design engineers report that the data are fragmented and that terminology varies across systems (Fastabend et al., 2026b).
+BMG stores assembly data in several different systems. Teamcenter serves as the product lifecycle management (PLM) system in which engineering data such as CAD models and drawings are stored. The Documentation Tool for Customers (DFC) links bills of materials and project structures from SAP and Autodesk Vault to the corresponding technical documentation, enabling users to retrieve drawings, 3D models and documents for machines, workstations and components by identification number [citation]. Both systems organise the data mainly by identification numbers and project structures rather than by the function of an assembly. Design engineers report that the data are fragmented and that terminology varies across systems (Fastabend et al., 2026b).
 
 BMG 将 BG 数据存储在多个系统中。Teamcenter 是产品生命周期管理系统，存储 CAD 模型和图纸等工程数据。Documentation Tool for Customers（DFC）将 SAP 和 Autodesk Vault 中的物料清单、项目结构与相应的技术文档关联，使用户能够按编号检索机器、工位和组件的图纸、3D 模型和文档 [citation]。两个系统主要按编号和项目结构组织数据，而不是按 BG 的功能。设计工程师指出，数据较为零散，各系统使用的术语也不统一（Fastabend et al., 2026b）。
 
@@ -29,9 +29,9 @@ BMG 将 BG 数据存储在多个系统中。Teamcenter 是产品生命周期管�
 
 ### ② 现有的检索方式
 
-According to Fastabend et al. (2026b), PDM and PLM systems such as Teamcenter are widely used, but their search functions mainly support tracing data along predefined links, while contextual information such as the function of an assembly is insufficiently represented. Among the 92 BMG design engineers surveyed, the assembly ID was the most widely used search criterion (87 %), followed by the project ID (61 %), the assembly name (35 %) and the PDM ID (34 %), while only 20 % reported using functional descriptions. About half of the engineers rated entering search criteria in the existing systems as difficult or very difficult, and the most frequent problems were irrelevant (74 %) and inaccurate (55 %) search results. In the absence of structured metadata, engineers may need to rely on informal exchanges of knowledge or lengthy searches across several systems.
+According to Fastabend et al. (2026b), PDM and PLM systems such as Teamcenter are widely used, but their search functions mainly support tracing data along predefined links, while contextual information such as the function of an assembly is insufficiently represented. In their survey of 92 design engineers at BMG, the assembly ID was the most widely used search criterion (87 %), followed by the project ID (61 %), the assembly name (35 %) and the PDM ID (34 %), while only 20 % reported using functional descriptions. About half of the engineers rated entering search criteria in the existing systems as difficult or very difficult, and the most frequent problems were irrelevant (74 %) and inaccurate (55 %) search results. In the absence of structured metadata, engineers may need to rely on informal exchanges of knowledge or lengthy searches across several systems.
 
-Fastabend et al. (2026b) 指出，Teamcenter 等 PDM/PLM 系统已广泛使用，但它们的搜索功能主要支持沿着预先定义的关联追溯数据，而 BG 的功能等上下文信息表达不足。在受访的 92 名 BMG 设计工程师中，使用最广泛的检索条件是 BG 编号（87 %），其次是项目号（61 %）、BG 名称（35 %）和 PDM 编号（34 %），仅有 20 % 的工程师使用功能描述。约一半的工程师认为在现有系统中输入搜索条件困难或非常困难，最常见的问题是搜索结果不相关（74 %）和不准确（55 %）。缺少结构化元数据时，工程师可能需要依靠非正式的经验交流，或在多个系统中进行耗时的检索。
+Fastabend et al. (2026b) 指出，Teamcenter 等 PDM/PLM 系统已广泛使用，但它们的搜索功能主要支持沿着预先定义的关联追溯数据，而 BG 的功能等上下文信息表达不足。在他们对 BMG 92 名设计工程师开展的调查中，使用最广泛的检索条件是 BG 编号（87 %），其次是项目号（61 %）、BG 名称（35 %）和 PDM 编号（34 %），仅有 20 % 的工程师使用功能描述。约一半的工程师认为在现有系统中输入搜索条件困难或非常困难，最常见的问题是搜索结果不相关（74 %）和不准确（55 %）。缺少结构化元数据时，工程师可能需要依靠非正式的经验交流，或在多个系统中进行耗时的检索。
 
 ### ③ 工程师希望怎样搜索
 
@@ -41,9 +41,9 @@ In the same survey (Fastabend et al., 2026b), 78 % of engineers considered assem
 
 ### ④ 对功能分类的需求
 
-The engineers suggested a pre-classification of assemblies and standardised functional descriptions to make the search more efficient and relevant, and required that the underlying data be structured according to functional, parametric and contextual criteria (Fastabend et al., 2026b). Among the engineers, 64.6 % regarded a function-based ontology for assemblies as a particularly useful basis for targeted and semantically consistent searches, and prompt-based search can do little to compensate for incorrect or incomplete classifications of existing assemblies (Fastabend et al., 2026a). A reliable function-based classification of the in-house assemblies is therefore an important prerequisite for their systematic reuse, which motivates the classification scheme and the experiments in Chapters 4 and 5.
+The engineers suggested a pre-classification of assemblies and standardised functional descriptions to make the search more efficient and relevant, and required that the underlying data be structured according to functional, parametric and contextual criteria (Fastabend et al., 2026b). Among the engineers, 64.6 % considered a function-based ontology of the assemblies particularly useful as a basis for more targeted and semantically consistent searches. They also noted that a prompt-based search cannot compensate for incorrect or incomplete classifications of existing assemblies (Fastabend et al., 2026a). A reliable function-based classification of the in-house assemblies is therefore an important prerequisite for their systematic reuse, which motivates the classification scheme and the experiments in Chapters 4 and 5.
 
-工程师建议对 BG 进行预分类并提供标准化的功能描述，以提高搜索效率和相关性，并要求底层数据按功能、参数和上下文标准结构化（Fastabend et al., 2026b）。64.6 % 的工程师认为，按功能建立的 BG 本体结构可为有针对性且语义一致的检索提供特别有用的基础，而提示词检索很难弥补已有 BG 的分类错误或不完整（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是系统复用的重要前提，这也是第 4、5 章分类方案和实验的出发点。
+工程师建议对 BG 进行预分类并提供标准化的功能描述，以提高搜索效率和相关性，并要求底层数据按功能、参数和上下文标准结构化（Fastabend et al., 2026b）。64.6 % 的工程师认为，按功能建立 BG 本体结构，作为提高检索针对性和保持语义一致性的基础，特别有用。他们还指出，提示词检索无法弥补现有 BG 分类的错误或不完整（Fastabend et al., 2026a）。因此，对自研 BG 进行可靠的功能分类是系统复用的重要前提，这也是第 4、5 章分类方案和实验的出发点。
 
 （已确认 17.12.：BMG 目前没有对自研 BG 的功能分类，④ 可定稿。）
 
@@ -59,13 +59,13 @@ The engineers suggested a pre-classification of assemblies and standardised func
 
 ### ① 研究流程
 
-The research process is shown in Figure 3.1. First, a codebook was developed that defines the functional classes and the rules for assigning an assembly to them (Section 4.1). BMG assemblies and their technical documentation were collected to form the dataset (Section 4.2). In a labeling workshop, human annotators classified the assemblies according to the codebook (Section 4.3). A review of these classifications against the codebook and the documentation established an initial reference and grouped the assemblies by ambiguity regime (Section 4.4). The agreement among the annotators is reported for the assemblies with an unambiguous classification (Section 4.5). Next, different LLMs classified the same assemblies using the same codebook rules, with variation in the prompts and input representations (Section 5.1). As the LLMs could assign labels that had not been considered before, all labels assigned by the human annotators or the LLMs were then judged independently by two reviewers, who did not know whether a label came from a human or an LLM. The allowed label sets resulting from this review served as the final reference (Section 5.2). Finally, the human and LLM classifications were evaluated against this reference (Sections 5.3–5.8).
+The research approach is shown in Figure 3.1. First, a codebook was developed that defines the functional classes and the rules for assigning an assembly to them (Section 4.1). BMG assemblies and their technical documentation were collected to form the dataset (Section 4.2). In a labeling workshop, human annotators classified the assemblies according to the codebook (Section 4.3). A review of these classifications against the codebook and the documentation established a first reference and grouped the assemblies by ambiguity regime (Section 4.4). The agreement among the annotators is reported for the assemblies with an unambiguous classification (Section 4.5). Next, different LLMs classified the same assemblies using the same codebook rules, with variation in the prompts and input representations (Section 5.1). As the LLMs could assign labels that had not been considered before, all labels assigned by the human annotators or the LLMs were then judged independently by two reviewers, who did not know whether a label came from a human or an LLM. The allowed label sets resulting from this review served as the final reference (Section 5.2). Finally, the human and LLM classifications were evaluated against this reference (Sections 5.3–5.8).
 
 The codebook was developed jointly by the author and the supervisor. The author compiled the dataset, helped organise and then evaluated the labeling workshop, conducted all the LLM experiments and the evaluation in Chapter 5, and participated in the final review. Parts of the results are also reported in Fastabend et al. (2027).
 
 （21.12. 新增：职责说明。Fastabend et al. (2027) = ICED 2027 投稿（已提交），参考文献条目待补标题和作者。）
 
-研究流程见图 3.1。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。本研究收集了 BMG 的 BG 及其技术文档，以构建数据集（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和技术文档复核分类结果后，确定了初步参考标签，并将各 BG 归入相应的歧义类别（4.4 节）。标注者之间的一致性在分类明确的 BG 上报告（4.5 节）。随后，不同的 LLM 按同一套 Codebook 规则对同一批 BG 进行分类，并采用不同的提示词和输入方式（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，随后由两名复核者独立判断人工标注者或 LLM 给出的所有标签，他们不知道某个标签来自人还是 LLM。此次复核确定的允许标签集构成了最终评价基准（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
+图 3.1 展示了研究方法。首先编写 Codebook，定义功能类别以及把 BG 归入各类别的规则（4.1 节）。本研究收集了 BMG 的 BG 及其技术文档，以构建数据集（4.2 节）。在标注研讨会中，人工标注者按 Codebook 对这些 BG 分类（4.3 节）。对照 Codebook 和技术文档复核分类结果后，确定了第一版参考，并将各 BG 归入相应的歧义区间（4.4 节）。标注者之间的一致性在分类明确的 BG 上报告（4.5 节）。随后，不同的 LLM 按同一套 Codebook 规则对同一批 BG 进行分类，并采用不同的提示词和输入方式（5.1 节）。由于 LLM 可能给出之前没有考虑过的标签，随后由两名复核者独立判断人工标注者或 LLM 给出的所有标签，他们不知道某个标签来自人还是 LLM。此次复核确定的允许标签集构成了最终评价基准（5.2 节）。最后，按这一参考评估人工和 LLM 的分类（5.3–5.8 节）。
 
 Codebook 由作者与导师共同制定。作者汇编了数据集，协助组织标注研讨会，随后对研讨会进行了评估，完成了第 5 章的全部 LLM 实验和评估，并参与了最终复核。部分结果也收录于 Fastabend et al. (2027)。
 
@@ -75,9 +75,9 @@ Codebook 由作者与导师共同制定。作者汇编了数据集，协助组�
 
 ### ② 研究问题与方法的对应
 
-Table 3.1 lists the chapters that answer each research question.
+Table 3.1 lists the sections that answer each research question.
 
-表 3.1 列出了回答各研究问题的章节。
+表 3.1 列出了回答各研究问题的对应小节。
 
 **Table 3.1: Research questions and corresponding sections**（表 3.1：研究问题与对应章节）
 
