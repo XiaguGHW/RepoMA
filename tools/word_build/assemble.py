@@ -30,7 +30,9 @@ def sect_keep(rng):
         if '<w:sectPr' in e and e.startswith('<w:p'):
             m=re.search(r'<w:pPr>.*?</w:pPr>',e,re.S); k.append('<w:p>'+m.group(0)+'</w:p>')
     return k
-b13=sum((B.blocks(f'chapter_{n}.md',f'# {n} ',None) for n in (1,2,3)),[])  # 23.12.: chapter_1-3.md aufgeteilt
+SUF='_alternating_sentences' if os.environ.get('FASSUNG')=='ueberarbeitet' else ''  # Kap. 1–3: Original oder Überarbeitung
+print('Kapitel 1–3:',SUF or 'Original')
+b13=sum((B.blocks(f'chapter_{n}{SUF}.md',f'# {n} ',None) for n in (1,2,3)),[])  # 23.12.: chapter_1-3.md aufgeteilt
 b5=B.blocks('chapter_5_R3.md','The LLM-based classification is evaluated','## 待办')
 b5=[('h1','Experimental Evaluation')]+b5+[('h2','Summary'),('p','[To be written.]')]
 # chapters 1-3 with sectPr kept at end of chapter 1
@@ -69,7 +71,7 @@ els2=els[:iI]+new13+els[iC4:iC5]+new5+els[iC6:]
 body2=''.join(els2)
 # ch4 edits
 old4=re.search(r'<w:p[ >](?:(?!</w:p>).)*The technical information was retrieved from two systems\..*?</w:p>',body2,re.S)
-md='\n'.join(open(f'/home/claude/repoma/thesis/chapter_{n}.md',encoding='utf-8').read() for n in (1,2,3))
+md='\n'.join(open(f'/home/claude/repoma/thesis/chapter_{n}{SUF}.md',encoding='utf-8').read() for n in (1,2,3))
 newtxt='The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.'  # Zwischentext; Absatz wird später in patch_ch4.py entfernt
 seg=old4.group(0); ppr=re.search(r'<w:pPr>.*?</w:pPr>',seg,re.S)
 body2=body2.replace(seg,'<w:p>'+(ppr.group(0) if ppr else '')+B.runs(newtxt)+'</w:p>')

@@ -459,3 +459,4 @@
 ## r40 之后
 - 3.2 最后一段（原文和修改版）：写明 64.6 % 来自 48 名工程师的研究（2026a），不是 92 人的调查（2026b）；“cannot be compensated” 按原文。
 - 第 1–3 章的修改版（`chapter_N_alternating_sentences.md`）与原文 `chapter_N.md` 保持独立，不合并（用户 23.12.）。审阅完成的版本：第 1 章 490572b，第 2 章 e7ded01，第 3 章 9a81750 + 上面一处。生成 Word 前先问用哪一套。
+- **v0.3_r41（23.12.2026）**：第 1–3 章用修改版（`FASSUNG=ueberarbeitet bash tools/word_build/baue.sh r41`），第 4、5 章、图片和表格与 r40 相同。用途：用户加 Zotero 引用后，请 Jonas 看第 1–4 章。
