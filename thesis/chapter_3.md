@@ -87,8 +87,8 @@ Table 3.1 assigns the research questions to the chapters in which they are answe
 | RQ2: LLM accuracy compared with human annotators, including ambiguous assemblies | Accuracy against allowed label sets, bootstrap intervals, difference tests with Holm correction | 5.2, 5.5, 5.6, 5.7 |
 | RQ3: Effect of prompt design and input representation | Prompt variants P1–P4, PDF / image / text input | 5.3, 5.4 |
 
-Cost and processing time are not the subject of a separate research question; they are reported as additional information on the practical applicability (Sections 4.5.3 and 5.8).
+In addition to the research questions, the time required and the cost are reported, as they are relevant for the practical application (Sections 4.5.3 and 5.8).
 
-成本和处理时间不单独作为研究问题，而是作为实际可用性的补充信息报告（4.5.3、5.8 节）。
+除研究问题外，本文还报告所需时间和成本，因为它们对实际应用很重要（4.5.3 和 5.8 节）。
 
 （RQ4 已于 18.12. 降级。表中 RQ 用简称，完整问题见 1.3。）
