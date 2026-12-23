@@ -1,28 +1,28 @@
 # 1 Introduction
 
-Industrial production systems depend on handling assemblies to grip, move and position workpieces. Existing assemblies are easier to find and reuse in new projects if they are classified by their main function. This thesis examines how reliably large language models (LLMs) can use technical documentation to classify assemblies by main function and compares their performance with that of human annotators. This chapter presents the industrial context and motivation, defines the problem, formulates the objective and research questions, and outlines the structure of the thesis.
+Industrial production systems rely on handling assemblies to grip, move and position workpieces. Existing assemblies are easier to find and reuse in new projects if they are classified by their main function. This thesis examines how reliably large language models (LLMs) can use technical documentation to classify assemblies by main function and compares their performance with that of human annotators. This chapter presents the industrial context and motivation, defines the problem, formulates the objective and research questions, and outlines the structure of the thesis.
 
-工业生产系统需要搬运装配体来夹持、移动和定位工件。如果现有装配体按主功能分类，就更容易在新项目中找到并复用它们。本文考察大语言模型（LLM）依据技术文档按主功能对装配体分类的可靠性，并将其表现与人工标注者的表现进行比较。本章介绍工业背景与研究动机，说明待解决的问题，提出研究目标与研究问题，并概述论文结构。
+工业生产系统依靠搬运装配体完成工件的夹持、移动和定位。如果现有装配体按主功能分类，就更容易在新项目中找到并复用它们。本文考察大语言模型（LLM）依据技术文档按主功能对装配体分类的可靠性，并将其表现与人工标注者的表现进行比较。本章介绍工业背景与研究动机，说明待解决的问题，提出研究目标与研究问题，并概述论文结构。
 
 ## 1.1 Motivation and Industrial Context | 动机与工业背景
 
 ### ① 复用的价值与现状
 
-In special-purpose machine building, each production system is developed for a specific product and process. Using components from past projects can lower design costs and reduce lead times (Brière-Côté et al., 2010). However, design reuse in such engineer-to-order settings faces challenges related to methodological support and the structuring of product information (Karhunen et al., 2024; Mustonen & Harkonen, 2024). Knowledge is also often shared and reused between projects in an incomplete and unstructured way (Løkkegaard et al., 2023), which can make suitable assemblies from earlier projects hard to find.
+In special-purpose machine building, each production system is developed for a specific product and process. Reusing components from earlier projects can reduce design costs and shorten lead times (Brière-Côté et al., 2010). However, design reuse in such engineer-to-order settings faces challenges related to methodological support and the structuring of product information (Karhunen et al., 2024; Mustonen & Harkonen, 2024). Knowledge is also often shared and reused between projects in an incomplete and unstructured way (Løkkegaard et al., 2023), which can make suitable assemblies from earlier projects hard to find.
 
-在专用机械制造中，每套生产系统都是为特定的产品和工艺开发的。将以往项目中的组件用于新项目，可以降低设计成本并缩短交付周期（Brière-Côté et al., 2010）。然而，这类按订单设计（engineer-to-order）环境中的设计复用仍面临方法支持和产品信息结构化方面的挑战（Karhunen et al., 2024；Mustonen & Harkonen, 2024）。此外，项目之间的知识传递和复用往往缺乏组织，内容也不完整（Løkkegaard et al., 2023），这使得以往项目中合适的 BG 有时难以找到。
+在专用机械制造中，每套生产系统都是为特定的产品和工艺开发的。复用以往项目中的组件可以降低设计成本、缩短交付周期（Brière-Côté et al., 2010）。然而，这类按订单设计（engineer-to-order）环境中的设计复用仍面临方法支持和产品信息结构化方面的挑战（Karhunen et al., 2024；Mustonen & Harkonen, 2024）。此外，项目之间的知识传递和复用往往缺乏组织，内容也不完整（Løkkegaard et al., 2023），这使得以往项目中合适的 BG 有时难以找到。
 
 ### ② 研究项目、BMG 现状与按主功能分类的作用
 
-This thesis forms part of a study on the use of generative artificial intelligence (AI) for design reuse, carried out jointly by the Institute for Engineering Design and Industrial Design (IKTD) at the University of Stuttgart and Bosch Manufacturing Solutions (BMG). At BMG, engineers currently search for assemblies mainly by identification numbers and designations, whereas the function of an assembly is insufficiently represented in the existing systems (Fastabend et al., 2026b). Grouping assemblies by their main function is considered an important step toward representing them in a way that makes them easier to find and reuse (Fastabend et al., 2026a). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
+This thesis is part of a research collaboration on the use of generative artificial intelligence (AI) for design reuse, carried out jointly by the Institute for Engineering Design and Industrial Design (IKTD) at the University of Stuttgart and Bosch Manufacturing Solutions (BMG). At BMG, engineers currently search for assemblies mainly by identification numbers and designations, whereas the function of an assembly is insufficiently represented in the existing systems (Fastabend et al., 2026b). Classifying assemblies by their main function is regarded as an important step toward a representation that supports their search and reuse (Fastabend et al., 2026a). Classifying a large stock of existing assemblies manually, however, requires considerable effort, which motivates an automated classification.
 
-斯图加特大学设计技术与工业设计研究所（IKTD）与 Bosch Manufacturing Solutions（BMG）合作研究生成式人工智能（AI）在设计复用中的应用，本文是该研究的一部分。在 BMG，工程师目前主要通过编号和名称搜索 BG，而现有系统对 BG 功能的体现不足（Fastabend et al., 2026b）。要让 BG 的表示方式便于检索和复用，按主功能分类被认为是重要的一步（Fastabend et al., 2026a）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
+本文是斯图加特大学设计技术与工业设计研究所（IKTD）与 Bosch Manufacturing Solutions（BMG）合作研究的一部分，双方共同研究生成式人工智能（AI）在设计复用中的应用。在 BMG，工程师目前主要通过编号和名称搜索 BG，而现有系统对 BG 功能的体现不足（Fastabend et al., 2026b）。按主功能对 BG 分类，被视为建立便于检索和复用的表示方式的重要一步（Fastabend et al., 2026a）。但对大量现有 BG 进行人工分类需要相当大的投入，这促使人们考虑自动分类。
 
 ### ③ LLM 的机会与本文的做法
 
-LLMs offer a new approach to this task. LLMs can use written instructions to solve new tasks without training data specific to those tasks (Brown et al., 2020). In this thesis, LLMs and human annotators therefore classify the same handling assemblies of BMG by main function according to the same rules, and their results are compared.
+LLMs offer a new approach to this task. They can solve new tasks from instructions formulated as text, without task-specific training data (Brown et al., 2020). In this thesis, LLMs and human annotators therefore classify the same handling assemblies of BMG by main function according to the same rules, and their results are compared.
 
-LLM 为这一任务提供了新的途径。LLM 可以依据文字指令完成新任务，无需为这些任务提供专门的训练数据（Brown et al., 2020）。因此，本文让 LLM 和人工标注者按照同样的规则，对 BMG 的同一批搬运 BG 按主功能分类，并比较两者的结果。
+LLM 为这一任务提供了新的途径。它们只根据文字指令就能完成新任务，不需要针对任务的训练数据（Brown et al., 2020）。因此，本文让 LLM 和人工标注者按照同样的规则，对 BMG 的同一批搬运 BG 按主功能分类，并比较两者的结果。
 
 （文献同 ICED 引言，Word 参考文献需新增：Brière-Côté, A., Rivest, L., & Desrochers, A. (2010). Adaptive generic product structure modelling for design reuse in engineer-to-order products. *Computers in Industry*, 61(1), 53–65. DOI 10.1016/j.compind.2009.07.005 ｜ Karhunen, V., Juuti, T., & Järvenpää, E. (2024). Supporting design reuse in engineer-to-order context: A systematic literature review. *Proceedings of NordDesign 2024*, 521–529. DOI 10.35199/NORDDESIGN2024.56 ｜ Mustonen, E., & Harkonen, J. (2024). Commercial and technical productization for design reuse in engineer-to-order business. *IEEE Transactions on Engineering Management*, 71, 1271–1284. DOI 10.1109/TEM.2022.3155791（2022 在线发表，卷页年份 2024）｜ Løkkegaard, M., Bertram, C. A., Mortensen, N. H., Hvam, L., & Haug, A. (2023). Identifying profitable reference architectures in an engineer-to-order context. *International Journal of Production Research*, 61(4), 1358–1372. DOI 10.1080/00207543.2022.2036850。四篇已核对（18.12.）：Brière-Côté 摘要倒数第 2 句（降低设计成本、缩短交付周期）✓；Karhunen 摘要及第 4、5 节（ETO 方法缺口）△ → 句子收窄；Mustonen & Harkonen 摘要、第 V、VI 节（产品化不足导致复用不足）△ → 句子收窄；Løkkegaard 摘要第 3 句（跨项目知识传递与复用 unstructured, incomplete）✓。书目信息均一致。提纲里原有的 Hou et al. (2023)、Lupinetti et al. (2019)、Ning et al. (2024) 不使用（Hou 见下）。
 研究项目（18.12. 确认）：IKTD（斯图加特大学）与 BMG 的合作，不写正式项目名称；依据是 Fastabend et al. (2026a) 的作者单位（公开）。IKTD 英文全称已核对。4.2 中 „the research project outlined in Section 1.1“ 引用这里。Hou et al. (2023) 已核对引言（18.12.）：原文为 “at least 75% of new product designs reuse existing knowledge and models”，转引自 Ullman，并非 Hou 自己的调查；与“约 75 % 的新零件模型基于已有设计改型”在数量限定、对象和含义上都不同；另引 Gunn 的 20 % / 40 % / 40 % 是另一来源。决定：1.1 不用任何百分比，只保留定性论述（复用可节省时间和成本，Brière-Côté et al., 2010）。）
@@ -31,39 +31,39 @@ LLM 为这一任务提供了新的途径。LLM 可以依据文字指令完成新
 
 ### ① 功能的主观性与歧义
 
-An assembly's function cannot be treated as an objective property that is directly apparent from its documentation. Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16), and different engineers may describe the same assembly in different ways. For some assemblies, several classes are reasonable based on the documentation, leaving no single correct answer. Disagreement in such cases does not necessarily indicate an error (Plank, 2022), and an evaluation of automated classification has to take this into account.
+The function of an assembly is not an objective property that can simply be read from its documentation. Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16), and different engineers may describe the same assembly in different ways. For some assemblies, the documentation can reasonably support more than one class, so that a single correct answer does not exist. Disagreement in such cases does not necessarily indicate an error (Plank, 2022), and an evaluation of automated classification has to take this into account.
 
-不能把 BG 的功能视为可以直接从文档中读出的客观属性。哪些功能被视为主功能，取决于观察角度和所选的系统边界（Pahl et al., 2021, S. 16），不同的工程师也可能以不同方式描述同一个 BG。对于某些 BG，文档为多个不同类别都提供了合理依据，因此没有唯一正确的答案。这种情况下的分歧不一定意味着有人出错（Plank, 2022），对自动分类的评估必须考虑到这一点。
+BG 的功能不是可以直接从文档中读出的客观属性。哪些功能被视为主功能，取决于观察角度和所选的系统边界（Pahl et al., 2021, S. 16），不同的工程师也可能以不同方式描述同一个 BG。对某些 BG，文档可以合理地支持不止一个类别，因此不存在唯一正确的答案。这种情况下的分歧不一定意味着有人出错（Plank, 2022），对自动分类的评估必须考虑到这一点。
 
 ### ② 文档的多样性
 
-The documentation of an assembly consists of different types of documents, such as CAD views, technical drawings, bills of materials and data sheets, whose extent and completeness vary between assemblies. Designers choose the designations, which can vary (Shahwan et al., 2015), so identifying the function usually requires drawing on several documents (Section 2.2). It is therefore not obvious how the documentation should be provided to an LLM and which information the models actually use.
+The documentation of an assembly consists of different types of documents, such as CAD views, technical drawings, bills of materials and data sheets, whose extent and completeness vary between assemblies. The designations are chosen by the designers and are not always consistent (Shahwan et al., 2015), so the function usually has to be inferred from several documents (Section 2.2). It is therefore not obvious how the documentation should be provided to an LLM and which information the models actually use.
 
-BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、物料清单和数据表，各 BG 文档的多少和完整程度不同。设计者自行选择名称，命名有时不一致（Shahwan et al., 2015），因此通常要结合多份文档来推断功能（2.2 节）。所以，应该以什么形式把文档提供给 LLM、模型实际用到了哪些信息，都不是显而易见的。
+BG 的文档由不同类型的文档组成，例如 CAD 视图、技术图纸、物料清单和数据表，各 BG 文档的多少和完整程度不同。名称由设计者自定，并不总是一致（Shahwan et al., 2015），因此功能通常要从多份文档中推断（2.2 节）。所以，应该以什么形式把文档提供给 LLM、模型实际用到了哪些信息，都不是显而易见的。
 
 ### ③ 研究空缺
 
-This leaves open the question of whether LLMs can use such documentation to identify the main function of industrial assemblies with the same reliability as human annotators. Existing studies mostly rely on part and assembly names or on public datasets, and label ambiguity and the comparison with several human annotators are often not considered (Section 2.7).
+It is therefore unclear whether LLMs can identify the main function of industrial assemblies from such documentation as reliably as human annotators. Existing studies mostly rely on part and assembly names or on public datasets, and label ambiguity and the comparison with several human annotators are often not considered (Section 2.7).
 
-因此，LLM 根据这类文档识别工业 BG 的主功能时，能否达到人工标注者的可靠程度，仍有待确定。已有研究大多依赖零件和装配体名称或公开数据集，而且往往没有考虑标签歧义，也没有与多名人工标注者比较（2.7 节）。
+因此，LLM 能否依据这样的文档，像人工标注者一样可靠地识别工业 BG 的主功能，目前还不清楚。已有研究大多依赖零件和装配体名称或公开数据集，而且往往没有考虑标签歧义，也没有与多名人工标注者比较（2.7 节）。
 
 ## 1.3 Objectives and Research Questions | 研究目标与研究问题
 
 ### ① 研究目标
 
-The objective of this thesis is to address this gap by systematically comparing how LLMs and human annotators classify assemblies from industrial practice. The study develops a classification scheme based on rules and checks how consistently human annotators apply it. The LLMs are then evaluated on the same assemblies, and the influence of the prompt and the input representation is analysed. The study addresses three research questions.
+The objective of this thesis is to address this gap by systematically comparing how LLMs and human annotators classify assemblies from industrial practice. To this end, the thesis establishes a rule-based classification scheme and examines how consistently human annotators apply it. The LLMs are then evaluated on the same assemblies, and the influence of the prompt and the input representation is analysed. This leads to three research questions:
 
-本文的目标是针对这一空缺，系统地比较 LLM 和人工标注者对来自工业实践的 BG 的分类。为此，本文先制定一套基于规则的分类方案，并考察人工标注者应用该方案时的一致性；然后在同一批 BG 上评估 LLM，并分析 prompt 和输入方式的影响。本文据此提出三个研究问题。
+本文的目标是针对这一空缺，系统地比较 LLM 和人工标注者对来自工业实践的 BG 的分类。为此，本文先建立一套基于规则的分类方案，并考察人工标注者应用该方案时的一致性；然后在同一批 BG 上评估 LLM，并分析 prompt 和输入方式的影响。由此得出三个研究问题：
 
 ### ② 研究问题
 
-- **RQ1:** How can a set of rules support consistent classification of assemblies by main function, and how consistently do human annotators follow these rules?
+- **RQ1:** How can assemblies be classified by main function in a consistent, rule-based way, and how consistently do humans apply these rules?
 - **RQ2:** How accurately do LLMs classify assemblies compared with human annotators, including assemblies whose documentation supports more than one class?
-- **RQ3:** What effect do prompt design and input representation have on classification accuracy?
+- **RQ3:** How do prompt design and input representation affect the classification accuracy?
 
-- RQ1：如何用一套规则按主功能对 BG 进行一致的分类？人工标注者应用这些规则时的一致性如何？（第 4 章：Codebook、工作坊、α）
+- RQ1：怎样按主功能对 BG 做一致的、基于规则的分类？人在应用这些规则时一致性如何？（第 4 章：Codebook、工作坊、α）
 - RQ2：与人工相比，LLM 的分类准确率如何？包括文档支持多个类别的 BG。（5.6，差值区间）
-- RQ3：prompt 设计和输入方式对分类准确率有什么影响？（5.3、5.4）
+- RQ3：prompt 设计和输入方式如何影响分类准确率？（5.3、5.4）
 
 In addition to these research questions, the cost and processing time of the LLM-based classification are reported to indicate its practical applicability (Section 5.8).
 
@@ -76,12 +76,12 @@ In addition to these research questions, the cost and processing time of the LLM
 
 ## 1.4 Structure of the Thesis | 论文结构
 
-Figure 1.1 outlines how the thesis is organised around its objective and research questions. Chapter 2 provides the theoretical background and identifies the research gap. Drawing on this background and research gap, Chapter 3 examines the situation at BMG and uses that analysis to develop the research approach. Chapter 4 lays the foundation for the comparison: it develops the classification scheme, has it applied by human annotators in a workshop and establishes the reference labels (RQ1). Using this foundation, Chapter 5 evaluates the LLMs, compares their performance with that of human annotators and investigates how the prompt and input representation affect the results (RQ2 and RQ3). Finally, Chapter 6 brings the results together, answers the research questions, and discusses the limitations and the implications for practice.
+Figure 1.1 outlines how the thesis is organised around its objective and research questions. Chapter 2 provides the theoretical background and identifies the research gap. Building on this, Chapter 3 analyses the situation at BMG and derives the research approach. Chapter 4 lays the foundation for the comparison: it develops the classification scheme, has it applied by human annotators in a workshop and establishes the reference labels (RQ1). Using this foundation, Chapter 5 evaluates the LLMs, compares their performance with that of human annotators and investigates how the prompt and input representation affect the results (RQ2 and RQ3). Finally, Chapter 6 brings the results together, answers the research questions, and discusses the limitations and the implications for practice.
 
 *[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
 <img src="figures/fig_1_1_structure.png" alt="Figure 1.1" width="720">
 
-图 1.1 展示了论文如何围绕研究目标和研究问题组织各章。第 2 章介绍理论基础，并指出研究空缺。第 3 章以前述理论基础和研究空缺为出发点，分析 BMG 的现状，并据此制定研究方法。第 4 章为比较打下基础：建立分类方案，在研讨会中由人工标注者应用，并建立参考标签（RQ1）。在此基础上，第 5 章评估 LLM，将其表现与人工标注者的表现进行比较，并考察 prompt 和输入方式如何影响结果（RQ2 和 RQ3）。最后，第 6 章汇总结果，回答研究问题，并讨论局限和对实践的意义。
+图 1.1 展示了论文如何围绕研究目标和研究问题组织各章。第 2 章介绍理论基础，并指出研究空缺。在此基础上，第 3 章分析 BMG 的现状，并得出研究方法。第 4 章为比较打下基础：建立分类方案，在研讨会中由人工标注者应用，并建立参考标签（RQ1）。在此基础上，第 5 章评估 LLM，将其表现与人工标注者的表现进行比较，并考察 prompt 和输入方式如何影响结果（RQ2 和 RQ3）。最后，第 6 章汇总结果，回答研究问题，并讨论局限和对实践的意义。
 
 （Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
