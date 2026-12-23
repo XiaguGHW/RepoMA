@@ -185,7 +185,7 @@ Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名�
 
 ## 收尾待办（最后整理附录和参考文献时做）
 
-- [ ] Fastabend et al. (2027)（ICED 2027，已提交）：向 Jonas 确认作者和标题，补全 `references_ch4_ch5.md` 末尾的条目并录入 Zotero。正文引用（3.3 末尾、4.1）已写好。
+- [ ] Fastabend et al. (2027)（ICED 2027，已提交）：标题已知（*Accuracy, Ambiguity and Agreement in Functional Human- and LLM-Based Mechanical Assembly Classification*，23.12.）；向 Jonas 确认作者名单，补全 `references_ch4_ch5.md` 末尾的条目并录入 Zotero。正文引用（3.3 末尾、4.1）已写好。
 - [ ] Word 中的纯文本引用换成 Zotero 引用。
 - [ ] 附录 A–E 整理。
 - [ ] AI 使用声明：定稿时问 Jonas 哪些用途要写，再改。现有版本只写了语言润色/翻译、图、代码；还需考虑：起草和修改正文段落、辅助结果分析（如 77 个错误 BG 的原因归类）、是否用过 ChatGPT。

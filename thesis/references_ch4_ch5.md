@@ -155,7 +155,7 @@ ER  -
 
 | 正文引用 | 文献 | 注意 |
 |---|---|---|
-| Fastabend et al., 2027 | Fastabend, J., … (2027). *[标题待补]*. Submitted to the International Conference on Engineering Design (ICED 2027). | 已投稿、未发表：Zotero 类型选 Conference Paper，Extra 填 “submitted”；作者和标题向 Jonas 确认。引用位置：3.3 末尾、4.1 类别定义之后。 |
+| Fastabend et al., 2027 | Fastabend, J., … (2027). *Accuracy, Ambiguity and Agreement in Functional Human- and LLM-Based Mechanical Assembly Classification*. Submitted to the International Conference on Engineering Design (ICED 2027). | 已投稿、未发表：Zotero 类型选 Conference Paper，Extra 填 “submitted”；作者名单向 Jonas 确认。引用位置：3.3 末尾、4.1 类别定义之后。 |
 
 ---
 
@@ -224,7 +224,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 复制整个代码框，Datei → Aus Zwischenablage importieren（Strg + Umschalt + Alt + I）。
 
 - Bosch Manufacturing Solutions：作者须为单栏机构名；访问日期按实际日期修改。
-- Fastabend et al. 2027：标题和其余作者是占位，向 Jonas 确认后补全；Extra 填 “submitted”。
+- Fastabend et al. 2027：标题已补（23.12.）；其余作者仍是占位，向 Jonas 确认后补全；Extra 填 “submitted”。
 
 ```
 TY  - CHAP
@@ -258,7 +258,7 @@ TY  - CPAPER
 AU  - Fastabend, Jonas
 AU  - PLATZHALTER, A.
 AU  - PLATZHALTER, B.
-TI  - [TITEL FEHLT - Jonas fragen]
+TI  - Accuracy, Ambiguity and Agreement in Functional Human- and LLM-Based Mechanical Assembly Classification
 T2  - International Conference on Engineering Design (ICED 2027)
 PY  - 2027
 ER  - 
