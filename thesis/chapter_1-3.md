@@ -243,9 +243,9 @@ The confidence intervals described so far refer to individual values. When two m
 
 ### ④ 多重比较
 
-When many comparisons are made, the probability that at least one of them appears significant by chance increases. The Holm procedure adjusts the p-values of a family of comparisons so that this probability remains at the chosen level, while being less conservative than the Bonferroni correction (Holm, 1979; Bender & Lange, 2001).
+When many comparisons are made, the probability that at least one of them appears significant by chance increases. The Holm procedure adjusts the p-values of a group of related comparisons (a family) so that this probability does not exceed the chosen level. It is less strict than the simpler Bonferroni correction, so that real differences are more likely to be detected (Holm, 1979; Bender & Lange, 2001).
 
-进行多次比较时，至少有一个比较因偶然而显得显著的概率会增大。Holm 方法调整一组比较的 p 值，使这一概率保持在设定水平，同时比 Bonferroni 校正不那么保守（Holm, 1979；Bender & Lange, 2001）。
+进行多次比较时，至少有一个比较因偶然而显得显著的概率会增大。Holm 方法调整一组相关比较（family）的 p 值，使这一概率不超过设定水平。它没有更简单的 Bonferroni 校正那么严格，因此更容易发现真实的差异（Holm, 1979；Bender & Lange, 2001）。
 
 ## 2.7 Related Work and Research Gap | 相关研究与研究空缺（原 2.6）
 

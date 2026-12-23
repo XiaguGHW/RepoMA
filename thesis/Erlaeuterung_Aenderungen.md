@@ -430,3 +430,4 @@
 - 2.6 bootstrap 段：先引入为什么需要置信区间、95 % 的含义，再讲 bootstrap 和百分位区间。
 - 2.6：百分位区间可能偏移 → “For this reason, this thesis uses the … BCa interval”。
 - 2.6 显著性段：从头解释什么是显著、为什么看 0、p 值的含义；显著性水平不再用 α（与 Krippendorff’s α 冲突），5.2 同步。
+- 2.6 多重比较：解释 family，说明 Holm 与 Bonferroni 的区别。
