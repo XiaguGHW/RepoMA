@@ -1,0 +1,181 @@
+# 2 State of the Art
+
+This chapter introduces the background for the thesis. It first covers functional classification and the technical documentation of assemblies, then the LLMs and the design of prompts. The rest of the chapter discusses human annotation, the metrics and statistical methods used in the evaluation, and the related work that helps identify the research gap.
+
+本章概述本文所需的理论背景。首先介绍功能分类和 BG 的技术文档，然后介绍 LLM 和 prompt 设计。后续各节介绍人工标注、评估使用的指标和统计方法，以及用于明确研究空缺的相关研究。
+
+## 2.1 Functional Classification of Assemblies | 装配体的功能分类
+
+### ① 主功能的概念
+
+In engineering design, a technical system can be described by its function, that is, the intended relationship between its inputs and outputs. A system's overall function can be divided into several subfunctions. Main functions are those subfunctions that directly serve the overall function, whereas auxiliary functions contribute to it only indirectly, in the sense of supporting functions. The system boundary determines which functions are treated as main functions and which are treated as auxiliary functions (Pahl et al., 2021, p. 16). In this thesis, the main function of an assembly denotes the purpose for which it exists in the process, such as moving a part along one direction or turning it about one axis. Assemblies are therefore classified by their main function, and actuators used solely for auxiliary functions such as clamping or locking do not affect the classification. The system boundary is the assembly as a whole.
+
+在工程设计中，技术系统可以用它的功能来描述，也就是输入与输出之间预期的关系。系统的总功能可以划分为若干分功能。主功能是直接服务于总功能的分功能，辅助功能则以支持性功能的形式，只间接地为总功能做出贡献。所选的系统边界决定哪些功能属于主功能，哪些属于辅助功能（Pahl et al., 2021, S. 16）。本文中，BG 的主功能指它在工艺过程中存在的目的，例如沿一个方向移动零件或绕一根轴转动零件。因此，本文按主功能对 BG 分类，仅用于夹紧或锁止等辅助功能的执行器不影响分类。系统边界是整个 BG。
+
+（文献：Pahl, G., Beitz, W., Gericke, K., Bender, B., Feldhusen, J., & Grote, K.-H. (2021). Grundlagen technischer Systeme. In B. Bender & K. Gericke (Hrsg.), *Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung* (9. Aufl.). Springer Vieweg. 印刷版 ISBN 978-3-662-57302-0，电子版 978-3-662-57303-7。正文 (Pahl et al., 2021, S. 16)。Zotero：条目类型 Book Section，六位章节作者按原顺序，Editor 填 Bender、Gericke，页码范围按章节页面填。已核对（18.12.，基于带页码的在线正文转录；Springer 官方章节页确认第 2 章为 S. 9–25；**定稿前在 SpringerLink PDF 上目视确认 S. 16**）：2.3 Funktionszusammenhang，S. 16：„Hauptfunktionen sind solche Teilfunktionen, die unmittelbar der Gesamtfunktion dienen.“ „Nebenfunktionen tragen im Sinne von Hilfsfunktionen nur mittelbar zur Gesamtfunktion bei.“ 同页：划分取决于观察层级和系统边界。回应 Jonas 评论 42。）
+
+### ② 自动功能分类的已有方法
+
+Researchers have investigated automated approaches because classifying assemblies manually by their main function takes considerable effort (Section 1.1). Rule-based methods infer the functional designation of components, such as screws or nuts, from their geometric interfaces in CAD assembly models (Shahwan et al., 2015), while machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026c). Both approaches require preparation, either to formalize the rules or to collect and organize enough training data. LLM-based approaches, which may avoid both, are discussed in Section 2.7, after the necessary fundamentals have been introduced.
+
+人工按主功能对 BG 分类需要投入较多精力（1.1 节），因此研究者探索了自动化方法。基于规则的方法根据零件在 CAD 装配模型中的几何接触面，推断零件（例如螺钉或螺母）的功能名称（Shahwan et al., 2015），机器学习方法则从带标签的样本中学习分类（Fastabend et al., 2026c）。这两种方法都需要事先准备，即将规则形式化，或收集和整理足够的训练数据。基于 LLM 的方法可能避免这两点，在介绍完必要的基础之后，于 2.7 节讨论。
+
+（文献同 ICED 引言：Fastabend et al. (2026a) DESIGN2026, DOI 10.1017/pds.2026.10587；Fastabend, J., Roth, D., & Kreimeyer, M. (2026c). Systematic review of AI assisted reuse of CAD data in mechanical engineering. Procedia CIRP 142, 49–54, DOI 10.1016/j.procir.2026.05.222（**注意：** ICED 里这篇是 2026b；本文的 2026b 是 3.2 用的 CIRP 调查论文 Empirical analysis …, 37–42, DOI …220。Word 里用 Zotero 引用时 a/b/c 由 Zotero 自动区分，作者不同时也可能直接列出更多作者）；Shahwan, A., Foucault, G., Léon, J.-C., & Fine, L. (2015). Functional restructuring of CAD models for FEA purposes. *Engineering Computations*, 32(1), 155–176, DOI 10.1108/EC-03-2013-0088。**分工：** 复用的价值和现状（Brière-Côté、Karhunen、Mustonen、Løkkegaard）放 1.1；LLM 方法（Elhambakhsh 等）放 2.7；这里只写“分类方法”。Shahwan 2015 已核对（18.12.，读了全文）：用几何接触面 + 力学 / 运动学推理 + 本体（ontology）中的规则，给 DMU 中的零件自动赋予功能名称（如 cap screw），目的是加快 FEA 前处理；对象是标准件级别的零件，不是 BG。适合作“基于规则、需要形式化规则库”的例子。另外文中 4.3 节指出 BOM 中的零件名称由用户自定义、不统一、不可靠——可在 1.2 ②（名称不一定反映功能）引用。）
+
+## 2.2 Technical Documentation | 技术文档
+
+### ① BG 文档的组成
+
+The technical documentation considered in this study comprises four complementary sources of assembly information: (a) three-dimensional CAD models and their views, which show the geometry and spatial arrangement; (b) technical drawings, which specify dimensions and tolerances and can clarify assembly relationships; (c) bills of materials, which identify the constituent parts, their quantities and part numbers; and (d) manufacturer data sheets, which describe the functions and technical parameters of purchased components such as drives, cylinders and grippers. In industry, product data management (PDM) systems help manage engineering documents and their links to product structures, including versions, releases and changes (Eigner & Stelzer, 2009).
+
+本研究考虑的技术文档包括四类互为补充的 BG 信息来源：(a) 三维 CAD 模型及其视图，呈现几何形状和空间布置；(b) 技术图纸，规定尺寸和公差，并可用于明确装配关系；(c) 物料清单，列明组成零件、数量及编号；(d) 制造商数据表，描述驱动、气缸和夹爪等外购件的功能与技术参数。在工业应用中，产品数据管理（PDM）系统帮助管理工程文档及其与产品结构的关联，涵盖版本、发布和变更管理（Eigner & Stelzer, 2009）。
+
+### ② 文档中的功能信息
+
+No single document necessarily states an assembly's main function explicitly. Shahwan et al. (2015, Section 4.3) note that user-defined component names may be inconsistent and are therefore unreliable for functional identification. Assembly designations therefore serve as clues in this study and are insufficient on their own to establish the function. A functional classification may require combining views and drawings to understand the arrangement of moving components, bills of materials to identify actuators, and data sheets to establish motion types and parameters such as stroke or rotation angle. The evidence needed for classification is therefore spread across different documents and formats. For this reason, further documentation has to be consulted in this thesis whenever the designation and image do not clearly show how the assembly moves. This also motivates the study of how input form affects classification by LLMs.
+
+BG 的主功能不一定能在任何一份文档中找到明确说明。Shahwan et al.（2015，第 4.3 节）指出，用户自行指定的零件名称可能不一致，因此不适合作为功能识别的可靠依据。因此，本文将 BG 名称作为线索，仅凭名称不足以确定其功能。功能分类可能需要结合视图与图纸理解运动部件的布置，通过物料清单识别执行器，并利用数据表确认运动类型及行程、旋转角度等参数。因此，分类所需的证据分布在不同类型和格式的文档中。因此，在本文中，如果名称和图片不能清楚表明 BG 怎样运动，就必须查阅其他文档。基于这一点，本文也考察输入形式对 LLM 分类的影响。
+
+（文献，已核对 18.12.：
+- Eigner, M., & Stelzer, R. (2009). *Product Lifecycle Management: Ein Leitfaden für Product Development und Life Cycle Management* (2. Aufl.). Springer. https://doi.org/10.1007/b93672 —— 第 3 章（S. 27–45）PDM/PLM，第 6 章（S. 125–214）产品结构、文档管理、发布与变更管理；需要时可加页码。
+- Shahwan et al. (2015) 4.3 节讨论的是零件名称；用到 BG 名称上是本研究的判断原则，正文已写成 “Accordingly, … in this study”。
+- 分工：Teamcenter、DFC 和 Fastabend 2026a 的调查数字放 3.2。）
+
+## 2.3 LLMs and Multimodal Models | 大语言模型与多模态模型
+
+### ① 基本原理
+
+LLMs are neural networks based on the transformer architecture (Vaswani et al., 2017) that are pre-trained on large text corpora to predict the next token, a unit of text such as a word or part of a word. Models of sufficient size can solve new tasks using instructions or a few examples in the input while keeping their parameters fixed (Brown et al., 2020). This makes it possible to use them as classifiers without task-specific training data, with the classification rules formulated as text. Multimodal models also process images, which are converted into tokens just as text is. The amount of input a model can process at once is therefore measured in tokens. Asking a model to produce its reasoning steps before giving the answer can improve its performance on tasks that require several steps (Kojima et al., 2022; Wei et al., 2022). Several current models generate such reasoning steps by default.
+
+LLM 是基于 Transformer 架构的神经网络（Vaswani et al., 2017），在大规模文本语料上预训练，用来预测下一个 token。token 是文本的单位，例如一个词或词的一部分。当模型足够大时，它可以利用输入中的指令或少量示例完成新任务，模型参数无需改变（Brown et al., 2020）。因此可以不用任务专门的训练数据、只用文字写出分类规则，就把它们当作分类器使用。多模态模型也能处理图片，图片和文本一样会被转换为 token。因此，模型一次能处理的输入量以 token 计。要求模型先写出中间推理步骤，再给出答案，可能改善它在多步骤任务中的表现（Kojima et al., 2022；Wei et al., 2022）。目前有些模型默认就会生成这样的推理步骤。
+
+（文献：Vaswani, A., et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems*, 30. ｜ Brown, T. B., et al. (2020). Language models are few-shot learners. *Advances in Neural Information Processing Systems*, 33, 1877–1901. ｜ Wei, J., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. *NeurIPS*, 35. ｜ Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., & Iwasawa, Y. (2022). Large language models are zero-shot reasoners. *NeurIPS*, 35. 四篇都可在 Zotero 用 arXiv 号添加：1706.03762、2005.14165、2201.11903、2205.11916。最后一句“推理 token 计入输出”与 5.8 的 Gemini 2.5 Pro 推理 token 对应；如需引用，可用各提供方的文档。）
+
+### ② 文档输入方式
+
+A model can receive technical documents as PDF files, page images or extracted text. The providers process PDF files differently. For Claude, the interface automatically turns each page into an image and sends it to the model along with the machine-readable text extracted from that page (Anthropic, 2026). Gemini processes PDF documents with native vision and can thus understand both the text and the image content of the documents (Google, 2026). Text input requires first extracting the text from images and scanned pages using optical character recognition (OCR), for example with the open-source engine Tesseract (Smith, 2007). Even when the same documents are provided, the forms can therefore differ in the information they retain: PDF files and images preserve drawings and layout, whereas extracted text conveys the wording of the documents, subject to extraction errors, but not their visual content. For a fair comparison, this thesis used the same documents in all three forms wherever possible (Section 5.4). The same documents can also lead to very different token counts depending on the form and the provider.
+
+模型可以接收 PDF 文件、页面图片或提取出的文本这三种形式的技术文档。各提供方处理 PDF 的方式不同。对于 Claude，接口会自动将每一页转换为图片，并把图片和从该页提取的机器可读文本一起交给模型（Anthropic, 2026）。Gemini 用原生视觉能力（native vision）处理 PDF 文档，因此能理解文档中的文字和图像内容（Google, 2026）。要使用文本输入，需先通过光学字符识别（OCR）提取图片和扫描页中的文字，例如使用开源引擎 Tesseract（Smith, 2007）。因此，即使提供同样的文档，这几种形式保留的信息也可能不同：PDF 和图片保留图纸和版面，而提取的文本传达文档的文字（可能有提取错误），但不包含视觉内容。为使比较公平，本文尽可能以三种形式提供同一批文档（5.4 节）。同样的文档，因形式和提供方不同，token 数也可能差别很大。
+
+（文献：Anthropic (2026). PDF support. Claude Docs；Google (2026). Document understanding. Gemini API Docs；Smith (2007) ICDAR —— 三条都已在 Word 参考文献里。核对（18.12.）：Claude 文档写明每页转图片、每页文字随图片一起提供；Gemini 文档写明每页相当于 258 个 token；2.3 不写 token（18.12.），只在 5.8 解释成本时写。为 5.4、5.8 提供背景。）
+
+### ③ 输出的非确定性
+
+LLMs generate their output by sampling from a probability distribution over the next token. Temperature controls the randomness of sampling, with lower values making the most probable token more likely to be selected. A temperature of 0 is therefore often used to obtain outputs that are as reproducible as possible. Even at a temperature of 0, the same request can produce different outputs (Atil et al., 2024). Results from a single run are therefore subject to run-to-run variation, which is why one configuration per model was run repeatedly in this thesis (Section 5.5).
+
+LLM 通过从下一个 token 的概率分布中采样来生成输出。温度决定采样的随机程度，数值越低，概率最高的 token 就越容易被选中。因此，常把温度设为 0，以尽可能得到可复现的输出。即使将温度设为 0，同一个请求也可能产生不同的输出（Atil et al., 2024）。因此单次运行的结果会受到运行间波动的影响，这也是本文每个模型有一个配置重复运行的原因（5.5 节）。
+
+（文献：Atil et al. (2024). Non-Determinism of „Deterministic“ LLM Settings. arXiv 2408.04667 —— 已在 Word 参考文献里。）
+
+## 2.4 Prompt Design | Prompt 设计
+
+### ① 基本策略
+
+A prompt is the input that tells an LLM what task to perform. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). A classification prompt usually lists the class names, defines them, gives rules for choosing a class and specifies an output format for automatic evaluation. The four prompt variants in this thesis differ in how much of the classification scheme they contain. The first three variants are zero-shot prompts, ranging from a list of class names to the full decision logic, and the fourth also includes borderline cases as examples with their correct classes (Section 5.3). These examples follow the idea of few-shot prompting but are short textual descriptions rather than complete assemblies with their documentation.
+
+Prompt 是用来告诉 LLM 要执行什么任务的输入。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常列出类别名称及其定义，给出选择类别的规则，并规定便于自动评估的输出格式。本文的四个 prompt 变体按包含多少分类方案的内容区分。前三种都是 zero-shot prompt，内容从仅提供类别名称到包含完整决策逻辑，第四种还增加了边界情况的示例及其正确类别（5.3 节）。这些示例沿用了 few-shot 的思路，但只是简短的文字描述，而不是带有文档的完整 BG。
+
+### ② 措辞敏感性
+
+Sclar et al. (2024) showed that changes in the formatting of a prompt alone, such as separators or capitalization, can change the accuracy of LLMs considerably, and that the size of this effect differs between models. Evaluating what a model can achieve may therefore require more than one prompt, and the choice of prompt can affect comparisons between models. For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).
+
+Sclar et al. (2024) 表明，仅仅改变 prompt 的格式（例如分隔符或大小写）就可能使 LLM 的准确率明显变化，而且这种影响的大小因模型而异。因此，要判断模型能达到什么水平，可能需要使用多个 prompt，所选的 prompt 也可能影响模型之间的比较。所以本文对每个模型比较了多个 prompt 变体（5.3 节）。
+
+（文献：Sclar et al. (2024) —— 已在 Word 参考文献里（arXiv 2310.11324，ICLR 2024）。论文摘要给出的最大差异是 LLaMA-2-13B 上最多 76 个准确率点；正文没写具体数字，想写的话请先在摘要里核对。）
+
+## 2.5 Reference Labels and Inter-Annotator Agreement | 参考标签与标注者一致性
+
+### ① 参考标签的问题
+Evaluating automated classification requires knowing the correct class for each item. The class assigned to an item is called its label. Reference labels, also called ground truth, are usually assigned by human annotators and serve as the standard for comparing results. However, such labels are not free of error. A review of labels in widely used benchmark datasets found that some were incorrect or incomplete and that many items had more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One way to address this is to review the reference labels explicitly and record the allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). The corresponding metric is defined in Section 2.6.
+
+要评估自动分类，首先需要知道每个样本的正确类别。给一个样本分配的类别称为它的标签（label）。参考标签（reference label）也称为 ground truth，通常由人工标注者给出，用作比较结果的标准。然而，这些标签并非没有错误。对常用基准数据集的标签进行复核后发现，部分标签有误或不完整，且许多样本有多个有效标签（Beyer et al., 2020；Shankar et al., 2020）。因此，标注者之间的分歧不一定意味着有人出错；对有些样本，它反映的是单个参考标签无法表达的真实歧义（Plank, 2022）。一种方法是明确复核参考标签，并记录每个样本的允许标签，使证据支持的每个标签都计为正确（Beyer et al., 2020；Shankar et al., 2020）。相应的指标在 2.6 节定义。
+
+（新增文献 Plank, B. (2022). The “Problem” of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation. *Proceedings of EMNLP 2022*, 10671–10682. DOI 10.18653/v1/2022.emnlp-main.731 —— 可选；它说明“标注分歧 ≠ 错误”，正好支撑 E2 / M 的区分。不想加就删掉这一句的引用。）
+
+### ② 标注者一致性：Krippendorff's α
+How reliable human labels are also depends on how consistently the annotators apply the classification scheme. Because annotators would agree on some items even if they assigned labels at random, coefficients that account for chance are used to measure consistency. They indicate how far the observed agreement exceeds the agreement that would be expected by chance (Artstein & Poesio, 2008). In this thesis, agreement is measured with Krippendorff's α, defined as
+
+  α = 1 − D_o / D_e                                                    (2.1)
+
+where Dₒ denotes the observed disagreement and Dₑ the expected disagreement among annotators. α equals 1 for perfect agreement and 0 for agreement at chance level (Krippendorff, 2018). Two other widely used coefficients place stricter requirements on the data, with Cohen's κ defined for two annotators (Cohen, 1960) and Fleiss' κ requiring the same number of ratings for each item (Fleiss, 1971). Neither applies when more than two annotators take part and the number of ratings varies between items, as in this thesis (Section 4.4). Krippendorff's α can be used with any number of annotators, allows both the annotators and their number to vary by item, and works with nominal, ordinal and metric data (Artstein & Poesio, 2008; Krippendorff, 2018). Krippendorff (2018) recommends relying on data with α ≥ 0.800 and considering values between 0.667 and 0.800 only for tentative conclusions.
+
+人工标签有多可靠，还取决于标注者应用分类方案时有多一致。即使随机分配标签，标注者也会在部分样本上达成一致，因此使用考虑偶然一致性的系数来衡量一致性。这类系数表明，实际的一致程度比碰巧能达到的高出多少（Artstein & Poesio, 2008）。本文使用式 (2.1) 定义的 Krippendorff's α 衡量一致性，其中 Dₒ 表示标注者之间观察到的分歧，Dₑ 表示预期的分歧。完全一致时 α 为 1，一致程度只相当于偶然水平时为 0（Krippendorff, 2018）。另外两种常用系数对数据的要求更严格，Cohen's κ 适用于两名标注者（Cohen, 1960），Fleiss' κ 则要求每个样本的评分次数相同（Fleiss, 1971）。如果标注者多于两人，而且各样本的评分次数不同，就像本文这样（4.4 节），这两种都不适用。Krippendorff's α 可用于任意数量的标注者。各样本的标注者及其人数均可不同，数据也可以是名义、有序或数值数据（Artstein & Poesio, 2008；Krippendorff, 2018）。Krippendorff (2018) 建议只依赖 α ≥ 0.800 的数据，0.667 到 0.800 之间的值只用于得出初步结论。
+
+（文献：Krippendorff, K. (2018). *Content Analysis: An Introduction to Its Methodology* (4th ed.). SAGE —— 年份以 Zotero 抓到的为准（2018 或 2019），正文统一。Artstein, R., & Poesio, M. (2008). Inter-coder agreement for computational linguistics. *Computational Linguistics*, 34(4), 555–596. DOI 10.1162/coli.07-034-R2。新增（23.12.）：Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37–46. DOI 10.1177/001316446002000104 ｜ Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin*, 76(5), 378–382. DOI 10.1037/h0031619（摘要已核对：每个样本由相同数量的评分者评分）。4.4 的“三个理由”和 4.5.2 的阈值都引用本节；4.4 那句“适用于任意人数……”与这里重复不要紧，那里是说明本研究为什么需要这些性质。）
+
+## 2.6 Evaluation Metrics and Statistical Inference | 评价指标与统计推断（新增）
+
+插在 2.5 之后；原 2.6 Related Work 顺延为 2.7，全文引用需检查。对应 Jonas 评论 82（„kommt in St.d.T“）和 85（Holm 的目的）。
+
+### ① 评价指标
+Metrics evaluate automated classification by comparing its predictions with the reference labels introduced in Section 2.5. The basic metric is accuracy, that is, the share of items that are classified correctly. To define accuracy when each item may have one or more allowed labels, let C denote the set of classes and N denote the number of items. Each item i has a predicted class ŷᵢ and a set of allowed labels Lᵢ ⊆ C. In standard single-label classification, the true label yᵢ is the only element of Lᵢ. When the data contain items for which several labels are valid, evaluation practice counts a prediction as correct if it is one of these labels (Beyer et al., 2020; Shankar et al., 2020). The resulting allowed-label-set accuracy is
+
+  Accuracy = |{ i : ŷᵢ ∈ Lᵢ }| / N                                   (2.2)
+
+and is equivalent to conventional accuracy when each item has exactly one allowed label.
+
+Class-specific performance is described by precision and recall (Sokolova & Lapalme, 2009). Precision measures the proportion of predictions for a class that are correct, while recall measures the proportion of that class's items that are correctly classified. For a class c and items with a single label yᵢ, they are defined as
+
+  P_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : ŷᵢ = c }|                (2.3a)
+  R_c = |{ i : ŷᵢ = c ∧ yᵢ = c }| / |{ i : yᵢ = c }|                (2.3b)
+
+If the model never predicts a class, precision for that class is undefined. The F1 value combines both as their harmonic mean and is therefore high only if both are high. Macro-averaged precision and recall give each class the same weight by taking the unweighted mean of the corresponding values across classes, regardless of class frequency. For the macro-averaged F1, two definitions are in use: the harmonic mean of macro precision and macro recall, and the mean of the class-wise F1 values. Because the harmonic mean of macro precision and macro recall can yield misleadingly high values when errors are distributed very unevenly (Opitz & Burst, 2019), this thesis calculates Macro-F1 as the mean of the class-wise F1 values:
+
+  Macro-F1 = (1/|C|) Σ_c 2 P_c R_c / (P_c + R_c)                    (2.4)
+
+评估指标通过将预测结果与 2.5 节介绍的参考标签进行比较，衡量自动分类的表现。最基本的指标是准确率，即分类正确的样本所占的比例。为定义每个样本可有一个或多个允许标签时的准确率，设 C 表示类别集合，N 表示样本数。每个样本 i 有预测类别 ŷᵢ 和允许标签集 Lᵢ ⊆ C。在常规单标签分类中，真实标签 yᵢ 是 Lᵢ 中唯一的元素。当数据中有些样本有多个有效标签时，评价惯例是：预测为其中任一标签即算正确（Beyer et al., 2020；Shankar et al., 2020）。由此得到式 (2.2) 的允许标签集准确率，当每个样本恰有一个允许标签时，它与常规准确率等同。
+
+各类别的表现用 precision 和 recall 描述（Sokolova & Lapalme, 2009）。Precision 衡量预测为某类的样本中实际属于该类的比例，recall 衡量实际属于该类的样本中被正确归类的比例。对单标签样本按式 (2.3a)、(2.3b) 计算。如果模型从未预测过某个类别，该类别的 precision 就没有定义。F1 是两者的调和平均，所以只有两者都高时，F1 才高。宏平均 precision 和 recall 分别对各类别的对应值取不加权平均，因此无论某类包含多少样本，每类的权重都相同。宏平均 F1 有两种定义：宏 precision 与宏 recall 的调和平均，以及各类别 F1 的平均；当错误分布很不均匀时，宏 precision 与宏 recall 的调和平均可能给出高得有误导性的数值（Opitz & Burst, 2019），因此本文采用各类别 F1 的平均，见式 (2.4)。
+
+（说明：公式来自旧 5.2 的式 5.1–5.3，简化为通用写法；旧的 Allowed Precision / Recall 和 strict F1 不再使用。第 5 章只用单义 BG 上的宏指标，所以这里 P/R 按单标签定义即可。5.2 已写“classes that a configuration never predicts are excluded from the macro precision”，与这里的“无定义”对应。Word 里公式用公式编辑器排版。）
+
+### ② Bootstrap 置信区间与 BCa
+
+All of these metrics are calculated on a limited number of items; if other items had been selected, the values could be different. A confidence interval shows this uncertainty. This thesis uses the customary confidence level of 95 %: if the study were repeated many times with different items, about 95 % of the resulting intervals would contain the true value. The bootstrap can produce such intervals by repeatedly drawing samples of the same size with replacement from the observed data and calculating the statistic again for each sample (Efron & Tibshirani, 1993). The resampled values show how much the statistic varies. The simplest way to form a 95 % interval is to keep the middle 95 % of the values by leaving out the lowest and highest 2.5 %. The limits of this percentile interval are thus the 2.5th and 97.5th percentiles. The interval can shift if the distribution of these values is skewed or bounded, as can happen with accuracies close to 100 %. For this reason, this thesis uses the bias-corrected and accelerated (BCa) interval, which adjusts the limits with two quantities (Efron, 1987). The first quantity corrects for bias and is based on the proportion of resampled values below the original estimate. The other is the acceleration, which captures the skewness of the distribution. The jackknife estimates it by recalculating the statistic after leaving out one observation at a time.
+
+这些指标都是在有限数量的样本上计算的；如果选的是其他样本，数值可能会不同。置信区间用来表示这种不确定性。本文采用常用的 95 % 置信水平：如果用不同的样本多次重复这项研究，得到的区间中约有 95 % 会包含真实值。这类区间可以用 bootstrap 得到，做法是从观测数据中有放回地反复抽取同样大小的样本，对每次重抽样都重新计算统计量（Efron & Tibshirani, 1993）。重抽样得到的数值反映了统计量的波动程度。构造 95 % 区间最简单的做法是保留中间的 95 %，分别舍去最低和最高的 2.5 %。因此，这种百分位区间的两个边界就是第 2.5 和第 97.5 百分位。如果这些数值的分布偏斜或有界，例如准确率接近 100 % 时，区间可能会偏移。因此，本文采用 BCa（偏差校正和加速）区间，它用两个量来调整区间边界（Efron, 1987）。第一个量用于偏差校正，根据重抽样值中低于原始估计值的比例得到。另一个是加速度，反映分布的偏斜程度。用 jackknife 估计加速度时，每次去掉一个观测值，再重新计算统计量。
+
+### ③ 差异的显著性
+
+The confidence intervals introduced above describe one value at a time. When two models, or a model and the human annotators, are compared, a difference in accuracy may be real, or it may only have arisen because these particular items were selected. A difference is statistically significant if the choice of items alone is unlikely to explain it. It is not sufficient to check whether the two individual confidence intervals overlap, as a difference can be significant even if they do. The 95 % interval for the difference is formed by calculating the difference in accuracy for each resample, using the same items for both accuracies (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference of zero means that both are equally accurate. An interval that includes zero leaves open the possibility that there is no real difference, while an interval that excludes zero indicates a statistically significant difference. The risk of a wrong conclusion is limited in this way: if there were no real difference, a significant result would still occur by chance in only about 5 % of cases. This accepted risk is known as the significance level.
+
+前述置信区间每次描述一个数值。比较两个模型，或者比较模型和人工标注者时，准确率的差异可能是真实的，也可能只是因为恰好选了这些样本。如果仅靠样本选择很难解释这个差异，就认为它具有统计显著性。只看两个单独的置信区间是否重叠是不够的，因为即使重叠，差异也可能显著。每次重抽样都用同一批样本计算两个准确率及其差值，再用所得差值构造 95 % 区间（Koehn, 2004；Berg-Kirkpatrick et al., 2012）。差值为 0 表示两者的准确率相同。区间包含 0 时，两者有可能没有真实差异，区间排除 0 时，则认为差异具有统计显著性。这样可以限制得出错误结论的风险：如果实际上没有差异，只有约 5 % 的情况仍会碰巧得出显著的结果。显著性水平就是这种事先接受的风险。
+
+### ④ 多重比较
+
+The risk of 5 % applies to each individual comparison, so the overall risk grows with the number of comparisons. When none of the differences is real, a single comparison has a 95 % chance of reaching the correct conclusion. For ten independent comparisons, the probability that all of them are correct is only 0.95¹⁰ ≈ 60 %. There is therefore about a 40 % chance that at least one of the ten comparisons appears significant purely by chance. To correct for this, the strength of the evidence for a real difference has to be expressed as a number for each comparison. This number is called the p-value, with smaller values indicating stronger evidence. It is derived from the interval of the difference (Hall, 1992; Thulin, 2024, Sections 7.4.3 and 14.2). In a single comparison, a p-value below 0.05 gives the same conclusion as a 95 % interval that excludes zero. However, whether the interval contains zero only gives a yes-or-no answer, whereas the p-value also shows how clear the result is, which is needed for the correction. In a set of related comparisons, such as comparisons of all models with the human annotators, the Holm procedure increases the p-values based on the number of comparisons by multiplying the smallest p-value by that number, the next smallest by one less, and continuing in the same way (Holm, 1979). Only differences whose adjusted p-value is still below 0.05 are considered significant. For the entire group of comparisons, this keeps the probability of finding at least one difference by chance at or below 5 %. The simpler Bonferroni correction multiplies every p-value by the full number of comparisons and is therefore more likely to miss real differences (Bender & Lange, 2001).
+
+5 % 的风险是针对每一次比较的，因此总的风险会随比较次数增加。如果实际上不存在任何差异，单次比较得出正确结论的概率为 95 %。做十次互相独立的比较时，十次全部正确的概率只有 0.95¹⁰ ≈ 60 %。因此，在这十次比较中，至少有一次仅因偶然因素而显得显著的概率约为 40 %。为了校正这一点，需要用一个数字表示每个比较中支持“确有差异”的证据有多强。这个数称为 p 值，数值越小，证据越强。它由差值的区间得出（Hall, 1992；Thulin, 2024, Sections 7.4.3 and 14.2）。在单次比较中，p 值低于 0.05 和 95 % 区间排除 0 会得出相同结论。但区间是否包含 0 只能回答“是”或“否”，而 p 值还能表明结果有多明确，校正正需要这一点。对于一组相关比较，例如将所有模型分别与人工标注者比较，Holm 方法根据比较次数调高 p 值，将最小的 p 值乘以比较次数，第二小的乘以比较次数减一，依此类推（Holm, 1979）。只有调整后的 p 值仍小于 0.05 的差异才算显著。这样可以把整组比较中至少有一次因偶然而发现差异的风险控制在 5 % 以内。更简单的 Bonferroni 校正把每个 p 值都乘以全部比较次数，因此更容易漏掉真实的差异（Bender & Lange, 2001）。
+
+## 2.7 Related Work and Research Gap | 相关研究与研究空缺（原 2.6）
+
+### ① LLM 在机械设计与 CAD 分类中的应用
+
+Section 2.1 described approaches to functional classification based on rules and machine learning. Building on the fundamentals introduced since then, this section reviews studies that apply LLMs to mechanical parts and assemblies and derives the research gap addressed in this thesis. The literature search combined terms such as large language model, vision-language model, CAD, assembly, functional classification and design reuse on scientific databases and publisher platforms including ScienceDirect, SpringerLink, Cambridge Core and arXiv, and followed the references in the studies found.
+
+Only a few studies have applied LLMs to the functional classification of mechanical components. The closest study reviewed here is by Elhambakhsh et al. (2025), who fine-tuned GPT-3.5 Turbo on parts with labelled functions from a public repository of consumer products and used the model to classify parts from a large public CAD dataset using the names of each part and its assembly as text input. Related studies examine the semantic knowledge that LLMs derive from such names. Meltzer et al. (2024) found that LLMs can use semantic information in the names designers give parts and assemblies in CAD files, for example to predict part–whole relationships, and also described the limits of relying on text alone. Grandi and Riquelme (2025) used the assembly and part names of a public CAD dataset for a text classification task and analysed the failure modes that arise when learning from such names.
+
+Vision-based methods use rendered views and other CAD model data in place of names. Gao et al. (2026) used a vision–language model to classify individual mechanical parts, rather than assemblies, on the basis of images that show a CAD model from several views. Their method achieved 92.6 % accuracy using just 250 training samples. Liu et al. (2026) used vision–language models to find specific parts within CAD assemblies, without additional training. Adding corrected examples of previous errors to the prompt improved accuracy by up to 23.4 percentage points.
+
+2.1 节介绍了两种功能分类方法，分别基于规则和机器学习。在前面各节所介绍的基础之上，本节回顾把 LLM 用于机械零件和装配体的研究，并得出本文所针对的研究空缺。本研究在 ScienceDirect、SpringerLink、Cambridge Core 和 arXiv 等科学数据库和出版平台上，使用 large language model、vision-language model、CAD、assembly、functional classification 和 design reuse 等词的组合进行检索，并追溯所找到文献的参考文献。
+
+把 LLM 用于机械零部件功能分类的研究还很少。在本文回顾的研究中，Elhambakhsh et al. (2025) 的工作最为相关。他们先用公开消费类产品数据库中带有功能标签的零件数据微调 GPT-3.5 Turbo，再对一个大型公开 CAD 数据集中的零件进行分类，输入文本包括零件名称和它所属的装配体名称。相关研究考察了 LLM 能从这类名称中得到哪些语义知识。Meltzer et al. (2024) 发现，设计者在 CAD 文件中为零件和装配体指定的名称包含语义信息，LLM 可据此预测零件与整体的关系等。他们同时指出了仅使用文本的局限。Grandi and Riquelme (2025) 用一个公开 CAD 数据集中的装配体和零件名称做文本分类，分析了从这些名称中学习时出现的失败模式。
+
+基于视觉的方法使用 CAD 模型的渲染视图及其他数据来代替名称。Gao et al. (2026) 用视觉语言模型，依据从多个视角显示 CAD 模型的图片对单个机械零件（而不是装配体）分类。他们的方法仅用 250 个训练样本就达到了 92.6 % 的准确率。Liu et al. (2026) 用视觉语言模型在 CAD 装配体中查找特定零件，不需要额外训练。他们把以往出错的示例纠正后加入 prompt，使准确率最多提高 23.4 个百分点。
+
+（文献检索说明（18.12.）：平台按实际使用写了四个主要的；ResearchGate、DBLP、DIN Media、大学机构库（OuluREPO、DTU Orbit、SDU、ÉTS、HAL）、作者网站和 GitHub 只用于获取全文或核对书目，不写进正文。检索词大致如此（18.12. 确认），之后可再补充；不加“研究合作的文献”一句。
+核对（18.12.，摘要层面）：
+- Elhambakhsh, Grandi & Ko (2025) ASME IDETC-CIE, DOI 10.1115/DETC2025-169759（arXiv 2505.01627）：用微调做领域适配，对装配零件的功能分类；以 Oregon State Design Repository 为领域知识，再用于 ABC 数据集。已核对（18.12.）：5.2 Fine-Tuning（作者稿 S. 5），提示词为 “what is the function of a part {part name} in the system {assembly name}?”，输入是零件名称 + 所属装配体名称；提示词中的功能类别定义是分类规则。
+- Meltzer, Lambourne & Grandi (2024) JCISE 24, DOI 10.1115/1.4062454：CAD 中用户给的名称；LLM 能利用这些有噪声的名称预测 part-part / part-whole 关系；也指出只用文本的局限。
+- Grandi & Riquelme (2025) arXiv 2505.01559：ABC 数据集中的装配体名称和零件名称，文本分类任务，分析失败模式。
+- Gao, Yang & Zou (2026，年份待确认：期刊第 202 卷可能是 2027) Computer-Aided Design 202, 104158（arXiv 2606.01702）：KDH-CAD，基础模型 + 教材 / 教程中的结构化领域知识 + 少量标注样本，不微调基础模型；零件分类 250 个样本 92.6 %。已核对（18.12.）：3.3 Specialized Design for Part Classification，每个零件渲染为多视图图片，由 VLM 视觉编码器提取特征（官方代码：每个模型 12 张视图）；教材 / 教程提供领域知识。基础模型冻结，但知识校准网络需要训练，所以不写“无需训练”。
+- Liu, Zhang & Tan (2026) ICLR 2026：无需训练、用 VLM 在 CAD 装配体中按规格检索零件；Error Notebook（纠正过的推理示例）+ RAG。
+- Shahwan et al. (2015) 已在 2.1 ③（规则方法），这里不再重复。）
+
+### ② 研究空缺
+
+To the best of the author's knowledge, no study has yet combined the information sources typically available in a company's PDM system, such as drawings, CAD views, bills of materials and data sheets, for the functional classification of assemblies. Studies often use public datasets for evaluation, and these datasets may not reflect the documentation used in engineering practice. Moreover, label ambiguity is often not considered, and the LLMs are rarely compared with several human annotators who apply the same classification rules. To address these gaps, the study uses technical documentation and a single set of rules to classify assemblies from industrial practice, first with several human annotators and then with LLMs. The results are then compared, with ambiguity represented explicitly through sets of allowed labels.
+
+据作者所知，还没有研究把企业 PDM 系统中通常可用的信息来源（例如图纸、CAD 视图、物料清单和数据表）结合起来用于 BG 的功能分类。已有研究常用公开数据集进行评估，但这些数据集未必能反映工程实践中使用的文档。此外，标签歧义往往没有被考虑，也很少把 LLM 与按相同分类规则工作的多名人工标注者进行比较。为填补这些空缺，本文选取工业实践中的 BG，先由多名人工标注者依据其文档分类，再由 LLM 按同一套规则依据这些文档分类。然后比较两者的结果，并用允许标签集明确表示歧义。
+
+（依据：ICED 引言最后一段的三点空缺（PDM 多源资料、公开数据集、歧义 / 一致性 / 多人标注比较）。18.12. 已改为 ICED 的说法 “label ambiguity is often not considered”；“很少与多名人工标注者比较”同样按 ICED 写成 “rarely”。）
