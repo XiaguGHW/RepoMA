@@ -438,3 +438,5 @@
 - 2.6：写出 Holm 的具体做法（排序后乘以 m、m−1、…）和 Bonferroni 的区别。
 - 2.6、5.2：不再用 family，改为 group；2.6 加例子（所有模型与人工标注者的比较）。
 - 2.7：开头加两句引入，接上 2.1 的已有方法。
+- 2.7 ①：分成三段（引入与检索 / 基于名称 / 基于图像）。
+- Jonas 第 5 章批注 “S: kommt in st.d.t”（旧第 17 页）：已解决，指标定义在 2.6。回复：„korrigiert: Definition der Metriken nach Abschnitt 2.6 verschoben, Abschnitt 5.2 beschreibt nur noch die Anwendung.“
