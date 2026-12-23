@@ -205,7 +205,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 
 依次为：Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Fastabend 2026a、2026b、2026c、Shahwan、Hesse & Malisa、Eigner & Stelzer、Elhambakhsh、Meltzer、Plank、Cohen、Fleiss、Artstein & Poesio、Efron 1987、Vaswani、Brown、Wei、Kojima、Grandi & Riquelme、Gao、Liu、Krippendorff、Hall、Thulin。
 
-- [ ] 导入结果（失败的编号记在这里）：
+- 导入结果（23.12.）：10 条成功（Elhambakhsh、Vaswani、Wei、Fastabend 2026b、Liu、Gao、Brown、Kojima、Grandi & Riquelme、Eigner & Stelzer）；其余 17 条没有出现，改用第 3 节的 RIS 文件，不要再粘贴编号，否则会重复。
 
 ## 2 导入后检查
 
@@ -218,51 +218,16 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | Løkkegaard et al. | 年份 2023，61(4), 1358–1372（在线发表为 2022） |
 | Vaswani、Brown、Wei、Kojima | 年份 2017、2020、2022、2022；最好改为 Konferenz-Paper（NeurIPS） |
 | Eigner & Stelzer | 2. Aufl.，2009 |
+| 三篇 Fastabend 2026 | 作者名写法必须相同（RIS 里为 “Fastabend, Jonas”；已导入的 2026b 若写成别的形式，改成一致），否则 APA 会当成不同的人 |
 
-## 3 从剪贴板导入 RIS（3 条，没有可用编号）
+## 3 从剪贴板导入 RIS（20 条）
 
-复制整个代码框，Datei → Aus Zwischenablage importieren（Strg + Umschalt + Alt + I）。
+打开 `zotero_import_rest.ris`，点 GitHub 的 “Copy raw file”，再在 Zotero 里选 Datei → Aus Zwischenablage importieren（Strg + Umschalt + Alt + I）。
 
 - Bosch Manufacturing Solutions：作者须为单栏机构名；访问日期按实际日期修改。
 - Fastabend et al. 2027：标题已补（23.12.）；其余作者仍是占位，向 Jonas 确认后补全；Extra 填 “submitted”。
 
-```
-TY  - CHAP
-AU  - Pahl, Gerhard
-AU  - Beitz, Wolfgang
-AU  - Gericke, Kilian
-AU  - Bender, Beate
-AU  - Feldhusen, Jörg
-AU  - Grote, Karl-Heinrich
-TI  - Grundlagen technischer Systeme
-T2  - Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung
-A2  - Bender, Beate
-A2  - Gericke, Kilian
-ET  - 9
-PY  - 2021
-SP  - 9
-EP  - 25
-PB  - Springer Vieweg
-SN  - 978-3-662-57302-0
-ER  - 
-
-TY  - ELEC
-AU  - Bosch Manufacturing Solutions
-TI  - Who we are
-PY  - 2026
-UR  - https://www.boschmanufacturingsolutions.com/company/
-Y2  - 2026/12/18
-ER  - 
-
-TY  - CPAPER
-AU  - Fastabend, Jonas
-AU  - PLATZHALTER, A.
-AU  - PLATZHALTER, B.
-TI  - Accuracy, Ambiguity and Agreement in Functional Human- and LLM-Based Mechanical Assembly Classification
-T2  - International Conference on Engineering Design (ICED 2027)
-PY  - 2027
-ER  - 
-```
+这 3 条和第 1 节未导入的 17 条都在 `zotero_import_rest.ris` 里（共 20 条）。
 
 第 5.8 节还引用两个价格页面，在浏览器打开当时使用的价格页，手动新建 Webseite（作者单栏，年份 2026，访问日期 18.12.2026）：
 

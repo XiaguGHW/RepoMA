@@ -1,0 +1,242 @@
+TY  - JOUR
+AU  - Brière-Côté, A.
+AU  - Rivest, L.
+AU  - Desrochers, A.
+TI  - Adaptive generic product structure modelling for design reuse in engineer-to-order products
+JO  - Computers in Industry
+PY  - 2010
+VL  - 61
+IS  - 1
+SP  - 53
+EP  - 65
+DO  - 10.1016/j.compind.2009.07.005
+ER  - 
+
+TY  - CPAPER
+AU  - Karhunen, V.
+AU  - Juuti, T.
+AU  - Järvenpää, E.
+TI  - Supporting design reuse in engineer-to-order context: A systematic literature review
+T2  - Proceedings of NordDesign 2024
+PY  - 2024
+SP  - 521
+EP  - 529
+DO  - 10.35199/NORDDESIGN2024.56
+ER  - 
+
+TY  - JOUR
+AU  - Mustonen, E.
+AU  - Harkonen, J.
+TI  - Commercial and technical productization for design reuse in engineer-to-order business
+JO  - IEEE Transactions on Engineering Management
+PY  - 2024
+VL  - 71
+SP  - 1271
+EP  - 1284
+DO  - 10.1109/TEM.2022.3155791
+ER  - 
+
+TY  - JOUR
+AU  - Løkkegaard, M.
+AU  - Bertram, C. A.
+AU  - Mortensen, N. H.
+AU  - Hvam, L.
+AU  - Haug, A.
+TI  - Identifying profitable reference architectures in an engineer-to-order context
+JO  - International Journal of Production Research
+PY  - 2023
+VL  - 61
+IS  - 4
+SP  - 1358
+EP  - 1372
+DO  - 10.1080/00207543.2022.2036850
+ER  - 
+
+TY  - JOUR
+AU  - Fastabend, Jonas
+AU  - Agovic, I.
+AU  - Roth, Daniel
+AU  - Neumann, R.
+AU  - Hammer, C.
+AU  - Kreimeyer, Matthias
+TI  - How would engineers use LLMs for assembly search if they could? – An empirical study for fostering generative AI-driven design reuse in the future
+JO  - Proceedings of the Design Society
+PY  - 2026
+VL  - 6
+SP  - 2293
+EP  - 2302
+DO  - 10.1017/pds.2026.10587
+ER  - 
+
+TY  - JOUR
+AU  - Fastabend, Jonas
+AU  - Roth, Daniel
+AU  - Kreimeyer, Matthias
+TI  - Systematic review of AI assisted reuse of CAD data in mechanical engineering
+JO  - Procedia CIRP
+PY  - 2026
+VL  - 142
+SP  - 49
+EP  - 54
+DO  - 10.1016/j.procir.2026.05.222
+ER  - 
+
+TY  - JOUR
+AU  - Shahwan, A.
+AU  - Foucault, G.
+AU  - Léon, J.-C.
+AU  - Fine, L.
+TI  - Functional restructuring of CAD models for FEA purposes
+JO  - Engineering Computations
+PY  - 2015
+VL  - 32
+IS  - 1
+SP  - 155
+EP  - 176
+DO  - 10.1108/EC-03-2013-0088
+ER  - 
+
+TY  - BOOK
+AU  - Hesse, Stefan
+AU  - Malisa, Viktorio
+TI  - Grundlagen der Handhabungstechnik
+ET  - 6
+PY  - 2024
+PB  - Hanser
+DO  - 10.3139/9783446480711
+ER  - 
+
+TY  - JOUR
+AU  - Meltzer, Peter
+AU  - Lambourne, Joseph G.
+AU  - Grandi, Daniele
+TI  - What's in a Name? Evaluating Assembly-Part Semantic Knowledge in Language Models Through User-Provided Names in Computer Aided Design Files
+JO  - Journal of Computing and Information Science in Engineering
+PY  - 2024
+VL  - 24
+IS  - 1
+SP  - 011002
+DO  - 10.1115/1.4062454
+ER  - 
+
+TY  - CPAPER
+AU  - Plank, Barbara
+TI  - The “Problem” of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation
+T2  - Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing
+PY  - 2022
+SP  - 10671
+EP  - 10682
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2022.emnlp-main.731
+ER  - 
+
+TY  - JOUR
+AU  - Cohen, Jacob
+TI  - A coefficient of agreement for nominal scales
+JO  - Educational and Psychological Measurement
+PY  - 1960
+VL  - 20
+IS  - 1
+SP  - 37
+EP  - 46
+DO  - 10.1177/001316446002000104
+ER  - 
+
+TY  - JOUR
+AU  - Fleiss, Joseph L.
+TI  - Measuring nominal scale agreement among many raters
+JO  - Psychological Bulletin
+PY  - 1971
+VL  - 76
+IS  - 5
+SP  - 378
+EP  - 382
+DO  - 10.1037/h0031619
+ER  - 
+
+TY  - JOUR
+AU  - Artstein, Ron
+AU  - Poesio, Massimo
+TI  - Inter-coder agreement for computational linguistics
+JO  - Computational Linguistics
+PY  - 2008
+VL  - 34
+IS  - 4
+SP  - 555
+EP  - 596
+DO  - 10.1162/coli.07-034-R2
+ER  - 
+
+TY  - JOUR
+AU  - Efron, Bradley
+TI  - Better bootstrap confidence intervals
+JO  - Journal of the American Statistical Association
+PY  - 1987
+VL  - 82
+IS  - 397
+SP  - 171
+EP  - 185
+DO  - 10.1080/01621459.1987.10478410
+ER  - 
+
+TY  - BOOK
+AU  - Krippendorff, Klaus
+TI  - Content Analysis: An Introduction to Its Methodology
+ET  - 4
+PY  - 2018
+PB  - SAGE
+SN  - 9781506395661
+ER  - 
+
+TY  - BOOK
+AU  - Hall, Peter
+TI  - The Bootstrap and Edgeworth Expansion
+PY  - 1992
+PB  - Springer
+SN  - 9781461243847
+ER  - 
+
+TY  - BOOK
+AU  - Thulin, Måns
+TI  - Modern Statistics with R: From Wrangling and Exploring Data to Inference and Predictive Modelling
+ET  - 2
+PY  - 2024
+PB  - Chapman & Hall/CRC
+SN  - 9781032512440
+ER  - 
+
+TY  - CHAP
+AU  - Pahl, Gerhard
+AU  - Beitz, Wolfgang
+AU  - Gericke, Kilian
+AU  - Bender, Beate
+AU  - Feldhusen, Jörg
+AU  - Grote, Karl-Heinrich
+TI  - Grundlagen technischer Systeme
+T2  - Pahl/Beitz Konstruktionslehre: Methoden und Anwendung erfolgreicher Produktentwicklung
+A2  - Bender, Beate
+A2  - Gericke, Kilian
+ET  - 9
+PY  - 2021
+SP  - 9
+EP  - 25
+PB  - Springer Vieweg
+SN  - 978-3-662-57302-0
+ER  - 
+
+TY  - ELEC
+AU  - Bosch Manufacturing Solutions
+TI  - Who we are
+PY  - 2026
+UR  - https://www.boschmanufacturingsolutions.com/company/
+Y2  - 2026/12/18
+ER  - 
+
+TY  - CPAPER
+AU  - Fastabend, Jonas
+AU  - PLATZHALTER, A.
+AU  - PLATZHALTER, B.
+TI  - Accuracy, Ambiguity and Agreement in Functional Human- and LLM-Based Mechanical Assembly Classification
+T2  - International Conference on Engineering Design (ICED 2027)
+PY  - 2027
+ER  - 
