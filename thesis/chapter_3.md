@@ -27,13 +27,6 @@ BMG 的 BG 数据分布在多个系统中。Teamcenter 是产品生命周期管�
 - 新增两句：两个系统按编号和项目结构组织、不按功能；数据环境零散、术语不统一（CIRP 论文访谈结果）。这样自然引出 ② 的检索问题。
 - [citation]：DFC 为内部系统，可引用内部文档，或删除。
 
-（22.12. 已过时：4.2 中这段已删除，内容并入 4.2 第三段；以下仅留档，build 仍读取。）
-在 Word 里移动时，4.2 中这段改为只留数据来源：
-> The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.
-
-中文：BG 的文档从 Teamcenter 和 DFC 收集（见 3.2）。DFC 中没有的文档，直接根据 Teamcenter 中的工程数据生成技术图纸和物料清单。每个 BG 的可用资料包括德文和英文名称、至少五张 CAD 截图（一张等轴测视图和四张从各角度拍摄的视图）、技术图纸、物料清单和数据表。
-同时 4.1.2 的 „Teamcenter or DFC (Section 4.2)“ 改为 (Section 3.2)。
-
 ### ② 现有的检索方式
 
 Although PDM and PLM systems such as Teamcenter are widely used, their search functions mainly support traceability through formally defined relations, while contextual information such as the function of an assembly is insufficiently represented (Fastabend et al., 2026b). In a survey of 92 design engineers at BMG, the information most frequently used to search for assemblies was the assembly ID (87 %), followed by the project ID (61 %), the assembly name (35 %) and the PDM ID (34 %); functional descriptions were used by only 20 %. About half of the engineers rated entering search criteria in the existing systems as difficult or very difficult, and the most frequent problems were irrelevant (74 %) and inaccurate (55 %) search results (Fastabend et al., 2026b). Without structured metadata, engineers may have to rely on informal knowledge sharing or time-consuming searches across several systems.

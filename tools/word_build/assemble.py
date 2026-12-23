@@ -65,7 +65,7 @@ body2=''.join(els2)
 # ch4 edits
 old4=re.search(r'<w:p[ >](?:(?!</w:p>).)*The technical information was retrieved from two systems\..*?</w:p>',body2,re.S)
 md='\n'.join(open(f'/home/claude/repoma/thesis/chapter_{n}.md',encoding='utf-8').read() for n in (1,2,3))
-newtxt=re.search(r'^> (The documentation of the assemblies was collected.*)$',md,re.M).group(1)
+newtxt='The documentation of the assemblies was collected from Teamcenter and DFC (Section 3.2). Where documents were not available in DFC, technical drawings and bills of materials were generated directly from the engineering data in Teamcenter. For each assembly, the available material comprises the German and English designations, at least five CAD screenshots (one isometric view and four views taken from the corners of the assembly), technical drawings, bills of materials and data sheets.'  # Zwischentext; Absatz wird später in patch_ch4.py entfernt
 seg=old4.group(0); ppr=re.search(r'<w:pPr>.*?</w:pPr>',seg,re.S)
 body2=body2.replace(seg,'<w:p>'+(ppr.group(0) if ppr else '')+B.runs(newtxt)+'</w:p>')
 body2=body2.replace('<w:t xml:space="preserve"> (Section 4.2)</w:t>','<w:t xml:space="preserve"> (Section 3.2)</w:t>',1)
