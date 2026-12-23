@@ -449,3 +449,5 @@
 - 3.2：`[citation]`（DFC 内部来源）在 Word 里自动标黄（build.py）。
 - 3.2 ②：“formally defined relations” 改为 “support tracing data along predefined links”（23.12. 已对照原文，原文没有举例）；Fastabend et al. (2026b) 整段只引用一次。
 - 3.2 ③：2026b 只引用一次；句子拆短；数字（78 %、83 %、84 %、48 人、169 条）已对照两篇原文。
+- 3.2 ③：“designations varied considerably” 改为原文的具体例子（Lifting Unit / Lifter / Linear Unit）。
+- 待问 Jonas：文本输入偏好比例，CIRP 论文 36 % / 87 %，DESIGN 论文 81 %，哪个对？确认前正文不写数字。
