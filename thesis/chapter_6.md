@@ -5,6 +5,12 @@
 
 ## 6.1 Answers to RQ1–RQ3（约 1 页）
 
+> 撰写本节正文时，RQ1 和 RQ3 采用第 1.3 节定稿措辞。
+>
+> **RQ1:** How can assemblies be classified consistently by their main function using a set of rules, and how consistently do human annotators apply these rules?
+>
+> **RQ3:** How do prompt design and input representation influence classification accuracy?
+
 - **RQ1 分类体系和人的一致性**：用 Codebook 可以得到可靠的人工分类。单义 BG 上 α = 0.808；复核后 85.9 % 的 BG 有唯一类别；剩余模糊集中在 Combined unit。最终盲审 α = 0.952。
 - **RQ2 LLM 与人工**：两个 Gemini 显著高于人工（+6.4 / +7.8 个百分点）；另外三个配置在全部 BG 上与人工无显著差异，但在多义 BG 上低于人工。
 - **RQ3 影响因素**：
