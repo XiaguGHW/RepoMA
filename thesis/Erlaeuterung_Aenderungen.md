@@ -448,3 +448,4 @@
 - 3.1：Bosch Manufacturing Solutions (2026) 只在第二句引用一次。
 - 3.2：`[citation]`（DFC 内部来源）在 Word 里自动标黄（build.py）。
 - 3.2 ②：“formally defined relations” 改为 “support tracing data along predefined links”（23.12. 已对照原文，原文没有举例）；Fastabend et al. (2026b) 整段只引用一次。
+- 3.2 ③：2026b 只引用一次；句子拆短；数字（78 %、83 %、84 %、48 人、169 条）已对照两篇原文。

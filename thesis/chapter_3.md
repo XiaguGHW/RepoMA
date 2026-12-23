@@ -35,9 +35,9 @@ Fastabend et al. (2026b) 指出，Teamcenter 等 PDM/PLM 系统已广泛使用�
 
 ### ③ 工程师希望怎样搜索
 
-Most engineers see a benefit of assembly reuse for almost all or many of their projects (78 %), and the main difficulty lies less in adapting an assembly than in identifying a suitable one (Fastabend et al., 2026b). For a future search system, text-based input is clearly preferred, with natural language prompts named most often (Fastabend et al., 2026b). When 48 engineers formulated 169 search prompts, 83 % considered a qualitative description of the assembly function relevant, yet none of the prompts described the function explicitly; in 84 % of them it was conveyed only implicitly through the assembly designation, and the designations varied considerably between engineers (Fastabend et al., 2026a). Designations alone, however, do not reliably indicate the functional class of an assembly (Section 4.2).
+In the same survey (Fastabend et al., 2026b), most engineers saw a benefit of assembly reuse for almost all or many of their projects (78 %), and the main difficulty lay less in adapting an assembly than in identifying a suitable one. For a future search system, the respondents clearly preferred text-based input, with natural language prompts named most often. In a further study, 48 engineers formulated 169 search prompts. Although 83 % of the engineers considered a qualitative description of the assembly function relevant, none of the prompts described the function explicitly; in 84 % of them, it was conveyed only implicitly through the assembly designation, and the designations varied considerably between engineers (Fastabend et al., 2026a). Designations alone, however, do not reliably indicate the functional class of an assembly (Section 4.2).
 
-大多数工程师认为复用 BG 对几乎所有或很多项目都有益（78 %），主要困难不在于改型，而在于找到合适的 BG（Fastabend et al., 2026b）。对未来的搜索系统，工程师明显偏好文本输入，其中自然语言提示词被提到得最多（Fastabend et al., 2026b）。在 48 名工程师写出的 169 条搜索提示词中，83 % 的人认为对 BG 功能的定性描述很重要，但没有一条提示词明确描述功能；84 % 只通过 BG 名称间接表达，而且不同工程师使用的名称差异很大（Fastabend et al., 2026a）。但仅凭名称并不能可靠地判断 BG 的功能类别（见 4.2）。
+在同一项调查中（Fastabend et al., 2026b），大多数工程师认为复用 BG 对几乎所有或很多项目都有益（78 %），主要困难不在于改型，而在于找到合适的 BG。对未来的搜索系统，受访者明显偏好文本输入，其中自然语言提示词被提到得最多。在另一项研究中，48 名工程师写出了 169 条搜索提示词。虽然 83 % 的工程师认为对 BG 功能的定性描述很重要，但没有一条提示词明确描述功能；84 % 只通过 BG 名称间接表达，而且不同工程师使用的名称差异很大（Fastabend et al., 2026a）。但仅凭名称并不能可靠地判断 BG 的功能类别（见 4.2）。
 
 ### ④ 对功能分类的需求
 
