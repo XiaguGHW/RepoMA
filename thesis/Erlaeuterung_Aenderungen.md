@@ -431,3 +431,4 @@
 - 2.6：百分位区间可能偏移 → “For this reason, this thesis uses the … BCa interval”。
 - 2.6 显著性段：从头解释什么是显著、为什么看 0、p 值的含义；显著性水平不再用 α（与 Krippendorff’s α 冲突），5.2 同步。
 - 2.6 多重比较：解释 family，说明 Holm 与 Bonferroni 的区别。
+- 23.12.：`chapter_1-3.md` 拆分为 `chapter_1.md`、`chapter_2.md`、`chapter_3.md`（内容不变，Word 输出一致）；文件头和“待处理汇总”并入 HANDOFF.md。

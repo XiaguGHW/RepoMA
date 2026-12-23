@@ -193,3 +193,9 @@ Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名�
 - [ ] 附录：标注用时箱线图（工程师 / 学生，第 22 页 4.5.3，已回复 Jonas 会补）。需要公司电脑上的研讨会 Excel（每条分类的用时）；**12 月底 Bosch 账号到期前**运行脚本出图。脚本待写。
 - [ ] 第 6 章：讨论 BG 落入 E1/E2/M 的原因，以及哪些有数据支持（已回复 Jonas）。
 - [x] Claude 的 temperature：用户 23.12. 确认，实验实际用的 connector 已改过，温度确实为 0。仓库里的 `scripts/llm_connector_with_prompt_caching.py` 是旧版（temperature 0 时不发送参数），不代表实验所用版本。
+
+## 第 1–3 章待办（23.12. 从 chapter_1-3.md 移来，已完成的已删）
+
+- [ ] 3.2 ①（只在本地 Word 里）：DFC 那句按内部来源改写，并在 Zotero 添加该内部来源的引用。
+- [ ] Zotero：加入第 1–3 章新用到的文献（Fastabend 2026a/b/c、Brière-Côté、Karhunen、Mustonen & Harkonen、Løkkegaard、Hesse & Malisa、Pahl、Krippendorff、Efron 1987、Cohen 1960、Fleiss 1971、Meltzer、Elhambakhsh、Grandi & Riquelme、Gao、Liu、Shahwan 等），再在 Word 里插入引用。
+- [ ] 第 3 章章引言（2–3 句）未写。

@@ -7,7 +7,7 @@ EQMAP={'(2.1)':4,'(2.2)':0,'(2.3a)':1,'(2.4)':3}
 
 def blocks(fn, start, end):
     s=open(R+fn,encoding='utf-8').read()
-    s=s[s.index(start):s.index(end)]
+    s=s[s.index(start):(s.index(end) if end else len(s))]
     out=[]; skip=False
     for blk in re.split(r'\n\s*\n',s):
         lines=[]
