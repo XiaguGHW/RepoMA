@@ -428,3 +428,4 @@
 - 2.6：用文字解释 precision、recall 和 F1 的含义。
 - 2.6：说明为什么用各类 F1 的平均（Opitz & Burst 2019：另一种算法在错误分布不均时会虚高；已核对原文）。
 - 2.6 bootstrap 段：先引入为什么需要置信区间、95 % 的含义，再讲 bootstrap 和百分位区间。
+- 2.6：百分位区间可能偏移 → “For this reason, this thesis uses the … BCa interval”。
