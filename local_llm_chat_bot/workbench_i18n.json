@@ -904,7 +904,8 @@
       "retrieval.state_refused": "Farm 不提供向量模型，或当前密钥没有权限（HTTP {code}）。现在只用 BM25。",
       "retrieval.state_failed": "向量模型没有正常回答，现在只用 BM25。重新确认资料可以再试一次。",
       "notice.vectors_preparing": "向量还没准备好，这次只用 BM25 查找资料。",
-      "notice.vectors_failed": "向量检索这次不可用，只用 BM25 查找了资料。"
+      "notice.vectors_failed": "向量检索这次不可用，只用 BM25 查找了资料。",
+      "eval_page.result_open": "打不开这个结果文件（需要 Windows 和 Excel）。请在文件夹里打开：{path}"
     },
     "en": {
       "workspace.title": "Workspace",
@@ -1810,7 +1811,8 @@
       "retrieval.state_refused": "The Farm offers no embedding model for this key (HTTP {code}). Only BM25 is used.",
       "retrieval.state_failed": "The embedding model did not answer properly; only BM25 is used. Confirm the material again to retry.",
       "notice.vectors_preparing": "The vectors were not ready yet; this question was searched with BM25 only.",
-      "notice.vectors_failed": "Vector search was unavailable; this question was searched with BM25 only."
+      "notice.vectors_failed": "Vector search was unavailable; this question was searched with BM25 only.",
+      "eval_page.result_open": "The result file could not be opened (needs Windows and Excel). Open it in its folder: {path}"
     },
     "de": {
       "workspace.title": "Arbeitsbereich",
@@ -2716,7 +2718,8 @@
       "retrieval.state_refused": "Die Farm bietet für diesen Schlüssel kein Embedding-Modell an (HTTP {code}). Es wird nur BM25 verwendet.",
       "retrieval.state_failed": "Das Embedding-Modell hat nicht richtig geantwortet; es wird nur BM25 verwendet. Zum Wiederholen die Unterlagen erneut bestätigen.",
       "notice.vectors_preparing": "Die Vektoren waren noch nicht bereit; diese Frage wurde nur mit BM25 gesucht.",
-      "notice.vectors_failed": "Die Vektorsuche war nicht verfügbar; diese Frage wurde nur mit BM25 gesucht."
+      "notice.vectors_failed": "Die Vektorsuche war nicht verfügbar; diese Frage wurde nur mit BM25 gesucht.",
+      "eval_page.result_open": "Die Ergebnisdatei ließ sich nicht öffnen (Windows und Excel nötig). Bitte im Ordner öffnen: {path}"
     }
   },
   "legacy_keys": {

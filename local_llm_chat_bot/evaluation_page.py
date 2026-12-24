@@ -1000,6 +1000,24 @@ def batch_temperature(model: str = "") -> dict[str, bool]:
     return {"supported": takes_temperature(model)}
 
 
+@router.post("/api/batch/open")
+def batch_open(request: ResultFileRequest) -> dict[str, Any]:
+    """Open a result file of the last batch job with its Windows program (Excel)."""
+    path = Path(request.path)
+    starter = getattr(os, "startfile", None)
+    if request.path not in (BATCH.snapshot().get("files") or []):
+        raise HTTPException(400, msg("invalid_option"))
+    if not path.is_file():
+        raise HTTPException(400, msg("field_no_file", field=msg("field.result"), path=str(path)))
+    if starter is None:
+        raise HTTPException(400, msg("result_open", path=str(path)))
+    try:
+        starter(str(path))
+    except OSError as exc:  # no program for .xlsx
+        raise HTTPException(400, msg("result_open", path=str(path))) from exc
+    return {"opened": str(path)}
+
+
 @router.post("/api/batch/stop")
 def batch_stop() -> dict[str, Any]:
     with BATCH.lock:

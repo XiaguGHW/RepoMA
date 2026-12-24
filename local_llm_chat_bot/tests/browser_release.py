@@ -230,6 +230,12 @@ class BrowserRelease(unittest.TestCase):
             self.page.select_option("#lang", language)
             self.assertEqual(hint.inner_text(), self.page.evaluate("t('b_temp_fixed')"))
             hint.scroll_into_view_if_needed()
+            # The six settings: boxes of one width, one row, equal gaps - also with long labels.
+            boxes = [self.page.locator("#" + name).bounding_box() for name in
+                     ("b_runs", "b_temp", "b_tokens", "b_workers", "b_retry", "b_maxrows")]
+            steps = [right["x"] - left["x"] for left, right in zip(boxes, boxes[1:])]
+            for values in (steps, [box["width"] for box in boxes], [box["y"] for box in boxes]):
+                self.assertLess(max(values) - min(values), 1.5, (language, values))
             self.page.screenshot(path=str(OUTPUT / f"batch-temperature-{language}.png"))
         choose("claude-opus-4-6")
         self.page.wait_for_function("!tempFixed")
@@ -1888,6 +1894,19 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn("Run 2/2: 3/3 Baugruppen", status)
         self.assertIn(str(self.f.root / "BG3"), status)
         self.assertEqual({c[0] for c in FakeFarm.calls}, {"gemini-2.5-flash"})
+        self.assertEqual(self.page.locator("#batchstatus button:has-text('Open result')").count(), 2)  # one per run
+        opened = []
+        with patch.object(ep.os, "startfile", opened.append, create=True):
+            self.page.locator("#batchstatus button:has-text('Open result')").nth(1).click()
+            for _ in range(50):
+                if opened:
+                    break
+                self.page.wait_for_timeout(50)
+        self.assertIn("run02", opened[0])
+        self.page.select_option("#lang", "de")
+        self.page.locator("#batchstatus").scroll_into_view_if_needed()
+        self.page.screenshot(path=str(OUTPUT / "batch-done-de.png"))
+        self.page.select_option("#lang", "en")
         self.completed("batch finished with the missing folder listed")
         self.page.evaluate("addPath('C:/old/result_from_before.xlsx')")  # a file left in the list
         self.page.click('button[onclick="batchToEvaluation()"]')

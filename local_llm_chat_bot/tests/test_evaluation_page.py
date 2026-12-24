@@ -268,6 +268,20 @@ class BatchPage(unittest.TestCase):
         self.assertEqual(key, "offline-fixture-only")
         self.assertTrue(base.startswith("http://127.0.0.1:"))
 
+    def test_only_a_result_file_of_this_job_can_be_opened(self):
+        self.client.post("/api/batch/start", json={**self.body, "runs": 1})
+        result, = self.wait()["files"]
+        opened = []
+        with mock.patch.object(ep.os, "startfile", opened.append, create=True):
+            self.assertEqual(self.client.post("/api/batch/open", json={"path": result}).status_code, 200)
+            other = self.client.post("/api/batch/open", json={"path": str(self.tmp / "dataset.xlsx")})
+            self.assertEqual(other.status_code, 400)
+        self.assertEqual(opened, [result])
+        with mock.patch.object(ep.os, "startfile", mock.Mock(side_effect=OSError), create=True):  # no Excel
+            answer = self.client.post("/api/batch/open", json={"path": result})
+        self.assertEqual(answer.status_code, 400)
+        self.assertIn(Path(result).name, answer.text)
+
     def test_runs_report_progress_missing_folders_and_files(self):
         self.assertEqual(self.client.get("/api/batch/status").json()["status"], "idle")
         started = self.client.post("/api/batch/start", json=self.body)
