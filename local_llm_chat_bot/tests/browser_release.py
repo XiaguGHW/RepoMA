@@ -210,6 +210,38 @@ class BrowserRelease(unittest.TestCase):
             self.page.locator("#chat").inner_text(),
         )
 
+    def test_batch_temperature_hint(self):
+        """The temperature field is greyed out with a line below for models that take none."""
+        self.stage = "batch temperature hint"
+        self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
+        self.page.wait_for_function("window.evaluationReady === true")
+        self.page.click("#tab_batch")
+        hint, field = self.page.locator("#b_temp_hint"), self.page.locator("#b_temp")
+        def choose(model):
+            self.page.select_option("#b_modelsel", "__custom__")
+            self.page.fill("#b_model", model)
+        choose("claude-opus-4-6")
+        self.page.wait_for_function("tempModel === 'claude-opus-4-6' && !tempFixed")
+        field.fill("0.3")
+        choose("claude-haiku-5-5")
+        self.page.wait_for_function("tempFixed")
+        self.assertTrue(field.is_disabled())
+        for language in ("en", "de", "zh"):
+            self.page.select_option("#lang", language)
+            self.assertEqual(hint.inner_text(), self.page.evaluate("t('b_temp_fixed')"))
+            hint.scroll_into_view_if_needed()
+            self.page.screenshot(path=str(OUTPUT / f"batch-temperature-{language}.png"))
+        choose("claude-opus-4-6")
+        self.page.wait_for_function("!tempFixed")
+        self.assertTrue(field.is_enabled())
+        self.assertFalse(hint.is_visible())
+        self.assertEqual(field.input_value(), "0.3")
+        # Refused only during the run: the status says it and the field follows.
+        self.page.evaluate("batch={status:'running',model:'claude-opus-4-6',mode:'pdf',temperature_ignored:true};renderBatch()")
+        self.assertIn(self.page.evaluate("t('b_temp_fixed')"), self.page.locator("#batchstatus").inner_text())
+        self.assertTrue(field.is_disabled())
+        self.completed(self.stage)
+
     def test_search_method_switch(self):
         """BM25 is preset; vectors are switched on in the materials panel, prepared and shown."""
         self.stage = "search method"

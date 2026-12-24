@@ -297,7 +297,7 @@ Pick about 10 BGs (`--max-rows` or a small dataset copy) including large PDFs an
 - Pictures: white behind transparent PNGs, EXIF rotation applied, .bmp and .webp accepted in image mode.
 - PDF pages: OpenAI-compatible models get the first 10 pages per PDF (was 4), 4 when the model refuses that. Any page limit of a model is written into Files_Used and Pages_Sent_Status (was "Full Document").
 - Too large: over 100 pages the pages are shared out to 100 in total (was 10 per file), then at most 50, 25, 10 per file, then the old step-down; more than one biggest file can be dropped.
-- Claude gets temperature 0 (was left out, which means 1); left out only when the model refuses it (asked once per program start, then remembered). The column Temperature then says "model default", also for reasoning models.
+- Claude up to 4.6 gets temperature 0 (was left out, which means 1); 4.7 and later take none (`takes_temperature`; the page greys the field out and says so). For unknown models it is left out only when the model refuses it (asked once per program start, then remembered). The column Temperature then says "model default", also for reasoning models.
 - Answers in several text parts are joined; an answer cut off at the output limit is named in Processing_Status.
 - "413" inside an answer with a class label is not a "too large" error. Rows without input files are looked up again on resume. Typo BAUGUPPPE corrected.
 - A connection closed twice while sending more than 5 MB counts as "too large" (some proxies do not answer 413). A size refused with 413 is not uploaded again during the same program start.

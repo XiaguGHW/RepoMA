@@ -20,6 +20,7 @@ import json
 import logging
 import mimetypes
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -50,7 +51,7 @@ COMPACT_MAX_SIDE, COMPACT_DPI, COMPACT_JPEG_QUALITY = 1536, 110, 70
 # in the user's own tests (2026-12-22, not documented), so the line is well below that.
 LARGE_REQUEST_BYTES = 5 * 1024 * 1024
 CLAUDE_MAX_TOKENS_CAP = 32000
-CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
+CLAUDE_FIXED_TEMPERATURE = (4, 7)  # from this version on Claude refuses every temperature but its default 1
 NO_TEMPERATURE: set[str] = set()  # models that refused a temperature since the program was started
 OPENAI_REASONING_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1")
 OPENAI_API_VERSION = "2024-08-01-preview"
@@ -98,6 +99,16 @@ def closed_while_sending(exc: BaseException) -> bool:
 
 def too_large_text(size: int, reason: str) -> str:
     return f"HTTP error 413: request of {size / 1024 / 1024:.1f} MB {reason}"
+
+
+def takes_temperature(model: str) -> bool:
+    """False when no temperature is sent: the model refuses it (or did so in this program run)."""
+    name = model.strip().lower()
+    if name in NO_TEMPERATURE or name.startswith(OPENAI_REASONING_PREFIXES):
+        return False
+    # claude-haiku-5-5, claude-opus-4-7, claude-sonnet-4-20250514 (a date, no minor version), claude-3-5-sonnet
+    version = re.match(r"claude-(?:[a-z]+-)?(\d{1,2})(?:-(\d{1,2}))?(?!\d)", name)
+    return not version or (int(version[1]), int(version[2] or 0)) < CLAUDE_FIXED_TEMPERATURE
 
 
 class BatchConnector:
@@ -295,7 +306,7 @@ class BatchConnector:
                                    "messages": [{"role": "user", "content": content}]}
         if system_prompt:
             payload["system"] = [{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}]
-        no_temperature = self.model_name.lower().startswith(CLAUDE_THINKING_PREFIXES) or self.model_name in NO_TEMPERATURE
+        no_temperature = not takes_temperature(self.model_name)
         self.temperature_left_out = temperature is not None and no_temperature
         if temperature is not None and not no_temperature:
             try:
@@ -305,14 +316,18 @@ class BatchConnector:
             payload["temperature"] = min(temp_val, 1.0)  # also 0: without it Claude uses 1, its maximum
         reply = self._http_post(url, headers, payload, self._extract_claude_text)
         if "temperature" in payload and reply.startswith("HTTP error 400") and "temperature" in reply.casefold():
-            if self.model_name not in NO_TEMPERATURE:
-                logging.info("%s has a fixed temperature: sent again without one, and left out from now on. "
-                             "This is not an error.", self.model_name)
-            NO_TEMPERATURE.add(self.model_name)
-            self.temperature_left_out = True
+            self._refuses_temperature()
             del payload["temperature"]
             reply = self._http_post(url, headers, payload, self._extract_claude_text)
         return reply
+
+    def _refuses_temperature(self) -> None:
+        name = self.model_name.lower()
+        if name not in NO_TEMPERATURE:
+            logging.info("%s has a fixed temperature: sent again without one, and left out from now on. "
+                         "This is not an error.", self.model_name)
+        NO_TEMPERATURE.add(name)
+        self.temperature_left_out = True
 
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config) -> str:
         answer = ""
@@ -370,10 +385,10 @@ class BatchConnector:
                                   "timeout": HTTP_TIMEOUT_SECONDS,
                                   "extra_query": {"api-version": OPENAI_API_VERSION} if self.farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
-        self.temperature_left_out = temperature is not None and reasoning
-        if temperature is not None and not reasoning:
+        self.temperature_left_out = temperature is not None and not takes_temperature(name)
+        if temperature is not None and not self.temperature_left_out:
             kwargs["temperature"] = temperature
-        for _ in range(2):  # the second pass only after switching to the local Px proxy
+        for _ in range(3):  # again only after switching to the local Px proxy or without the temperature
             extra: dict[str, Any] = {}
             if farm_proxy() is not None:  # this program picks the proxy (or none); else the SDK default
                 import httpx
@@ -399,6 +414,10 @@ class BatchConnector:
                 return (result.choices[0].message.content or "").strip()
             except Exception as exc:
                 if switch_to_local_proxy(exc):
+                    continue
+                if "temperature" in kwargs and getattr(exc, "status_code", None) == 400 and "temperature" in str(exc).casefold():
+                    self._refuses_temperature()
+                    del kwargs["temperature"]
                     continue
                 self._refused = getattr(exc, "status_code", None) in (400, 413, 422)
                 self._refused_size = getattr(exc, "status_code", None) == 413
