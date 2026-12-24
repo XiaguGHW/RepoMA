@@ -987,7 +987,17 @@ def batch_start(request: BatchRequest) -> dict[str, Any]:
 
 @router.get("/api/batch/status")
 def batch_status() -> dict[str, Any]:
-    return BATCH.snapshot()
+    from batch_requests import takes_temperature
+    data = BATCH.snapshot()
+    # Also true for a model that refused the temperature only during this run.
+    data["temperature_ignored"] = bool(data.get("model")) and not takes_temperature(data["model"])
+    return data
+
+
+@router.get("/api/batch/temperature")
+def batch_temperature(model: str = "") -> dict[str, bool]:
+    from batch_requests import takes_temperature
+    return {"supported": takes_temperature(model)}
 
 
 @router.post("/api/batch/stop")

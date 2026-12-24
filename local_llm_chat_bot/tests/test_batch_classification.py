@@ -89,6 +89,7 @@ class BatchBase(unittest.TestCase):
 
     def setUp(self):
         Farm.calls, Farm.replies = [], []
+        br.NO_TEMPERATURE.clear()
         self.tmp = Path(tempfile.mkdtemp(prefix="batch "))
         env = mock.patch.dict(os.environ, {"BOSCH_FARM_BASE_URL": self.base, "WORKBENCH_PROXY": ""})
         env.start()
@@ -402,14 +403,44 @@ class TextAndClaude(BatchBase):
 
     def test_claude_model_that_takes_no_temperature_gets_the_request_without_it(self):
         Farm.replies = [(400, {"error": {"message": "temperature is not supported"}}), (200, CLAUDE_OK)]
-        answer = br.BatchConnector("claude-haiku-9", "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
+        answer = br.BatchConnector("claude-neo", "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
         self.assertIn("Gantry", answer)
         self.assertEqual(["temperature" in call["body"] for call in Farm.calls], [True, False])
+
+    def test_which_models_take_a_temperature(self):
+        for model in ("claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5@20251001", "claude-sonnet-4-20250514",
+                      "claude-3-5-sonnet-20241022", "gemini-3.5-flash", "gpt-4.1", "glm-5.2", "claude-neo", ""):
+            self.assertTrue(br.takes_temperature(model), model)
+        for model in ("claude-opus-4-7", "claude-opus-4-8", "claude-opus-5", "claude-sonnet-5-5", "claude-haiku-5-5",
+                      "claude-haiku-5-5@20261001", "Claude-Fable-5", "gpt-5.5-2026-04-24", "gpt-6-sol-2026-09-22"):
+            self.assertFalse(br.takes_temperature(model), model)
+
+    def test_claude_4_6_gets_temperature_0_and_haiku_5_5_none(self):
+        Farm.replies = [(200, CLAUDE_OK)] * 2
+        for model in ("claude-opus-4-6", "claude-haiku-5-5"):
+            br.BatchConnector(model, "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
+        self.assertEqual([call["body"].get("temperature") for call in Farm.calls], [0.0, None])
+
+    def test_a_refused_temperature_is_remembered_and_the_result_file_says_so(self):
+        folders = []
+        for number in (1, 2, 3):
+            folder = self.tmp / f"bg{number}"
+            folder.mkdir()
+            Image.new("RGB", (40, 40)).save(folder / "a.png")
+            folders.append(folder)
+        write_dataset(self.tmp / "dataset.xlsx", [
+            {"prompt_engineering": "yes", "SAP-Nummer": n, "Data_Folder_Path": str(folder)} for n, folder in enumerate(folders, 1)])
+        Farm.replies = [(400, {"error": {"message": "`temperature` is deprecated for this model."}})] + [(200, CLAUDE_OK)] * 3
+        path = bc.run_batch(self.job("image", model="claude-neo"))[0]
+        self.assertEqual(["temperature" in call["body"] for call in Farm.calls], [True, False, False, False])
+        sheet = load_workbook(path)["Sheet1"]
+        column = [cell.value for cell in sheet[1]].index("Temperature")
+        self.assertEqual([row[column].value for row in list(sheet.rows)[1:]], ["model default"] * 3)
 
     def test_claude_temperature_above_zero_and_thinking_models(self):
         Farm.replies = [(200, CLAUDE_OK), (200, CLAUDE_OK)]
         br.BatchConnector("claude-haiku-4-5", "k", "s").ask_about_files([], "q", None, {"temperature": 0.5})
-        br.BatchConnector("claude-sonnet-4-5", "k", "s").ask_about_files([], "q", None, {"temperature": 0.5})
+        br.BatchConnector("claude-sonnet-5", "k", "s").ask_about_files([], "q", None, {"temperature": 0.5})
         self.assertEqual(Farm.calls[0]["body"]["temperature"], 0.5)
         self.assertNotIn("temperature", Farm.calls[1]["body"])
         self.assertNotIn("system", Farm.calls[0]["body"])
@@ -521,6 +552,28 @@ class OpenAIRequests(BatchBase):
         self.assertEqual(gpt5["max_completion_tokens"], 4096)
         self.assertEqual(captured[4]["base_url"], f"{self.base}/google/v1/endpoints/deepseek-r1-0528-maas/openapi")
         self.assertEqual(captured[5]["extra_query"], {})
+
+    def test_a_model_that_refuses_the_temperature_is_asked_once(self):
+        sent = []
+
+        class Refused(Exception):
+            status_code = 400
+
+        class Completions:
+            def create(self, **kwargs):
+                sent.append("temperature" in kwargs)
+                if "temperature" in kwargs:
+                    raise Refused("Unsupported value: 'temperature' does not support 0.0 with this model.")
+                message = mock.Mock(content='{"class_label": "Greifer"}')
+                return mock.Mock(usage=None, choices=[mock.Mock(message=message, finish_reason="stop")])
+
+        fake = mock.Mock(OpenAI=lambda **kwargs: mock.Mock(chat=mock.Mock(completions=Completions())))
+        with mock.patch.dict(sys.modules, {"openai": fake}):
+            for _ in range(2):
+                llm = br.BatchConnector("gpt-9-new", "k", "s")
+                self.assertIn("Greifer", llm.ask_about_files([], "q", None, {"temperature": 0.0}))
+                self.assertTrue(llm.temperature_left_out)
+        self.assertEqual(sent, [True, False, False])
 
 
 class StopBatch(unittest.TestCase):

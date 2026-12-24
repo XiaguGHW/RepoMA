@@ -695,7 +695,7 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             Raw_Model_Response=str(response),
             Run_Model=settings.model,
             Run_Timestamp=settings.run_timestamp,
-            Temperature=settings.temperature,
+            Temperature="model default" if getattr(llm, "temperature_left_out", False) is True else settings.temperature,
             Token_Usage_JSON=json.dumps(llm.get_last_token_usage() or {}, ensure_ascii=False),
         )
     except Exception as exc:
