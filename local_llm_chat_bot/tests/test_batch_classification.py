@@ -89,6 +89,7 @@ class BatchBase(unittest.TestCase):
 
     def setUp(self):
         Farm.calls, Farm.replies = [], []
+        br.NO_TEMPERATURE.clear()
         self.tmp = Path(tempfile.mkdtemp(prefix="batch "))
         env = mock.patch.dict(os.environ, {"BOSCH_FARM_BASE_URL": self.base, "WORKBENCH_PROXY": ""})
         env.start()
@@ -405,6 +406,22 @@ class TextAndClaude(BatchBase):
         answer = br.BatchConnector("claude-haiku-9", "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
         self.assertIn("Gantry", answer)
         self.assertEqual(["temperature" in call["body"] for call in Farm.calls], [True, False])
+
+    def test_a_refused_temperature_is_remembered_and_the_result_file_says_so(self):
+        folders = []
+        for number in (1, 2, 3):
+            folder = self.tmp / f"bg{number}"
+            folder.mkdir()
+            Image.new("RGB", (40, 40)).save(folder / "a.png")
+            folders.append(folder)
+        write_dataset(self.tmp / "dataset.xlsx", [
+            {"prompt_engineering": "yes", "SAP-Nummer": n, "Data_Folder_Path": str(folder)} for n, folder in enumerate(folders, 1)])
+        Farm.replies = [(400, {"error": {"message": "`temperature` is deprecated for this model."}})] + [(200, CLAUDE_OK)] * 3
+        path = bc.run_batch(self.job("image", model="claude-haiku-9"))[0]
+        self.assertEqual(["temperature" in call["body"] for call in Farm.calls], [True, False, False, False])
+        sheet = load_workbook(path)["Sheet1"]
+        column = [cell.value for cell in sheet[1]].index("Temperature")
+        self.assertEqual([row[column].value for row in list(sheet.rows)[1:]], ["model default"] * 3)
 
     def test_claude_temperature_above_zero_and_thinking_models(self):
         Farm.replies = [(200, CLAUDE_OK), (200, CLAUDE_OK)]

@@ -51,6 +51,7 @@ COMPACT_MAX_SIDE, COMPACT_DPI, COMPACT_JPEG_QUALITY = 1536, 110, 70
 LARGE_REQUEST_BYTES = 5 * 1024 * 1024
 CLAUDE_MAX_TOKENS_CAP = 32000
 CLAUDE_THINKING_PREFIXES = ("claude-opus-4", "claude-sonnet-4", "claude-sonnet-5")
+NO_TEMPERATURE: set[str] = set()  # models that refused a temperature since the program was started
 OPENAI_REASONING_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1")
 OPENAI_API_VERSION = "2024-08-01-preview"
 
@@ -119,6 +120,7 @@ class BatchConnector:
         self.cut_off = False  # the last answer ended at the output limit
         self._refused = self._refused_size = False
         self.compact = False  # smaller pictures from now on, see use_smaller_pictures
+        self.temperature_left_out = False  # of the last request: the model used its own default
 
     # -- public -----------------------------------------------------------
     def ask_about_files(self, file_paths: list[str], question: str, system_prompt: str | None = None,
@@ -293,8 +295,9 @@ class BatchConnector:
                                    "messages": [{"role": "user", "content": content}]}
         if system_prompt:
             payload["system"] = [{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}]
-        thinking_model = self.model_name.lower().startswith(CLAUDE_THINKING_PREFIXES)
-        if temperature is not None and not thinking_model:
+        no_temperature = self.model_name.lower().startswith(CLAUDE_THINKING_PREFIXES) or self.model_name in NO_TEMPERATURE
+        self.temperature_left_out = temperature is not None and no_temperature
+        if temperature is not None and not no_temperature:
             try:
                 temp_val = float(temperature)
             except (TypeError, ValueError):
@@ -302,7 +305,11 @@ class BatchConnector:
             payload["temperature"] = min(temp_val, 1.0)  # also 0: without it Claude uses 1, its maximum
         reply = self._http_post(url, headers, payload, self._extract_claude_text)
         if "temperature" in payload and reply.startswith("HTTP error 400") and "temperature" in reply.casefold():
-            logging.warning("%s takes no temperature; sent again without it", self.model_name)
+            if self.model_name not in NO_TEMPERATURE:
+                logging.info("%s has a fixed temperature: sent again without one, and left out from now on. "
+                             "This is not an error.", self.model_name)
+            NO_TEMPERATURE.add(self.model_name)
+            self.temperature_left_out = True
             del payload["temperature"]
             reply = self._http_post(url, headers, payload, self._extract_claude_text)
         return reply
@@ -363,6 +370,7 @@ class BatchConnector:
                                   "timeout": HTTP_TIMEOUT_SECONDS,
                                   "extra_query": {"api-version": OPENAI_API_VERSION} if self.farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
+        self.temperature_left_out = temperature is not None and reasoning
         if temperature is not None and not reasoning:
             kwargs["temperature"] = temperature
         for _ in range(2):  # the second pass only after switching to the local Px proxy
