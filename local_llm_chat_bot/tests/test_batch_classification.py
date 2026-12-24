@@ -239,7 +239,7 @@ class ImageRun(BatchBase):
         self.assertEqual(sheet.cell(row=1, column=header.index("Predicted_Label") + 1).fill.fgColor.rgb[-6:],
                          "2F75B5")
         self.assertEqual(sheet.column_dimensions["J"].width, 55)  # Reasoning
-        self.assertTrue(paths[0].name.startswith("prompt_development_P1_gemini-2.5-pro_image_only_"))
+        self.assertTrue(paths[0].name.startswith("BG_Klassifikation_P1_gemini-2.5-pro_image_only_"))
         missing = load_workbook(paths[0])["Missing_Labels"]
         self.assertEqual([c.value for c in missing[2]][:1] + [c.value for c in missing[2]][4:6],
                          ["4712", str(self.tmp / "missing"), "SKIPPED: no supported image files"])
@@ -492,7 +492,7 @@ class PdfMode(BatchBase):
         # Each successful stage overwrites the status (as in the script).
         self.assertEqual(row["Pages_Sent_Status"], "Step-down reduced (big.pdf:7/120p)")
         self.assertEqual(row["Files_Used"], "big.pdf (Reduced to first 7/120 pages) | small.pdf")
-        self.assertTrue(path.name.startswith("nachlauf_prompt_development_P1_gemini-2.5-pro_pdf_only_"))
+        self.assertTrue(path.name.startswith("BG_Klassifikation_P1_gemini-2.5-pro_pdf_only_"))
 
     def test_openai_gets_first_ten_pages_as_images_and_says_so(self):
         folder = self.tmp / "BG"
