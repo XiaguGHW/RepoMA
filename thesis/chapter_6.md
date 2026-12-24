@@ -1,6 +1,6 @@
 # 6 Discussion and Conclusion — 提纲
 
-> 状态：提纲（20.12.2026），正文未写。篇幅约 4–5 页。结构与图 1.1 一致（2×2：Answers to RQ1–RQ3 / Limitations / Implications and application / Conclusion and outlook）。
+> 状态：提纲（20.12.2026），正文未写。篇幅约 7–8 页（含 6.4）。结构与图 1.1 一致（2×2：Answers to RQ1–RQ3 / Limitations / Implications and application / Conclusion and outlook）。
 > 写法参照 Anja 6.4：每个 RQ 一段，先结论后条件；不重复第 5 章的细节数字。
 
 ## 6.1 Answers to RQ1–RQ3（约 1 页）
@@ -47,10 +47,18 @@
   - **资料不完整（6）**：属于 Teamcenter/DFC 数据质量问题，系统应提示人工检查。
   - 主功能误判（4）和偶发错误（9）不单独写改进。
 - 成本与时间：每个 BG 不到 1 美分到几美分，对比人工 31 / 42 秒。
-- Bosch Assembly Assistant：简短介绍，待与 Jonas 确认是否写。
 - 职责分工：已写在 3.3 末尾（21.12.），含 [ICED] 引用。
 
-## 6.4 Conclusion and outlook（约 1 页）
+## 6.4 Bosch Assembly Assistant（独立一节，约 2–3 页；24.12. 确认要写）
+
+- 目的：把分类方法做成工程师可以直接使用的工具；开头写明论文结果不来自该软件（实验用脚本运行）。
+- 使用流程：选 BG → 读取资料 → 按 Codebook 分类 → 类别和理由 → 追问。一张流程图 + 一张界面截图。
+- 设计与实验结果的联系：只写软件中已实现的内容，逐条对照第 5 章的发现。
+- 批量分类与评估功能：一段。
+- 局限：原型，没有系统评估或用户测试。
+- 放附录：架构、功能列表、更多截图、使用步骤。开发中使用 AI 写入 AI 声明。
+
+## 6.5 Conclusion and outlook（约 1 页）
 
 - 全文总结：一段。
 - 展望（接 6.2 的局限）：更多数据和企业；先抽取结构化信息再分类；细化 Combined unit 和龙门规则；接入复用流程；方法用于新模型。
@@ -61,6 +69,7 @@
 
 
 - [ ] 与现有研究的对比：单列小节还是并入 6.1
-- [ ] Bosch Assembly Assistant：写不写、写多少
+- [x] Bosch Assembly Assistant：要写，独立一节 6.4（24.12.）
+- [ ] 加了 6.4 后：图 1.1 和 1.4 节对第 6 章的描述要同步
 - [ ] 名称基线结果：放第 5 章还是第 6 章
 - [ ] 评论 112（人工出错原因）：有记录照片则在 5.7 或 6.1 补一两句；否则只用人工混淆矩阵（KE 62.5 %，多判为 LE，其次 MA、RE）
