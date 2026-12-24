@@ -189,3 +189,54 @@ Test-NetConnection aoai-farm.bosch-temp.com -Port 443 | Select-Object ComputerNa
 # d) Python 不经 Px、直接用公司代理（407 = 代理要求 Windows 登录）
 & "C:\Users\wdu4fe\.conda\envs\thesis\python.exe" -c "import requests; s=requests.Session(); s.trust_env=False; print(s.get('https://aoai-farm.bosch-temp.com/api', proxies={'https':'http://rb-proxy-de.bosch.com:8080'}, timeout=15).status_code)"
 ```
+
+## 9. 流式输出：文字是逐段到，还是最后一次全到
+
+在程序文件夹里（有 `vector_search.py` 和 `.env` 的那个）打开 PowerShell，和平时一样开着 Px。
+两段的结果各拍一张照片。输出里没有密钥。
+
+a) 看以前提问的记录（什么都不发送）：
+
+```powershell
+Select-String -Path "AI_Bot_State\logs\assistant.log" -Pattern " stream: |Streaming refused|Farm streaming" | Select-Object -Last 20 | ForEach-Object { $_.Line }
+```
+
+b) 直接测 Farm，约 1 分钟，发 4 个很短的请求：
+
+```powershell
+@'
+import json, time, requests
+from pathlib import Path
+from dotenv import load_dotenv
+import llm_connector_with_prompt_caching as farm
+from workbench_startup import FarmEnvironment
+ask = "Write about 300 words on how a gripper works."
+with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
+    base = farm.farm_base_url().rstrip("/") + "/google/v1/publishers/"
+    tests = [
+        ("Gemini", base + "google/models/gemini-3.5-flash:streamGenerateContent?alt=sse",
+         {"genaiplatform-farm-subscription-key": key},
+         {"contents": [{"role": "user", "parts": [{"text": ask}]}]}),
+        ("Claude", base + "anthropic/models/claude-haiku-5-5:streamRawPredict",
+         {"Authorization": "Bearer " + key},
+         {"anthropic_version": "vertex-2023-10-16", "max_tokens": 800, "stream": True,
+          "messages": [{"role": "user", "content": ask}]})]
+    for name, url, head, body in tests:
+        for encoding in ("gzip, deflate", "identity"):
+            start = time.monotonic()
+            try:
+                r = requests.post(url, headers={**head, "Accept": "text/event-stream", "Accept-Encoding": encoding},
+                                  json=body, stream=True, timeout=(15, 300), proxies=farm.requests_proxies())
+                times = []
+                while r.raw.read1(8192):
+                    times.append(time.monotonic() - start)
+                print(name, encoding, "| HTTP", r.status_code, "| packed:", r.headers.get("Content-Encoding", "no"),
+                      "| pieces:", len(times), "| first %.1f s, last %.1f s" % (times[0], times[-1]) if times else "| empty")
+            except Exception as error:
+                print(name, encoding, "| failed:", type(error).__name__)
+'@ | & "C:\Users\wdu4fe\.conda\envs\thesis\python.exe" -
+```
+
+- `first` 和 `last` 差几秒、`pieces` 很多：Farm 是逐段发的。
+- `first` 和 `last` 几乎一样：Farm 或代理攒到最后才一次发出来。
+- 只有 `identity` 那行是逐段的：是压缩造成的，程序里可以改。
