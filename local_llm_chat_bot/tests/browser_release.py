@@ -1688,7 +1688,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#b_prompt", str(rules))
         self.page.dispatch_event("#b_prompt", "change")
         self.page.wait_for_function("document.getElementById('b_classes').offsetParent !== null")
-        self.assertIn("sperren", self.page.locator("#t_b_classes_help").inner_text())
+        self.assertIn("Sperren und verwenden", self.page.locator("#t_b_classes_help").inner_text())
         before = self.page.locator("#b_classes").bounding_box()["height"]
         self.page.fill("#b_classes", "\n".join(f"Klasse {n}" for n in range(1, 12)))
         after = self.page.locator("#b_classes").bounding_box()["height"]
@@ -1726,16 +1726,27 @@ class BrowserRelease(unittest.TestCase):
         gate.set()
         self.page.wait_for_function("document.getElementById('b_classes').value.includes('Greifer')")
         self.assertEqual(self.page.locator("#b_ruleinfo .spin").count(), 0)
-        self.page.click("#b_lock")
-        self.page.wait_for_function("document.getElementById('b_classes').readOnly")
+        self.page.click("#rm_lock")  # locks and closes the window; the page shows the state only
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && classesLocked")
+        self.assertIn("classes · locked", self.page.locator("#b_ruleinfo").inner_text())
+        self.assertFalse(self.page.locator("#b_classes").is_visible())
+        self.page.click("#b_preview")
         self.page.click("#b_classes")
         self.assertFalse(self.page.locator("#b_classes").evaluate("e => e.readOnly"))
         self.page.fill("#b_classes", "Greifer\nSonstiges\nSauger")
-        self.page.click("#b_lock")
-        self.page.wait_for_function("document.getElementById('b_classes').readOnly")
+        self.page.click("#rm_lock")  # locks and closes the window; the page shows the state only
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && classesLocked")
+        self.assertIn("classes · locked", self.page.locator("#b_ruleinfo").inner_text())
+        self.assertFalse(self.page.locator("#b_classes").is_visible())
+        self.page.click("#b_preview")
         # Switching keeps nothing silently: an unlocked edit asks first, Cancel keeps the file.
         self.page.click("#b_classes")
+        self.page.fill("#b_classes", "")
+        self.page.click("#rm_lock")  # refused, and the reason is shown inside the window
+        self.assertIn("class list is empty", self.page.locator("#b_classnotes").inner_text())
         self.page.fill("#b_classes", "Greifer")
+        self.page.click("#rm_close")
+        self.assertIn("not locked yet", self.page.locator("#b_ruleinfo").inner_text())
         self.page.fill("#b_prompt", str(second))
         self.page.dispatch_event("#b_prompt", "change")
         self.page.wait_for_function("document.getElementById('b_ruleinfo').textContent.includes('discards your changes')")
@@ -1746,14 +1757,14 @@ class BrowserRelease(unittest.TestCase):
         self.page.dispatch_event("#b_prompt", "change")
         self.page.click("#b_ruleinfo button:has-text('Change file')")
         # The fake model names the same classes for every file: a fresh, unlocked list.
-        self.page.wait_for_function("document.getElementById('b_lock').textContent === 'Lock classes' && document.getElementById('b_classes').offsetParent !== null")
+        self.page.wait_for_function("!classesLocked && document.getElementById('b_classes').offsetParent !== null")
         self.assertEqual(self.page.locator("#b_classes").input_value(), "Greifer\nSonstiges")
         self.assertEqual(self.page.locator("#b_prompt").input_value(), str(second))
         # Back to the first file: no new request, the locked list (before the unsaved edit) is back.
         calls = len(FakeFarm.calls)
         self.page.fill("#b_prompt", str(first))
         self.page.dispatch_event("#b_prompt", "change")
-        self.page.wait_for_function("document.getElementById('b_lock').textContent.includes('Locked')")
+        self.page.wait_for_function("classesLocked")
         self.assertEqual(self.page.locator("#b_classes").input_value(), "Greifer\nSonstiges\nSauger")
         self.assertEqual(len(FakeFarm.calls), calls)
         self.completed("rule classes extracted, locked, unlocked and restored")
@@ -1800,7 +1811,7 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn("exactly the text that is sent", self.page.locator("#rm_state").inner_text())
         self.assertIn("version of Codebook.docx", self.page.locator("#rm_meta").inner_text())
         self.page.click("#rm_lock")
-        self.page.wait_for_function("document.getElementById('rulemodal').hidden && document.getElementById('b_lock').textContent === 'Locked ✓'")
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && classesLocked")
         self.assertTrue(self.page.locator("#b_preview").is_visible())
         self.assertFalse(self.errors, self.errors)
         self.completed("rule preview: OCR, described picture, saved version, locked")
@@ -1846,7 +1857,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc")
         self.page.keyboard.press("Escape")
         self.page.click("#b_start")
-        self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('Lock classes')")
+        self.page.wait_for_function("document.getElementById('batchmsg').textContent.includes('Lock and use')")
         # The thesis prompt brings its own answer format: its classes only check the answers.
         self.page.fill("#b_prompt", str(self.f.root / "P1.txt"))
         self.page.dispatch_event("#b_prompt", "change")
@@ -1854,7 +1865,14 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && rpFor.endsWith('P1.txt')")
         self.page.click("#rm_lock")  # Lock and use: locks the classes and closes the preview
         self.page.wait_for_function("document.getElementById('rulemodal').hidden")
-        self.assertEqual(self.page.locator("#b_lock").inner_text(), "Locked ✓")
+        self.assertIn("locked ✓", self.page.locator("#b_ruleinfo").inner_text())
+        for language in ("en", "de", "zh"):
+            self.page.select_option("#lang", language)
+            self.page.screenshot(path=str(OUTPUT / f"batch-rules-{language}.png"))
+        self.page.click("#b_preview")
+        self.page.screenshot(path=str(OUTPUT / "batch-rules-window-zh.png"))
+        self.page.click("#rm_close")
+        self.page.select_option("#lang", "en")
         # Edited on disk after locking: Start refuses, reads the file again and says why.
         (self.f.root / "P1.txt").write_text('Classify again. Answer {"class_label": "..."}', encoding="utf-8")
         self.page.click("#b_start")
@@ -1862,7 +1880,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && rpDoc.text.includes('Classify again')")
         self.assertIn("changed since its classes were last locked", self.page.locator("#b_classnotes").inner_text())
         self.page.click("#rm_lock")
-        self.page.wait_for_function("document.getElementById('rulemodal').hidden && document.getElementById('b_lock').textContent === 'Locked ✓'")
+        self.page.wait_for_function("document.getElementById('rulemodal').hidden && classesLocked")
         self.page.click("#b_start")
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)
