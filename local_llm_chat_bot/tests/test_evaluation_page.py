@@ -174,7 +174,7 @@ class EvaluationPage(unittest.TestCase):
         self.post("/api/eval/gt/save", {"base": "Team", "name": "Team_v3", "changes": [
             {"key": "4", "primary": "Lineareinheit", "allowed": [], "excluded": False}]}, 400)
         results = self.root / "team_results"
-        write_run(results / "prompt_development_Regeln_gemini_pdf_only_1.xlsx",
+        write_run(results / "BG_Klassifikation_Regeln_gemini_pdf_only_1.xlsx",
                   {"1": LA, "2": "drehteller", "3": SO, "4": "Greifer", "5": "Roboter"})
         result = self.post("/api/eval/run", {"gt": "Team_v2", "results": [str(results)], "labels": "de"})
         self.assertAlmostEqual(result["groups"][0]["scopes"][0]["subsets"]["all"]["acc"], 4 / 5)
@@ -300,7 +300,7 @@ class BatchPage(unittest.TestCase):
         header = [c.value for c in sheet[1]]
         self.assertEqual(sheet.cell(row=2, column=header.index("Predicted_Label") + 1).value, "Greifer")
         self.assertIn("Missing_Labels", book.sheetnames)
-        self.assertTrue(list((self.tmp / "out" / "logs").glob("prompt_dev_*.log")))
+        self.assertTrue(list((self.tmp / "out" / "logs").glob("batch_*.log")))
 
     def test_codebook_rule_file_classes_and_answer_format(self):
         codebook = self.tmp / "codebook.md"

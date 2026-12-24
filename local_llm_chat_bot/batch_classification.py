@@ -645,7 +645,7 @@ def process_row(row: dict[str, Any], settings: RunSettings) -> dict[str, Any]:
             response = ask([])
             result["Pages_Sent_Status"] = "Text Document Only"
         else:
-            with tempfile.TemporaryDirectory(prefix="prompt_dev_retry_") as temp:
+            with tempfile.TemporaryDirectory(prefix="batch_retry_") as temp:
                 family = getattr(llm, "family", "")
 
                 def smaller() -> bool:
@@ -916,9 +916,9 @@ class BatchJob:
 
 def output_path(job: BatchJob, timestamp: str, run: int) -> Path:
     model = re.sub(r"[^A-Za-z0-9_.-]+", "_", job.model)
-    prefix = "nachlauf_prompt_development" if job.mode == "pdf" else "prompt_development"
     run_part = f"_run{run:02d}" if job.runs > 1 else ""
-    return job.output_dir / f"{prefix}_{job.prompt_file.stem}_{model}_{job.mode}_only{run_part}_{timestamp}.xlsx"
+    # The evaluation reads the file type from "_pdf_only" / "_image_only" / "_text_only".
+    return job.output_dir / f"BG_Klassifikation_{job.prompt_file.stem}_{model}_{job.mode}_only{run_part}_{timestamp}.xlsx"
 
 
 def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = None,
@@ -1063,7 +1063,7 @@ def main(argv: list[str] | None = None) -> int:
     log_dir = args.output_dir / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", force=True,
-                        handlers=[logging.FileHandler(log_dir / f"prompt_dev_{datetime.now():%Y%m%d_%H%M%S}.log",
+                        handlers=[logging.FileHandler(log_dir / f"batch_{datetime.now():%Y%m%d_%H%M%S}.log",
                                                       encoding="utf-8"), logging.StreamHandler(sys.stdout)])
     job = BatchJob(
         mode=args.mode, input_excel=args.input_excel, prompt_file=args.prompt_file, model=args.model,

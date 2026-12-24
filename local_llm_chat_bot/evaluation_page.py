@@ -614,7 +614,7 @@ def _run_batch(job: Any) -> None:
     lines: list[str] = []
     try:
         (job.output_dir / "logs").mkdir(parents=True, exist_ok=True)
-        handler = BatchLog(lines, job.output_dir / "logs" / f"prompt_dev_{datetime.now():%Y%m%d_%H%M%S}.log")
+        handler = BatchLog(lines, job.output_dir / "logs" / f"batch_{datetime.now():%Y%m%d_%H%M%S}.log")
         info = _run_info(job)  # the rules as they are now: the run uses exactly these
     except Exception as exc:  # the page must not wait for a run that never started
         logging.getLogger(bc.__name__).exception("Batch classification could not start")
