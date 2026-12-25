@@ -191,9 +191,9 @@ The results allow several recommendations for the use of LLM-based classificatio
 
 ## 6.5 Bosch Assembly Assistant | 软件（约 2–3 页，含流程图和截图）
 
-The thesis also produced a software prototype, the Bosch Assembly Assistant. The scripts used for the experiments return only a class and a short justification for each assembly. With the assistant, engineers can additionally ask about the details of a classification, compare the answers of several models and classify many assemblies in one batch. None of the results in Chapter 5 were obtained with this software; the experiments were run with separate scripts (Appendix B).
+The thesis also produced a software prototype, the Bosch Assembly Assistant. It integrates the scripts developed for the experiments into one application and extends them with interactive functions. While the scripts return only a class and a short justification for each assembly, the assistant also allows engineers to ask about the details of a classification, compare the answers of several models and classify many assemblies in one batch without using the command line.
 
-在本文的工作中还开发了一个软件原型，即 Bosch Assembly Assistant。实验所用的脚本对每个 BG 只返回一个类别和简短的理由。借助该助手，工程师还可以询问分类的细节、对比多个模型的回答，并批量分类许多 BG。第 5 章的结果都不是用这个软件得到的；实验由单独的脚本运行（附录 B）。
+在本文的工作中还开发了一个软件原型，即 Bosch Assembly Assistant。它把为实验开发的脚本整合到一个应用中，并增加了交互功能。脚本对每个 BG 只返回一个类别和简短的理由，而助手还让工程师可以询问分类的细节、对比多个模型的回答，并且不用命令行就能批量分类许多 BG。
 
 ### 6.5.1 Workflow and Functions | 使用流程与功能
 
@@ -225,9 +225,9 @@ Ambiguity is also made visible. In addition to the class, the assistant can name
 
 ### 6.5.3 Current Status and Limitations | 现状与局限
 
-The assistant is a working prototype. Its classification accuracy has not been evaluated. The values from Chapter 5 cannot be transferred to the interactive classification, because it works with summaries and selected excerpts instead of the complete documents and uses a different prompt. Its usability has not been examined in a user study either. In addition, the documents have to be exported from Teamcenter or DFC beforehand, as there is no direct connection to these systems. Before the assistant is used in practice, its accuracy should be tested on the reference dataset, and engineers should assess whether it supports their work.
+The assistant is a working prototype. The accuracy of the interactive classification has not been evaluated. The values from Chapter 5 cannot be transferred to it, because it works with summaries and selected excerpts instead of the complete documents and uses a different prompt. Its usability has not been examined in a user study either. In addition, the documents have to be exported from Teamcenter or DFC beforehand, as there is no direct connection to these systems. Before the assistant is used in practice, its accuracy should be tested on the reference dataset, and engineers should assess whether it supports their work.
 
-该助手是一个可运行的原型。它的分类准确率没有评估过。第 5 章的数值不能套用到交互式分类上，因为它使用的是摘要和选取的摘录，而不是完整文档，prompt 也不同。它的易用性也没有经过用户研究。此外，由于没有与 Teamcenter 或 DFC 直接连接，文档必须事先从这些系统导出。在实际使用之前，应当在参考数据集上测试它的准确率，并由工程师评估它是否对工作有帮助。
+该助手是一个可运行的原型。交互式分类的准确率没有评估过。第 5 章的数值不能直接套用，因为它使用的是摘要和选取的摘录，而不是完整文档，prompt 也不同。它的易用性也没有经过用户研究。此外，由于没有与 Teamcenter 或 DFC 直接连接，文档必须事先从这些系统导出。在实际使用之前，应当在参考数据集上测试它的准确率，并由工程师评估它是否对工作有帮助。
 
 （以下为素材。图 6.1 流程图由我画，图 6.2 为用户提供的界面截图。）
 
