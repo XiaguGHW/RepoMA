@@ -231,3 +231,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 25.12.：人工 Macro-Recall 89.1 已在 Excel 核对，表 5.4 不改。
 - 25.12.：raw_text_manifest.xlsx 中搜不到 SKIPPED_BY_OPTION_IMAGE_FOLDER → 没有使用 --skip-image-folders，附录 B.3 文本描述已确认。
 - 25.12.：用户说明 Opus 4.8 与 GPT-5.5 一样只能用默认温度（5.1、附录 B.2 已改，尚未进 Word）；最大输出 token 为 8,000 或 10,000（附录 B.2 已改）。
+- 25.12.：表 B.1 三个模型名称已由用户确认。附录 B 待确认只剩：图片每 15 张一组、推理设置、价格、是否写 Model Farm。

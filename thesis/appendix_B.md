@@ -13,9 +13,9 @@ All models were accessed through their application programming interfaces (APIs)
 | Model / 模型 | Version / 版本 | Platform / 平台 | Used in / 用于 |
 | --- | --- | --- | --- |
 | Claude Haiku 4.5 | claude-haiku-4-5@20251001 | Google Vertex AI | 5.3, 5.4, final configuration |
-| Claude Opus 4.8 | claude-opus-4-8 **[待确认版本号]** | Google Vertex AI | 5.3, 5.4, cost (5.8) |
-| Gemini 2.5 Flash | gemini-2.5-flash **[待确认版本号]** | Google Vertex AI | 5.3, 5.4 |
-| Gemini 2.5 Pro | gemini-2.5-pro **[待确认版本号]** | Google Vertex AI | 5.3, 5.4, final configuration |
+| Claude Opus 4.8 | claude-opus-4-8 | Google Vertex AI | 5.3, 5.4, cost (5.8) |
+| Gemini 2.5 Flash | gemini-2.5-flash | Google Vertex AI | 5.3, 5.4 |
+| Gemini 2.5 Pro | gemini-2.5-pro | Google Vertex AI | 5.3, 5.4, final configuration |
 | GPT-5.5 | gpt-5.5-2026-04-24 | Azure OpenAI | final configuration |
 | DeepSeek-V4-Flash | deepseek-v4-flash-2026-04-23 | Azure AI Foundry | final configuration |
 
