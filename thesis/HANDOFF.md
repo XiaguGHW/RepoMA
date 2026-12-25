@@ -237,3 +237,5 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 25.12.：附录 B.5 价格已对照公开标价；补 Gemini 2.5 Flash 一行和缓存输入一列；表 5.6 注补“缓存输入按较低价格计”（否则按表中 token 重算 GPT 得 0.098 而不是 0.089）；5.8 recalculated → estimated。
 - 25.12.：附录 B 完成（写 internal model gateway，不写 Model Farm）。尚未进 Word。
 - 25.12.：运行概览表从 chapter_5_R3.md 移到 appendix_B.md，编号改为 B.2，加“仅名称”一列（原来与模型表同为 B.1）；价格表改为 B.3；表 B.1 去掉过时的“Used in”列。
+- 25.12. **Word 新基础：用户的 v0.4（含 56 处 Zotero 引用）→ v0.5。** 以后不再用 baue.sh 重新生成，只用 `tools/word_patch/` 的方式在用户最新的 Word 上改段落，并核对 Zotero 字段前后一致。v0.5 已含 25.12. 之前全部改动和附录 B、C、E；黄色待补：附录 D prompt、图 E.1 直方图、表 E.5 未校正 p 值（公司电脑 Differenzen_Mensch_LLM_R3.xlsx）。
+- 仍是纯文字、不是 Zotero 字段的引用：2.6 的 (Beyer et al., 2020; Shankar et al., 2020)；第五章全部；附录 B.3 的 Smith, 2007。

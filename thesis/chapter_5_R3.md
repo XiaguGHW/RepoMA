@@ -4,7 +4,7 @@
 格式：英文正文后附中文。章首和 5.1 已于 17.12.2026 定稿（待你通读）；5.2–5.6、5.8 为草稿（5.8 成本数字 18.12. 已填）；5.7 待数据。
 定稿后整体搬进 Word（第 5 章重写幅度大，不逐句做修订标记，改为在评论里说明）。
 
-The LLM-based classification is evaluated in this chapter against the final reference, which was established after the experiments on the basis of the first reference from Chapter 4 (Section 5.2). After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
+The LLM-based classification is evaluated in this chapter against the final reference, which was established after the experiments based on the first reference from Chapter 4 (Section 5.2). After the experimental design, the reference labels, metrics and statistical methods are described. The chapter then compares the prompt variants and the input representations, examines the variability across repeated runs, compares the LLMs with the human annotators and with each other, and analyses the errors. It concludes by comparing the cost and processing time with those of the human classification.
 
 本章以最终参考为基准评估基于 LLM 的分类；最终参考在实验之后、以第 4 章的第一版参考为基础确定（5.2 节）。先介绍实验设计，再说明参考标签、指标和统计方法。随后比较各 prompt 变体和输入方式，考察重复运行之间的波动，将 LLM 与人工标注者以及 LLM 之间相互比较，并分析错误。最后将成本和处理时间与人工分类进行比较。
 
@@ -71,9 +71,9 @@ In the final review, all labels that occurred in the human judgments or the LLM 
 
 ### ② 最终分布
 
-According to the final reference, 105 of the 185 assemblies fall into regime E1, 53 into E2 and 27 into M. In the following, regimes E1 and E2 are combined as unambiguous assemblies (158), since each has exactly one allowed label, and regime M forms the ambiguous assemblies (27). Table 5.1 shows their distribution across the classes. Combined unit is among the allowed labels of 17 of the 27 ambiguous assemblies; the most frequent combinations are Combined unit with Linear unit and Combined unit with Robot (five assemblies each), followed by Gripper with None of the classes (four assemblies).
+According to the final reference, 105 of the 185 assemblies fall into regime E1, 53 into E2 and 27 into M. In the following, regimes E1 and E2 are combined as unambiguous assemblies (158), since each has exactly one allowed label, and regime M forms the ambiguous assemblies (27). Table 5.1 shows their distribution across the classes. Combined unit is among the allowed labels of 17 of the 27 ambiguous assemblies; the most frequent combinations are Combined unit with Linear unit and Combined unit with Robot (five assemblies each), followed by Gripper with None of the classes (four assemblies); all combinations are listed in Appendix E.
 
-按最终参考标签，185 个 BG 中 105 个属于 E1，53 个属于 E2，27 个属于 M。下文把 E1 和 E2 合称为单义 BG（158 个），因为它们都只有一个允许标签；M 即多义 BG（27 个）。表 5.1 给出它们在各类别中的分布。27 个多义 BG 中，有 17 个的允许标签包含 Combined unit；最常见的组合是 Combined unit 与 Linear unit、Combined unit 与 Robot（各 5 个），其次是 Gripper 与 None of the classes（4 个）。
+按最终参考标签，185 个 BG 中 105 个属于 E1，53 个属于 E2，27 个属于 M。下文把 E1 和 E2 合称为单义 BG（158 个），因为它们都只有一个允许标签；M 即多义 BG（27 个）。表 5.1 给出它们在各类别中的分布。27 个多义 BG 中，有 17 个的允许标签包含 Combined unit；最常见的组合是 Combined unit 与 Linear unit、Combined unit 与 Robot（各 5 个），其次是 Gripper 与 None of the classes（4 个）；所有组合列在附录 E。
 
 Table 5.1: Evaluated assemblies by class and ambiguity (final reference, primary label)
 
