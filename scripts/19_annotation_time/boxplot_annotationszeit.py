@@ -17,6 +17,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.lines import Line2D
 import numpy as np
 from openpyxl import load_workbook
 
@@ -115,8 +116,10 @@ def main():
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(length=2)
-    ax.legend([b["medians"][0], b["means"][0]], ["Median", "Mean"], loc="upper right", ncols=2, fontsize=fs - 1.5,
-              frameon=False, handlelength=1.4, borderaxespad=0.2)
+    # Median im Diagramm senkrecht -> auch in der Legende als senkrechter Strich
+    med_legende = Line2D([], [], linestyle="none", marker="|", markersize=10, markeredgewidth=2.0, color=dunkel)
+    ax.legend([med_legende, b["means"][0]], ["Median", "Mean"], loc="upper right", ncols=2, fontsize=fs - 1.5,
+              frameon=False, handlelength=0.8, borderaxespad=0.2)
     fig.tight_layout(pad=0.3)
     ziel = datei.with_name("Boxplot_Annotationszeit.png")
     fig.savefig(ziel, dpi=300)
