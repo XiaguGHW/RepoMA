@@ -3,11 +3,30 @@
 > 状态：标题和分工草稿（25.12.2026），待用户确认；正文未写。约 8–10 页。Word 里现在的标题 “Evaluierung der Ergebnisse” 要换掉。
 > 写法：先结论，后条件；不重复第 5 章的细节数字，也不引入新结果。
 
-（章首一段：本章做什么。）
+This chapter interprets the results of Chapters 4 and 5. It first answers the three research questions (Section 6.1) and compares the findings with related work (Section 6.2). After discussing the limitations (Section 6.3), it derives implications for practice (Section 6.4) and presents the Bosch Assembly Assistant, a software prototype that makes the classification approach available to engineers (Section 6.5). The chapter ends with a conclusion and an outlook (Section 6.6).
+
+本章解读第 4 章和第 5 章的结果。先回答三个研究问题（6.1 节），并与现有研究比较（6.2 节）。讨论局限（6.3 节）之后，提出对实践的启示（6.4 节），并介绍 Bosch Assembly Assistant，这是一个让工程师能够使用该分类方法的软件原型（6.5 节）。最后是结论和展望（6.6 节）。
 
 ## 6.1 Answers to the Research Questions | 回答研究问题（约 2 页）
 
 ### 6.1.1 Rule-Based Classification and Human Consistency (RQ1) | 规则分类与人工一致性
+
+RQ1 asked how assemblies can be classified consistently by their main function using a set of rules, and how consistently human annotators apply these rules. The results show that such a classification is possible if the class is derived from verifiable features of the assembly rather than from its designation or an overall impression. The codebook therefore prescribes a fixed sequence: the main function is determined, the rotary and translational actuators are counted, and the class is read from a decision table, supplemented by a test for gantries. With these rules, 85.9 % of the assemblies could be assigned to a single class in the first reference and 85.4 % in the final reference.
+
+RQ1 问的是：如何用一套规则按主功能一致地分类 BG，以及人工标注者应用这些规则时有多一致。结果表明，只要类别是从 BG 可核实的特征得出，而不是凭名称或整体印象，这样的分类是可行的。因此 Codebook 规定了固定步骤：确定主功能，统计旋转和平移执行器，再从决策表中读出类别，并用一个判断来识别 Gantry。按这些规则，第一版参考中 85.9 %、最终参考中 85.4 % 的 BG 可以归入唯一类别。
+
+The human annotators applied the rules consistently, but not without errors. For the assemblies with a single class, Krippendorff's α was 0.808 and thus just above the threshold for reliable agreement, and 88.5 % of the judgments were correct according to the final reference. In the final review, the two reviewers agreed even in 97.6 % of the cases. The two values are not directly comparable, because the reviewers checked given labels instead of choosing a class themselves. They do suggest, however, that the rules leave little room for interpretation once a specific label is checked against the documentation.
+
+人工标注者应用规则是一致的，但并非没有错误。在只有一个类别的 BG 上，Krippendorff’s α 为 0.808，刚好高于可靠一致性的阈值；按最终参考，88.5 % 的判断是正确的。在最终复核中，两名复核者的一致率甚至达到 97.6 %。这两个数值不能直接比较，因为复核者是核对给定的标签，而不是自己选择类别。但它们表明，一旦把某个具体标签与资料核对，规则留下的解释空间就很小。
+
+Disagreement between the annotators had two different causes. In regime E2, the rules lead to one class, but some participants chose another. This is a matter of applying the rules rather than of the rules themselves, and the review accordingly attributed most human errors to a wrong application (Section 5.7). Combined unit was affected most: 21 of its 25 unambiguous assemblies fall into regime E2, whereas all 23 unambiguous robots fall into regime E1. A likely reason is that this class requires all actuators to be identified correctly and a gantry to be ruled out. In regime M, by contrast, the documentation and the rules support more than one class. Combined unit is among the allowed labels of 17 of these 27 assemblies. A robot arm with a vertical stroke at its end, for example, can be regarded as a Robot or as a Combined unit. Such disagreement does not indicate an error, and training the annotators would not remove it; this would require more precise rules for the class boundaries.
+
+标注者之间的分歧有两种不同的原因。在 E2 中，规则只得出一个类别，但部分参与者选了别的类别。这是应用规则的问题，而不是规则本身的问题；复核也相应地把大多数人工错误归因于规则用错（5.7 节）。受影响最大的是 Combined unit：25 个单义 BG 中有 21 个属于 E2，而 23 个单义机器人全部属于 E1。一个可能的原因是，这个类别要求正确识别所有执行器，还要排除 Gantry。而在 M 中，资料和规则支持不止一个类别。这 27 个 BG 中有 17 个的允许标签包含 Combined unit。例如末端带垂直行程的机械臂，既可以看作 Robot，也可以看作 Combined unit。这种分歧不代表错误，培训标注者也消除不了，需要的是更精确的类别边界规则。
+
+RQ1 can therefore be answered as follows: a codebook with countable criteria allows most assemblies to be classified consistently. About 15 % of the assemblies remain ambiguous, and for these it is more appropriate to record several allowed classes than to force a single label.
+
+因此 RQ1 可以这样回答：用可计数判据组成的 Codebook 能让大多数 BG 得到一致的分类。约 15 % 的 BG 仍有歧义，对它们来说，记录多个允许的类别比强行给出单一标签更合适。
+
 ### 6.1.2 LLMs Compared with Human Annotators (RQ2) | LLM 与人工比较
 ### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
 
