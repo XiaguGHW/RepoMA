@@ -9,7 +9,6 @@ gespeichert neben der Excel-Datei. Die Excel-Datei wird nicht verändert.
 """
 import argparse
 import datetime as dt
-import inspect
 import re
 from pathlib import Path
 
@@ -90,24 +89,30 @@ def main():
     # Stil wie Abb. 5.2 / 5.4 / 5.5 (thesis/figures/figstyle.py): 16 cm breit, Blau-Palette
     vorhanden = {f.name for f in font_manager.fontManager.ttflist}
     schrift = next((f for f in ("Arial", "Liberation Sans") if f in vorhanden), "DejaVu Sans")
-    dunkel, hell, linie, gitter, fs = "#1F4E79", "#DEEBF7", "#8EA9C9", "#E3E9F1", 9
+    dunkel, mittel, linie, gitter, fs = "#1F4E79", "#2E75B6", "#8EA9C9", "#E3E9F1", 9
     plt.rcParams.update({"font.family": schrift, "font.size": fs, "axes.edgecolor": linie, "axes.linewidth": 0.8,
                          "xtick.color": "#333333", "ytick.color": "#333333",
                          "xtick.labelsize": fs - 1, "ytick.labelsize": fs - 1})
-    fig, ax = plt.subplots(figsize=(16 / 2.54, 4.8 / 2.54))
-    quer = {"orientation": "horizontal"} if "orientation" in inspect.signature(ax.boxplot).parameters else {"vert": False}
-    b = ax.boxplot(list(daten.values()), positions=[2, 1], **quer, widths=0.5, showmeans=True, patch_artist=True,
-                   boxprops=dict(facecolor=hell, edgecolor=dunkel, linewidth=1.0),
-                   medianprops=dict(color=dunkel, linewidth=2.0, solid_capstyle="butt"),
-                   whiskerprops=dict(color=dunkel, linewidth=1.0), capprops=dict(color=dunkel, linewidth=1.0),
-                   meanprops=dict(marker="D", markerfacecolor=dunkel, markeredgecolor="white", markeredgewidth=0.8,
-                                  markersize=5.5),
-                   flierprops=dict(marker="o", markersize=3, markerfacecolor="none", markeredgecolor=linie,
-                                   markeredgewidth=0.7))
+    grau = "#7F7F7F"
+    fig, ax = plt.subplots(figsize=(16 / 2.54, 6.2 / 2.54))
+    rng = np.random.default_rng(0)  # nur für die senkrechte Streuung der Punkte
+    for y, w in zip((2, 1), daten.values()):
+        q1, med, q3 = np.percentile(w, [25, 50, 75])
+        iqr = q3 - q1
+        lo, hi = w[w >= q1 - 1.5 * iqr].min(), w[w <= q3 + 1.5 * iqr].max()
+        # alle Einzelwerte als Punkte unter dem Balken
+        ax.scatter(w, y - 0.27 + rng.uniform(-0.10, 0.10, len(w)), s=7, color=mittel, alpha=0.28, linewidths=0, zorder=2)
+        # dünne Linie = Whisker (1,5 x IQR), dicker Balken = mittlere 50 %, Kreis = Median, Raute = Mittelwert
+        ax.plot([lo, hi], [y, y], color=dunkel, lw=1.0, solid_capstyle="round", zorder=3)
+        ax.plot([q1, q3], [y, y], color=dunkel, lw=7, solid_capstyle="butt", zorder=4)
+        ax.plot(w.mean(), y, marker="D", ms=6.5, mfc=grau, mec="white", mew=1.1, zorder=5)
+        ax.plot(med, y, marker="o", ms=8, mfc="white", mec=dunkel, mew=1.8, zorder=6)
+        ax.text(q1, y + 0.17, f"Median {med:.0f} s,  mean {w.mean():.0f} s", ha="left", va="bottom",
+                fontsize=fs - 1, color="#333333")
     ax.set_yticks([2, 1])
-    ax.set_yticklabels([f"{k} (n = {len(v)})" for k, v in daten.items()], fontsize=fs - 1)
-    ax.set_ylim(0.5, 2.5)
-    ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs - 1)
+    ax.set_yticklabels([f"{k}\n(n = {len(v)})" for k, v in daten.items()], fontsize=fs)
+    ax.set_ylim(0.5, 2.62)
+    ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs)
     ax.set_xlim(0, a.max)
     if a.max:
         oben = [int((v > a.max).sum()) for v in daten.values()]
@@ -116,10 +121,13 @@ def main():
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(length=2)
-    # Median im Diagramm senkrecht -> auch in der Legende als senkrechter Strich
-    med_legende = Line2D([], [], linestyle="none", marker="|", markersize=10, markeredgewidth=2.0, color=dunkel)
-    ax.legend([med_legende, b["means"][0]], ["Median", "Mean"], loc="upper right", ncols=2, fontsize=fs - 1.5,
-              frameon=False, handlelength=0.8, borderaxespad=0.2)
+    leg = [Line2D([], [], color=dunkel, lw=7, solid_capstyle="butt"),
+           Line2D([], [], ls="none", marker="o", ms=8, mfc="white", mec=dunkel, mew=1.8),
+           Line2D([], [], ls="none", marker="D", ms=6.5, mfc=grau, mec="white", mew=1.1),
+           Line2D([], [], ls="none", marker="o", ms=3.5, mfc=mittel, mec="none", alpha=0.6)]
+    ax.legend(leg, ["Middle 50 %", "Median", "Mean", "Single classification"], loc="lower center",
+              bbox_to_anchor=(0.46, 1.0), ncols=4, fontsize=fs - 1, frameon=False, handlelength=1.3,
+              columnspacing=1.8, handletextpad=0.6, borderaxespad=0.1)
     fig.tight_layout(pad=0.3)
     ziel = datei.with_name("Boxplot_Annotationszeit.png")
     fig.savefig(ziel, dpi=300)
