@@ -23,6 +23,57 @@ import bootstrap_common as BC              # noqa: E402
 EPS = 1e-12
 
 
+def read_names(path):
+    """{BG: (Benennung D, Benennung E)} aus einer name_only-Datei."""
+    df = pd.read_excel(path, dtype=str).fillna("")
+    out = {}
+    for _, r in df.iterrows():
+        k = R.cm.match_key(r.get("SAP-Nummer") or None, r.get("Teamcenter") or None)
+        if k is not None:
+            out.setdefault(k, (str(r.get("Benennung (D)", "")).strip(), str(r.get("Benennung (E)", "")).strip()))
+    return out
+
+
+def per_bg(gt, keys, bez, names, native):
+    """Je BG: Benennung, zulässige Labels, Zahl der richtigen Modelle (nur Benennung / volle Eingabe).
+    Je Benennung (D): passt eine gemeinsame Klasse zu allen BG mit dieser Benennung?"""
+    by = {}
+    for k in keys:
+        by.setdefault(bez.get(k, ("", ""))[0].lower(), []).append(k)
+    gruppe = {}
+    for n, ks in by.items():
+        if len(ks) == 1:
+            g = "Benennung kommt nur einmal vor"
+        elif frozenset.intersection(*(gt[k][1] for k in ks)):
+            g = "gleiche Benennung, gemeinsame Klasse"
+        else:
+            g = "gleiche Benennung, verschiedene Klassen"
+        gruppe.update({k: g for k in ks})
+    rows = []
+    for k in keys:
+        row = {"BG": k, "Benennung (D)": bez.get(k, ("", ""))[0], "Benennung (E)": bez.get(k, ("", ""))[1],
+               "Zulässige Labels": ", ".join(sorted(gt[k][1])), "Gruppe": gruppe[k]}
+        nb = [m for m in names if k in names[m]]
+        vb = [m for m in names if k in native[m]]
+        row["Modelle"] = len(nb)
+        row["richtig nur Benennung"] = sum(R.correct(gt, k, names[m][k]) for m in nb)
+        row["richtig volle Eingabe"] = sum(R.correct(gt, k, native[m][k]) for m in vb)
+        row["Modelle volle Eingabe"] = len(vb)
+        for m in names:
+            row[f"{m} | Benennung"] = names[m].get(k, "")
+            row[f"{m} | voll"] = native[m].get(k, "")
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def summarize(bg, by):
+    s = bg.groupby(by, sort=False).agg(BG=("BG", "size"), nb=("richtig nur Benennung", "sum"), n1=("Modelle", "sum"),
+                                       vb=("richtig volle Eingabe", "sum"), n2=("Modelle volle Eingabe", "sum")).reset_index()
+    s["nur Benennung (%)"] = (s.nb / s.n1.replace(0, np.nan) * 100).round(1)
+    s["volle Eingabe (%)"] = (s.vb / s.n2.replace(0, np.nan) * 100).round(1)
+    return s.drop(columns=["nb", "n1", "vb", "n2"]).sort_values("BG", ascending=False)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gt", required=True)
@@ -65,6 +116,15 @@ def main(argv=None):
                 src.append(f.name)
         return out, src
 
+    nat_runs = {m: {k: v for runs in native(m)[0].values() for run in runs for k, v in run.items()} for m in names}
+    name_runs = {m: names[m][1] for m in names}
+    keys = [k for k in gt if k not in pe and any(k in x for x in name_runs.values())]
+    bez = {}
+    for f, _ in names.values():
+        for k, v in read_names(f).items():
+            bez.setdefault(k, v)
+    bg = per_bg(gt, keys, bez, name_runs, nat_runs)
+
     filt = {"alle": None, "eindeutig": lambda k: len(gt[k][1]) == 1, "mehrdeutig": lambda k: len(gt[k][1]) > 1}
     rows, diffs = [], []
     for m in ER.MODELS:
@@ -102,6 +162,12 @@ def main(argv=None):
             if "p_Holm" in r:
                 line += f"  p {r['p']:.4f}  p_Holm {r['p_Holm']:.4f}{' H' if r['p_Holm'] < 0.05 else ''}"
         print(line)
+    grp, nam = summarize(bg, "Gruppe"), summarize(bg.assign(**{"Benennung (D)": bg["Benennung (D)"].str.lower()}), "Benennung (D)")
+    print("\nJe Gruppe, Mittel über die Modelle (Accuracy in %)")
+    print(grp.to_string(index=False))
+    diff = bg[bg["richtig nur Benennung"] < bg["richtig volle Eingabe"] - 1]
+    print(f"\nBG, bei denen die volle Eingabe mindestens zwei Modellen mehr hilft: {len(diff)}")
+    print(diff[["BG", "Benennung (D)", "Zulässige Labels", "richtig nur Benennung", "richtig volle Eingabe"]].to_string(index=False))
     missing = [m for m in ER.MODELS if m not in names]
     if missing:
         print("  fehlende Modelle (keine name_only-Datei):", ", ".join(missing))
@@ -111,6 +177,9 @@ def main(argv=None):
     out = Path(a.out) if a.out else Path(a.draws_dir) / f"Name_only_{gt_name}.xlsx"
     with pd.ExcelWriter(out) as w:
         pd.DataFrame(rows).round(4).to_excel(w, sheet_name="Ergebnisse", index=False)
+        bg.to_excel(w, sheet_name="Je BG", index=False)
+        nam.to_excel(w, sheet_name="Je Benennung", index=False)
+        grp.to_excel(w, sheet_name="Je Gruppe", index=False)
         pd.DataFrame(issues).to_excel(w, sheet_name="Hinweise", index=False)
     print(f"\nAusgabe: {out}")
 

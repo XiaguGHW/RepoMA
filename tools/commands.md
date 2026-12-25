@@ -25,12 +25,11 @@ python run_name_only_p3.py --input "input\classification_experiment_dataset_v2.x
 - 找不到输入表：改成实际路径；找不到 P3：加 `--prompt-file "<P3 文件路径>"`
 - 模型 ID 和正式运行不同：`--models gpt --model-id <ID>`（一次一个模型）
 
-**2) 评估**（在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
+**2) 评估**（先从 GitHub 下载 `scripts/17_pdf_metrics/evaluate_name_only.py`，25.12. 17:50 后的新版，覆盖 00_Skripte 里的旧版；终端要先 `conda activate thesis`。在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
 ```powershell
-# 仓库已私有：在 GitHub 打开 scripts/17_pdf_metrics/evaluate_name_only.py → Download raw file，放到 00_Skripte
 python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\01_Prompt_P1-P4" --native "..\02_Input_P3" --draws-dir "..\05_Ergebnisse_R3"
 ```
-终端：每个模型 名称-only / P3 原生输入 的准确率（全部 / 单义 / 多义，BCa），差值 + p + Holm。拍终端即可。
+终端：每个模型 名称-only / P3 原生输入 的准确率（全部 / 单义 / 多义，BCa），差值 + p + Holm；另有按名称分组的准确率。Excel 新增工作表 Je BG、Je Benennung、Je Gruppe。拍终端即可。
 
 ## 25.12.2026 – 标注用时箱线图（Engineers / Students）
 1. 在 GitHub 打开 `scripts/19_annotation_time/boxplot_annotationszeit.py`，点 “Download raw file”，和用时 Excel 放在同一个文件夹（仓库是私有的，`Invoke-WebRequest` 下载不了）。

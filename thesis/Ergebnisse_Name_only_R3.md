@@ -30,3 +30,5 @@ Holm 只对“全部”六个比较校正。
 - 不能推出“资料没用”，也不能推出“名称就够”：数据集中很多名称直接含类别词（Roboter、Greifer、Dreheinheit、Portal、Hubeinheit）。需按“名称是否含类别词”分开评估。
 - 须同步检查的正文：2.2、3.2（“designation alone is insufficient for reliably determining …”）、4.4（初始标签多与名称一致）、第 6 章局限。
 - 理由会编造（见 HANDOFF），讨论中一起写。
+- 名称和类别几乎一一对应（25.12.，R3，仓库中能对上名称的 179 个 BG）：每个德文名称取一个最合适的类别，最多可对上 170 个（95 %，上限值，由参考标签事后选出）。例外集中在 Portal、Hubeinheit、Dreheinheit、Rotationseinheit、Wendevorrichtung、Sensor、Handling。因此本数据集难以显示资料的作用；写入局限（6.x）。
+- 分组改为“同名 BG 是否有共同类别”，由 `evaluate_name_only.py` 新版输出（待运行）。
