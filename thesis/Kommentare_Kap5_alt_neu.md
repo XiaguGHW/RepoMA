@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 22，🟡 等你确认 1，🔴 还要处理 2。
+共 25 条（空批注不算）：✅ 已解决 23，🟡 等你确认 1，🔴 还要处理 1。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -31,7 +31,7 @@
 | [19](#k19) | 25 | 5.7，执行器数得太多 | 5.7 第一段；5.1 ② | 35 | ✅ 已解决 |
 | [20](#k20) | 25 | 5.7，Information overload | 5.7 第一段；Information overload 那几句 | 35、37 | ✅ 已解决 |
 | [21](#k21) | 25 | 5.7，资料本身有问题的 BG | 5.7，“In six assemblies …”；规则在 5.2 ① | 37 | ✅ 已解决 |
-| [22](#k22) | 26 | 5.7，表 5.7 标题 | 5.7 第二段；图 5.4 | 35 | 🔴 还要处理 |
+| [22](#k22) | 26 | 5.7，表 5.7 标题 | 5.7 第二段；图 5.4 | 35 | ✅ 已解决 |
 | [23](#k23) | 26 | 5.7，三个例子 | 5.7 里的例子 | 37 | 🔴 还要处理 |
 | [24](#k24) | 26 | 5.7，0804EN7325 | 没有对应段落 | – | ✅ 已解决 |
 | [25](#k25) | 26 | 5.7，0804KF8538，DeepSeek 文本输入 | 5.7，“In six assemblies …” 后面 | 37 | ✅ 已解决 |
@@ -396,7 +396,7 @@
 ---
 
 <a id="k22"></a>
-### 22 · 旧第 26 页 · 5.7，表 5.7 标题 · 🔴 还要处理
+### 22 · 旧第 26 页 · 5.7，表 5.7 标题 · ✅ 已解决
 
 **Jonas：** „Tabelle bezieht sich nur auf LLM-Misklassifikation? Was ist mit ursachen menschlicher missklassifikation?“
 
@@ -406,9 +406,9 @@
 |---|---|
 | **Table 5.7** : Primary causes of misclassification (number of assemblies) | The human annotators also had the most difficulty with combined units, of which they classified only 62.5 % correctly, most often confusing them with Linear unit, followed by Multi-axis system and Rotary unit. |
 
-**改了什么：** 写了人在哪些类别上出错，但**没有写原因**。人工没有理由文本；你说过有一些记录，可以用来补一两句。
+**改了什么：** 25.12. 在 5.7 加一段人工错误的可能原因（来自复核时的 Fehlerauswertung，只覆盖部分 BG；v0.7 里还没有）。
 
-**回复：** （处理后再写）
+**回复：** korrigiert: Die Darstellung bezieht sich nur auf LLM-Fehler. Wahrscheinliche Ursachen der menschlichen Fehler sind in Abschnitt 5.7 ergänzt; sie stammen aus der Fehlerauswertung des Reviews und liegen nur für einen Teil der Baugruppen vor.
 
 ---
 
