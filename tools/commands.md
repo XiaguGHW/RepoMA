@@ -35,7 +35,7 @@ python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\0
 1. 在 GitHub 打开 `scripts/19_annotation_time/boxplot_annotationszeit.py`，点 “Download raw file”，和用时 Excel 放在同一个文件夹（仓库是私有的，`Invoke-WebRequest` 下载不了）。
 2. 在这个文件夹打开终端，按实际情况改文件名、工作表名和单元格范围（只选用时，不选表头）：
 ```powershell
-python boxplot_annotationszeit.py --datei "Zeiten.xlsx" --blatt "Tabelle1" --engineers A2:A300 --students B2:B900
+python boxplot_annotationszeit.py --datei "..\06_Stammdaten\<用时表>.xlsx" --engineers E2:E171 --students K2:K685
 ```
 - 一组分成几段：`--engineers A2:A100,D2:D50`
 - 纯数字默认是秒；分钟加 `--einheit min`，Excel 的天数小数（如 0.00032）加 `--einheit tag`
