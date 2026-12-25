@@ -35,3 +35,22 @@ ohne Korrektur 5 / 4 / 5, nach Holm 4 / 1 / 1.
 - Eindeutig / mehrdeutig: nach Holm nur Pro − Haiku signifikant.
 - Pro vs. GPT: Einzelintervalle überlappen, Differenz ohne Korrektur trotzdem signifikant (Beispiel, warum Differenzintervalle nötig sind).
 - Mensch: Pro (alle drei Teilmengen) und Flash (alle, eindeutig) signifikant besser; Haiku auf mehrdeutigen signifikant schlechter.
+
+## Unkorrigierte p-Werte (p BCa; Fotos aus Differenzen_Mensch_LLM_R3.xlsx, 25.12.; Holm nachgerechnet, passt)
+| Vergleich | alle | eindeutig | mehrdeutig |
+| --- | ---: | ---: | ---: |
+| Gemini 2.5 Pro − Mensch | 0.0002 | 0.0002 | 0.0003 |
+| Gemini 2.5 Flash − Mensch | 0.0003 | 0.0002 | 0.0649 |
+| Claude Haiku 4.5 − Mensch | 0.9278 | 0.5134 | 0.0111 |
+| GPT-5.5 − Mensch | 0.1113 | 0.0256 | 0.0507 |
+| DeepSeek-V4-Flash − Mensch | 0.4221 | 0.2371 | 0.1023 |
+| Pro − Flash: LLM | 0.1937 | 0.2169 | 0.7518 |
+| Pro − Haiku: LLM | 0.0001 | 0.0023 | 0.0032 |
+| Pro − GPT: LLM | 0.0102 | 0.1041 | 0.0140 |
+| Pro − DeepSeek: LLM | 0.0003 | 0.0069 | 0.0406 |
+| Flash − Haiku: LLM | 0.0001 | 0.0069 | 0.0064 |
+| Flash − GPT: LLM | 0.0830 | 0.4408 | 0.0375 |
+| Flash − DeepSeek: LLM | 0.0037 | 0.0357 | 0.0628 |
+| Haiku − GPT: LLM | 0.1337 | 0.1966 | 0.5012 |
+| Haiku − DeepSeek: LLM | 0.2345 | 0.5075 | 0.1395 |
+| GPT − DeepSeek: LLM | 0.4563 | 0.3414 | 0.8578 |
