@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 24，🔴 还要处理 1（图片由用户放进 Word）。
+共 25 条（空批注不算）：✅ 全部 25 条已解决。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -32,7 +32,7 @@
 | [20](#k20) | 25 | 5.7，Information overload | 5.7 第一段；Information overload 那几句 | 35、37 | ✅ 已解决 |
 | [21](#k21) | 25 | 5.7，资料本身有问题的 BG | 5.7，“In six assemblies …”；规则在 5.2 ① | 37 | ✅ 已解决 |
 | [22](#k22) | 26 | 5.7，表 5.7 标题 | 5.7 第二段；图 5.4 | 35 | ✅ 已解决 |
-| [23](#k23) | 26 | 5.7，三个例子 | 5.7 里的例子 | 37 | 🔴 还要处理 |
+| [23](#k23) | 26 | 5.7，三个例子 | 5.7 里的例子 | 37 | ✅ 已解决 |
 | [24](#k24) | 26 | 5.7，0804EN7325 | 没有对应段落 | – | ✅ 已解决 |
 | [25](#k25) | 26 | 5.7，0804KF8538，DeepSeek 文本输入 | 5.7，“In six assemblies …” 后面 | 37 | ✅ 已解决 |
 
@@ -321,7 +321,7 @@
 |---|---|
 | For all 185 assemblies, the four configurations' Strict Accuracy values were within 1.4 percentage points of one another, while their Allowed Accuracy ranged from 92.2 to 97.2 % **.** | On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %<br>…<br>On the unambiguous and on the ambiguous assemblies, only the difference between Gemini 2.5 Pro and Claude Haiku 4.5 remained significant after the correction. |
 
-**改了什么：** 25.12. 在 5.6 ③ 后加一段，作为假设讨论：Gemini 在多义 BG 上更高（+2.5 / +3.2），另外三个更低（−2.7 / −7.0 / −8.1），证据有限。r41 和 v0.7 里还没有。
+**改了什么：** 25.12. 在 5.6 ③ 后加一段，作为假设讨论：Gemini 在多义 BG 上更高（+2.5 / +3.2），另外三个更低（−2.7 / −7.0 / −8.1），证据有限。已在 v0.8。
 
 **回复：** ergänzt: In Abschnitt 5.6 als Hypothese diskutiert. Die Gemini-Modelle sind bei mehrdeutigen Baugruppen genauer als bei eindeutigen, die anderen drei ungenauer. Bei nur 27 Baugruppen ist nach der Korrektur aber nur Pro vs. Haiku signifikant.
 
@@ -372,7 +372,7 @@
 |---|---|
 | For six assemblies, the models overlooked actuators or counted two actuators with different directions of motion as one. **Information overload (** 12 assemblies) occurred when the main drawing was outnumbered by supplier catalogues, manuals, quotations or data sheets, so that the model classified a purchased component instead of the assembly. | A cause was only assigned if it was visible in the reasoning or could be linked to a property of the input, for example if the error occurred only with one input representation.<br>…<br>These errors occurred mainly with image input, where the documents of an assembly were sent as many page images. |
 
-**改了什么：** 开头写明两种归类依据；25.12. 信息过载补充：12 个中 9 个只在图片输入出错，且理由主要描述外购件（v0.7 里还没有）。
+**改了什么：** 开头写明两种归类依据；25.12. 信息过载补充：12 个中 9 个只在图片输入出错，且理由主要描述外购件（已在 v0.8）。
 
 **回复：** korrigiert: Grundlage der Zuordnung ergänzt (Begründung des LLM oder Zusammenhang mit einer Eigenschaft der Eingabe). Die Informationsüberladung trat in 9 von 12 Fällen nur bei Bildeingabe auf und ist in den Begründungen der Modelle erkennbar.
 
@@ -406,14 +406,14 @@
 |---|---|
 | **Table 5.7** : Primary causes of misclassification (number of assemblies) | The human annotators also had the most difficulty with combined units, of which they classified only 62.5 % correctly, most often confusing them with Linear unit, followed by Multi-axis system and Rotary unit. |
 
-**改了什么：** 25.12. 在 5.7 加一段人工错误的可能原因（来自复核时的 Fehlerauswertung；v0.7 里还没有）。
+**改了什么：** 25.12. 在 5.7 加一段人工错误的可能原因（来自复核时的 Fehlerauswertung；已在 v0.8）。
 
 **回复：** korrigiert: Die Darstellung bezieht sich nur auf LLM-Fehler. Wahrscheinliche Ursachen der menschlichen Fehler sind in Abschnitt 5.7 ergänzt; sie stammen aus der Fehlerauswertung des Reviews.
 
 ---
 
 <a id="k23"></a>
-### 23 · 旧第 26 页 · 5.7，三个例子 · 🔴 还要处理
+### 23 · 旧第 26 页 · 5.7，三个例子 · ✅ 已解决
 
 **Jonas：** „Hier wären bilder der baugruppen hilfreich.“
 
@@ -423,9 +423,9 @@
 |---|---|
 | The **following three assemblies illustrate the causes** . | For example, the lifting unit 0804LR0554 also contains a rotary axis<br>…<br>For the rotary unit 0804GE7738, for example, |
 
-**改了什么：** 例子已更换，**还没有图片**。CAD 图只能放在 Word 里，不进 repo；要选一两个例子。
+**改了什么：** 新图 5.5（0804LR0554、0804GE7738 的 CAD 图，只在 Word v0.8 里）；成本图改为 5.6。
 
-**回复：** （处理后再写）
+**回复：** korrigiert: Abbildung 5.5 mit zwei Beispielbaugruppen ergänzt.
 
 ---
 
