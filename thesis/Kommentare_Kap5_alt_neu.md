@@ -406,9 +406,9 @@
 |---|---|
 | **Table 5.7** : Primary causes of misclassification (number of assemblies) | The human annotators also had the most difficulty with combined units, of which they classified only 62.5 % correctly, most often confusing them with Linear unit, followed by Multi-axis system and Rotary unit. |
 
-**改了什么：** 25.12. 在 5.7 加一段人工错误的可能原因（来自复核时的 Fehlerauswertung，只覆盖部分 BG；v0.7 里还没有）。
+**改了什么：** 25.12. 在 5.7 加一段人工错误的可能原因（来自复核时的 Fehlerauswertung；v0.7 里还没有）。
 
-**回复：** korrigiert: Die Darstellung bezieht sich nur auf LLM-Fehler. Wahrscheinliche Ursachen der menschlichen Fehler sind in Abschnitt 5.7 ergänzt; sie stammen aus der Fehlerauswertung des Reviews und liegen nur für einen Teil der Baugruppen vor.
+**回复：** korrigiert: Die Darstellung bezieht sich nur auf LLM-Fehler. Wahrscheinliche Ursachen der menschlichen Fehler sind in Abschnitt 5.7 ergänzt; sie stammen aus der Fehlerauswertung des Reviews.
 
 ---
 
