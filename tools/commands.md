@@ -23,7 +23,7 @@ python boxplot_annotationszeit.py --datei "Zeiten.xlsx" --blatt "Tabelle1" --eng
 - Temperature 默认 0.0：先看旧 P3 结果文件的 Temperature 列，不一样就加 `--temperature <值>`
 - GPT/DeepSeek 的模型 ID 默认 `gpt-5.5-2026-04-24`、`deepseek-v4-flash-2026-04-23`；和你正式运行用的不同就加 `--model-id`（一次一个模型）
 ```powershell
-Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/18_name_only/run_name_only_p3.py" -OutFile run_name_only_p3.py
+# 仓库已私有：在 GitHub 打开 scripts/18_name_only/run_name_only_p3.py → Download raw file，放到这个文件夹
 python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
 python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
 ```
@@ -31,7 +31,7 @@ python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wd
 
 **2) 评估**（在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
 ```powershell
-Invoke-WebRequest "https://raw.githubusercontent.com/XiaguGHW/RepoMA/main/scripts/17_pdf_metrics/evaluate_name_only.py" -OutFile evaluate_name_only.py
+# 仓库已私有：在 GitHub 打开 scripts/17_pdf_metrics/evaluate_name_only.py → Download raw file，放到 00_Skripte
 python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\01_Prompt_P1-P4" --native "..\02_Input_P3" --draws-dir "..\05_Ergebnisse_R3"
 ```
 终端：每个模型 名称-only / P3 原生输入 的准确率（全部 / 单义 / 多义，BCa），差值 + p + Holm。拍终端即可。
