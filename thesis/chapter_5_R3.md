@@ -420,6 +420,20 @@ Note: Token usage and cost: means per assembly over the 70 assemblies of the sec
 
 ---
 
+## 5.9 Summary | 小结
+
+This chapter evaluated the LLM-based classification of 185 assemblies against the final reference and compared it with that of the human annotators. For prompt design (RQ3), the codebook rules added in P3 increased the accuracy of the four models with PDF input by 4.3 to 8.1 percentage points, whereas P4 brought no consistent further improvement. Among the input representations (RQ3), PDF and text input yielded similar mean accuracies of 95.3 % and 94.5 %, while image input was the least accurate for all four models compared, with a mean of 86.2 %. Even without any documentation, the models reached a mean accuracy of 86.4 %, as the designation often already indicated the class. The documentation was needed above all when the designation was unspecific or misleading.
+
+本章以最终参考评估了 LLM 对 185 个 BG 的分类，并与人工标注者比较。在 prompt 设计方面（RQ3），P3 加入的 Codebook 规则使四个 PDF 输入模型的准确率提高了 4.3 到 8.1 个百分点，而 P4 没有带来一致的进一步改善。在输入方式方面（RQ3），PDF 和文本输入的平均准确率相近，分别为 95.3 % 和 94.5 %，而图片输入在所比较的四个模型上都最低，平均 86.2 %。即使没有任何资料，模型的平均准确率也达到 86.4 %，因为名称往往已经指向类别。资料主要在名称不具体或有误导时才需要。
+
+Over ten runs with P3 (RQ2), the five configurations reached mean accuracies between 89.1 % and 97.2 %, compared with 89.3 % for the human annotators, and varied little between runs. The two Gemini models were significantly more accurate than the human annotators, while the other three configurations did not differ significantly from them. On the 27 ambiguous assemblies, Gemini 2.5 Pro was significantly more accurate and Claude Haiku 4.5 significantly less accurate than the human annotators.
+
+用 P3 运行十次时（RQ2），五个配置的平均准确率在 89.1 % 到 97.2 % 之间，人工标注者为 89.3 %；各次运行之间波动很小。两个 Gemini 模型显著高于人工标注者，另外三个配置与人工没有显著差异。在 27 个多义 BG 上，Gemini 2.5 Pro 显著高于人工，Claude Haiku 4.5 显著低于人工。
+
+Most LLM errors resulted from miscounted actuators or from supplier documents that outweighed the main drawing. Combined unit was among the most difficult classes for all configurations and the most difficult class for the human annotators. The cost ranged from USD 0.004 to 0.28 per assembly, and the most accurate configuration, Gemini 2.5 Pro, cost USD 0.031. The implications and limitations of these results are discussed in Chapter 6.
+
+大多数 LLM 错误来自执行器数错，或供应商资料盖过了主图纸。Combined unit 对所有配置来说都是最难的类别之一，对人工标注者则是最难的类别。每个 BG 的成本为 0.004 到 0.28 美元，准确率最高的配置 Gemini 2.5 Pro 为 0.031 美元。这些结果的意义和局限在第六章讨论。
+
 ## 待办：5.7 错误分析（18.12.）
 - ~~重新统计错误原因~~：已完成（18.12.），77 个 BG 全部归类，5.7 草稿已写。
 - 剩余：~~图 5.1 按 R3 重画~~（18.12. 完成；缩写和行列顺序同 ICED 图 6：MAS RU RO GR LU CU NC）；人工错误记录（评论 112，照片）可补一两句；可选：9 个偶发 BG 也逐个归因。

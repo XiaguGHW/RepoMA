@@ -3,14 +3,14 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 23，🟡 等你确认 1，🔴 还要处理 1。
+共 25 条（空批注不算）：✅ 已解决 24，🔴 还要处理 1（图片由用户放进 Word）。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
 
 | # | 旧页 | 旧位置 | 新位置 | r41 页 | 状态 |
 |---|---|---|---|---|---|
-| [1](#k1) | 15 | 5.1，表 5.1 | 5.1 ③ | 24 | 🟡 等你确认 |
+| [1](#k1) | 15 | 5.1，表 5.1 | 5.1 ③ | 24 | ✅ 已解决 |
 | [2](#k2) | 16 | 5.1，模型设置 | 5.1 ② 最后一句 | 24 | ✅ 已解决 |
 | [3](#k3) | 17 | 5.2，Allowed Accuracy | 5.2 ③ 第一句；定义在 2.6 | 27 | ✅ 已解决 |
 | [4](#k4) | 18 | 5.2，Bootstrap | 5.2 ④ 第一段 | 27、28 | ✅ 已解决 |
@@ -39,7 +39,7 @@
 ## 逐条对照
 
 <a id="k1"></a>
-### 1 · 旧第 15 页 · 5.1，表 5.1 · 🟡 等你确认
+### 1 · 旧第 15 页 · 5.1，表 5.1 · ✅ 已解决
 
 **Jonas：** „Can be in appendix. Also format the table caption according to the reference document. Maybe we need further runs for the supplementary set. I’ll let you know.“
 
@@ -49,9 +49,9 @@
 |---|---|
 | Table 5.1 **: Experimental stages** | once with prompt P3 in each input representation it supports (overview in Table B.2) |
 
-**改了什么：** 表移到附录 B，正文只引用；全部 185 个 BG 都已补跑。25.12.：概览表已建为附录 B 的表 B.2。表题格式以哪份文件为准，还要问 Jonas。
+**改了什么：** 表移到附录 B，正文只引用；全部 185 个 BG 都已补跑。25.12.：概览表已建为附录 B 的表 B.2。表题格式沿用现在附录的格式（用户 25.12. 定，不再问 Jonas）。
 
-**回复：** korrigiert: Tabelle in den Anhang verschoben, alle 185 Baugruppen wurden mit denselben Läufen ausgewertet.
+**回复：** korrigiert: Tabelle in den Anhang verschoben (Tabelle B.2) und Beschriftungen einheitlich formatiert; alle 185 Baugruppen wurden mit denselben Läufen ausgewertet.
 
 ---
 
