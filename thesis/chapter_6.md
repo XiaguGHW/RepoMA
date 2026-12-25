@@ -248,9 +248,9 @@ This thesis examined whether LLMs can classify handling assemblies by their main
 
 本文研究了 LLM 能否依据技术资料按主功能对搬运 BG 分类，以及与人工标注者相比有多准确。为此建立了含七个类别的 Codebook，在研讨会中标注并复核了来自工业实践的 199 个 BG，并在其中 185 个上评估了六个 LLM。Codebook 使约 85 % 的 BG 可以归入唯一类别，其余 BG 用多个允许的标签评估。十次运行中，最好的配置，即 PDF 输入的 Gemini 2.5 Pro，平均准确率达到 97.2 %，人工标注者为 89.3 %。对准确率贡献最大的是 prompt 中明确的分类规则以及 PDF 或文本输入。
 
-Overall, LLM-based classification is a suitable means of making existing assemblies easier to find by their function. It does not replace the judgment of engineers. Its benefit is that a large number of assemblies can be pre-classified at low cost, so that engineers can concentrate on the difficult cases. How much the documentation contributes depends on the designation: it is most valuable where the designation is unspecific or misleading, and thus where a search by name fails.
+Overall, the results show that LLMs can classify assemblies by their function reliably enough to support engineers. LLM-based classification is therefore a promising way to make existing assemblies easier to find. It does not replace the judgment of engineers. Its benefit is that a large number of assemblies can be pre-classified at low cost, so that engineers can concentrate on the difficult cases. How much the documentation contributes depends on the designation: it is most valuable where the designation is unspecific or misleading, and thus where a search by name fails.
 
-总体而言，基于 LLM 的分类适合用来让现有 BG 更容易按功能找到。它不能取代工程师的判断。它的好处在于能以低成本对大量 BG 作预分类，让工程师集中处理困难的情况。资料的贡献有多大取决于名称：在名称不具体或有误导、因而按名称搜索会失败的地方，资料最有价值。
+总体而言，结果表明 LLM 按功能对 BG 分类足够可靠，可以辅助工程师。因此，基于 LLM 的分类有望让现有 BG 更容易找到。它不能取代工程师的判断。它的好处在于能以低成本对大量 BG 作预分类，让工程师集中处理困难的情况。资料的贡献有多大取决于名称：在名称不具体或有误导、因而按名称搜索会失败的地方，资料最有价值。
 
 Several questions remain for future work. First, the approach should be tested with more assemblies, particularly ambiguous ones and those with unspecific designations, and with data from other companies and fields. Second, the classification could be divided into two steps: the model first extracts the actuators and their sources in a structured form, and the class is then derived from the decision table. Errors in counting would thus become directly visible. This should be combined with more precise rules for Combined unit and for the gantry test.
 

@@ -47,8 +47,8 @@ block_arrow(ax, L + LW / 2, y5 - 0.05, 2.6, 0.75)
 # Kapitel 6
 y6 = y5 - 0.9 - 2.6
 chapter(y6, 2.6, "Chapter 6:\nDiscussion and\nConclusion")
-modules(y6 + 1.4, 1.2, [("Answers to RQ1–RQ3", ""), ("Limitations", "")])
-modules(y6, 1.2, [("Implications and application", ""), ("Conclusion and outlook", "")])
+modules(y6 + 1.4, 1.2, [("Answers to RQ1–RQ3", ""), ("Comparison with\nrelated work", ""), ("Limitations", "")])
+modules(y6, 1.2, [("Implications\nfor practice", ""), ("Bosch Assembly\nAssistant", ""), ("Conclusion\nand outlook", "")])
 
 crop(fig, ax, y6 - 0.1, H)
 save(fig, "fig_1_1_structure")

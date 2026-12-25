@@ -76,12 +76,12 @@ In addition to these research questions, the cost and processing time of the LLM
 
 ## 1.4 Structure of the Thesis | 论文结构
 
-Figure 1.1 outlines how the thesis is organised around its objective and research questions. Chapter 2 provides the theoretical background and identifies the research gap. On that basis, Chapter 3 examines the situation at BMG and derives the research approach. Chapter 4 lays the foundation for the comparison: it develops the classification scheme, has it applied by human annotators in a workshop and establishes the reference labels (RQ1). Using this foundation, Chapter 5 evaluates the LLMs, compares their performance with that of human annotators and investigates how the prompt and input representation affect the results (RQ2 and RQ3). Finally, Chapter 6 brings the results together, answers the research questions, and discusses the limitations and the implications for practice.
+Figure 1.1 outlines how the thesis is organised around its objective and research questions. Chapter 2 provides the theoretical background and identifies the research gap. On that basis, Chapter 3 examines the situation at BMG and derives the research approach. Chapter 4 lays the foundation for the comparison: it develops the classification scheme, has it applied by human annotators in a workshop and establishes the reference labels (RQ1). Using this foundation, Chapter 5 evaluates the LLMs, compares their performance with that of human annotators and investigates how the prompt and input representation affect the results (RQ2 and RQ3). Finally, Chapter 6 answers the research questions, compares the findings with related work, and discusses the limitations and the implications for practice. It also presents the Bosch Assembly Assistant, a software prototype that builds on the classification approach, and closes with a conclusion and an outlook.
 
 *[Figure 1.1: Structure of the thesis]*（图 1.1：论文结构。文件 `thesis/figures/fig_1_1_structure.png`，19.12.；第 6 章合并为 Discussion and Conclusion。）
 
 <img src="figures/fig_1_1_structure.png" alt="Figure 1.1" width="720">
 
-图 1.1 展示了论文如何围绕研究目标和研究问题组织各章。第 2 章介绍理论基础，并指出研究空缺。第 3 章在此基础上分析 BMG 的现状，并据此提出研究方法。第 4 章为比较打下基础：建立分类方案，在研讨会中由人工标注者应用，并建立参考标签（RQ1）。在此基础上，第 5 章评估 LLM，将其表现与人工标注者的表现进行比较，并考察 prompt 和输入方式如何影响结果（RQ2 和 RQ3）。最后，第 6 章汇总结果，回答研究问题，并讨论局限和对实践的意义。
+图 1.1 展示了论文如何围绕研究目标和研究问题组织各章。第 2 章介绍理论基础，并指出研究空缺。第 3 章在此基础上分析 BMG 的现状，并据此提出研究方法。第 4 章为比较打下基础：建立分类方案，在研讨会中由人工标注者应用，并建立参考标签（RQ1）。在此基础上，第 5 章评估 LLM，将其表现与人工标注者的表现进行比较，并考察 prompt 和输入方式如何影响结果（RQ2 和 RQ3）。最后，第 6 章回答研究问题，把结果与现有研究比较，并讨论局限和对实践的意义。该章还介绍基于该分类方法的软件原型 Bosch Assembly Assistant，并以结论和展望收尾。
 
-（Word 中第 6 章标题目前是占位的 „Evaluierung der Ergebnisse“；第 6 章写定后再调整这一句。）
+（25.12.：已按第 6 章定稿结构调整；Word 中第 6 章标题仍需替换为 „Discussion and Conclusion“。）
