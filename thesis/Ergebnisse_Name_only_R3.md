@@ -32,3 +32,18 @@ Holm 只对“全部”六个比较校正。
 - 理由会编造（见 HANDOFF），讨论中一起写。
 - 名称和类别几乎一一对应（25.12.，R3，仓库中能对上名称的 179 个 BG）：每个德文名称取一个最合适的类别，最多可对上 170 个（95 %，上限值，由参考标签事后选出）。例外集中在 Portal、Hubeinheit、Dreheinheit、Rotationseinheit、Wendevorrichtung、Sensor、Handling。因此本数据集难以显示资料的作用；写入局限（6.x）。
 - 分组改为“同名 BG 是否有共同类别”，由 `evaluate_name_only.py` 新版输出（待运行）。
+
+## Auswertung nach Art der Benennung (25.12., aus dem Blatt „Je BG“, 6 Modelle je BG)
+
+Kontrolle: 45 BG mit mindestens einem Fehler bei „nur Benennung“, zusammen 151 Fehler = 1.110 − 959, stimmt mit der Gesamttabelle überein.
+
+| Benennung | BG | Names only | Full input |
+| --- | ---: | ---: | ---: |
+| nennt eine zutreffende Klasse / Funktion | 154 | 97.7 % (903/924) | 97.4 % (900/924) |
+| unspezifisch (Achssystem / axis system 9, Handhabung 5, Handlingseinheit 5, Handling 2, Handhabungsgerät 2) | 23 | 40.6 % (56/138) | 85.5 % (118/138) |
+| irreführend: nennt eine nicht zulässige Klasse | 8 | 0.0 % (0/48) | 56.3 % (27/48) |
+
+Irreführend (0 von 6 → mit Unterlagen): 0804GY2577 Wendevorrichtung 6, 0804JL5526 Sensor 6, 0804LK3617 Dreheinheit 4, 0804MB2849 Hubeinheit 4, 0804EB6690 Rotationseinheit 3, 0804306221 Portal 2, 0804EN7325 Portal 1, 0804LR0554 Hubeinheit 1.
+Sieben davon sind Combined unit, Sensor ist Linear unit.
+
+Einschränkung: Einteilung nach Sichtung der Ergebnisse (explorativ); „irreführend“ ist über die Referenz definiert; zwei Gruppen sind klein. Die ältere Gruppierung (gleiche Benennung mit / ohne gemeinsame Klasse: 115 / 60 / 10 BG) zeigt den Unterschied kaum (+6,7 / +6,4 / +28,3) und wird nicht verwendet.
