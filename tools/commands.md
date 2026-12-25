@@ -37,6 +37,7 @@ python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\0
 ```powershell
 python boxplot_annotationszeit.py --datei "..\06_Stammdaten\<用时表>.xlsx" --engineers E2:E171 --students K2:K685
 ```
+- 样式：默认柱状分布图；加 `--art balken` 画加宽的长条
 - 一组分成几段：`--engineers A2:A100,D2:D50`
 - 纯数字默认是秒；分钟加 `--einheit min`，Excel 的天数小数（如 0.00032）加 `--einheit tag`
 - 极端值把图压扁时加 `--max 200`（只影响显示，平均值和中位数不变）

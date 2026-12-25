@@ -16,7 +16,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
-from matplotlib.lines import Line2D
 import numpy as np
 from openpyxl import load_workbook
 
@@ -57,6 +56,60 @@ def lies(ws, bereiche, einheit):
     return np.array(werte), leer, schlecht
 
 
+def achse(ax, f):
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.tick_params(length=2)
+
+
+def zeichne_balken(daten, xmax, f):
+    """Breiter Balken = mittlere 50 %, Strich = Median, Raute = Mittelwert."""
+    fs = f["fs"]
+    fig, ax = plt.subplots(figsize=(16 / 2.54, 5.2 / 2.54))
+    for y, w in zip((2, 1), daten.values()):
+        q1, med, q3 = np.percentile(w, [25, 50, 75])
+        ax.barh(y, q3 - q1, left=q1, height=0.46, color=f["hell"], edgecolor=f["dunkel"], lw=1.0, zorder=3)
+        ax.plot([med, med], [y - 0.23, y + 0.23], color=f["dunkel"], lw=3, solid_capstyle="butt", zorder=4)
+        ax.plot(w.mean(), y, marker="D", ms=7, mfc=f["grau"], mec="white", mew=1.1, zorder=5)
+        ax.text(med, y + 0.28, f"Median {med:.0f} s", ha="center", va="bottom", fontsize=fs - 1, color=f["dunkel"])
+        ax.text(w.mean(), y - 0.28, f"Mean {w.mean():.0f} s", ha="center", va="top", fontsize=fs - 1, color="#595959")
+        ax.text(q3 + 0.8, y, f"middle 50 %: {q1:.0f}\u2013{q3:.0f} s", ha="left", va="center", fontsize=fs - 1, color="#333333")
+    ax.set_yticks([2, 1])
+    ax.set_yticklabels([f"{k}\n(n = {len(v)})" for k, v in daten.items()], fontsize=fs)
+    ax.set_ylim(0.45, 2.6)
+    ax.set_xlim(0, xmax or 1.45 * max(np.percentile(v, 75) for v in daten.values()))
+    ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs)
+    ax.grid(axis="x", color=f["gitter"], lw=0.6)
+    achse(ax, f)
+    fig.tight_layout(pad=0.3)
+    return fig
+
+
+def zeichne_histogramm(daten, xmax, f):
+    """Anteil der Klassifikationen je 10-s-Intervall, eine Fläche je Gruppe."""
+    fs, breite = f["fs"], 10
+    ende = xmax or np.ceil(max(v.max() for v in daten.values()) / 20) * 20
+    fig, axs = plt.subplots(1, 2, figsize=(16 / 2.54, 5.6 / 2.54), sharey=True)
+    hoehe = 0
+    for ax, (k, w) in zip(axs, daten.items()):
+        h, kanten = np.histogram(w, bins=np.arange(0, ende + breite, breite))
+        anteil = h / len(w) * 100
+        hoehe = max(hoehe, anteil.max())
+        ax.bar(kanten[:-1], anteil, width=breite * 0.88, align="edge", color=f["mittel"], zorder=3)
+        ax.set_title(f"{k} (n = {len(w)})", fontsize=fs + 0.5, fontweight="bold", color=f["dunkel"], pad=5)
+        ax.set_xlim(0, ende)
+        ax.set_xticks(np.arange(0, ende + 1, 40))
+        ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs)
+        ax.grid(axis="y", color=f["gitter"], lw=0.6)
+        achse(ax, f)
+        ax.text(0.97, 0.90, f"Median {np.median(w):.0f} s\nMean {w.mean():.0f} s", transform=ax.transAxes, ha="right",
+                va="top", fontsize=fs, color="#333333", linespacing=1.5)
+    axs[0].set_ylim(0, hoehe * 1.12)
+    axs[0].set_ylabel("Share of classifications (%)", fontsize=fs)
+    fig.tight_layout(pad=0.3, w_pad=1.6)
+    return fig
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--datei", required=True)
@@ -65,6 +118,7 @@ def main():
     p.add_argument("--students", required=True, help="Zellbereich, z. B. B2:B900")
     p.add_argument("--einheit", choices=["s", "min", "tag"], default="s",
                    help="Einheit reiner Zahlen (Standard: Sekunden)")
+    p.add_argument("--art", choices=["histogramm", "balken"], default="histogramm", help="Darstellung")
     p.add_argument("--max", type=float, help="Obergrenze der Zeitachse in s (nur Darstellung)")
     a = p.parse_args()
 
@@ -93,39 +147,12 @@ def main():
     plt.rcParams.update({"font.family": schrift, "font.size": fs, "axes.edgecolor": linie, "axes.linewidth": 0.8,
                          "xtick.color": "#333333", "ytick.color": "#333333",
                          "xtick.labelsize": fs - 1, "ytick.labelsize": fs - 1})
-    grau = "#7F7F7F"
-    fig, ax = plt.subplots(figsize=(16 / 2.54, 6.2 / 2.54))
-    rng = np.random.default_rng(0)  # nur für die senkrechte Streuung der Punkte
-    for y, w in zip((2, 1), daten.values()):
-        q1, med, q3 = np.percentile(w, [25, 50, 75])
-        # alle Einzelwerte als Punkte unter dem Balken
-        ax.scatter(w, y - 0.27 + rng.uniform(-0.10, 0.10, len(w)), s=7, color=mittel, alpha=0.28, linewidths=0, zorder=2)
-        # Balken = mittlere 50 % (Q1 bis Q3), Kreis = Median, Raute = Mittelwert; Spannweite zeigen die Punkte
-        ax.plot([q1, q3], [y, y], color=dunkel, lw=7, solid_capstyle="butt", zorder=4)
-        ax.plot(w.mean(), y, marker="D", ms=6.5, mfc=grau, mec="white", mew=1.1, zorder=5)
-        ax.plot(med, y, marker="o", ms=8, mfc="white", mec=dunkel, mew=1.8, zorder=6)
-        ax.text(q1, y + 0.17, f"Median {med:.0f} s,  mean {w.mean():.0f} s", ha="left", va="bottom",
-                fontsize=fs - 1, color="#333333")
-    ax.set_yticks([2, 1])
-    ax.set_yticklabels([f"{k}\n(n = {len(v)})" for k, v in daten.items()], fontsize=fs)
-    ax.set_ylim(0.5, 2.62)
-    ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs)
-    ax.set_xlim(0, a.max)
+    hell, grau = "#DEEBF7", "#7F7F7F"
+    art = {"balken": zeichne_balken, "histogramm": zeichne_histogramm}[a.art]
+    fig = art(daten, a.max, dict(dunkel=dunkel, mittel=mittel, hell=hell, grau=grau, gitter=gitter, fs=fs))
     if a.max:
         oben = [int((v > a.max).sum()) for v in daten.values()]
         print(f"Oberhalb von {a.max:g} s nicht dargestellt: Engineers {oben[0]}, Students {oben[1]} (in der Bildunterschrift nennen)")
-    ax.grid(axis="x", color=gitter, lw=0.6)
-    ax.set_axisbelow(True)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(length=2)
-    leg = [Line2D([], [], color=dunkel, lw=7, solid_capstyle="butt"),
-           Line2D([], [], ls="none", marker="o", ms=8, mfc="white", mec=dunkel, mew=1.8),
-           Line2D([], [], ls="none", marker="D", ms=6.5, mfc=grau, mec="white", mew=1.1),
-           Line2D([], [], ls="none", marker="o", ms=3.5, mfc=mittel, mec="none", alpha=0.6)]
-    ax.legend(leg, ["Middle 50 %", "Median", "Mean", "Single classification"], loc="lower center",
-              bbox_to_anchor=(0.46, 1.0), ncols=4, fontsize=fs - 1, frameon=False, handlelength=1.3,
-              columnspacing=1.8, handletextpad=0.6, borderaxespad=0.1)
-    fig.tight_layout(pad=0.3)
     ziel = datei.with_name("Boxplot_Annotationszeit.png")
     fig.savefig(ziel, dpi=300)
     print("Gespeichert:", ziel)
