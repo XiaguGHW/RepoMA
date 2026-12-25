@@ -93,6 +93,28 @@ RQ3 can therefore be answered as follows: accuracy benefits most from explicit c
 
 ## 6.2 Comparison with Related Work | 与现有研究比较（约 0.5–1 页）
 
+The studies reviewed in Section 2.7 differ from this thesis in their data, classes and tasks, so that accuracies cannot be compared directly. The comparison is therefore limited to the main findings.
+
+2.7 节回顾的研究在数据、类别和任务上都与本文不同，因此不能直接比较准确率。这里只比较主要发现。
+
+The first finding concerns the role of names. Meltzer et al. (2024) showed that LLMs can use the semantic information in part and assembly names, but also that relying on text alone has limits. The experiment without documentation confirms both for assemblies from industrial practice: the designation was often sufficient, but every assembly with a misleading designation was misclassified. While Elhambakhsh et al. (2025) and Grandi and Riquelme (2025) used names as the only input, this thesis also shows how much the technical documentation adds, and for which assemblies. In contrast to Elhambakhsh et al. (2025), no fine-tuning was required; the classification rules were provided in the prompt instead.
+
+第一个发现涉及名称的作用。Meltzer et al. (2024) 表明，LLM 能利用零件和装配体名称中的语义信息，但只依赖文本也有局限。没有资料的实验在来自工业实践的 BG 上证实了这两点：名称往往已经足够，但每个名称有误导的 BG 都被分错。Elhambakhsh et al. (2025) 以及 Grandi and Riquelme (2025) 只用名称作为输入，本文则还表明技术文档能带来多少补充，以及对哪些 BG 有用。与 Elhambakhsh et al. (2025) 不同，本文不需要微调，而是把分类规则写在 prompt 中。
+
+The second finding concerns images. Gao et al. (2026) classified individual parts with an accuracy of 92.6 % on the basis of rendered views, whereas image input was the weakest representation in this thesis. The two results do not contradict each other. The images used by Gao et al. (2026) show the geometry of a single part, whereas most images in this thesis are pages of drawings, bills of materials and supplier documents. The weakness observed here therefore probably lies less in visual input as such than in providing extensive documents as a large number of page images.
+
+第二个发现涉及图片。Gao et al. (2026) 依据渲染视图对单个零件分类，准确率为 92.6 %，而图片输入在本文中是最弱的输入方式。这两个结果并不矛盾。Gao et al. (2026) 使用的图片显示单个零件的几何形状，而本文的大多数图片是图纸、物料清单和供应商资料的页面。因此这里观察到的弱点可能不在于视觉输入本身，而在于把大量资料以许多页面图片的形式提供。
+
+The third finding concerns examples in the prompt. In the study by Liu et al. (2026), corrected examples of previous errors improved the accuracy of part retrieval by up to 23.4 percentage points. In this thesis, the four worked examples in P4 brought no consistent improvement. They were, however, short textual descriptions, and P4 also contained more detailed rules than P3. It therefore remains open whether complete examples with their documentation would be more effective.
+
+第三个发现涉及 prompt 中的例子。在 Liu et al. (2026) 的研究中，加入纠正后的错误示例使零件检索的准确率最多提高了 23.4 个百分点。在本文中，P4 的四个带答案的例子没有带来一致的改善。不过它们只是简短的文字描述，而且 P4 的规则也比 P3 更详细。因此，带有完整资料的例子是否更有效，仍不清楚。
+
+Finally, the results support the view that several labels can be valid for one item, as has been shown for image datasets (Beyer et al., 2020; Shankar et al., 2020) and discussed for human annotation in general (Plank, 2022). About 15 % of the assemblies had more than one admissible class. Evaluating them against a single label would have counted justified classifications as errors, for humans and LLMs alike. In this way, the thesis addresses the gap identified in Section 2.7: it combines the documentation available in industrial practice, compares LLMs with several human annotators under the same rules, and represents ambiguity explicitly.
+
+最后，结果支持这样的观点：一个对象可以有多个有效标签，这在图像数据集上已有证明（Beyer et al., 2020; Shankar et al., 2020），对人工标注也有一般性的讨论（Plank, 2022）。约 15 % 的 BG 有不止一个允许的类别。如果用单一标签评估，无论对人还是对 LLM，都会把有依据的分类算作错误。由此，本文回应了 2.7 节指出的研究空缺：结合了工业实践中可用的文档，在相同规则下把 LLM 与多名人工标注者比较，并明确表示了歧义。
+
+（以下为素材）
+
 - 与 2.7 的研究对应：Elhambakhsh et al. (2025)、Meltzer et al. (2024)、Grandi & Riquelme (2025)、Gao et al. (2026)、Liu et al. (2026)。数据和任务不同，准确率不能直接比较，只比较结论方向。
 - 本文补上的空白：企业真实资料、多种资料一起使用、与多名人工标注者比较、允许多个标签。
 
