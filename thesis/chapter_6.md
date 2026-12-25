@@ -1,9 +1,15 @@
-# 6 Discussion and Conclusion — 提纲
+# 6 Discussion and Conclusion | 讨论与结论
 
-> 状态：提纲（20.12.2026），正文未写。篇幅约 7–8 页（含 6.4）。结构与图 1.1 一致（2×2：Answers to RQ1–RQ3 / Limitations / Implications and application / Conclusion and outlook）。
-> 写法参照 Anja 6.4：每个 RQ 一段，先结论后条件；不重复第 5 章的细节数字。
+> 状态：标题和分工草稿（25.12.2026），待用户确认；正文未写。约 8–10 页。Word 里现在的标题 “Evaluierung der Ergebnisse” 要换掉。
+> 写法：先结论，后条件；不重复第 5 章的细节数字，也不引入新结果。
 
-## 6.1 Answers to RQ1–RQ3（约 1 页）
+（章首一段：本章做什么。）
+
+## 6.1 Answers to the Research Questions | 回答研究问题（约 2 页）
+
+### 6.1.1 Rule-Based Classification and Human Consistency (RQ1) | 规则分类与人工一致性
+### 6.1.2 LLMs Compared with Human Annotators (RQ2) | LLM 与人工比较
+### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
 
 > 撰写本节正文时，RQ1 和 RQ3 采用第 1.3 节定稿措辞。
 >
@@ -17,15 +23,23 @@
   - Prompt 中的决策逻辑（P3）影响最大，PDF 输入的模型提高 4–8 个百分点；
   - 图片输入明显更差，PDF 与文本相近；
   - 重复运行间波动很小，部分模型的错误是系统性的。
-- 待定：与现有研究的对比（单列一小节，或并入本节）。
-- 待定：名称基线结果（结果出来后在此或 6.4 提一句，或放第 5 章）。
 
 - **BG 为什么落入 E1 / E2 / M**（Jonas 批注，第 21 页 4.4 节；已回复“第 6 章讨论”）：
   - E2：有人选了别的类，但按 Codebook 只有一个类成立 → 规则用错或漏看，而不是体系有歧义；
   - M：类别边界本身（多数含 Combined unit；例：机械臂末端垂直行程 → Robot / Combined unit）；
   - 检查每个原因有没有数据支持（R3 的 27 个 M 的标签组合；复核备注），没有支持的写成推测。
 
-## 6.2 Limitations（约 1 页）
+25.12. 补充素材：
+- RQ1：人工错误大多是用错规则（5.7），支持“E2 多为规则应用问题”。
+- RQ2：Gemini 与歧义的假设（5.6）；人和 LLM 的共同难点是 Combined unit。
+- RQ3：只给名称平均 86.4 %（5.4 ④）；资料主要在名称不具体或误导时有用。
+
+## 6.2 Comparison with Related Work | 与现有研究比较（约 0.5–1 页）
+
+- 与 2.7 的研究对应：Elhambakhsh et al. (2025)、Meltzer et al. (2024)、Grandi & Riquelme (2025)、Gao et al. (2026)、Liu et al. (2026)。数据和任务不同，准确率不能直接比较，只比较结论方向。
+- 本文补上的空白：企业真实资料、多种资料一起使用、与多名人工标注者比较、允许多个标签。
+
+## 6.3 Limitations | 局限（约 1 页）
 
 - 只有一家企业、185 个 BG；多义 BG 只有 27 个，置信区间宽。
 - 参考标签：
@@ -36,8 +50,10 @@
   - EN 草稿：*All results refer to the model versions and list prices at the time of the experiments. As LLMs are updated frequently, newer versions may differ in accuracy, cost and processing time; the figures therefore describe the state at that time, whereas the evaluation approach can be applied to future models.*
 - 分类体系本身的边界：执行器计数规则、龙门判断。
 - 不写：GPT 图片输入可能低估（第 5 章已说明）；Claude token 只覆盖 70 BG（并入上面的“当时的标价”一条）。
+- 数据集：154 / 185 个 BG 的名称已指向允许的类别（5.4 ④），名称信息量大；结果不能直接推广到名称更不规范的数据。
+- 模型的理由不能证明答案依据了资料：只给名称时也会编造依据（见 HANDOFF：0804BR4641、0804FC1588）。错误原因归类部分依赖理由文本。
 
-## 6.3 Implications and application（约 1–1.5 页）
+## 6.4 Implications for Practice | 对实践的启示（约 1–1.5 页）
 
 - 对 BMG 的建议：配置选择（如性价比高的 Gemini 2.5 Flash）；多义 BG 和 Combined unit 仍需人工复核。
 - 针对主要错误原因的改进（按数量排序，来自 5.7）：
@@ -48,8 +64,13 @@
   - 主功能误判（4）和偶发错误（9）不单独写改进。
 - 成本与时间：每个 BG 不到 1 美分到几美分，对比人工 31 / 42 秒。
 - 职责分工：已写在 3.3 末尾（21.12.），含 [ICED] 引用。
+- 理由看起来可信也要核对资料；名称不具体或误导的 BG 优先人工检查。
 
-## 6.4 Bosch Assembly Assistant（独立一节，约 2–3 页；24.12. 确认要写）
+## 6.5 Bosch Assembly Assistant | 软件（约 2–3 页，含流程图和截图）
+
+### 6.5.1 Purpose and Workflow | 目的与使用流程
+### 6.5.2 Design Decisions Based on the Results | 根据实验结果做的设计
+### 6.5.3 Current Status and Limitations | 现状与局限
 
 - 目的：把分类方法做成工程师可以直接使用的工具；开头写明论文结果不来自该软件（实验用脚本运行）。
 - 使用流程：选 BG → 读取资料 → 按 Codebook 分类 → 类别和理由 → 追问。一张流程图 + 一张界面截图。
@@ -58,7 +79,7 @@
 - 局限：原型，没有系统评估或用户测试。
 - 放附录：架构、功能列表、更多截图、使用步骤。开发中使用 AI 写入 AI 声明。
 
-## 6.5 Conclusion and outlook（约 1 页）
+## 6.6 Conclusion and Outlook | 结论与展望（约 1 页）
 
 - 全文总结：一段。
 - 展望（接 6.2 的局限）：更多数据和企业；先抽取结构化信息再分类；细化 Combined unit 和龙门规则；接入复用流程；方法用于新模型。
@@ -67,9 +88,7 @@
 
 ## 待确认
 
-
-- [ ] 与现有研究的对比：单列小节还是并入 6.1
-- [x] Bosch Assembly Assistant：要写，独立一节 6.4（24.12.）
-- [ ] 加了 6.4 后：图 1.1 和 1.4 节对第 6 章的描述要同步
-- [ ] 名称基线结果：放第 5 章还是第 6 章
-- [ ] 评论 112（人工出错原因）：有记录照片则在 5.7 或 6.1 补一两句；否则只用人工混淆矩阵（KE 62.5 %，多判为 LE，其次 MA、RE）
+- [x] 与现有研究的对比：单列 6.2（25.12. 建议，待用户确认）
+- [ ] 标题结构确认后：图 1.1、1.4 节、5.9 末句同步
+- [x] 名称基线：结果放 5.4，第 6 章只讨论
+- [x] 人工出错原因：已写入 5.7
