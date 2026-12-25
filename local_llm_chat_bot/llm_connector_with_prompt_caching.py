@@ -184,11 +184,18 @@ def requests_proxies() -> dict[str, str] | None:
     return None if proxy is None else {"http": proxy, "https": proxy}
 
 
-def httpx_client(transport: Any) -> Any | None:
-    """An httpx client for the OpenAI SDK when this program picks the proxy, else None (SDK default)."""
+def openai_transport() -> Any:
+    """The HTTP module the installed OpenAI SDK uses: newer versions bring httpx2 instead of httpx."""
+    from openai import _base_client
+    return getattr(_base_client, "httpx2", None) or getattr(_base_client, "httpx")
+
+
+def openai_http_client() -> Any | None:
+    """A client for the OpenAI SDK when this program picks the proxy, else None (SDK default)."""
     proxy = farm_proxy()
     if proxy is None:
         return None
+    transport = openai_transport()
     if proxy == "":
         return transport.Client(trust_env=False)
     try:
@@ -509,10 +516,9 @@ class LLMConnector:
         headers = self._get_common_headers()
         headers["genaiplatform-farm-subscription-key"] = self.api_key
         # SDK-hidden retries cannot be reconciled with the request ledger.
-        from openai import _base_client
-        transport = getattr(_base_client, "httpx2", None) or _base_client.httpx
+        transport = openai_transport()
         extra: dict[str, Any] = {}
-        http_client = httpx_client(transport)
+        http_client = openai_http_client()
         if http_client is not None:
             extra["http_client"] = http_client
         client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, max_retries=0, **extra)

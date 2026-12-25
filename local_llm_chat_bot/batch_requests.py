@@ -29,7 +29,7 @@ from typing import Any
 import requests
 
 import farm_models
-from llm_connector_with_prompt_caching import farm_base_url, farm_proxy, httpx_client, local_proxy_hint, requests_proxies, switch_to_local_proxy
+from llm_connector_with_prompt_caching import farm_base_url, local_proxy_hint, openai_http_client, requests_proxies, switch_to_local_proxy
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -390,9 +390,9 @@ class BatchConnector:
             kwargs["temperature"] = temperature
         for _ in range(3):  # again only after switching to the local Px proxy or without the temperature
             extra: dict[str, Any] = {}
-            if farm_proxy() is not None:  # this program picks the proxy (or none); else the SDK default
-                import httpx
-                extra["http_client"] = httpx_client(httpx)
+            http_client = openai_http_client()
+            if http_client is not None:  # this program picks the proxy (or none); else the SDK default
+                extra["http_client"] = http_client
             client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, **extra)
             try:
                 result = client.chat.completions.create(**kwargs)

@@ -553,6 +553,17 @@ class OpenAIRequests(BatchBase):
         self.assertEqual(captured[4]["base_url"], f"{self.base}/google/v1/endpoints/deepseek-r1-0528-maas/openapi")
         self.assertEqual(captured[5]["extra_query"], {})
 
+    def test_gpt_runs_with_the_packages_of_requirements_txt_only(self):
+        """The current OpenAI SDK brings httpx2; httpx itself is not installed at a colleague's."""
+        import os
+        Farm.replies = [(200, {"id": "1", "object": "chat.completion", "created": 1, "model": "gpt", "choices": [
+            {"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": '{"class_label": "Greifer"}'}}]})]
+        from openai import _base_client
+        blocked = {} if getattr(_base_client, "httpx2", None) is None else {"httpx": None}
+        with mock.patch.dict(sys.modules, blocked), mock.patch.dict(os.environ, {"WORKBENCH_PROXY": "direct"}):
+            answer = br.BatchConnector("gpt-5.5-2026-04-24", "k", "s").ask_about_files([], "q", None, {"temperature": 0.0})
+        self.assertIn("Greifer", answer)
+
     def test_a_model_that_refuses_the_temperature_is_asked_once(self):
         sent = []
 
