@@ -71,9 +71,9 @@ LLM 通过从下一个 token 的概率分布中采样来生成输出。温度决
 
 ### ① 基本策略
 
-A prompt is the input that tells an LLM what task to perform. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). A classification prompt usually lists the class names, defines them, gives rules for choosing a class and specifies an output format for automatic evaluation. The four prompt variants in this thesis differ in how much of the classification scheme they contain. The first three variants are zero-shot prompts, ranging from a list of class names to the full decision logic, and the fourth also includes borderline cases as examples with their correct classes (Section 5.3). These examples follow the idea of few-shot prompting but are short textual descriptions rather than complete assemblies with their documentation.
+A prompt is the input that tells an LLM what task to perform. In zero-shot prompting, the prompt contains only instructions, whereas few-shot prompting adds solved examples of the task (Brown et al., 2020). A classification prompt usually lists the class names, defines them, gives rules for choosing a class and specifies an output format for automatic evaluation. The four prompt variants in this thesis differ in how much of the classification scheme they contain. The first three variants are zero-shot prompts, ranging from a list of class names to the full decision logic, and the fourth also includes worked examples with their correct classes (Section 5.3). These examples follow the idea of few-shot prompting but are short textual descriptions rather than complete assemblies with their documentation.
 
-Prompt 是用来告诉 LLM 要执行什么任务的输入。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常列出类别名称及其定义，给出选择类别的规则，并规定便于自动评估的输出格式。本文的四个 prompt 变体按包含多少分类方案的内容区分。前三种都是 zero-shot prompt，内容从仅提供类别名称到包含完整决策逻辑，第四种还增加了边界情况的示例及其正确类别（5.3 节）。这些示例沿用了 few-shot 的思路，但只是简短的文字描述，而不是带有文档的完整 BG。
+Prompt 是用来告诉 LLM 要执行什么任务的输入。zero-shot prompt 只包含指令，few-shot prompt 还附上已解答的任务示例（Brown et al., 2020）。分类任务的 prompt 通常列出类别名称及其定义，给出选择类别的规则，并规定便于自动评估的输出格式。本文的四个 prompt 变体按包含多少分类方案的内容区分。前三种都是 zero-shot prompt，内容从仅提供类别名称到包含完整决策逻辑，第四种还增加了带正确类别的解答示例（5.3 节）。这些示例沿用了 few-shot 的思路，但只是简短的文字描述，而不是带有文档的完整 BG。
 
 ### ② 措辞敏感性
 

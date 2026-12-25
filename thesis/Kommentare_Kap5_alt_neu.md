@@ -64,11 +64,11 @@
 
 | 旧文字（v0.1，批注标在粗体处） | 现在的文字（5.1 ② 最后一句，r41 第 24 页） |
 |---|---|
-| The token usage of each request was recorded for the cost analysis **.** | In addition to the predicted class, each response contained the data used and a justification of the decision. |
+| The token usage of each request was recorded for the cost analysis **.** | In addition to the predicted class, each response contained a justification of the decision, which typically named the documents and information it was based on. |
 
-**改了什么：** 补了一句：每个回答都包含所用资料和理由。
+**改了什么：** 补了一句：每个回答都包含理由，理由中通常写明所用资料。
 
-**回复：** korrigiert: ergänzt, dass jede Antwort neben der Klasse die verwendeten Daten und eine Begründung enthält.
+**回复：** korrigiert: ergänzt, dass jede Antwort neben der Klasse eine Begründung enthält, in der in der Regel die verwendeten Unterlagen genannt sind.
 
 ---
 
