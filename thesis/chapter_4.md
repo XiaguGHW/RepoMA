@@ -180,9 +180,9 @@ Krippendorff's α was 0.808 when calculated for the assemblies in regimes E1 and
 
 ### 4.5.3 Annotation Time
 
-Annotation times were available for 851 classifications, 169 by engineers and 682 by students. The engineers required a mean of 31 s per assembly and the students 42 s. The median was lower in both groups, at [17] s for the engineers and [21] s for the students: most classifications took only a short time, while a small number took considerably longer (Appendix C). These times include the research in Teamcenter and DFC that participants carried out where required. The comparison between the two groups is only indicative, because the assemblies were not distributed equally: some of the engineers classified only assemblies on which the students had disagreed (Section 4.3).
+Annotation times were available for 851 classifications, 169 by engineers and 682 by students. The engineers required a mean of 31 s per assembly and the students 42 s. The median was lower in both groups, at [17] s for the engineers and [21] s for the students: most classifications took only a short time, while a small number took considerably longer (Appendix C). These times include the research in Teamcenter and DFC that participants carried out where required. The assemblies were not distributed equally between the two groups: some of the engineers classified only assemblies on which the students had disagreed (Section 4.3). As such assemblies are presumably more difficult to classify, this distribution is unlikely to explain the shorter times of the engineers.
 
-共有 851 次分类有用时记录，其中工程师 169 次，学生 682 次。工程师每个 BG 平均用时 31 秒，学生 42 秒。两组的中位数都更低，工程师为 [17] 秒，学生为 [21] 秒：大多数分类用时很短，只有少数明显更长（附录 C）。这些时间包括参与者在需要时在 Teamcenter 和 DFC 中查资料的时间。两组之间的比较只能作参考，因为 BG 的分配并不相同：部分工程师只分类了学生有分歧的 BG（第 4.3 节）。
+共有 851 次分类有用时记录，其中工程师 169 次，学生 682 次。工程师每个 BG 平均用时 31 秒，学生 42 秒。两组的中位数都更低，工程师为 [17] 秒，学生为 [21] 秒：大多数分类用时很短，只有少数明显更长（附录 C）。这些时间包括参与者在需要时在 Teamcenter 和 DFC 中查资料的时间。BG 在两组之间的分配并不相同：部分工程师只分类了学生有分歧的 BG（第 4.3 节）。这类 BG 大概更难分类，因此这种分配不太可能是工程师用时更短的原因。
 
 ## 4.6 Implications for the LLM Evaluation
 
