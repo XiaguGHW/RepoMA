@@ -12,7 +12,7 @@ python boxplot_annotationszeit.py --datei "Zeiten.xlsx" --blatt "Tabelle1" --eng
 ```
 - 一组分成几段：`--engineers A2:A100,D2:D50`
 - 纯数字默认是秒；分钟加 `--einheit min`，Excel 的天数小数（如 0.00032）加 `--einheit tag`
-- 极端值把图压扁时加 `--ymax 200`（只影响显示，平均值和中位数不变）
+- 极端值把图压扁时加 `--max 200`（只影响显示，平均值和中位数不变）
 3. 图 `Boxplot_Annotationszeit.png` 存在 Excel 旁边。把终端里的数字拍下来：平均值应约为 31 / 42 秒。
 
 ## 19.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）

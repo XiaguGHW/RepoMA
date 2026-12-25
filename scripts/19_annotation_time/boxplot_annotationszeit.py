@@ -9,6 +9,7 @@ gespeichert neben der Excel-Datei. Die Excel-Datei wird nicht verändert.
 """
 import argparse
 import datetime as dt
+import inspect
 import re
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def main():
     p.add_argument("--students", required=True, help="Zellbereich, z. B. B2:B900")
     p.add_argument("--einheit", choices=["s", "min", "tag"], default="s",
                    help="Einheit reiner Zahlen (Standard: Sekunden)")
-    p.add_argument("--ymax", type=float, help="Obergrenze der y-Achse in s (nur Darstellung)")
+    p.add_argument("--max", type=float, help="Obergrenze der Zeitachse in s (nur Darstellung)")
     a = p.parse_args()
 
     datei = Path(a.datei)
@@ -85,25 +86,38 @@ def main():
         if schlecht:
             print(f"  {len(schlecht)} Zellen nicht lesbar, z. B. {', '.join(schlecht[:5])}")
 
+    # Stil wie Abb. 5.2 / 5.4 / 5.5 (thesis/figures/figstyle.py): 16 cm breit, Blau-Palette
     vorhanden = {f.name for f in font_manager.fontManager.ttflist}
     schrift = next((f for f in ("Arial", "Liberation Sans") if f in vorhanden), "DejaVu Sans")
-    plt.rcParams.update({"font.family": schrift, "font.size": 10})
-    fig, ax = plt.subplots(figsize=(4.8, 3.6))
-    ax.boxplot(list(daten.values()), widths=0.45, showmeans=True, patch_artist=True,
-               boxprops=dict(facecolor="#D6E4F0", edgecolor="black"),
-               medianprops=dict(color="black", linewidth=1.6),
-               meanprops=dict(marker="D", markerfacecolor="white", markeredgecolor="black", markersize=6),
-               flierprops=dict(marker="o", markersize=3, markerfacecolor="none", markeredgecolor="#666666"))
-    ax.set_xticks([1, 2], [f"{k}\n(n = {len(v):,})" for k, v in daten.items()])
-    ax.set_ylabel("Annotation time per assembly (s)")
-    ax.set_ylim(0, a.ymax)
-    if a.ymax:
-        oben = [int((v > a.ymax).sum()) for v in daten.values()]
-        print(f"Oberhalb von {a.ymax:g} s nicht dargestellt: Engineers {oben[0]}, Students {oben[1]} (in der Bildunterschrift nennen)")
-    ax.yaxis.grid(True, color="#DDDDDD", linewidth=0.6)
+    dunkel, hell, linie, gitter, fs = "#1F4E79", "#DEEBF7", "#8EA9C9", "#E3E9F1", 9
+    plt.rcParams.update({"font.family": schrift, "font.size": fs, "axes.edgecolor": linie, "axes.linewidth": 0.8,
+                         "xtick.color": "#333333", "ytick.color": "#333333",
+                         "xtick.labelsize": fs - 1, "ytick.labelsize": fs - 1})
+    fig, ax = plt.subplots(figsize=(16 / 2.54, 4.8 / 2.54))
+    quer = {"orientation": "horizontal"} if "orientation" in inspect.signature(ax.boxplot).parameters else {"vert": False}
+    b = ax.boxplot(list(daten.values()), positions=[2, 1], **quer, widths=0.5, showmeans=True, patch_artist=True,
+                   boxprops=dict(facecolor=hell, edgecolor=dunkel, linewidth=1.0),
+                   medianprops=dict(color=dunkel, linewidth=2.0, solid_capstyle="butt"),
+                   whiskerprops=dict(color=dunkel, linewidth=1.0), capprops=dict(color=dunkel, linewidth=1.0),
+                   meanprops=dict(marker="D", markerfacecolor=dunkel, markeredgecolor="white", markeredgewidth=0.8,
+                                  markersize=5.5),
+                   flierprops=dict(marker="o", markersize=3, markerfacecolor="none", markeredgecolor=linie,
+                                   markeredgewidth=0.7))
+    ax.set_yticks([2, 1])
+    ax.set_yticklabels([f"{k} (n = {len(v)})" for k, v in daten.items()], fontsize=fs - 1)
+    ax.set_ylim(0.5, 2.5)
+    ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs - 1)
+    ax.set_xlim(0, a.max)
+    if a.max:
+        oben = [int((v > a.max).sum()) for v in daten.values()]
+        print(f"Oberhalb von {a.max:g} s nicht dargestellt: Engineers {oben[0]}, Students {oben[1]} (in der Bildunterschrift nennen)")
+    ax.grid(axis="x", color=gitter, lw=0.6)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
+    ax.tick_params(length=2)
+    ax.legend([b["medians"][0], b["means"][0]], ["Median", "Mean"], loc="upper right", ncols=2, fontsize=fs - 1.5,
+              frameon=False, handlelength=1.4, borderaxespad=0.2)
+    fig.tight_layout(pad=0.3)
     ziel = datei.with_name("Boxplot_Annotationszeit.png")
     fig.savefig(ziel, dpi=300)
     print("Gespeichert:", ziel)
