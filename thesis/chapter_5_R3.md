@@ -350,13 +350,13 @@ The gantry test was misapplied in ten assemblies. For these assemblies, the mode
 
 <img src="figures/fig_5_4_error_causes.png" alt="Figure 5.4" width="720">
 
-For part of the dataset, probable causes of the human errors were also recorded during the review of the workshop results. Most errors were attributed to a wrong application of the codebook rules, for example when a Combined unit was not distinguished from a gantry or when the actuators of a gripper or ejector were counted as handling motions. Less often, the documentation was insufficient or the rules did not clearly cover the assembly. As with the LLMs, counting the actuators and the gantry test were thus sources of error. These causes reflect the reviewers' interpretation, as the participants did not explain every decision.
-
-对部分数据，复核研讨会结果时还记录了人工错误的可能原因。大多数错误归因于用错 Codebook 规则，例如没有区分 Combined unit 和 Gantry，或把夹爪、顶出机构的驱动算作搬运动作。较少的情况是资料不足，或规则没有明确涵盖该 BG。因此和 LLM 一样，执行器计数和 Gantry 判断都是错误来源。由于参与者没有对每个决定都说明理由，这些原因反映的是复核者的判断。
-
 Most errors therefore arose before the decision matrix was applied: in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
 
 因此大多数错误发生在应用决策矩阵之前：统计执行器，以及判断哪些资料描述的是装配体本身。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
+
+For part of the dataset, probable causes of the human errors were also recorded during the review of the workshop results. Most errors were attributed to a wrong application of the codebook rules, for example when a Combined unit was not distinguished from a gantry or when the actuators of a gripper or ejector were counted as handling motions. Less often, the documentation was insufficient or the rules did not clearly cover the assembly. As with the LLMs, counting the actuators and the gantry test were thus sources of error. These causes reflect the reviewers' interpretation, as the participants did not explain every decision.
+
+对部分数据，复核研讨会结果时还记录了人工错误的可能原因。大多数错误归因于用错 Codebook 规则，例如没有区分 Combined unit 和 Gantry，或把夹爪、顶出机构的驱动算作搬运动作。较少的情况是资料不足，或规则没有明确涵盖该 BG。因此和 LLM 一样，执行器计数和 Gantry 判断都是错误来源。由于参与者没有对每个决定都说明理由，这些原因反映的是复核者的判断。
 
 ### 与旧版（chapter_5.md 5.7）相比的修改（18.12.）
 - 范围：P3 下输入方式比较（14 次单次运行，185 BG）+ 五个配置十次运行；按 R3。77 个 BG（输入比较 65、十次 55、重叠 43）；旧版 58（44 / 38 / 24）。
