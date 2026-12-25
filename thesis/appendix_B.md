@@ -28,18 +28,18 @@ Each assembly was classified in a separate request containing the system prompt,
 ## B.3 Input Conversion | 输入转换
 
 - **PDF:** all PDF files of the assembly (drawings, bills of materials, data sheets, quotations) plus one additional PDF per assembly containing the first eight CAD screenshots and all DFC structure screenshots.
-- **Image:** the same documents, with each PDF page rendered as an image at 200 dpi, together with the CAD and DFC screenshots. The images of one assembly were sent in one request, in groups of 15 images **[待确认]**.
+- **Image:** the same documents, with each PDF page rendered as an image at 200 dpi, together with the CAD and DFC screenshots. The images were ordered by document and page, and all images of one assembly were sent in a single request.
 - **Text:** the text of all PDF files of the assembly, combined into one text file. Pages with fewer than 20 characters of embedded text were rendered at 200 dpi and read with Tesseract OCR (Smith, 2007; languages German and English, page segmentation mode 6). The additional PDF with the screenshots was skipped to avoid duplicates, as the text in the original screenshots was read directly by OCR.
 
 - **PDF：** 装配体的全部 PDF 文件（图纸、BOM、数据表、报价等），另加每个装配体一份 PDF，内含前八张 CAD 截图和全部 DFC 结构截图。
-- **图片：** 同样的资料，每页 PDF 以 200 dpi 渲染成图片，再加上 CAD 和 DFC 截图。一个装配体的图片在一次请求中发送，每组 15 张 **[待确认]**。
+- **图片：** 同样的资料，每页 PDF 以 200 dpi 渲染成图片，再加上 CAD 和 DFC 截图。图片按文档和页码排序，一个装配体的所有图片在一次请求中发送。
 - **文本：** 装配体全部 PDF 的文本，合并成一个文本文件。嵌入文本少于 20 个字符的页面以 200 dpi 渲染，用 Tesseract OCR 识别（Smith, 2007；德语和英语，页面分割模式 6）。含截图的附加 PDF 被跳过以避免重复，因为原始截图中的文字已直接用 OCR 读取。
 
 ## B.4 Request Size Limits | 请求大小限制
 
-Requests that exceeded the size limits of a platform were reduced in three stages. First, if the PDF documents of an assembly exceeded 100 pages, individually or in total, all PDFs with more than ten pages were cut to their first ten pages before the first request. Second, if a request was rejected as too large, PDFs with more than ten pages were cut to ten pages, and the largest PDFs were then shortened page by page to a minimum of four pages. Third, if the request still exceeded the limit, the largest PDF was omitted. All reductions were recorded in the result files.
+Requests that exceeded the size limits of a platform were reduced in three stages. First, if the PDF documents of an assembly exceeded 100 pages, individually or in total, all PDFs with more than ten pages were cut to their first ten pages before the first request. Second, if a request was rejected as too large, PDFs with more than ten pages were cut to ten pages, and the largest PDFs were then shortened page by page to a minimum of four pages. Third, if the request still exceeded the limit, the largest PDF was omitted. For the image representation, the second and third stages were applied in the same way to the page images of each document; the first stage was not used, so documents were shortened only after a request had been rejected. All reductions were recorded in the result files.
 
-超过平台大小限制的请求分三个阶段缩减。第一，如果某个装配体的 PDF 单个或合计超过 100 页，则在首次请求前把所有超过十页的 PDF 截为前十页。第二，如果请求因过大被拒绝，先把超过十页的 PDF 截为十页，再从最大的 PDF 开始逐页缩减，最少到四页。第三，如果请求仍然超限，则丢弃最大的 PDF。所有缩减都记录在结果文件中。
+超过平台大小限制的请求分三个阶段缩减。第一，如果某个装配体的 PDF 单个或合计超过 100 页，则在首次请求前把所有超过十页的 PDF 截为前十页。第二，如果请求因过大被拒绝，先把超过十页的 PDF 截为十页，再从最大的 PDF 开始逐页缩减，最少到四页。第三，如果请求仍然超限，则丢弃最大的 PDF。图片输入以同样的方式对每份文档的页面图片执行第二和第三阶段；不执行第一阶段，因此只有在请求被拒绝之后才截短文档。所有缩减都记录在结果文件中。
 
 ## B.5 Prices | 价格
 
