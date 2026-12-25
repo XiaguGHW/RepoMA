@@ -51,9 +51,9 @@ RQ2 can therefore be answered as follows: with a suitable configuration, LLMs cl
 
 ### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
 
-RQ3 asked how prompt design and input representation influence classification accuracy. For the prompt, the decisive step was the addition of the codebook rules in P3, at least for the models with PDF input. Class definitions alone (P2) did not lead to a consistent improvement, and neither did the more detailed rules and worked examples in P4. The models therefore appear to benefit mainly from an explicit procedure that leads from the actuators to the class. As P3 added several elements at once, the improvement cannot be attributed to a single one of them. For GPT-5.5 with image input and DeepSeek-V4-Flash with text input, P3 brought no such gain, so the benefit of detailed rules also depends on the model and the input.
+RQ3 asked how prompt design and input representation influence classification accuracy. For the prompt, the decisive step was the addition of the codebook rules in P3, at least for the models with PDF input. Class definitions alone (P2) did not lead to a consistent improvement, and neither did the more detailed rules and worked examples in P4. The models therefore appear to benefit mainly from an explicit procedure that leads from the actuators to the class. The improvement can only be attributed to the rules as a whole, because P3 added the counting rules, the decision table, the gantry test and the borderline cases at the same time. It was also limited to the four models with PDF input: the accuracy of GPT-5.5 with image input remained almost unchanged, and that of DeepSeek-V4-Flash with text input decreased slightly. Whether this is due to the model or to the input representation cannot be determined from the experiment.
 
-RQ3 问的是 prompt 设计和输入方式如何影响分类准确率。在 prompt 方面，决定性的一步是 P3 加入 Codebook 规则，至少对 PDF 输入的模型如此。只有类别定义（P2）没有带来一致的改善，P4 中更详细的规则和带答案的例子也没有。因此模型主要受益的似乎是一套从执行器推导到类别的明确步骤。由于 P3 一次加入了多个要素，不能把改善归因于其中某一个。对图片输入的 GPT-5.5 和文本输入的 DeepSeek-V4-Flash，P3 没有带来这样的提高，因此详细规则的作用也取决于模型和输入。
+RQ3 问的是 prompt 设计和输入方式如何影响分类准确率。在 prompt 方面，决定性的一步是 P3 加入 Codebook 规则，至少对 PDF 输入的模型如此。只有类别定义（P2）没有带来一致的改善，P4 中更详细的规则和带答案的例子也没有。因此模型主要受益的似乎是一套从执行器推导到类别的明确步骤。这一提高只能归因于整套规则，因为 P3 同时加入了计数规则、决策表、Gantry 判断和边界案例。而且它只出现在四个 PDF 输入的模型上：图片输入的 GPT-5.5 几乎没变，文本输入的 DeepSeek-V4-Flash 略有下降。这是模型还是输入方式造成的，从这个实验中无法判断。
 
 The input representation had an effect of similar size. Although all representations were based on the same documents, image input was 7.6 to 10.8 percentage points less accurate than PDF input, while text input was close to PDF input for three of the four models. Text extracted from the documents thus contains most of the information needed for the classification, which is plausible because the bill of materials and the labels in the drawings name the actuators. With image input, the relevant pages were more easily lost among supplier documents, and technical drawings were misread (Section 5.4). How the documents are provided is therefore not a mere technical detail but part of the configuration that has to be evaluated.
 
@@ -63,9 +63,9 @@ The experiment without documentation puts these results into perspective. With t
 
 没有资料的实验让这些结果更容易看清。只凭名称，模型的平均准确率已达 86.4 %，接近人工标注者的 89.3 %。185 个 BG 中有 154 个的名称已经指向允许的类别，资料几乎没有改变准确率。因此只看总体准确率，看不出模型是否用了资料。证据来自另外 31 个 BG：有资料后，名称不具体的从 40.6 % 升到 85.5 %，有误导的从 0 % 升到 56.3 %。也正是在这些情况下，分类才能提供按名称搜索得不到的信息。
 
-RQ3 can therefore be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. Both effects depend on the model, so that prompt, input and model should be evaluated together.
+RQ3 can therefore be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. The effect of the rules differed between the configurations, so that prompt, input and model should be evaluated together.
 
-因此 RQ3 可以这样回答：对准确率帮助最大的，是 prompt 中明确的分类规则，以及以 PDF 或文本而不是图片提供资料。两种影响都取决于模型，因此 prompt、输入方式和模型应当一起评估。
+因此 RQ3 可以这样回答：对准确率帮助最大的，是 prompt 中明确的分类规则，以及以 PDF 或文本而不是图片提供资料。规则的作用在不同配置之间有差别，因此 prompt、输入方式和模型应当一起评估。
 
 
 > 撰写本节正文时，RQ1 和 RQ3 采用第 1.3 节定稿措辞。
@@ -110,9 +110,9 @@ The results are subject to limitations concerning the dataset, the reference and
 
 **参考标签和分类体系。** 最终参考基于少数复核者的判断，其中一人是作者本人。盲审和独立判断限制了个人看法的影响，但不能完全排除。此外，参考标签只在这套 Codebook 内有效：它说明按这些规则哪些类别是允许的，而不是一个 BG 普遍意义上具有什么功能。如果采用其他计数规则或类别边界，有些 BG 会归入不同的类别。
 
-**Experiments.** The prompt variants and input representations were compared on the basis of one run per configuration. Differences of a few assemblies between them should therefore not be overinterpreted. The representations were also processed differently by the providers, so that their effect cannot be attributed to the file format alone (Section 5.4). The causes of the LLM errors were derived partly from the reasoning of the models. Such reasoning can be plausible without being based on the documents: when only the designation "robot" was given for one assembly, Gemini 2.5 Pro stated that the image of an articulated robot confirmed the classification, although no image had been sent. The reasoning was therefore compared with the documentation, but the assigned causes remain an interpretation.
+**Experiments.** The prompt variants and input representations were compared on the basis of one run per configuration. Differences of a few assemblies between them should therefore not be overinterpreted. The representations were also processed differently by the providers, so that their effect cannot be attributed to the file format alone (Section 5.4). The causes of the LLM errors were derived partly from the reasoning of the models. Such reasoning can be plausible without being based on the documents: when only the designation "robot" was given for one assembly, Gemini 2.5 Pro stated that the image of an articulated robot confirmed the classification, although no image had been sent. The author and the supervisor therefore compared the reasoning with the documentation when assigning the causes, but these remain an interpretation.
 
-**实验。** prompt 变体和输入方式的比较基于每个配置一次运行，因此不应过度解读它们之间几个 BG 的差别。各提供方对输入方式的处理也不同，所以其影响不能只归因于文件格式（5.4 节）。LLM 错误的原因部分是从模型的理由中得出的。这样的理由可能看起来合理，却并不依据资料：对一个 BG 只给出名称 “robot” 时，Gemini 2.5 Pro 写道，关节机器人的图像证实了这一分类，而实际上并没有发送图片。因此理由都与资料作了对照，但所归的原因仍然是一种解释。
+**实验。** prompt 变体和输入方式的比较基于每个配置一次运行，因此不应过度解读它们之间几个 BG 的差别。各提供方对输入方式的处理也不同，所以其影响不能只归因于文件格式（5.4 节）。LLM 错误的原因部分是从模型的理由中得出的。这样的理由可能看起来合理，却并不依据资料：对一个 BG 只给出名称 “robot” 时，Gemini 2.5 Pro 写道，关节机器人的图像证实了这一分类，而实际上并没有发送图片。因此作者和导师在归类原因时把理由与资料作了对照，但所归的原因仍然是一种解释。
 
 Finally, all results refer to the model versions and list prices at the time of the experiments. As LLMs are updated frequently, newer versions may differ in accuracy, cost and processing time. The figures therefore describe the state at that time, whereas the evaluation approach can be applied to future models.
 
@@ -133,6 +133,28 @@ Finally, all results refer to the model versions and list prices at the time of 
 - 模型的理由不能证明答案依据了资料：只给名称时也会编造依据（见 HANDOFF：0804BR4641、0804FC1588）。错误原因归类部分依赖理由文本。
 
 ## 6.4 Implications for Practice | 对实践的启示（约 1–1.5 页）
+
+The results allow several recommendations for the use of LLM-based classification at BMG.
+
+由这些结果可以为 BMG 使用基于 LLM 的分类提出几点建议。
+
+**Choice of configuration.** Of the configurations examined, Gemini 2.5 Flash with PDF input offers the best balance of accuracy and cost: its accuracy did not differ significantly from that of Gemini 2.5 Pro, at about one fifth of the cost. At the list prices used, classifying 10,000 assemblies would cost about USD 70 with Gemini 2.5 Flash and about USD 310 with Gemini 2.5 Pro, not including the preparation of the documents. The cost of the models is therefore unlikely to be the limiting factor. As models change quickly, a new model should be tested on a reference dataset such as the one established here before it is used.
+
+**配置的选择。** 在所考察的配置中，PDF 输入的 Gemini 2.5 Flash 在准确率和成本之间最为平衡：它的准确率与 Gemini 2.5 Pro 没有显著差异，而成本约为其五分之一。按所用标价，分类 10,000 个 BG 用 Gemini 2.5 Flash 约需 70 美元，用 Gemini 2.5 Pro 约需 310 美元，不包括资料准备。因此模型成本不太可能是限制因素。由于模型变化很快，新模型在使用前应当先在参考数据集（例如本文建立的数据集）上测试。
+
+**Targeted human review.** Classification should not be fully automated. Instead of checking all results, engineers could concentrate on the cases in which errors are most likely: assemblies classified as Combined unit, Linear unit or Multi-axis system, assemblies with unspecific or misleading designations, and those with incomplete or contradictory documentation. Neither a convincing justification nor the same result in repeated runs is a sufficient reason to skip this review. For ambiguous assemblies, several classes should be stored so that they can be found under each of them.
+
+**有针对性的人工复核。** 分类不应完全自动化。工程师不必检查所有结果，而可以集中在最容易出错的情况：被分为 Combined unit、Linear unit 或 Multi-axis system 的 BG，名称不具体或有误导的 BG，以及资料不完整或互相矛盾的 BG。理由看起来有说服力，或者重复运行结果相同，都不足以省去复核。对多义 BG，应当保存多个类别，使它们在每个类别下都能找到。
+
+**Preparation of the documents.** The main assembly drawing and the bill of materials should come first, while supplier catalogues and manuals should be left out or marked as such. PDF or text input is preferable to images. Contradictory or missing documents cannot be compensated for by the model; such cases should be reported and corrected in Teamcenter or DFC.
+
+**资料的准备。** 主装配图和物料清单应当放在前面，供应商目录和手册应当去掉或加以标注。PDF 或文本输入优于图片。资料矛盾或缺失时，模型无法弥补；这类情况应当报告，并在 Teamcenter 或 DFC 中更正。
+
+**Refinement of the codebook and the prompt.** As miscounted actuators were the most frequent cause of error, the counting rules offer the greatest potential for improvement. The codebook could list the parts that are not counted, such as guide rods, bearings and movements inside a gripper, and the model could be required to list each actuator with its source in the documents before it assigns a class. This would also make the result easier to check. For the gantry test, pictures of guidance on both sides and of cantilever designs would help both engineers and models. Whether these measures improve accuracy has not been tested in this thesis.
+
+**完善 Codebook 和 prompt。** 由于执行器数错是最常见的错误原因，计数规则的改进潜力最大。Codebook 可以列出不计入的零件，例如导杆、轴承和夹爪内部的运动；还可以要求模型在给出类别之前，先列出每个执行器及其在资料中的出处。这样结果也更容易检查。对于 Gantry 判断，双侧导向和悬臂结构的图片对工程师和模型都有帮助。这些措施是否能提高准确率，本文没有测试。
+
+（以下为素材）
 
 - 对 BMG 的建议：配置选择（如性价比高的 Gemini 2.5 Flash）；多义 BG 和 Combined unit 仍需人工复核。
 - 针对主要错误原因的改进（按数量排序，来自 5.7）：
