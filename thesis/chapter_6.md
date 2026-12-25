@@ -3,9 +3,9 @@
 > 状态：标题和分工草稿（25.12.2026），待用户确认；正文未写。约 8–10 页。Word 里现在的标题 “Evaluierung der Ergebnisse” 要换掉。
 > 写法：先结论，后条件；不重复第 5 章的细节数字，也不引入新结果。
 
-This chapter interprets the results of Chapters 4 and 5. It first answers the three research questions (Section 6.1) and compares the findings with related work (Section 6.2). After discussing the limitations (Section 6.3), it derives implications for practice (Section 6.4) and presents the Bosch Assembly Assistant, a software prototype that makes the classification approach available to engineers (Section 6.5). The chapter ends with a conclusion and an outlook (Section 6.6).
+This chapter interprets the results of Chapters 4 and 5. It first answers the three research questions (Section 6.1) and compares the findings with related work (Section 6.2). After discussing the limitations (Section 6.3), it derives implications for practice (Section 6.4) and presents the Bosch Assembly Assistant, a software prototype that builds on the classification approach (Section 6.5). The chapter ends with a conclusion and an outlook (Section 6.6).
 
-本章解读第 4 章和第 5 章的结果。先回答三个研究问题（6.1 节），并与现有研究比较（6.2 节）。讨论局限（6.3 节）之后，提出对实践的启示（6.4 节），并介绍 Bosch Assembly Assistant，这是一个让工程师能够使用该分类方法的软件原型（6.5 节）。最后是结论和展望（6.6 节）。
+本章解读第 4 章和第 5 章的结果。先回答三个研究问题（6.1 节），并与现有研究比较（6.2 节）。讨论局限（6.3 节）之后，提出对实践的启示（6.4 节），并介绍 Bosch Assembly Assistant，这是一个基于该分类方法的软件原型（6.5 节）。最后是结论和展望（6.6 节）。
 
 ## 6.1 Answers to the Research Questions | 回答研究问题（约 2 页）
 
@@ -191,19 +191,27 @@ The results allow several recommendations for the use of LLM-based classificatio
 
 ## 6.5 Bosch Assembly Assistant | 软件（约 2–3 页，含流程图和截图）
 
-The thesis also produced a software prototype, the Bosch Assembly Assistant. It makes the rule-based classification available to engineers without programming knowledge. None of the results in Chapter 5 were obtained with this software; the experiments were run with separate scripts (Appendix B).
+The thesis also produced a software prototype, the Bosch Assembly Assistant. The scripts used for the experiments return only a class and a short justification for each assembly. With the assistant, engineers can additionally ask about the details of a classification, compare the answers of several models and classify many assemblies in one batch. None of the results in Chapter 5 were obtained with this software; the experiments were run with separate scripts (Appendix B).
 
-在本文的工作中还开发了一个软件原型，即 Bosch Assembly Assistant。它让没有编程知识的工程师也能使用基于规则的分类。第 5 章的结果都不是用这个软件得到的；实验由单独的脚本运行（附录 B）。
+在本文的工作中还开发了一个软件原型，即 Bosch Assembly Assistant。实验所用的脚本对每个 BG 只返回一个类别和简短的理由。借助该助手，工程师还可以询问分类的细节、对比多个模型的回答，并批量分类许多 BG。第 5 章的结果都不是用这个软件得到的；实验由单独的脚本运行（附录 B）。
 
-### 6.5.1 Purpose and Workflow | 目的与使用流程
+### 6.5.1 Workflow and Functions | 使用流程与功能
 
-The assistant is a web application that runs locally on the user's computer. Only the excerpts needed for a request are sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents, summarises each of them and combines the summaries into an overview of the assembly. When the classification is started, the model receives the locked rules, this overview and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). Afterwards, the user can ask further questions about the result and the documents.
+The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them. On this basis, it offers three main functions.
 
-该助手是一个在用户电脑本地运行的网页应用。只有请求所需的摘录会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档。助手读取文档，对每份文档作摘要，并把摘要合并成 BG 概览。开始分类时，模型得到锁定的规则、这份概览和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后用户可以就结果和文档继续提问。
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要。在此基础上，它提供三项主要功能。
 
-In addition, many assemblies can be classified in one batch from an Excel list, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
+**Classification and questions.** For a classification, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask further questions, for example why a certain actuator was not counted or which document mentions it.
 
-此外，还可以依据一个 Excel 列表，用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
+**分类和提问。** 分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后用户可以继续提问，例如某个执行器为什么没有计入，或者哪份文档提到了它。
+
+**Model comparison.** The same question can be sent to two to four models, which receive the same rules and documents. Their answers are shown together, so that differences become visible. This can help to identify assemblies that require closer examination.
+
+**模型对比。** 同一个问题可以发送给两到四个模型，它们得到相同的规则和文档。它们的回答一起显示，差异因此一目了然。这有助于找出需要更仔细检查的 BG。
+
+**Batch classification and evaluation.** Many assemblies can be classified in one batch from an Excel list, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
+
+**批量分类与评估。** 可以依据一个 Excel 列表，用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
 
 ### 6.5.2 Relation to the Experimental Results | 与实验结果的关系
 
