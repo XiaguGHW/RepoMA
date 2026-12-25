@@ -45,14 +45,15 @@ Requests that exceeded the size limits of a platform were reduced in three stage
 
 **Table B.2. List prices used for the cost calculation (USD per million tokens) / 表 B.2 成本计算所用的标价（美元/百万 token）**
 
-| Model / 模型 | Platform / 平台 | Input / 输入 | Output / 输出 |
-| --- | --- | ---: | ---: |
-| Claude Haiku 4.5 | Vertex AI | 1.00 | 5.00 |
-| Claude Opus 4.8 | Vertex AI | 5.00 | 25.00 |
-| Gemini 2.5 Pro (≤ 200,000 input tokens) | Vertex AI | 1.25 | 10.00 |
-| GPT-5.5 | Azure OpenAI | 5.00 | 30.00 |
-| DeepSeek-V4-Flash | Azure AI Foundry | 0.19 | 0.51 |
+| Model / 模型 | Platform / 平台 | Input / 输入 | Cached input / 缓存输入 | Output / 输出 |
+| --- | --- | ---: | ---: | ---: |
+| Claude Haiku 4.5 | Vertex AI | 1.00 | 0.10 | 5.00 |
+| Claude Opus 4.8 | Vertex AI | 5.00 | 0.50 | 25.00 |
+| Gemini 2.5 Flash | Vertex AI | 0.30 | 0.03 | 2.50 |
+| Gemini 2.5 Pro (≤ 200,000 input tokens) | Vertex AI | 1.25 | 0.125 | 10.00 |
+| GPT-5.5 | Azure OpenAI | 5.00 | 0.50 | 30.00 |
+| DeepSeek-V4-Flash | Azure AI Foundry | 0.19 | 0.028 | 0.51 |
 
-*Note: Prices at the time of the experiments (2026). Output tokens include reasoning tokens. Claude prices refer to the global endpoint [待确认]; GPT-5.5 price taken from the price list used in the experiments [待确认 Azure 价格].*
+*Note: Prices at the time of the experiments (2026). Output tokens include reasoning tokens. Prices refer to global endpoints or deployments; regional processing can be more expensive.*
 
-注：实验期间的价格（2026 年）。输出 token 包含推理 token。Claude 的价格按全局端点计 [待确认]；GPT-5.5 的价格取自实验所用的价格表 [待确认 Azure 价格]。
+注：实验期间的价格（2026 年）。输出 token 包含推理 token。价格指全局端点或全局部署；区域部署可能更贵。
