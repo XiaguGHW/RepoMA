@@ -4,6 +4,17 @@
 
 ---
 
+## 25.12.2026 – 标注用时箱线图（Engineers / Students）
+1. 在 GitHub 打开 `scripts/19_annotation_time/boxplot_annotationszeit.py`，点 “Download raw file”，和用时 Excel 放在同一个文件夹（仓库是私有的，`Invoke-WebRequest` 下载不了）。
+2. 在这个文件夹打开终端，按实际情况改文件名、工作表名和单元格范围（只选用时，不选表头）：
+```powershell
+python boxplot_annotationszeit.py --datei "Zeiten.xlsx" --blatt "Tabelle1" --engineers A2:A300 --students B2:B900
+```
+- 一组分成几段：`--engineers A2:A100,D2:D50`
+- 纯数字默认是秒；分钟加 `--einheit min`，Excel 的天数小数（如 0.00032）加 `--einheit tag`
+- 极端值把图压扁时加 `--ymax 200`（只影响显示，平均值和中位数不变）
+3. 图 `Boxplot_Annotationszeit.png` 存在 Excel 旁边。把终端里的数字拍下来：平均值应约为 31 / 42 秒。
+
 ## 19.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
 **1) 分类**：`run_name_only_p3.py` 放到你跑最终 text-only/pdf-only 实验的那个脚本文件夹（里面有 `llm_connector_with_prompt_caching.py` 和 `.env`），在那里运行。
 - `--prompt-file`：和 P3 正式运行用的是同一个 P3 文件

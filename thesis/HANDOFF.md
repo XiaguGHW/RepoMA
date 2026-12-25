@@ -191,7 +191,7 @@ Workshop 分四次进行，共 16 名参与者，其中 4 名工程师、12 名�
 - [ ] 附录 A–E 整理。
 - [ ] AI 使用声明：定稿时问 Jonas 哪些用途要写，再改。现有版本只写了语言润色/翻译、图、代码；还需考虑：起草和修改正文段落、辅助结果分析（如 77 个错误 BG 的原因归类）、是否用过 ChatGPT。
 - [ ] 附录：M 类允许标签组合的分布表 → 已做好，`thesis/Anhang_Verteilung_M.md`，整理附录时放入。
-- [ ] 附录：标注用时箱线图（工程师 / 学生，第 22 页 4.5.3，已回复 Jonas 会补）。需要公司电脑上的研讨会 Excel（每条分类的用时）；**12 月底 Bosch 账号到期前**运行脚本出图。脚本待写。
+- [ ] 附录：标注用时箱线图（工程师 / 学生，第 22 页 4.5.3，已回复 Jonas 会补）。需要公司电脑上的研讨会 Excel（每条分类的用时）；**12 月底 Bosch 账号到期前**运行脚本出图。脚本已写（25.12.）：`scripts/19_annotation_time/`，命令见 `tools/commands.md`。
 - [ ] 第 6 章：讨论 BG 落入 E1/E2/M 的原因，以及哪些有数据支持（已回复 Jonas）。
 - [x] Claude 的 temperature：用户 23.12. 确认，实验实际用的 connector 已改过，温度确实为 0。仓库里的 `scripts/llm_connector_with_prompt_caching.py` 是旧版（temperature 0 时不发送参数），不代表实验所用版本。
 
