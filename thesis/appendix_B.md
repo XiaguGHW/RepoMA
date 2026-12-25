@@ -10,14 +10,29 @@ All models were accessed through their application programming interfaces (APIs)
 
 **Table B.1. Models, versions and platforms / 表 B.1 模型、版本与平台**
 
-| Model / 模型 | Version / 版本 | Platform / 平台 | Used in / 用于 |
-| --- | --- | --- | --- |
-| Claude Haiku 4.5 | claude-haiku-4-5@20251001 | Google Vertex AI | 5.3, 5.4, final configuration |
-| Claude Opus 4.8 | claude-opus-4-8 | Google Vertex AI | 5.3, 5.4, cost (5.8) |
-| Gemini 2.5 Flash | gemini-2.5-flash | Google Vertex AI | 5.3, 5.4 |
-| Gemini 2.5 Pro | gemini-2.5-pro | Google Vertex AI | 5.3, 5.4, final configuration |
-| GPT-5.5 | gpt-5.5-2026-04-24 | Azure OpenAI | final configuration |
-| DeepSeek-V4-Flash | deepseek-v4-flash-2026-04-23 | Azure AI Foundry | final configuration |
+| Model / 模型 | Version / 版本 | Platform / 平台 |
+| --- | --- | --- |
+| Claude Haiku 4.5 | claude-haiku-4-5@20251001 | Google Vertex AI |
+| Claude Opus 4.8 | claude-opus-4-8 | Google Vertex AI |
+| Gemini 2.5 Flash | gemini-2.5-flash | Google Vertex AI |
+| Gemini 2.5 Pro | gemini-2.5-pro | Google Vertex AI |
+| GPT-5.5 | gpt-5.5-2026-04-24 | Azure OpenAI |
+| DeepSeek-V4-Flash | deepseek-v4-flash-2026-04-23 | Azure AI Foundry |
+
+**Table B.2. Number of runs per model, prompt and input representation (185 assemblies per run) / 表 B.2 各模型、prompt 和输入方式的运行次数（每次运行 185 个 BG）**
+
+| Model / 模型 | Native input / 原生输入 | P1, P2, P3 and P4 with native input / P1–P4 原生输入 | P3 with other inputs / P3 其他输入 | P3, designation only / P3 仅名称 | P3 with native input, repeated / P3 原生输入重复运行 |
+| --- | --- | --- | --- | ---: | ---: |
+| Claude Haiku 4.5 | PDF | 1 each | Image: 1, text: 1 | 1 | 10 |
+| Claude Opus 4.8 | PDF | 1 each | Image: 1, text: 1 | 1 | – |
+| Gemini 2.5 Flash | PDF | 1 each | Image: 1, text: 1 | 1 | 10 |
+| Gemini 2.5 Pro | PDF | 1 each | Image: 1, text: 1 | 1 | 10 |
+| GPT-5.5 | Image | 1 each | Text: 1 | 1 | 10 |
+| DeepSeek-V4-Flash | Text | 1 each | – | 1 | 10 |
+
+*Note: The results are reported in Sections 5.3 (prompt variants), 5.4 (input representations and designation only) and 5.5 (repeated runs).*
+
+注：结果分别见 5.3 节（prompt 变体）、5.4 节（输入方式和仅名称）和 5.5 节（重复运行）。
 
 ## B.2 Generation Parameters | 生成参数
 
@@ -43,7 +58,7 @@ Requests that exceeded the size limits of a platform were reduced in three stage
 
 ## B.5 Prices | 价格
 
-**Table B.2. List prices used for the cost calculation (USD per million tokens) / 表 B.2 成本计算所用的标价（美元/百万 token）**
+**Table B.3. List prices used for the cost calculation (USD per million tokens) / 表 B.3 成本计算所用的标价（美元/百万 token）**
 
 | Model / 模型 | Platform / 平台 | Input / 输入 | Cached input / 缓存输入 | Output / 输出 |
 | --- | --- | ---: | ---: | ---: |

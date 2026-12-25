@@ -47,9 +47,9 @@
 
 | 旧文字（v0.1，批注标在粗体处） | 现在的文字（5.1 ③，r41 第 24 页） |
 |---|---|
-| Table 5.1 **: Experimental stages** | once with prompt P3 in each input representation it supports (overview in Table B.1) |
+| Table 5.1 **: Experimental stages** | once with prompt P3 in each input representation it supports (overview in Table B.2) |
 
-**改了什么：** 表移到附录 B，正文只引用；全部 185 个 BG 都已补跑。附录表号（B.1 还是 B.2）还没最后定。
+**改了什么：** 表移到附录 B，正文只引用；全部 185 个 BG 都已补跑。25.12.：概览表已建为附录 B 的表 B.2。表题格式以哪份文件为准，还要问 Jonas。
 
 **回复：** korrigiert: Tabelle in den Anhang verschoben, alle 185 Baugruppen wurden mit denselben Läufen ausgewertet.
 
