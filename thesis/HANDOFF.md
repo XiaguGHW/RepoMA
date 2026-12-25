@@ -253,3 +253,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 25.12. 晚 **Word v0.8** = 用户上传的 v0.7（文件名仍叫 v0.4）+ patch_v08.py：5.6 Gemini/歧义、5.7 信息过载与人工错误原因、图 5.5（例子，本地 /tmp/cad）、成本图改 5.6、5.9。第五章 25 条批注全部完成。以后以用户最新 Word 为基础。
 - 待用户确认：5.7 “Grippers and robots were recognised almost without errors by both” 不准确（人工 Gripper 只有 86.9 %；机器人 GPT 91.7 %、DeepSeek 93.9 %）；AI 声明被用户改成 “assisting with modifying and debugging”，与实际（部分评估脚本、正文草稿由 AI 生成）不符，已提醒。
 - 25.12. 晚 **Word v0.9**（最新）= v0.8 + 5.7 夹爪/机器人一句 + AI 声明如实改写（用户同意；最终措辞按 IKTD 规定 / 问 Jonas）。
+- 25.12. 晚 **Word v1.0**（最新）= v0.9 + `tools/word_patch/patch_v10.py`：第六章全部、1.4、图 1.1 / 6.1、目录和图目录。6.2 的 7 处引用是从 2.x 复制的 Zotero 字段（新 citationID）。待补：图 6.2 截图（黄色占位）、AI 声明（用户与 Jonas 确认）、软件的 AI 使用说明。用户决定：摘要目前不放（草稿在 abstract.md）；封面由 IKTD 固定；3.2 DFC 引用已完成。
