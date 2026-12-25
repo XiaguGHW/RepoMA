@@ -287,7 +287,7 @@
 |---|---|
 | 97.5 [ **94.6–99.6]** | a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix C) |
 
-**改了什么：** (a) 已完成。(b) **还没有结果**：要在公司电脑上运行 `scripts/18_name_only/run_name_only_p3.py`，账号到期前要做完。
+**改了什么：** (a) 已完成。(b) 25.12. 已跑完，结果在 `Ergebnisse_Name_only_R3.md`；正文和回复待写。
 
 **回复：** (a) korrigiert: Zufallsbasislinie in Abschnitt 5.2 und Anhang C ergänzt. (b) Antwort nach dem Lauf.
 
