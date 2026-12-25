@@ -1,12 +1,12 @@
 # Appendix B Experimental Setup | 附录 B 实验设置（初稿）
 
-> 状态：初稿（2026-11-12）。依据仓库中的脚本（`llm_connector_with_prompt_caching.py`、`run_prompt_development.py`、`create_visual_context_pdfs.py`、`build_raw_text_only_inputs.py`）、结果文件和作者说明整理。标 **[待确认]** 的内容需作者核对；脚本可能不是最终运行时的版本。
+> 状态：2026-12-25 全部内容已由作者确认。依据仓库中的脚本、结果文件和作者说明整理。
 
 ## B.1 Access and Model Versions | 接入方式与模型版本
 
-All models were accessed through their application programming interfaces (APIs) on the platforms listed in Table B.1, using the internal model gateway of the company **[待确认：是否写明 Bosch Model Farm]**.
+All models were accessed through their application programming interfaces (APIs) on the platforms listed in Table B.1, using the internal model gateway of the company.
 
-所有模型都通过表 B.1 所列平台的 API 调用，经由公司内部的模型网关接入 **[待确认：是否写明 Bosch Model Farm]**。
+所有模型都通过表 B.1 所列平台的 API 调用，经由公司内部的模型网关接入。
 
 **Table B.1. Models, versions and platforms / 表 B.1 模型、版本与平台**
 
