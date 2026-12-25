@@ -444,20 +444,9 @@ Note: Token usage and cost: means per assembly over the 70 assemblies of the sec
 
 ---
 
-## 附录 B（配置概览，从 5.1 移来）
+## 附录 B（配置概览）
 
-Table B.1: Configurations evaluated on the 185 assemblies
-
-| Model | Provider | Prompt comparison P1–P4 (one run each) | Input comparison with P3 (one run each) | Ten runs |
-| --- | --- | --- | --- | --- |
-| Gemini 2.5 Pro | Google | PDF | PDF, image, text | P3, PDF |
-| Gemini 2.5 Flash | Google | PDF | PDF, image, text | P3, PDF |
-| Claude Haiku 4.5 | Anthropic | PDF | PDF, image, text | P3, PDF |
-| Claude Opus 4.8 | Anthropic | PDF | PDF, image, text | – |
-| GPT-5.5 | OpenAI | image | image, text | P3, image |
-| DeepSeek-V4-Flash | DeepSeek | text | text | P3, text |
-
-表 B.1：在 185 个 BG 上评估的配置（列：模型 | 提供方 | prompt 比较 P1–P4（各一次）| 用 P3 的输入方式比较（各一次）| 十次运行）
+已移到 `appendix_B.md`，表 B.2。
 
 ---
 
