@@ -222,3 +222,5 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 
 - n：工程师 169，学生 682，共 851 条；平均 31.4 / 42.4 s（与正文一致）。中位数约 17 / 21 s（从图上估读，待终端精确值）。
 - 待写：4.5.3 加中位数和四分位数、引用附录图；4.3 写明时间只有部分研讨会有（待 Jonas 确认是否从第二次开始）。
+
+- 25.12.：4.3（32 个 BG 的句子）、4.4（mean and median）、4.5.3 已改入 chapter_4.md，尚未进 Word。**4.5.3 的 [17] / [21] 是从图上估读的，要换成脚本在终端输出的准确中位数。** 附录 C 图用直方图，图注：Distribution of the annotation time per assembly for engineers and students. Each bar shows the share of the classifications in the respective group that fall within an interval of 10 s.

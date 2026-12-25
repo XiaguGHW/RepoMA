@@ -118,9 +118,9 @@ Classifications were recorded in an Excel template with one row per assembly (Fi
 
 <img src="figures/fig_4_3_workshop_template.png" alt="Figure 4.3" width="720">
 
-The workshop took place over four sessions and involved 16 participants: six engineers and ten students. All sessions followed the same procedure. To establish a common basis for classification, participants began by spending approximately ten minutes reading the codebook. Open questions about the classification scheme were then answered and examples were discussed. They then classified the assemblies individually, using Teamcenter and DFC for further research where required. The codebook gave approximately two minutes per assembly as a guideline, but only the length of the session was fixed; participants did not have to complete a certain number of assemblies, which was intended to avoid errors caused by time pressure. Participants each classified a subset of the assemblies, with five to ten participants independently classifying each assembly. The assemblies were presented to each participant in an individually randomised order, so that effects of sequence and fatigue did not always fall on the same assemblies.
+The workshop took place over four sessions and involved 16 participants: six engineers and ten students. All sessions followed the same procedure. To establish a common basis for classification, participants began by spending approximately ten minutes reading the codebook. Open questions about the classification scheme were then answered and examples were discussed. They then classified the assemblies individually, using Teamcenter and DFC for further research where required. The codebook gave approximately two minutes per assembly as a guideline, but only the length of the session was fixed; participants did not have to complete a certain number of assemblies, which was intended to avoid errors caused by time pressure. Participants each classified a subset of the assemblies, with five to ten participants independently classifying each assembly. Some of the engineers classified only a set of 32 assemblies on which the students had disagreed. The assemblies were presented to each participant in an individually randomised order, so that effects of sequence and fatigue did not always fall on the same assemblies.
 
-研讨会分四场进行，共 16 名参与者，其中 6 名工程师、10 名学生。每场流程相同。为建立共同的分类基础，参与者先用大约十分钟阅读 Codebook，然后解答关于分类体系的疑问并讨论示例。之后参与者独立分类，需要时在 Teamcenter 和 DFC 中进一步查找资料。Codebook 给出每个 BG 约两分钟的参考时间，但固定的只有研讨会的时长；参与者不必完成规定数量的 BG，以避免因赶时间而出错。每名参与者分类其中一部分 BG，每个 BG 由五到十名参与者独立分类。每名参与者拿到的 BG 顺序都单独随机打乱，使顺序和疲劳的影响不会总是落在同一批 BG 上。
+研讨会分四场进行，共 16 名参与者，其中 6 名工程师、10 名学生。每场流程相同。为建立共同的分类基础，参与者先用大约十分钟阅读 Codebook，然后解答关于分类体系的疑问并讨论示例。之后参与者独立分类，需要时在 Teamcenter 和 DFC 中进一步查找资料。Codebook 给出每个 BG 约两分钟的参考时间，但固定的只有研讨会的时长；参与者不必完成规定数量的 BG，以避免因赶时间而出错。每名参与者分类其中一部分 BG，每个 BG 由五到十名参与者独立分类。部分工程师只分类了学生有分歧的 32 个 BG。每名参与者拿到的 BG 顺序都单独随机打乱，使顺序和疲劳的影响不会总是落在同一批 BG 上。
 
 ## 4.4 Evaluation Procedure
 
@@ -152,9 +152,9 @@ Krippendorff's α was used to measure agreement among participants (Section 2.5)
 
 参与者之间的一致性用 Krippendorff's α 衡量（2.5 节）。这个系数适合研讨会的设计，原因有三：它允许任意数量的标注者；不要求每个 BG 由同一组标注者分类；并且可用于名义数据，即没有内在顺序的类别，例如功能类别。这些性质与研讨会的数据相符，因为每个 BG 由五到十名参与者分类，而且不同 BG 的参与者组合不同。
 
-α was calculated for the assemblies in regimes E1 and E2 across the entire dataset, without distinguishing between the two batches. The review confirmed that disagreement in regime M reflects ambiguity, so an agreement coefficient for this regime alone would not be meaningful. Because the regimes were themselves assigned partly on the basis of participant agreement, restricting the calculation to E1 and E2 tends to raise α. The calculation was performed in Excel using Krippendorff's method for nominal data. The timestamps were used to determine processing times and calculate the mean time per assembly separately for engineers and students.
+α was calculated for the assemblies in regimes E1 and E2 across the entire dataset, without distinguishing between the two batches. The review confirmed that disagreement in regime M reflects ambiguity, so an agreement coefficient for this regime alone would not be meaningful. Because the regimes were themselves assigned partly on the basis of participant agreement, restricting the calculation to E1 and E2 tends to raise α. The calculation was performed in Excel using Krippendorff's method for nominal data. The timestamps were used to determine processing times and calculate the mean and median time per assembly separately for engineers and students.
 
-α 在整个数据集上对 E1 和 E2 的 BG 计算，不区分两批。复核确认 M 中的分歧反映的是歧义，因此只对这一区间计算一致性系数没有意义。由于区间本身部分是根据参与者的一致程度划分的，只在 E1 和 E2 上计算会使 α 偏高。计算在 Excel 中按 Krippendorff 针对名义数据的方法进行。时间戳用于确定处理时间，并分别计算工程师和学生每个 BG 的平均用时。
+α 在整个数据集上对 E1 和 E2 的 BG 计算，不区分两批。复核确认 M 中的分歧反映的是歧义，因此只对这一区间计算一致性系数没有意义。由于区间本身部分是根据参与者的一致程度划分的，只在 E1 和 E2 上计算会使 α 偏高。计算在 Excel 中按 Krippendorff 针对名义数据的方法进行。时间戳用于确定处理时间，并分别计算工程师和学生每个 BG 用时的平均值和中位数。
 
 ## 4.5 Results
 
@@ -180,9 +180,9 @@ Krippendorff's α was 0.808 when calculated for the assemblies in regimes E1 and
 
 ### 4.5.3 Annotation Time
 
-The engineers required a mean of 31 s per assembly and the students 42 s. These times include the research in Teamcenter and DFC that participants carried out where required.
+Annotation times were available for 851 classifications, 169 by engineers and 682 by students. The engineers required a mean of 31 s per assembly and the students 42 s. The median was lower in both groups, at [17] s for the engineers and [21] s for the students: most classifications took only a short time, while a small number took considerably longer (Appendix C). These times include the research in Teamcenter and DFC that participants carried out where required. The comparison between the two groups is only indicative, because the assemblies were not distributed equally: some of the engineers classified only assemblies on which the students had disagreed (Section 4.3).
 
-工程师每个 BG 平均用时 31 秒，学生 42 秒。这些时间包括参与者在需要时在 Teamcenter 和 DFC 中查资料的时间。
+共有 851 次分类有用时记录，其中工程师 169 次，学生 682 次。工程师每个 BG 平均用时 31 秒，学生 42 秒。两组的中位数都更低，工程师为 [17] 秒，学生为 [21] 秒：大多数分类用时很短，只有少数明显更长（附录 C）。这些时间包括参与者在需要时在 Teamcenter 和 DFC 中查资料的时间。两组之间的比较只能作参考，因为 BG 的分配并不相同：部分工程师只分类了学生有分歧的 BG（第 4.3 节）。
 
 ## 4.6 Implications for the LLM Evaluation
 
