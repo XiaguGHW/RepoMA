@@ -241,3 +241,6 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 仍是纯文字、不是 Zotero 字段的引用：2.6 的 (Beyer et al., 2020; Shankar et al., 2020)；第五章全部；附录 B.3 的 Smith, 2007。
 - 25.12.：图表目录和图表标题的缩进太大（模板 3 cm）、页码掉到下一行 → 收到用户下一版 Word 后运行 tools/word_patch/fix_verzeichnis.py（只改样式）。
 - 25.12.：未校正 p 值已收到并核对；收到用户下一版 Word 后运行 tools/word_patch/fill_pwerte.py（填 E.5、E.6）和 fix_verzeichnis.py。
+- 25.12. **Word v0.6 = 用户的 v0.5（68 处 Zotero 引用，第 1–5 章和附录 B 全部完成）+ fill_pwerte、fix_verzeichnis、format_prompts、fix_ausrichtung。** 之后以用户最新的 Word 为基础。
+- ⚠️ 5.3 ① 与附录 D 的真实 prompt 不符（待用户确认新文字）：(1) P1–P3 中没有“依据文档而不是名称”的指示；(2) P3 已含 5 个边界案例；(3) P4 不是 P3 的扩展，而是改写：角色、输出格式也不同，加了置信度规则、名称否决规则（“Befestigung”等直接判 Keine）、只数有文字依据的执行器、4 个带答案的例子。2.4 的 P4 描述也要核对。
+- 封面 Abgabetag 仍为 01.12.2026，要用户核对。
