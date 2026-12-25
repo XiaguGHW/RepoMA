@@ -223,7 +223,7 @@ def run_model(alias: str, records, prompt, args, conn_cls, stamp) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prompt-file", type=Path, default=None, help="Standard: prompts/P3.txt wie in run_prompt_development_with_text_only.py")
+    ap.add_argument("--prompt-file", type=Path, default=None, help="Standard: prompts/P3_original.txt wie in run_prompt_development_with_text_only.py")
     ap.add_argument("--check", action="store_true", help="nur Testanfrage je Modell, keine Klassifikation")
     ap.add_argument("--names-from", "--input", dest="names_from", type=Path, action="append", required=True,
                     help="Eingabedatei(en) des Experiments (z. B. classification_experiment_dataset_v2.xlsx und "
@@ -248,7 +248,7 @@ def main() -> None:
     if not os.getenv("BOSCH_FARM_SUBSCRIPTION_KEY"):
         sys.exit("BOSCH_FARM_SUBSCRIPTION_KEY fehlt (.env oder Umgebung).")
     if args.prompt_file is None:
-        args.prompt_file = SCRIPT_DIR / "prompts" / "P3.txt"
+        args.prompt_file = SCRIPT_DIR / "prompts" / "P3_original.txt"
     if not args.prompt_file.is_file():
         sys.exit(f"P3-Datei nicht gefunden: {args.prompt_file} – bitte --prompt-file angeben.")
     print("P3-Prompt:", args.prompt_file)

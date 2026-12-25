@@ -6,7 +6,7 @@
 
 ## 25.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
 **1) 分类**：在 GitHub 打开 `scripts/18_name_only/run_name_only_p3.py` → Download raw file，放到 `Experimente\Task3_Prompt_Development`（`run_prompt_development_with_text_only.py`、`llm_connector_with_prompt_caching.py` 和 `prompts` 所在的文件夹）。
-- 提问的措辞和文本实验一样，只去掉资料全文那一段；P3 默认读 `prompts\P3.txt`
+- 提问的措辞和文本实验一样，只去掉资料全文那一段；P3 默认读 `prompts\P3_original.txt`
 - 只读编号和德 / 英文名称，不读 Ground Truth；自动跳过 14 个 prompt_engineering=yes
 
 a) 只检查（每个模型一条很短的测试请求），应显示 “zusammen 185 BG”，六个模型都是 ok：
