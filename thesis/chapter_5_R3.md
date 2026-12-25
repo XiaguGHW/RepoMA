@@ -198,6 +198,12 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 
 输入方式比较中共有 214 个错误分类，其中 115 个出现在图片输入下，其中 104 个在前 115 个 BG 上。这些分类的推理文本显示出两个可能的原因，在其他输入方式下没有观察到。第一，每页文档都作为一张单独的图片提供，篇幅大的供应商文档可能在输入中占主导。有四个机器人的文档包含所装快换系统的多页目录或手册，这些页面把模型的注意力引向了快换系统。结果模型似乎主要依据这个被动接口而不是机器人来判断，给出了 None of the classes 或 Rotary unit，而同样的 BG 在 PDF 和文本输入下都分对了。第二，技术图纸被误读：在两个旋转单元中，竖直的皮带传动和竖直画出的伺服电机被理解成升降轴，于是被判为 Combined unit。5.7 节还讨论了另一个例子。
 
+### ④ 只给名称（25.12. 新增，回应 Jonas 旧第 23 页批注）
+
+To examine how much the models gain from the documentation, each model also classified all assemblies once with P3 based only on their German and English designations, without any documentation. On average across the six models, accuracy was 86.4 % without and 94.2 % with the documentation (native input, Table 5.2; results per model in Appendix E). How much the documentation helped depended on the designation. For 154 assemblies, the designation already indicated an allowed class, for example "gripper" for a gripper. Here, accuracy was almost the same without (97.7 %) and with the documentation (97.4 %). For 23 assemblies, the designation was unspecific, such as "axis system" or "handling". Accuracy was only 40.6 % without the documentation but 85.5 % with it. For the remaining eight assemblies, the designation pointed to a class that was not allowed. Without the documentation, all six models misclassified each of them; with it, 56.3 % of the classifications were correct. One example is 0804JL5526, a linear unit with the designation "Sensor". As the assemblies were grouped only after the results had been reviewed and the last two groups are small, these figures indicate a tendency. They show that the documentation is needed above all when the designation is unspecific or misleading.
+
+为了考察资料给模型带来多少帮助，每个模型还用 P3 对所有 BG 各分类了一次，只给德文和英文名称，不给任何资料。六个模型平均，没有资料时准确率为 86.4 %，有资料时为 94.2 %（原生输入，表 5.2；各模型结果见附录 E）。资料有多大帮助取决于名称。154 个 BG 的名称已经指向允许的类别，例如夹爪就叫 “gripper”；这时没有资料（97.7 %）和有资料（97.4 %）的准确率几乎一样。23 个 BG 的名称不具体，例如 “axis system” 或 “handling”；没有资料时准确率只有 40.6 %，有资料时为 85.5 %。其余 8 个 BG 的名称指向不允许的类别；没有资料时六个模型全部分错，有资料时 56.3 % 的分类正确。例如 0804JL5526 是一个直线单元，名称却是 “Sensor”。由于分组是看过结果之后才做的，而且后两组很小，这些数字只表示一种趋势。它们说明，主要在名称不具体或有误导时才需要资料。
+
 ### 与 Word 旧版（r25）相比的修改
 
 - 标题 Input Representation → Input Representations。
@@ -505,3 +511,27 @@ Table E.x: Duration of the runs with prompt P3 on the 70 assemblies of the secon
 Note: Mean per assembly: mean duration of a run divided by 70. For Claude Haiku 4.5, Gemini 2.5 Pro and GPT-5.5, the first of the ten runs was taken from the comparison of the input representations (Section 5.4); its duration was not recorded.
 
 （由 experiment_run_timestamps.md 计算。Haiku、Pro、GPT-5.5 有 9 次记录：第一次沿用输入方式比较时的运行，之后补跑 9 次（用户 25.12. 确认）。表号整理附录时再定。）
+
+## 附录 E（只给名称，25.12.，5.4 引用）
+
+Table E.x: Accuracy (%) with the designation only and with the documentation (P3, single run, 185 assemblies, 95 % BCa intervals in brackets)
+
+| Model | Designation only | With documentation | Difference (pp) | p | Adjusted p |
+| --- | --- | --- | --- | ---: | ---: |
+| Claude Haiku 4.5 | 90.8 [86.5; 94.1] | 91.9 [87.4; 95.1] | −1.1 [−5.9; +4.3] | 0.7332 | 0.7332 |
+| Claude Opus 4.8 | 80.0 [74.1; 84.9] | 97.3 [94.1; 98.9] | −17.3 [−23.8; −11.9] | 0.0002 | 0.0009 |
+| Gemini 2.5 Flash | 83.2 [77.8; 87.6] | 95.1 [91.4; 97.8] | −11.9 [−17.3; −7.0] | 0.0001 | 0.0009 |
+| Gemini 2.5 Pro | 94.1 [89.7; 96.8] | 96.8 [93.5; 98.9] | −2.7 [−6.5; +0.5] | 0.1469 | 0.2939 |
+| GPT-5.5 | 85.9 [81.1; 90.3] | 93.0 [88.6; 96.2] | −7.0 [−11.9; −2.7] | 0.0004 | 0.0017 |
+| DeepSeek-V4-Flash | 84.3 [78.9; 88.6] | 90.8 [85.9; 94.1] | −6.5 [−11.9; −2.2] | 0.0025 | 0.0074 |
+| Mean | 86.4 | 94.2 | −7.7 | | |
+
+Note: With documentation: native input of each model (Table 5.2). Adjusted p: Holm procedure over the six comparisons.
+
+Table E.x: Mean accuracy (%) of the six models by type of designation (P3, single run)
+
+| Designation | Assemblies | Designation only | With documentation |
+| --- | ---: | ---: | ---: |
+| Indicates an allowed class | 154 | 97.7 | 97.4 |
+| Unspecific (e.g. "axis system", "handling") | 23 | 40.6 | 85.5 |
+| Points to a class that is not allowed | 8 | 0.0 | 56.3 |

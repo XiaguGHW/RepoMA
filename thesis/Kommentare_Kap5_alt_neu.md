@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 18，🟡 等你确认 4，🔴 还要处理 3。
+共 25 条（空批注不算）：✅ 已解决 19，🟡 等你确认 4，🔴 还要处理 2。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -24,7 +24,7 @@
 | [12](#k12) | 23 | 5.6，115 个跑 10 次、70 个跑 1 次 | 5.1 ③；5.5 ① | 24 | ✅ 已解决 |
 | [13](#k13) | 23 | 5.6，E1/E2 结果 | 表 5.4 第一行；5.6 ①②，表 5.5 | 27、33 | ✅ 已解决 |
 | [14](#k14) | 23 | 5.6，表 5.6 标题 | 表 5.4 | 32 | ✅ 已解决 |
-| [15](#k15) | 23 | 5.6，表 5.6 的区间 | 5.2 ③ 末尾；附录 C | 27 | 🔴 还要处理 |
+| [15](#k15) | 23 | 5.6，表 5.6 的区间 | 5.2 ③ 末尾；附录 C | 27 | ✅ 已解决 |
 | [16](#k16) | 24 | 5.6，Gemini 在 M 上 | 没有对应段落 | – | ✅ 已解决 |
 | [17](#k17) | 24 | 5.6，最后一句 | 5.5 ①；5.6 ③ | 31、34 | 🟡 等你确认 |
 | [18](#k18) | 25 | 5.7，图 5.1 混淆矩阵 | 图 5.3 | 35 | ✅ 已解决 |
@@ -277,7 +277,7 @@
 ---
 
 <a id="k15"></a>
-### 15 · 旧第 23 页 · 5.6，表 5.6 的区间 · 🔴 还要处理
+### 15 · 旧第 23 页 · 5.6，表 5.6 的区间 · ✅ 已解决
 
 **Jonas：** „Finde es sehr gut, dass mit den Bootstrap intervallen überall gearbeitet wird. Das hebt das wissenschaftliche Niveau. Was ich zusätlich zum berichten noch sinnvoll finde (kann aber auch in den anhang): Für alles die werte, die durch zufällige Klassenzuweisungen erreicht werden würden. Ein randomisierter schätzer würde ja z. B. auf dem M-Regime schon definitionsgemäß doppelt so viele treffer landen. Auch interessant wäre, wie gut eine klassifikation abschneidet, die nur den Namen der Baugruppe sieht (das hatten wir ja z. B. schon in der Qualifikationsaufgabe)“
 
@@ -287,9 +287,9 @@
 |---|---|
 | 97.5 [ **94.6–99.6]** | a classifier that chooses one of the seven classes at random reaches an expected accuracy of 16.4 % on all assemblies, 14.3 % on the unambiguous and 29.1 % on the ambiguous assemblies (Appendix C) |
 
-**改了什么：** (a) 已完成。(b) 25.12. 已跑完，结果在 `Ergebnisse_Name_only_R3.md`；正文和回复待写。
+**改了什么：** (a) 已完成。(b) 25.12. 已跑完并写进 5.4 ④，各模型结果放附录 E；r41 里还没有。
 
-**回复：** (a) korrigiert: Zufallsbasislinie in Abschnitt 5.2 und Anhang C ergänzt. (b) Antwort nach dem Lauf.
+**回复：** (a) korrigiert: Zufallsbasislinie in Abschnitt 5.2 und Anhang C ergänzt. (b) ergänzt: Klassifikation nur anhand der Benennung in Abschnitt 5.4, Ergebnisse je Modell in Anhang E. Im Mittel 86,4 % ohne und 94,2 % mit Unterlagen; der Unterschied entsteht vor allem bei unspezifischen und irreführenden Benennungen.
 
 ---
 
