@@ -152,9 +152,9 @@ Krippendorff's α was used to measure agreement among participants (Section 2.5)
 
 参与者之间的一致性用 Krippendorff's α 衡量（2.5 节）。这个系数适合研讨会的设计，原因有三：它允许任意数量的标注者；不要求每个 BG 由同一组标注者分类；并且可用于名义数据，即没有内在顺序的类别，例如功能类别。这些性质与研讨会的数据相符，因为每个 BG 由五到十名参与者分类，而且不同 BG 的参与者组合不同。
 
-α was calculated for the assemblies in regimes E1 and E2 across the entire dataset, without distinguishing between the two batches. The review confirmed that disagreement in regime M reflects ambiguity, so an agreement coefficient for this regime alone would not be meaningful. Because the regimes were themselves assigned partly on the basis of participant agreement, restricting the calculation to E1 and E2 tends to raise α. The calculation was performed in Excel using Krippendorff's method for nominal data. The timestamps were used to determine processing times and calculate the mean and median time per assembly separately for engineers and students.
+α was calculated for the assemblies in regimes E1 and E2 across the entire dataset, without distinguishing between the two batches. The review confirmed that disagreement in regime M reflects ambiguity, so an agreement coefficient for this regime alone would not be meaningful. Because the regimes were themselves assigned partly on the basis of participant agreement, restricting the calculation to E1 and E2 tends to raise α. The calculation was performed in Excel using Krippendorff's method for nominal data. The processing time of an assembly was determined as the interval between its timestamp and that of the previously classified assembly. Because a timestamp was set only when a class was entered, no time could be determined for the first assembly of each participant. The mean and median time per assembly were calculated separately for engineers and students.
 
-α 在整个数据集上对 E1 和 E2 的 BG 计算，不区分两批。复核确认 M 中的分歧反映的是歧义，因此只对这一区间计算一致性系数没有意义。由于区间本身部分是根据参与者的一致程度划分的，只在 E1 和 E2 上计算会使 α 偏高。计算在 Excel 中按 Krippendorff 针对名义数据的方法进行。时间戳用于确定处理时间，并分别计算工程师和学生每个 BG 用时的平均值和中位数。
+α 在整个数据集上对 E1 和 E2 的 BG 计算，不区分两批。复核确认 M 中的分歧反映的是歧义，因此只对这一区间计算一致性系数没有意义。由于区间本身部分是根据参与者的一致程度划分的，只在 E1 和 E2 上计算会使 α 偏高。计算在 Excel 中按 Krippendorff 针对名义数据的方法进行。一个 BG 的处理时间是它的时间戳与前一个已分类 BG 的时间戳之间的间隔。由于时间戳在填入类别时才生成，每名参与者的第一个 BG 无法确定用时。每个 BG 用时的平均值和中位数按工程师和学生分别计算。
 
 ## 4.5 Results
 
