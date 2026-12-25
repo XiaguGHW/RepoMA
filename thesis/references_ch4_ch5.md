@@ -231,8 +231,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 
 第 5.8 节还引用两个价格页面，在浏览器打开当时使用的价格页，手动新建 Webseite（作者单栏，年份 2026，访问日期 18.12.2026）：
 
-- [ ] Google Cloud (2026)：Vertex AI 价格页
-- [ ] Microsoft (2026)：Azure AI Foundry 价格页
+- [ ] Google Cloud (2026) 两页（Gemini；Claude 等合作模型）和 Microsoft (2026) 两页（Azure OpenAI；DeepSeek）：用 `zotero_import_preise.ris` 导入，5.8 同一处引用选这四条
 
 ## 4 在 Word 里插入
 
@@ -404,7 +403,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | ☐ | 5-6 | 5.2 | … all, unambiguous and ambiguous assemblies | (Bender & Lange, 2001) | 普通 | 同左 |
 | ☐ | 5-7 | 5.3 | … can substantially affect LLM performance | (Sclar et al., 2024) | 普通 | 同左 |
 | ☐ | 5-8 | 5.4 | … engine Tesseract to extract text from images | (Smith, 2007) | 普通 | 同左 |
-| ☐ | 5-9 | 5.8 | … AI Foundry for GPT-5.5 and DeepSeek-V4-Flash | (Google Cloud, 2026; Microsoft, 2026) | 普通 | 同左 |
+| ☐ | 5-9 | 5.8 | … AI Foundry for GPT-5.5 and DeepSeek-V4-Flash | (Google Cloud, 2026; Microsoft, 2026) | 普通 | (Google Cloud, 2026a, 2026b; Microsoft, 2026a, 2026b) |
 | ☐ | 5-10 | 5.8 | … from each page together with the page image | (Anthropic, 2026; Google, 2026) | 普通 | 同左 |
 
 另外：3.2 节黄色的 `[citation]`（内部 DFC 资料）单独处理。
