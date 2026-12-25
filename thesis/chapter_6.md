@@ -28,6 +28,27 @@ RQ1 can therefore be answered as follows: a codebook with countable criteria all
 因此 RQ1 可以这样回答：用可计数判据组成的 Codebook 能让大多数 BG 得到一致的分类。约 15 % 的 BG 仍有歧义，对它们来说，记录多个允许的类别比强行给出单一标签更合适。
 
 ### 6.1.2 LLMs Compared with Human Annotators (RQ2) | LLM 与人工比较
+
+RQ2 asked how accurately LLMs classify assemblies compared with human annotators, including assemblies whose documentation supports more than one class. On all assemblies, none of the five configurations was significantly less accurate than the human annotators, and the two Gemini models were significantly more accurate, by 6.4 and 7.8 percentage points. LLMs can therefore reach at least the accuracy of an individual annotator on this task, without task-specific training. How far they exceed it depends on the configuration: the differences between the models were in part larger than those between the models and the human annotators.
+
+RQ2 问的是：与人工标注者相比，LLM 分类 BG 有多准确，包括资料支持多个类别的 BG。在全部 BG 上，五个配置没有一个显著低于人工，两个 Gemini 模型则显著更高，高出 6.4 和 7.8 个百分点。因此在这项任务上，LLM 不经过专门训练就能至少达到单个标注者的准确率。能超出多少取决于配置：模型之间的差异有些比模型与人工之间的差异还大。
+
+Two aspects must be considered when interpreting this comparison. First, the human accuracy describes individual annotations, not the joint decision of several annotators, which might be more accurate. Second, the conditions differed: the participants had a limited amount of time and searched for information themselves, whereas the LLMs received the compiled documentation. The results therefore show how LLMs perform compared with individual annotators under the conditions of the workshop, not with the best possible human classification.
+
+解读这一比较时要考虑两点。第一，人工准确率描述的是单次标注，而不是多名标注者的共同决定，后者可能更准确。第二，条件不同：参与者时间有限，并且自己查找信息，而 LLM 得到的是整理好的资料。因此结果表明的是 LLM 与研讨会条件下单个标注者的比较，而不是与人工所能达到的最好分类的比较。
+
+On the ambiguous assemblies, the picture is less uniform. Gemini 2.5 Pro also exceeded the human annotators there, whereas Claude Haiku 4.5 was significantly less accurate than them. A high accuracy on unambiguous assemblies thus does not guarantee that a model also recognises which classes are admissible in ambiguous cases. Whether the Gemini models generally handle ambiguity better remains open because of the small number of ambiguous assemblies (Section 5.6).
+
+在多义 BG 上，情况不那么一致。Gemini 2.5 Pro 在这里也高于人工，而 Claude Haiku 4.5 显著低于人工。因此单义 BG 上的高准确率并不保证模型在有歧义时也能识别哪些类别是允许的。由于多义 BG 数量少，Gemini 模型是否普遍更会处理歧义仍不能确定（5.6 节）。
+
+Humans and LLMs had similar difficulties. Both most often failed at Combined unit or at distinguishing it from neighbouring classes, and in both cases errors arose from counting the actuators and from the gantry test. This suggests that these difficulties lie partly in the classification task itself and not only in the abilities of the models. The errors differ, however, in how they can be detected. When several participants classified the same assembly, errors of individuals became visible as disagreement. Claude Haiku 4.5, DeepSeek-V4-Flash and GPT-5.5, by contrast, repeated most of their errors in all ten runs, so that a stable prediction of these models is not evidence of a correct one.
+
+人和 LLM 的困难相似。两者最常在 Combined unit 上，或在把它与相邻类别区分时出错，两者的错误都来自执行器计数和 Gantry 判断。这表明这些困难部分在于分类任务本身，而不只是模型的能力。不过，错误被发现的方式不同。多名参与者分类同一个 BG 时，个人的错误会以分歧的形式显现出来。而 Claude Haiku 4.5、DeepSeek-V4-Flash 和 GPT-5.5 的大多数错误在十次运行中都重复出现，因此这些模型的预测稳定，并不能证明预测正确。
+
+RQ2 can therefore be answered as follows: with a suitable configuration, LLMs classify assemblies at least as accurately as individual human annotators, and the best configurations significantly more accurately. For ambiguous assemblies, this depends on the model.
+
+因此 RQ2 可以这样回答：配置合适时，LLM 对 BG 的分类至少与单个人工标注者一样准确，最好的配置显著更准确。对多义 BG，这取决于所用的模型。
+
 ### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
 
 > 撰写本节正文时，RQ1 和 RQ3 采用第 1.3 节定稿措辞。
