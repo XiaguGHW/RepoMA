@@ -33,9 +33,9 @@ RQ2 asked how accurately LLMs classify assemblies compared with human annotators
 
 RQ2 问的是：与人工标注者相比，LLM 分类 BG 有多准确，包括资料支持多个类别的 BG。在全部 BG 上，五个配置没有一个显著低于人工，两个 Gemini 模型则显著更高，高出 6.4 和 7.8 个百分点。因此在这项任务上，LLM 不经过专门训练就能至少达到单个标注者的准确率。能超出多少取决于配置：模型之间的差异有些比模型与人工之间的差异还大。
 
-Two aspects must be considered when interpreting this comparison. First, the human accuracy describes individual annotations, not the joint decision of several annotators, which might be more accurate. Second, the conditions differed: the participants had a limited amount of time and searched for information themselves, whereas the LLMs received the compiled documentation. The results therefore show how LLMs perform compared with individual annotators under the conditions of the workshop, not with the best possible human classification.
+Two aspects must be considered when interpreting this comparison. First, the human accuracy describes individual annotations, not the joint decision of several annotators, which might be more accurate. Second, the conditions differed: the participants had no time pressure but had to search for information themselves, whereas the LLMs received the compiled documentation. The results therefore show how LLMs perform compared with individual annotators under the conditions of the workshop, not with the best possible human classification.
 
-解读这一比较时要考虑两点。第一，人工准确率描述的是单次标注，而不是多名标注者的共同决定，后者可能更准确。第二，条件不同：参与者时间有限，并且自己查找信息，而 LLM 得到的是整理好的资料。因此结果表明的是 LLM 与研讨会条件下单个标注者的比较，而不是与人工所能达到的最好分类的比较。
+解读这一比较时要考虑两点。第一，人工准确率描述的是单次标注，而不是多名标注者的共同决定，后者可能更准确。第二，条件不同：参与者没有时间压力，但需要自己查找信息，而 LLM 得到的是整理好的资料。因此结果表明的是 LLM 与研讨会条件下单个标注者的比较，而不是与人工所能达到的最好分类的比较。
 
 On the ambiguous assemblies, the picture is less uniform. Gemini 2.5 Pro also exceeded the human annotators there, whereas Claude Haiku 4.5 was significantly less accurate than them. A high accuracy on unambiguous assemblies thus does not guarantee that a model also recognises which classes are admissible in ambiguous cases. Whether the Gemini models generally handle ambiguity better remains open because of the small number of ambiguous assemblies (Section 5.6).
 
@@ -50,6 +50,23 @@ RQ2 can therefore be answered as follows: with a suitable configuration, LLMs cl
 因此 RQ2 可以这样回答：配置合适时，LLM 对 BG 的分类至少与单个人工标注者一样准确，最好的配置显著更准确。对多义 BG，这取决于所用的模型。
 
 ### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
+
+RQ3 asked how prompt design and input representation influence classification accuracy. For the prompt, the decisive step was the addition of the codebook rules in P3, at least for the models with PDF input. Class definitions alone (P2) did not lead to a consistent improvement, and neither did the more detailed rules and worked examples in P4. The models therefore appear to benefit mainly from an explicit procedure that leads from the actuators to the class. As P3 added several elements at once, the improvement cannot be attributed to a single one of them. For GPT-5.5 with image input and DeepSeek-V4-Flash with text input, P3 brought no such gain, so the benefit of detailed rules also depends on the model and the input.
+
+RQ3 问的是 prompt 设计和输入方式如何影响分类准确率。在 prompt 方面，决定性的一步是 P3 加入 Codebook 规则，至少对 PDF 输入的模型如此。只有类别定义（P2）没有带来一致的改善，P4 中更详细的规则和带答案的例子也没有。因此模型主要受益的似乎是一套从执行器推导到类别的明确步骤。由于 P3 一次加入了多个要素，不能把改善归因于其中某一个。对图片输入的 GPT-5.5 和文本输入的 DeepSeek-V4-Flash，P3 没有带来这样的提高，因此详细规则的作用也取决于模型和输入。
+
+The input representation had an effect of similar size. Although all representations were based on the same documents, image input was 7.6 to 10.8 percentage points less accurate than PDF input, while text input was close to PDF input for three of the four models. Text extracted from the documents thus contains most of the information needed for the classification, which is plausible because the bill of materials and the labels in the drawings name the actuators. With image input, the relevant pages were more easily lost among supplier documents, and technical drawings were misread (Section 5.4). How the documents are provided is therefore not a mere technical detail but part of the configuration that has to be evaluated.
+
+输入方式的影响大小相近。虽然所有输入方式都基于相同的文档，图片输入的准确率比 PDF 输入低 7.6 到 10.8 个百分点，而文本输入在四个模型中的三个上接近 PDF。因此从文档中提取的文本包含了分类所需的大部分信息；这是合理的，因为物料清单和图纸中的文字标明了执行器。使用图片输入时，相关页面更容易淹没在供应商资料中，技术图纸也会被误读（5.4 节）。因此，资料以什么方式提供不只是技术细节，而是需要评估的配置的一部分。
+
+The experiment without documentation puts these results into perspective. With the designation alone, the models already reached a mean accuracy of 86.4 %, which is close to the 89.3 % of the human annotators. This does not mean that the documentation is dispensable. It was needed where the designation was unspecific or misleading, and these are the cases in which a classification adds information that a search by name cannot provide. It does mean, however, that a high overall accuracy must not be taken as evidence that a model has understood the documentation. For this reason, the accuracy on assemblies with unspecific or misleading designations is more informative than the overall value.
+
+没有资料的实验让这些结果更容易看清。只凭名称，模型的平均准确率已经达到 86.4 %，接近人工标注者的 89.3 %。这并不意味着资料可有可无。在名称不具体或有误导时就需要资料，而正是在这些情况下，分类才能提供按名称搜索得不到的信息。但这确实意味着，不能把高的总体准确率当作模型理解了资料的证据。因此，在名称不具体或有误导的 BG 上的准确率比总体数值更能说明问题。
+
+RQ3 can therefore be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. Both effects depend on the model, so that prompt, input and model should be evaluated together.
+
+因此 RQ3 可以这样回答：对准确率帮助最大的，是 prompt 中明确的分类规则，以及以 PDF 或文本而不是图片提供资料。两种影响都取决于模型，因此 prompt、输入方式和模型应当一起评估。
+
 
 > 撰写本节正文时，RQ1 和 RQ3 采用第 1.3 节定稿措辞。
 >
