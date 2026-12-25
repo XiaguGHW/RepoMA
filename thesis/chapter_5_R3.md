@@ -236,7 +236,7 @@ The configurations run ten times combine prompt P3 with the native input represe
 | DeepSeek-V4-Flash (Text) | 91.2 ± 0.5 | 91.6 ± 0.6 | 88.9 ± 0.0 | 91.6 | 91.3 | 91.1 |
 
 Note: All, Unambiguous, Ambiguous: accuracy; for the configurations as mean over ten runs with prompt P3 ± standard deviation across the runs (percentage points); 95 % BCa intervals in Figure 5.2. Macro-P, Macro-R, Macro-F1: macro-averaged precision, recall and F1 on the unambiguous assemblies.
-（22.12. 表 5.4：加回 Macro-P / Macro-R，新增人工一行（回应 Jonas v0.1 第 21、23 页的批注）；“Varying / Always wrong”移到附录 E。人工的 P/R/F1 由 `Konfusionsmatrizen_R3_185.md` 的人工矩阵（两位小数）计算；Macro-R = 89.14，用 Excel 完整小数再核对一次。）
+（22.12. 表 5.4：加回 Macro-P / Macro-R，新增人工一行（回应 Jonas v0.1 第 21、23 页的批注）；“Varying / Always wrong”移到附录 E。人工的 P/R/F1 由 `Konfusionsmatrizen_R3_185.md` 的人工矩阵（两位小数）计算；Macro-R = 89.1，25.12. 已用 Excel 完整小数核对。）
 
 *[Figure 5.2: Accuracy of the five configurations (mean over ten runs) and of the human annotators with 95 % BCa intervals; grey band: interval of the human annotators]*（图 5.2：五个配置（十次平均）和人工标注者的准确率及 95 % BCa 区间；灰色带为人工的区间。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
 
