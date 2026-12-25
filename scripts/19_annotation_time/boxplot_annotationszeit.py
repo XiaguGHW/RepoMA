@@ -98,12 +98,9 @@ def main():
     rng = np.random.default_rng(0)  # nur für die senkrechte Streuung der Punkte
     for y, w in zip((2, 1), daten.values()):
         q1, med, q3 = np.percentile(w, [25, 50, 75])
-        iqr = q3 - q1
-        lo, hi = w[w >= q1 - 1.5 * iqr].min(), w[w <= q3 + 1.5 * iqr].max()
         # alle Einzelwerte als Punkte unter dem Balken
         ax.scatter(w, y - 0.27 + rng.uniform(-0.10, 0.10, len(w)), s=7, color=mittel, alpha=0.28, linewidths=0, zorder=2)
-        # dünne Linie = Whisker (1,5 x IQR), dicker Balken = mittlere 50 %, Kreis = Median, Raute = Mittelwert
-        ax.plot([lo, hi], [y, y], color=dunkel, lw=1.0, solid_capstyle="round", zorder=3)
+        # Balken = mittlere 50 % (Q1 bis Q3), Kreis = Median, Raute = Mittelwert; Spannweite zeigen die Punkte
         ax.plot([q1, q3], [y, y], color=dunkel, lw=7, solid_capstyle="butt", zorder=4)
         ax.plot(w.mean(), y, marker="D", ms=6.5, mfc=grau, mec="white", mew=1.1, zorder=5)
         ax.plot(med, y, marker="o", ms=8, mfc="white", mec=dunkel, mew=1.8, zorder=6)
