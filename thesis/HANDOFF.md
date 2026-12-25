@@ -244,3 +244,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 25.12. **Word v0.6 = 用户的 v0.5（68 处 Zotero 引用，第 1–5 章和附录 B 全部完成）+ fill_pwerte、fix_verzeichnis、format_prompts、fix_ausrichtung。** 之后以用户最新的 Word 为基础。
 - 25.12. 晚：2.4、5.1、5.3 的 prompt 描述已按附录 D 的真实 prompt 改正（P4 = 改写版，规则更详细 + 4 个例子；细节不写）。Word v0.7 = v0.6 + 这三处。
 - 封面 Abgabetag 仍为 01.12.2026，要用户核对。
+- 25.12. 晚：5.6 新增“Gemini 与歧义”一段（批注 17 完成）；**尚未进 Word（v0.7 之后）**。

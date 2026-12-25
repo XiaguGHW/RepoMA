@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 19，🟡 等你确认 4，🔴 还要处理 2。
+共 25 条（空批注不算）：✅ 已解决 20，🟡 等你确认 3，🔴 还要处理 2。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -26,7 +26,7 @@
 | [14](#k14) | 23 | 5.6，表 5.6 标题 | 表 5.4 | 32 | ✅ 已解决 |
 | [15](#k15) | 23 | 5.6，表 5.6 的区间 | 5.2 ③ 末尾；附录 C | 27 | ✅ 已解决 |
 | [16](#k16) | 24 | 5.6，Gemini 在 M 上 | 没有对应段落 | – | ✅ 已解决 |
-| [17](#k17) | 24 | 5.6，最后一句 | 5.5 ①；5.6 ③ | 31、34 | 🟡 等你确认 |
+| [17](#k17) | 24 | 5.6，最后一句 | 5.5 ①；5.6 ③ | 31、34 | ✅ 已解决 |
 | [18](#k18) | 25 | 5.7，图 5.1 混淆矩阵 | 图 5.3 | 35 | ✅ 已解决 |
 | [19](#k19) | 25 | 5.7，执行器数得太多 | 5.7 第一段；5.1 ② | 35 | ✅ 已解决 |
 | [20](#k20) | 25 | 5.7，Information overload | 5.7 第一段；Information overload 那几句 | 35、37 | 🟡 等你确认 |
@@ -311,7 +311,7 @@
 ---
 
 <a id="k17"></a>
-### 17 · 旧第 24 页 · 5.6，最后一句 · 🟡 等你确认
+### 17 · 旧第 24 页 · 5.6，最后一句 · ✅ 已解决
 
 **Jonas：** „Das ist ja interessant: Können wir daraus interpretieren, dass gemini mit mehrdeutigkeit besser umgehen kann während die anderen modelle dadurch verwirrt werden und dann häufiger ein falsches label wählen. Zumindest die Hypothese scheint gerechtfertigt.zwar überlappen sich stets die intervalle, doch die tendenz für die stärke von gemini scheint signifikant.“
 
@@ -321,9 +321,9 @@
 |---|---|
 | For all 185 assemblies, the four configurations' Strict Accuracy values were within 1.4 percentage points of one another, while their Allowed Accuracy ranged from 92.2 to 97.2 % **.** | On the ambiguous assemblies, the two Gemini models classified almost all assemblies correctly, whereas the other three configurations reached between 82.2 and 88.9 %<br>…<br>On the unambiguous and on the ambiguous assemblies, only the difference between Gemini 2.5 Pro and Claude Haiku 4.5 remained significant after the correction. |
 
-**改了什么：** 数据支持“倾向”，但只有 27 个多义 BG，校正后只有 Gemini 2.5 Pro 对 Haiku 显著。正文没有写这个假设；要不要在第 6 章讨论里写一句，由你定。
+**改了什么：** 25.12. 在 5.6 ③ 后加一段，作为假设讨论：Gemini 在多义 BG 上更高（+2.5 / +3.2），另外三个更低（−2.7 / −7.0 / −8.1），证据有限。r41 和 v0.7 里还没有。
 
-**回复：** Als Hypothese ja: Beide Gemini-Modelle liegen bei den mehrdeutigen Baugruppen vorn. Bei nur 27 Baugruppen ist nach der Holm-Korrektur aber nur die Differenz zwischen Gemini 2.5 Pro und Claude Haiku 4.5 signifikant.
+**回复：** ergänzt: In Abschnitt 5.6 als Hypothese diskutiert. Die Gemini-Modelle sind bei mehrdeutigen Baugruppen genauer als bei eindeutigen, die anderen drei ungenauer. Bei nur 27 Baugruppen ist nach der Korrektur aber nur Pro vs. Haiku signifikant.
 
 ---
 
