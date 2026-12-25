@@ -4,6 +4,34 @@
 
 ---
 
+## 25.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
+**1) 分类**：在 GitHub 打开 `scripts/18_name_only/run_name_only_p3.py` → Download raw file，放到 `run_raw_text_only_classification.py` 所在的文件夹（那里也有 `llm_connector_with_prompt_caching.py`），在那里运行。
+- 模型 ID、接口类型和 P3 文件自动从你的 `run_raw_text_only_classification.py` 读取，不用填
+- `--input`：两个实验输入表；只读编号和德 / 英文名称，不读 Ground Truth；自动跳过 14 个 prompt_engineering=yes
+- 把 `<子文件夹>` 改成实际名称
+
+a) 只检查（每个模型一条很短的测试请求），应显示 “zusammen 185 BG”，六个模型都是 ok：
+```powershell
+python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --check
+```
+b) 试跑 5 个 BG（结果放在单独的文件夹）：
+```powershell
+python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only_Test"
+```
+c) 全部运行：
+```powershell
+python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
+```
+- 某个模型 FEHLER：拍给我；可用 `--models deepseek --model-id … --api-model … --endpoint vertex` 单独指定
+- 找不到 P3 文件：加 `--prompt-file "<P3 文件路径>"`
+
+**2) 评估**（在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
+```powershell
+# 仓库已私有：在 GitHub 打开 scripts/17_pdf_metrics/evaluate_name_only.py → Download raw file，放到 00_Skripte
+python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\01_Prompt_P1-P4" --native "..\02_Input_P3" --draws-dir "..\05_Ergebnisse_R3"
+```
+终端：每个模型 名称-only / P3 原生输入 的准确率（全部 / 单义 / 多义，BCa），差值 + p + Holm。拍终端即可。
+
 ## 25.12.2026 – 标注用时箱线图（Engineers / Students）
 1. 在 GitHub 打开 `scripts/19_annotation_time/boxplot_annotationszeit.py`，点 “Download raw file”，和用时 Excel 放在同一个文件夹（仓库是私有的，`Invoke-WebRequest` 下载不了）。
 2. 在这个文件夹打开终端，按实际情况改文件名、工作表名和单元格范围（只选用时，不选表头）：
@@ -14,27 +42,6 @@ python boxplot_annotationszeit.py --datei "Zeiten.xlsx" --blatt "Tabelle1" --eng
 - 纯数字默认是秒；分钟加 `--einheit min`，Excel 的天数小数（如 0.00032）加 `--einheit tag`
 - 极端值把图压扁时加 `--max 200`（只影响显示，平均值和中位数不变）
 3. 图 `Boxplot_Annotationszeit.png` 存在 Excel 旁边。把终端里的数字拍下来：平均值应约为 31 / 42 秒。
-
-## 19.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
-**1) 分类**：`run_name_only_p3.py` 放到你跑最终 text-only/pdf-only 实验的那个脚本文件夹（里面有 `llm_connector_with_prompt_caching.py` 和 `.env`），在那里运行。
-- `--prompt-file`：和 P3 正式运行用的是同一个 P3 文件
-- `--input`（= `--names-from`）：直接用实验输入文件 `classification_experiment_dataset_v2.xlsx`（115+14 BG）和 `Experiment_Dataset_70BG.xlsx`（70 BG）。只读 SAP/Teamcenter 和 Benennung D/E，Ground Truth 列不读；自动跳过 14 个 prompt_engineering=yes。终端应显示「zusammen 185 BG」。表不是第一个/Sheet1 时加 `--sheet <名>`
-- 先用 `--max-bgs 5` 试一个模型，看输出 Excel 的 Predicted_Label 和 Token_Usage_JSON 正常再全跑
-- Temperature 默认 0.0：先看旧 P3 结果文件的 Temperature 列，不一样就加 `--temperature <值>`
-- GPT/DeepSeek 的模型 ID 默认 `gpt-5.5-2026-04-24`、`deepseek-v4-flash-2026-04-23`；和你正式运行用的不同就加 `--model-id`（一次一个模型）
-```powershell
-# 仓库已私有：在 GitHub 打开 scripts/18_name_only/run_name_only_p3.py → Download raw file，放到这个文件夹
-python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
-python run_name_only_p3.py --prompt-file "<P3文件路径>" --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
-```
-（试跑的文件跑完全部后删掉或挪走，07_Name_only 里每个模型只留一个完整文件。）
-
-**2) 评估**（在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
-```powershell
-# 仓库已私有：在 GitHub 打开 scripts/17_pdf_metrics/evaluate_name_only.py → Download raw file，放到 00_Skripte
-python evaluate_name_only.py --gt R3.md --names "..\07_Name_only" --native "..\01_Prompt_P1-P4" --native "..\02_Input_P3" --draws-dir "..\05_Ergebnisse_R3"
-```
-终端：每个模型 名称-only / P3 原生输入 的准确率（全部 / 单义 / 多义，BCa），差值 + p + Holm。拍终端即可。
 
 ## 2026-12-09 · ★ BCa-Intervalle（Jonas 12-09）
 

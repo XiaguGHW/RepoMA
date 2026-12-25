@@ -12,7 +12,7 @@ Ausgabe je Modell: name_only_P3_<Modell-ID>_<Zeitstempel>.xlsx (Blatt Sheet1), S
 (SAP-Nummer, Teamcenter, Benennung (E/D), Predicted_Label, Reasoning, …, Token_Usage_JSON).
 
 Aufruf (in 00_Skripte, siehe tools/commands.md):
-  python run_name_only_p3.py --prompt-file "<Pfad zur P3-Datei>" --names-from "<P3-Ergebnis 115 BG>.xlsx" --names-from "<P3-Ergebnis 70 BG>.xlsx" --models gemini-pro --max-bgs 5
+  python run_name_only_p3.py --names-from "<Datei 115 BG>.xlsx" --names-from "<Datei 70 BG>.xlsx" --check
 """
 from __future__ import annotations
 
@@ -50,15 +50,67 @@ MODELS: dict[str, dict[str, str]] = {
     "deepseek": {"display": "DeepSeek-V4-Flash", "id": "deepseek-v4-flash-2026-04-23"},
 }
 
+# Kennung in der Modell-ID, um den passenden Eintrag im MODEL_REGISTRY des Original-Skripts zu finden
+ID_PART = {"gemini-pro": "gemini-2.5-pro", "gemini-flash": "gemini-2.5-flash", "claude-haiku": "claude-haiku-4-5",
+           "claude-opus": "claude-opus-4-8", "gpt": "gpt-5.5", "deepseek": "deepseek-v4-flash"}
+
+# Wortlaut wie in run_raw_text_only_classification.py; nur die Eingabe (Benennung statt Rohtext) ist anders.
 USER_TEMPLATE = (
-    "Klassifiziere genau diese eine Baugruppe anhand des festen P3-Prompts.\n"
-    "Für diese Baugruppe liegt ausschließlich die Benennung vor; es wurden keine Unterlagen "
-    "(Zeichnungen, Stückliste, Bilder, Datenblätter) angehängt. Wähle die anhand der Benennung "
-    "wahrscheinlichste Klasse; „Keine der verfügbaren Klassen“ nur, wenn die Benennung auf keine "
-    "Handhabungsfunktion hindeutet.\n\n"
+    "Klassifiziere genau diese eine Baugruppe anhand des festen P3-Original-Prompts. "
+    "Nutze ausschließlich die folgende Benennung. "
+    "Es wurden keine Dateien angehängt.\n\n"
+    "--- BEGIN BG NAME ---\n"
     "Benennung (D): {de}\n"
-    "Benennung (E): {en}"
+    "Benennung (E): {en}\n"
+    "--- END BG NAME ---"
 )
+
+
+def load_original(name: str):
+    """Original-Textskript als Modul laden (gleicher Ordner), für Modell-IDs, Endpunkte und P3-Pfad."""
+    try:
+        return importlib.import_module(name.removesuffix(".py"))
+    except ImportError as e:
+        print(f"Hinweis: {name} nicht geladen ({e}); es gelten die IDs in diesem Skript.")
+        return None
+
+
+def apply_registry(orig) -> None:
+    reg = getattr(orig, "MODEL_REGISTRY", {}) if orig else {}
+    for alias, part in ID_PART.items():
+        hit = next((m for m in reg.values() if part in f"{m.get('id', '')} {m.get('api_model', '')}".lower()), None)
+        if hit:
+            MODELS[alias].update(id=hit["id"])
+            if hit.get("api_model"):
+                MODELS[alias]["api_model"] = hit["api_model"]
+            if hit.get("openai_endpoint"):
+                MODELS[alias]["endpoint"] = hit["openai_endpoint"]
+        MODELS[alias]["quelle"] = "Original-Skript" if hit else "Standard in diesem Skript"
+
+
+def preflight(aliases, conn_cls, stamp) -> list[str]:
+    """Wie im Original: eine kurze Testanfrage je Modell. Modelle mit Fehler werden übersprungen."""
+    ok = []
+    for alias in aliases:
+        m = MODELS[alias]
+        try:
+            res = str(make_connector(conn_cls, m, f"name_only_preflight_{alias}_{stamp}").ask_about_files(
+                file_paths=[], question="Reply with exactly: OK", system_prompt=None,
+                generation_config={"temperature": 0.0, "maxOutputTokens": 1000}))
+        except Exception as e:  # noqa: BLE001
+            res = f"Error: {e}"
+        bad = res.strip().startswith(("Error:", "HTTP error", "Error after"))
+        print(f"  {'FEHLER' if bad else 'ok':<7}{m['display']:<20} id={m['id']}  api_model={m.get('api_model', '–')}  "
+              f"endpoint={m.get('endpoint', 'deployment')}  [{m.get('quelle', '')}]" + (f"\n          {res[:300]}" if bad else ""))
+        if not bad:
+            ok.append(alias)
+    return ok
+
+
+def make_connector(conn_cls, model, session):
+    return conn_cls(model["id"], os.environ["BOSCH_FARM_SUBSCRIPTION_KEY"], session_id=session,
+                    **({"api_model_name": model["api_model"]} if model.get("api_model") else {}),
+                    **({"openai_endpoint": model["endpoint"]} if model.get("endpoint") else {}))
 
 
 def clean(v: Any) -> str:
@@ -107,15 +159,19 @@ def load_records(files: list[Path], sheet: str | None = None) -> list[dict[str, 
 
 
 def extract_json(text: str) -> tuple[dict[str, Any] | None, str]:
+    """Wie im Original-Textskript: reines / eingezäuntes JSON, sonst erstes gültiges JSON-Objekt."""
     t = str(text or "").strip()
-    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", t, re.S)
-    cand = m.group(1) if m else t[t.find("{"): t.rfind("}") + 1] if "{" in t else ""
-    if not cand:
-        return None, "NO_JSON"
-    try:
-        return json.loads(cand), "OK"
-    except json.JSONDecodeError:
-        return None, "JSON_ERROR"
+    if t.startswith("```"):
+        t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t, flags=re.I | re.S).strip()
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"\{", t):
+        try:
+            obj, _ = dec.raw_decode(t[m.start():])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            return obj, "OK"
+    return None, "NO_JSON" if "{" not in t else "JSON_ERROR"
 
 
 def pick(d: dict[str, Any] | None, *keys: str) -> str:
@@ -134,9 +190,7 @@ def classify(rec: dict[str, str], model: dict[str, str], prompt: str, args, conn
     gen = {"temperature": args.temperature, "topP": 0.95, "candidateCount": 1, "maxOutputTokens": args.max_output_tokens}
     raw, usage = "", {}
     for attempt in range(1, args.retries + 1):
-        conn = conn_cls(model["id"], os.environ["BOSCH_FARM_SUBSCRIPTION_KEY"], session_id=session,
-                        **({"api_model_name": model["api_model"]} if model.get("api_model") else {}),
-                        **({"openai_endpoint": model["endpoint"]} if model.get("endpoint") else {}))
+        conn = make_connector(conn_cls, model, session)
         raw = conn.ask_about_files(file_paths=[], question=user, system_prompt=prompt, generation_config=gen)
         usage = conn.get_last_token_usage() or {}
         if not str(raw).startswith(("Error:", "HTTP error", "Error after")):
@@ -197,7 +251,9 @@ def run_model(alias: str, records, prompt, args, conn_cls, stamp) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prompt-file", type=Path, required=True, help="dieselbe P3-Datei wie in den übrigen P3-Läufen")
+    ap.add_argument("--prompt-file", type=Path, default=None, help="P3-Datei; Standard: die des Original-Textskripts")
+    ap.add_argument("--original", default="run_raw_text_only_classification", help="Original-Textskript im selben Ordner")
+    ap.add_argument("--check", action="store_true", help="nur Testanfrage je Modell, keine Klassifikation")
     ap.add_argument("--names-from", "--input", dest="names_from", type=Path, action="append", required=True,
                     help="Eingabedatei(en) des Experiments (z. B. classification_experiment_dataset_v2.xlsx und "
                          "Experiment_Dataset_70BG.xlsx) oder Ergebnisdateien; benötigt nur SAP/Teamcenter und "
@@ -220,6 +276,15 @@ def main() -> None:
     load_dotenv(Path.cwd() / ".env")
     if not os.getenv("BOSCH_FARM_SUBSCRIPTION_KEY"):
         sys.exit("BOSCH_FARM_SUBSCRIPTION_KEY fehlt (.env oder Umgebung).")
+    orig = load_original(args.original)
+    apply_registry(orig)
+    if args.prompt_file is None:
+        args.prompt_file = getattr(orig, "FIXED_PROMPT_PATH", None)
+        if args.prompt_file is None:
+            sys.exit("P3-Datei nicht gefunden: bitte --prompt-file angeben.")
+    if not args.prompt_file.is_file():
+        sys.exit(f"P3-Datei nicht gefunden: {args.prompt_file} – bitte --prompt-file angeben.")
+    print("P3-Prompt:", args.prompt_file)
     aliases = list(MODELS) if "all" in args.models else args.models
     if args.model_id and len(aliases) != 1:
         sys.exit("--model-id nur zusammen mit genau einem Modell.")
@@ -234,7 +299,16 @@ def main() -> None:
     print(f"zusammen {len(records)} BG (Soll: 185)")
     conn_cls = getattr(importlib.import_module(args.connector), "LLMConnector")
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    for alias in aliases:
+    if len(aliases) == 1:
+        MODELS[aliases[0]].update({k: v for k, v in (("id", args.model_id), ("api_model", args.api_model),
+                                                     ("endpoint", args.endpoint)) if v})
+    print("Testanfrage je Modell:")
+    good = preflight(aliases, conn_cls, stamp)
+    if args.check:
+        return
+    if len(good) < len(aliases):
+        print("Übersprungen wegen Fehler:", ", ".join(MODELS[a]["display"] for a in aliases if a not in good))
+    for alias in good:
         run_model(alias, records, prompt, args, conn_cls, stamp)
 
 
