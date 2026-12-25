@@ -5,25 +5,25 @@
 ---
 
 ## 25.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
-**1) 分类**：在 GitHub 打开 `scripts/18_name_only/run_name_only_p3.py` → Download raw file，放到 `run_raw_text_only_classification.py` 所在的文件夹（那里也有 `llm_connector_with_prompt_caching.py`），在那里运行。
-- 模型 ID、接口类型和 P3 文件自动从你的 `run_raw_text_only_classification.py` 读取，不用填
-- `--input`：两个实验输入表；只读编号和德 / 英文名称，不读 Ground Truth；自动跳过 14 个 prompt_engineering=yes
-- 把 `<子文件夹>` 改成实际名称
+**1) 分类**：在 GitHub 打开 `scripts/18_name_only/run_name_only_p3.py` → Download raw file，放到 `Experimente\Task3_Prompt_Development`（`run_prompt_development_with_text_only.py`、`llm_connector_with_prompt_caching.py` 和 `prompts` 所在的文件夹）。
+- 提问的措辞和文本实验一样，只去掉资料全文那一段；P3 默认读 `prompts\P3.txt`
+- 只读编号和德 / 英文名称，不读 Ground Truth；自动跳过 14 个 prompt_engineering=yes
 
 a) 只检查（每个模型一条很短的测试请求），应显示 “zusammen 185 BG”，六个模型都是 ok：
 ```powershell
-python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --check
+cd C:\Users\wdu4fe\Documents\Python_Projects\Experimente\Task3_Prompt_Development
+python run_name_only_p3.py --input "input\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --check
 ```
 b) 试跑 5 个 BG（结果放在单独的文件夹）：
 ```powershell
-python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only_Test"
+python run_name_only_p3.py --input "input\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models gemini-pro --max-bgs 5 --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only_Test"
 ```
 c) 全部运行：
 ```powershell
-python run_name_only_p3.py --input "C:\Users\wdu4fe\Documents\Python_Projects\Experimente\<子文件夹>\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
+python run_name_only_p3.py --input "input\classification_experiment_dataset_v2.xlsx" --input "C:\Users\wdu4fe\Downloads\70BG_Experimente\input\Experiment_Dataset_70BG.xlsx" --models all --output-dir "C:\Users\wdu4fe\Downloads\R1_Auswertung\07_Name_only"
 ```
-- 某个模型 FEHLER：拍给我；可用 `--models deepseek --model-id … --api-model … --endpoint vertex` 单独指定
-- 找不到 P3 文件：加 `--prompt-file "<P3 文件路径>"`
+- 找不到输入表：改成实际路径；找不到 P3：加 `--prompt-file "<P3 文件路径>"`
+- 模型 ID 和正式运行不同：`--models gpt --model-id <ID>`（一次一个模型）
 
 **2) 评估**（在 00_Skripte，和其他评估用同一组 Bootstrap 抽样）：
 ```powershell

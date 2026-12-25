@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Baseline „nur Benennung“ (Name-only) mit Prompt P3 – ein Einzellauf je Modell über alle 185 BG.
 
-Gleicher Ablauf wie die Text-Läufe: derselbe Connector (llm_connector_with_prompt_caching.py), dieselbe P3-Datei
-als System-Prompt, keine Anhänge. Statt der Unterlagen erhält das Modell nur die Benennung (D und E) der Baugruppe.
+Gleicher Ablauf wie die Text-Läufe (run_prompt_development_with_text_only.py): derselbe Connector (llm_connector_with_prompt_caching.py), dieselbe P3-Datei
+als System-Prompt und dieselbe Anfrage, keine Anhänge. Statt der Unterlagen erhält das Modell nur die Benennung (D und E) der Baugruppe.
 
 Die Baugruppen (und ihre Benennungen) werden aus vorhandenen Ergebnisdateien übernommen (--names-from, z. B. ein
 P3-Einzellauf auf 115 BG und einer auf 70 BG). So ist die BG-Menge identisch mit den übrigen Experimenten.
@@ -50,46 +50,19 @@ MODELS: dict[str, dict[str, str]] = {
     "deepseek": {"display": "DeepSeek-V4-Flash", "id": "deepseek-v4-flash-2026-04-23"},
 }
 
-# Kennung in der Modell-ID, um den passenden Eintrag im MODEL_REGISTRY des Original-Skripts zu finden
-ID_PART = {"gemini-pro": "gemini-2.5-pro", "gemini-flash": "gemini-2.5-flash", "claude-haiku": "claude-haiku-4-5",
-           "claude-opus": "claude-opus-4-8", "gpt": "gpt-5.5", "deepseek": "deepseek-v4-flash"}
-
-# Wortlaut wie in run_raw_text_only_classification.py; nur die Eingabe (Benennung statt Rohtext) ist anders.
+# Wortlaut wie full_question in run_prompt_development_with_text_only.py;
+# einziger Unterschied: der Block "BAUGUPPPE TECHNICAL TEXT" mit den Unterlagen entfällt.
 USER_TEMPLATE = (
-    "Klassifiziere genau diese eine Baugruppe anhand des festen P3-Original-Prompts. "
-    "Nutze ausschließlich die folgende Benennung. "
-    "Es wurden keine Dateien angehängt.\n\n"
-    "--- BEGIN BG NAME ---\n"
-    "Benennung (D): {de}\n"
+    "Klassifiziere die beigefügte Baugruppe gemäß den Systemanweisungen.\n"
     "Benennung (E): {en}\n"
-    "--- END BG NAME ---"
+    "Benennung (D): {de}\n\n"
+    "Berücksichtige alle bereitgestellten technischen Informationen. "
+    "Gib ausschließlich das angeforderte JSON-Objekt zurück."
 )
 
 
-def load_original(name: str):
-    """Original-Textskript als Modul laden (gleicher Ordner), für Modell-IDs, Endpunkte und P3-Pfad."""
-    try:
-        return importlib.import_module(name.removesuffix(".py"))
-    except ImportError as e:
-        print(f"Hinweis: {name} nicht geladen ({e}); es gelten die IDs in diesem Skript.")
-        return None
-
-
-def apply_registry(orig) -> None:
-    reg = getattr(orig, "MODEL_REGISTRY", {}) if orig else {}
-    for alias, part in ID_PART.items():
-        hit = next((m for m in reg.values() if part in f"{m.get('id', '')} {m.get('api_model', '')}".lower()), None)
-        if hit:
-            MODELS[alias].update(id=hit["id"])
-            if hit.get("api_model"):
-                MODELS[alias]["api_model"] = hit["api_model"]
-            if hit.get("openai_endpoint"):
-                MODELS[alias]["endpoint"] = hit["openai_endpoint"]
-        MODELS[alias]["quelle"] = "Original-Skript" if hit else "Standard in diesem Skript"
-
-
 def preflight(aliases, conn_cls, stamp) -> list[str]:
-    """Wie im Original: eine kurze Testanfrage je Modell. Modelle mit Fehler werden übersprungen."""
+    """Eine kurze Testanfrage je Modell. Modelle mit Fehler werden übersprungen."""
     ok = []
     for alias in aliases:
         m = MODELS[alias]
@@ -100,8 +73,7 @@ def preflight(aliases, conn_cls, stamp) -> list[str]:
         except Exception as e:  # noqa: BLE001
             res = f"Error: {e}"
         bad = res.strip().startswith(("Error:", "HTTP error", "Error after"))
-        print(f"  {'FEHLER' if bad else 'ok':<7}{m['display']:<20} id={m['id']}  api_model={m.get('api_model', '–')}  "
-              f"endpoint={m.get('endpoint', 'deployment')}  [{m.get('quelle', '')}]" + (f"\n          {res[:300]}" if bad else ""))
+        print(f"  {'FEHLER' if bad else 'ok':<7}{m['display']:<20} id={m['id']}" + (f"\n          {res[:300]}" if bad else ""))
         if not bad:
             ok.append(alias)
     return ok
@@ -132,7 +104,7 @@ def load_records(files: list[Path], sheet: str | None = None) -> list[dict[str, 
     seen, out = set(), []
     for f in files:
         xl = pd.ExcelFile(f)
-        sh = sheet if sheet in xl.sheet_names else ("Sheet1" if "Sheet1" in xl.sheet_names else xl.sheet_names[0])
+        sh = next((s for s in (sheet, "Experiment_Dataset", "Sheet1") if s in xl.sheet_names), xl.sheet_names[0])
         print(f"  {f.name}: Blatt '{sh}' (vorhanden: {xl.sheet_names})")
         df = pd.read_excel(f, sheet_name=sh, dtype=str)
         cols = list(df.columns)
@@ -159,7 +131,7 @@ def load_records(files: list[Path], sheet: str | None = None) -> list[dict[str, 
 
 
 def extract_json(text: str) -> tuple[dict[str, Any] | None, str]:
-    """Wie im Original-Textskript: reines / eingezäuntes JSON, sonst erstes gültiges JSON-Objekt."""
+    """Reines / eingezäuntes JSON, sonst erstes gültiges JSON-Objekt."""
     t = str(text or "").strip()
     if t.startswith("```"):
         t = re.sub(r"^```(?:json)?\s*|\s*```$", "", t, flags=re.I | re.S).strip()
@@ -186,7 +158,7 @@ def pick(d: dict[str, Any] | None, *keys: str) -> str:
 
 
 def classify(rec: dict[str, str], model: dict[str, str], prompt: str, args, conn_cls, session: str) -> dict[str, Any]:
-    user = USER_TEMPLATE.format(de=rec["Benennung (D)"] or "–", en=rec["Benennung (E)"] or "–")
+    user = USER_TEMPLATE.format(de=rec["Benennung (D)"], en=rec["Benennung (E)"])
     gen = {"temperature": args.temperature, "topP": 0.95, "candidateCount": 1, "maxOutputTokens": args.max_output_tokens}
     raw, usage = "", {}
     for attempt in range(1, args.retries + 1):
@@ -251,14 +223,13 @@ def run_model(alias: str, records, prompt, args, conn_cls, stamp) -> Path:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prompt-file", type=Path, default=None, help="P3-Datei; Standard: die des Original-Textskripts")
-    ap.add_argument("--original", default="run_raw_text_only_classification", help="Original-Textskript im selben Ordner")
+    ap.add_argument("--prompt-file", type=Path, default=None, help="Standard: prompts/P3.txt wie in run_prompt_development_with_text_only.py")
     ap.add_argument("--check", action="store_true", help="nur Testanfrage je Modell, keine Klassifikation")
     ap.add_argument("--names-from", "--input", dest="names_from", type=Path, action="append", required=True,
                     help="Eingabedatei(en) des Experiments (z. B. classification_experiment_dataset_v2.xlsx und "
                          "Experiment_Dataset_70BG.xlsx) oder Ergebnisdateien; benötigt nur SAP/Teamcenter und "
                          "Benennung (D/E). Ground-Truth-Spalten werden nicht gelesen. Mehrfach angeben.")
-    ap.add_argument("--sheet", default=None, help="Blattname, falls nicht Sheet1/erstes Blatt")
+    ap.add_argument("--sheet", default=None, help="Blattname; Standard: Experiment_Dataset, sonst Sheet1 oder erstes Blatt")
     ap.add_argument("--models", nargs="+", choices=[*MODELS, "all"], default=["all"])
     ap.add_argument("--model-id", default=None, help="Modell-ID überschreiben (nur mit einem Modell)")
     ap.add_argument("--api-model", default=None)
@@ -266,7 +237,7 @@ def main() -> None:
     ap.add_argument("--connector", default="llm_connector_with_prompt_caching", help="Modulname des Connectors (Datei im selben Ordner)")
     ap.add_argument("--temperature", type=float, default=0.0, help="wie in den bisherigen P3-Läufen (Spalte Temperature)")
     ap.add_argument("--max-workers", type=int, default=7)
-    ap.add_argument("--max-output-tokens", type=int, default=4000)
+    ap.add_argument("--max-output-tokens", type=int, default=8192)
     ap.add_argument("--retries", type=int, default=3)
     ap.add_argument("--max-bgs", type=int, default=None, help="Probelauf mit den ersten N BG")
     ap.add_argument("--output-dir", type=Path, default=Path("..") / "07_Name_only")
@@ -276,12 +247,8 @@ def main() -> None:
     load_dotenv(Path.cwd() / ".env")
     if not os.getenv("BOSCH_FARM_SUBSCRIPTION_KEY"):
         sys.exit("BOSCH_FARM_SUBSCRIPTION_KEY fehlt (.env oder Umgebung).")
-    orig = load_original(args.original)
-    apply_registry(orig)
     if args.prompt_file is None:
-        args.prompt_file = getattr(orig, "FIXED_PROMPT_PATH", None)
-        if args.prompt_file is None:
-            sys.exit("P3-Datei nicht gefunden: bitte --prompt-file angeben.")
+        args.prompt_file = SCRIPT_DIR / "prompts" / "P3.txt"
     if not args.prompt_file.is_file():
         sys.exit(f"P3-Datei nicht gefunden: {args.prompt_file} – bitte --prompt-file angeben.")
     print("P3-Prompt:", args.prompt_file)
