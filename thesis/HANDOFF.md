@@ -223,11 +223,11 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - n：工程师 169，学生 682，共 851 条；平均 31.4 / 42.4 s（与正文一致）。中位数约 17 / 21 s（从图上估读，待终端精确值）。
 - 待写：4.5.3 加中位数和四分位数、引用附录图；4.3 写明时间只有部分研讨会有（待 Jonas 确认是否从第二次开始）。
 
-- 25.12.：4.3（32 个 BG 的句子）、4.4（mean and median）、4.5.3 已改入 chapter_4.md，尚未进 Word。4.5.3 中位数已按最终图填入（18 / 21 s）。 附录 C 图用直方图，图注：Distribution of the annotation time per assembly for engineers and students. Each bar shows the share of the classifications in the respective group that fall within an interval of 10 s.
+- 25.12.：4.3（32 个 BG 的句子）、4.4（mean and median）、4.5.3 已改入 chapter_4.md，尚未进 Word。4.5.3 中位数已按最终图填入（18 / 21 s）。 附录 E（不是 C，C 是随机基线）图用直方图，图注：Distribution of the annotation time per assembly for engineers and students. Each bar shows the share of the classifications in the respective group that fall within an interval of 10 s.
 - 25.12.：用户说明 851 是**有效**用时记录数；无效值的剔除标准未知，待问（若知道，在 4.4 补半句）。851 少于总判断数，可能因剔除无效值，不能单独证明第一次研讨会没有计时。
 - 25.12.：每人的第一个 BG 无用时（时间戳在填类别时生成），已写入 4.4。其他剔除标准（过长、缺失）仍待用户确认。
 - 25.12.：用户确认第一场研讨会没有计时、休息造成的超长用时已剔除；已写入 4.3 / 4.4。“约 1250 次判断”是推算值（185 BG 有 1,146 次，按 199 BG 折算约 1,230），不得写入论文。剔除的时间界限未知。
-- 25.12.：附录 D 的 prompt P1–P4 用户已确认文件，自己加入附录，不用再问。用时部分（4.3 / 4.4 / 4.5.3）完成，直方图由用户放入附录 C。
+- 25.12.：附录 D 的 prompt P1–P4 用户已确认文件，自己加入附录，不用再问。用时部分（4.3 / 4.4 / 4.5.3）完成，直方图由用户放入附录 E。
 - 25.12.：人工 Macro-Recall 89.1 已在 Excel 核对，表 5.4 不改。
 - 25.12.：raw_text_manifest.xlsx 中搜不到 SKIPPED_BY_OPTION_IMAGE_FOLDER → 没有使用 --skip-image-folders，附录 B.3 文本描述已确认。
 - 25.12.：用户说明 Opus 4.8 与 GPT-5.5 一样只能用默认温度（5.1、附录 B.2 已改，尚未进 Word）；最大输出 token 为 8,000 或 10,000（附录 B.2 已改）。
