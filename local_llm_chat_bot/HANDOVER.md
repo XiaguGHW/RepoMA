@@ -130,7 +130,7 @@ Manager runs Px on `127.0.0.1:3128` (and starts VS Code with it). `WORKBENCH_PRO
 in `.env` sets this program's proxy explicitly (`direct` = none). Without it, and
 without a system proxy on localhost, `local_proxy()` probes Px (`LOCAL_PX_ADDRESS`)
 once and uses it from the first request (`farm_proxy()` / `requests_proxies()` /
-`httpx_client()` in `llm_connector_with_prompt_caching.py`, shared by the batch
+`openai_http_client()` in `llm_connector_with_prompt_caching.py`, shared by the batch
 connector). A 407 later still switches to Px (`switch_to_local_proxy`).
 `local_proxy_hint()` logs what to check after 502/504/no connection via a local proxy.
 
