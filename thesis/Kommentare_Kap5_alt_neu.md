@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 16，🟡 等你确认 6，🔴 还要处理 3。
+共 25 条（空批注不算）：✅ 已解决 18，🟡 等你确认 4，🔴 还要处理 3。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -14,7 +14,7 @@
 | [2](#k2) | 16 | 5.1，模型设置 | 5.1 ② 最后一句 | 24 | ✅ 已解决 |
 | [3](#k3) | 17 | 5.2，Allowed Accuracy | 5.2 ③ 第一句；定义在 2.6 | 27 | ✅ 已解决 |
 | [4](#k4) | 18 | 5.2，Bootstrap | 5.2 ④ 第一段 | 27、28 | ✅ 已解决 |
-| [5](#k5) | 18 | 5.2，Holm | 5.2 ④ 第二段最后一句 | 28 | 🟡 等你确认 |
+| [5](#k5) | 18 | 5.2，Holm | 5.2 ④ 第二段最后一句 | 28 | ✅ 已解决 |
 | [6](#k6) | 20 | 5.4，图片输入的错误原因 | 5.4 ③ | 30 | ✅ 已解决 |
 | [7](#k7) | 21 | 5.5，表 5.5 标题 | 5.5 ①，表 5.4 | 32 | ✅ 已解决 |
 | [8](#k8) | 22 | 5.5，表 5.5，Strict Macro-F1 一行 | 5.2 ③；表 5.4 | 27 | ✅ 已解决 |
@@ -34,7 +34,7 @@
 | [22](#k22) | 26 | 5.7，表 5.7 标题 | 5.7 第二段；图 5.4 | 35 | 🔴 还要处理 |
 | [23](#k23) | 26 | 5.7，三个例子 | 5.7 里的例子 | 37 | 🔴 还要处理 |
 | [24](#k24) | 26 | 5.7，0804EN7325 | 没有对应段落 | – | ✅ 已解决 |
-| [25](#k25) | 26 | 5.7，0804KF8538，DeepSeek 文本输入 | 5.7，“In six assemblies …” 后面 | 37 | 🟡 等你确认 |
+| [25](#k25) | 26 | 5.7，0804KF8538，DeepSeek 文本输入 | 5.7，“In six assemblies …” 后面 | 37 | ✅ 已解决 |
 
 ## 逐条对照
 
@@ -107,7 +107,7 @@
 ---
 
 <a id="k5"></a>
-### 5 · 旧第 18 页 · 5.2，Holm · 🟡 等你确认
+### 5 · 旧第 18 页 · 5.2，Holm · ✅ 已解决
 
 **Jonas：** „Unkonkret: Wofür genau?“
 
@@ -117,7 +117,7 @@
 |---|---|
 | The test covers Allowed Accuracy, Allowed Macro-Precision, Allowed Macro-Recall and Strict Macro-F1. **The Holm procedure (Holm, 1979) was used to adjust the p-values for the six pairwise comparisons per metric, with a separate adjustment for each metric because they address different questions** (Bender & Lange, 2001). | the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each group of comparisons, that is, for the comparisons with the human annotators and for the pairwise comparisons between the LLMs, each within all, unambiguous and ambiguous assemblies |
 
-**改了什么：** 已写明分哪两组。建议再补数量：for the **five** comparisons with the human annotators and for the **ten** pairwise comparisons between the **LLM configurations**（还没改）。
+**改了什么：** 写明分哪两组，并补上数量（five / ten）；25.12. 已改进 md，r41 里还没有。
 
 **回复：** korrigiert: Vergleichsgruppen und Anzahl der Vergleiche ergänzt (fünf Vergleiche mit den menschlichen Annotierenden, zehn paarweise Vergleiche zwischen den Konfigurationen).
 
@@ -447,7 +447,7 @@
 ---
 
 <a id="k25"></a>
-### 25 · 旧第 26 页 · 5.7，0804KF8538，DeepSeek 文本输入 · 🟡 等你确认
+### 25 · 旧第 26 页 · 5.7，0804KF8538，DeepSeek 文本输入 · ✅ 已解决
 
 **Jonas：** „Aber ist es ein Fehler, wenn es nicht aus den Daten hervorgeht? Das können wir so werten, aber müssen es dann konsistent tun. Und existiert hier dann nicht nach dem ansonsten angewendeten Verfahren für die Textdaten eine mehrdeutigkeit, die bei den anderen eindeutig ist? Finde das ein sehr spannendes Beispiel.“
 
@@ -457,6 +457,6 @@
 |---|---|
 | This graphical information was lost when text input was used. **DeepSeek-V4-Flash noted the designation “Roboter” but, finding no actuator in the bill of materials, predicted None of the Available Classes.** | with text input, DeepSeek-V4-Flash therefore found no actuator and predicted None of the classes. These errors do not necessarily reflect faulty model reasoning. |
 
-**改了什么：** 已说明这类错误不一定是推理问题。还缺一句规则：参考标签按全部资料确定，对所有输入方式都一样。
+**改了什么：** 说明这类错误不一定是推理问题，并补上规则：参考标签按全部资料确定，对所有输入方式一样，所以仍算错误；25.12. 已改进 md，r41 里还没有。
 
-**回复：** （补上规则后）korrigiert: ergänzt, dass die Referenz auf der gesamten Dokumentation beruht und für alle Eingabeformen gleich gilt.
+**回复：** korrigiert: ergänzt, dass die Referenz auf der gesamten Dokumentation beruht und für alle Eingabeformen gleich gilt.
