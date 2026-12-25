@@ -197,9 +197,13 @@ The thesis also produced a software prototype, the Bosch Assembly Assistant. It 
 
 ### 6.5.1 Workflow and Functions | 使用流程与功能
 
-The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them. On this basis, it offers three main functions.
+The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately with an Excel list and a rule file.
 
-该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要。在此基础上，它提供三项主要功能。
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动，使用 Excel 列表和规则文件。
+
+![Figure 6.1](figures/fig_6_1_assistant_workflow.png)
+
+*Figure 6.1: Workflow of the Bosch Assembly Assistant*
 
 **Classification and questions.** For a classification, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask further questions, for example why a certain actuator was not counted or which document mentions it.
 
@@ -238,7 +242,25 @@ The assistant is a working prototype. The accuracy of the interactive classifica
 - 局限：原型，没有系统评估或用户测试。
 - 放附录：架构、功能列表、更多截图、使用步骤。开发中使用 AI 写入 AI 声明。
 
-## 6.6 Conclusion and Outlook | 结论与展望（约 1 页）
+## 6.6 Conclusion and Outlook | 结论与展望
+
+This thesis examined whether LLMs can classify handling assemblies by their main function on the basis of technical documentation, and how accurately they do so compared with human annotators. For this purpose, a codebook with seven classes was developed, 199 assemblies from industrial practice were annotated in workshops and reviewed, and six LLMs were evaluated on 185 of them. The codebook allowed about 85 % of the assemblies to be assigned to a single class, while the remaining assemblies were evaluated with several allowed labels. Over ten runs, the best configuration, Gemini 2.5 Pro with PDF input, reached a mean accuracy of 97.2 %, compared with 89.3 % for the human annotators. Explicit classification rules in the prompt and PDF or text input contributed most to this accuracy.
+
+本文研究了 LLM 能否依据技术资料按主功能对搬运 BG 分类，以及与人工标注者相比有多准确。为此建立了含七个类别的 Codebook，在研讨会中标注并复核了来自工业实践的 199 个 BG，并在其中 185 个上评估了六个 LLM。Codebook 使约 85 % 的 BG 可以归入唯一类别，其余 BG 用多个允许的标签评估。十次运行中，最好的配置，即 PDF 输入的 Gemini 2.5 Pro，平均准确率达到 97.2 %，人工标注者为 89.3 %。对准确率贡献最大的是 prompt 中明确的分类规则以及 PDF 或文本输入。
+
+Overall, LLM-based classification is a suitable means of making existing assemblies easier to find by their function. It does not replace the judgment of engineers. Its benefit is that a large number of assemblies can be pre-classified at low cost, so that engineers can concentrate on the difficult cases. How much the documentation contributes depends on the designation: it is most valuable where the designation is unspecific or misleading, and thus where a search by name fails.
+
+总体而言，基于 LLM 的分类适合用来让现有 BG 更容易按功能找到。它不能取代工程师的判断。它的好处在于能以低成本对大量 BG 作预分类，让工程师集中处理困难的情况。资料的贡献有多大取决于名称：在名称不具体或有误导、因而按名称搜索会失败的地方，资料最有价值。
+
+Several questions remain for future work. First, the approach should be tested with more assemblies, particularly ambiguous ones and those with unspecific designations, and with data from other companies and fields. Second, the classification could be divided into two steps: the model first extracts the actuators and their sources in a structured form, and the class is then derived from the decision table. Errors in counting would thus become directly visible. This should be combined with more precise rules for Combined unit and for the gantry test.
+
+仍有几个问题留给今后的研究。第一，应当用更多 BG 检验该方法，特别是多义的和名称不具体的 BG，以及来自其他公司和领域的数据。第二，可以把分类分成两步：模型先以结构化形式提取执行器及其出处，再由决策表得出类别。这样计数错误会直接显现出来。同时应当为 Combined unit 和 Gantry 判断制定更精确的规则。
+
+Third, complete examples could be added to the prompt, consisting of the documents of an assembly, its correct class and a short justification. The 14 assemblies used for prompt development would be suitable, as they are not part of the evaluation. Because such examples increase the size of the request, they could initially be limited to classes that are easily confused, such as Combined unit, Linear unit and Multi-axis system. Finally, it should be examined whether the classification actually supports reuse in practice. This would require linking the classes to the existing search and measuring whether engineers find suitable assemblies faster and reuse them more often.
+
+第三，可以在 prompt 中加入完整的例子，包括一个 BG 的资料、正确类别和简短理由。用于 prompt 开发的 14 个 BG 适合作为例子，因为它们不在评估集中。由于这样的例子会增大请求，起初可以只限于容易混淆的类别，例如 Combined unit、Linear unit 和 Multi-axis system。最后，应当研究这种分类在实践中是否真的促进复用。这需要把类别接入现有搜索，并测量工程师是否更快找到合适的 BG、是否更常复用它们。
+
+（以下为素材）
 
 - 全文总结：一段。
 - 展望（接 6.2 的局限）：更多数据和企业；先抽取结构化信息再分类；细化 Combined unit 和龙门规则；接入复用流程；方法用于新模型。
