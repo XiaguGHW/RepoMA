@@ -191,9 +191,37 @@ The results allow several recommendations for the use of LLM-based classificatio
 
 ## 6.5 Bosch Assembly Assistant | 软件（约 2–3 页，含流程图和截图）
 
+The thesis also produced a software prototype, the Bosch Assembly Assistant. It makes the rule-based classification available to engineers without programming knowledge. None of the results in Chapter 5 were obtained with this software; the experiments were run with separate scripts (Appendix B).
+
+在本文的工作中还开发了一个软件原型，即 Bosch Assembly Assistant。它让没有编程知识的工程师也能使用基于规则的分类。第 5 章的结果都不是用这个软件得到的；实验由单独的脚本运行（附录 B）。
+
 ### 6.5.1 Purpose and Workflow | 目的与使用流程
-### 6.5.2 Design Decisions Based on the Results | 根据实验结果做的设计
+
+The assistant is a web application that runs locally on the user's computer. Only the excerpts needed for a request are sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents, summarises each of them and combines the summaries into an overview of the assembly. When the classification is started, the model receives the locked rules, this overview and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). Afterwards, the user can ask further questions about the result and the documents.
+
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的摘录会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档。助手读取文档，对每份文档作摘要，并把摘要合并成 BG 概览。开始分类时，模型得到锁定的规则、这份概览和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后用户可以就结果和文档继续提问。
+
+In addition, many assemblies can be classified in one batch from an Excel list, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
+
+此外，还可以依据一个 Excel 列表，用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
+
+### 6.5.2 Relation to the Experimental Results | 与实验结果的关系
+
+Several features of the assistant address difficulties that were observed in the experiments. To reduce the risk of information overload, long documents are not sent in full. For PDF files of more than 20 pages, the assistant selects pages, for example the first pages, pages with part numbers from the bill of materials and pages containing terms from the classification rules. Because a plausible justification may not be based on the documents (Section 6.3), each reason must cite its source, and the program checks whether the cited passages were actually provided to the model. It cannot check, however, whether a passage supports the reason. This remains the task of the user.
+
+助手的若干功能针对实验中观察到的困难。为降低信息过载的风险，长文档不会全部发送。对超过 20 页的 PDF 文件，助手会选取页面，例如开头几页、含有物料清单中零件号的页面，以及包含分类规则中术语的页面。由于看似合理的理由可能并不依据资料（6.3 节），每条理由都必须标明出处，程序会检查所引用的内容是否确实提供给了模型。但它无法检查该内容是否支持这条理由，这仍然是用户的任务。
+
+Ambiguity is also made visible. In addition to the class, the assistant can name an alternative class and states what makes the decision uncertain. The result is therefore presented as a proposal to be reviewed, in line with the recommendation for targeted human review (Section 6.4). Finally, neither the rules nor the model are fixed in the program. The codebook can be replaced by a revised version, and new models can be compared on the same reference using the batch function.
+
+歧义也会显示出来。除类别外，助手还可以给出一个备选类别，并说明是什么使判断不确定。因此结果是作为有待复核的建议呈现的，这与有针对性的人工复核的建议一致（6.4 节）。最后，规则和模型都没有固定在程序中。Codebook 可以换成修订版，新模型也可以用批量功能在同一参考上比较。
+
 ### 6.5.3 Current Status and Limitations | 现状与局限
+
+The assistant is a working prototype. Its classification accuracy has not been evaluated. The values from Chapter 5 cannot be transferred to the interactive classification, because it works with summaries and selected excerpts instead of the complete documents and uses a different prompt. Its usability has not been examined in a user study either. In addition, the documents have to be exported from Teamcenter or DFC beforehand, as there is no direct connection to these systems. Before the assistant is used in practice, its accuracy should be tested on the reference dataset, and engineers should assess whether it supports their work.
+
+该助手是一个可运行的原型。它的分类准确率没有评估过。第 5 章的数值不能套用到交互式分类上，因为它使用的是摘要和选取的摘录，而不是完整文档，prompt 也不同。它的易用性也没有经过用户研究。此外，由于没有与 Teamcenter 或 DFC 直接连接，文档必须事先从这些系统导出。在实际使用之前，应当在参考数据集上测试它的准确率，并由工程师评估它是否对工作有帮助。
+
+（以下为素材。图 6.1 流程图由我画，图 6.2 为用户提供的界面截图。）
 
 - 目的：把分类方法做成工程师可以直接使用的工具；开头写明论文结果不来自该软件（实验用脚本运行）。
 - 使用流程：选 BG → 读取资料 → 按 Codebook 分类 → 类别和理由 → 追问。一张流程图 + 一张界面截图。
