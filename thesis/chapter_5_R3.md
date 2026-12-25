@@ -502,6 +502,6 @@ Table E.x: Duration of the runs with prompt P3 on the 70 assemblies of the secon
 | GPT-5.5 (Image) | 9 | 5:14 | 4:19 | 6:05 | 4.5 |
 | DeepSeek-V4-Flash (Text) | 10 | 0:57 | 0:45 | 1:01 | 0.8 |
 
-Note: Mean per assembly: mean duration of a run divided by 70.
+Note: Mean per assembly: mean duration of a run divided by 70. For Claude Haiku 4.5, Gemini 2.5 Pro and GPT-5.5, the first of the ten runs was taken from the comparison of the input representations (Section 5.4); its duration was not recorded.
 
-（由 experiment_run_timestamps.md 计算。Haiku、Pro、GPT-5.5 有 9 次记录；是否为十次中有一次没有记时，待用户确认。表号整理附录时再定。）
+（由 experiment_run_timestamps.md 计算。Haiku、Pro、GPT-5.5 有 9 次记录：第一次沿用输入方式比较时的运行，之后补跑 9 次（用户 25.12. 确认）。表号整理附录时再定。）
