@@ -3,7 +3,7 @@
 旧版 = `MA_Duanni_Wang_v0.1_Fa.docx`（Jonas 写批注的那份）。新版 = `chapter_5_R3.md`，与 Word r41 一致。
 每条都有：Jonas 的原话、批注所在的旧文字、现在对应的文字、改了什么、建议的回复。
 
-共 25 条（空批注不算）：✅ 已解决 20，🟡 等你确认 3，🔴 还要处理 2。
+共 25 条（空批注不算）：✅ 已解决 22，🟡 等你确认 1，🔴 还要处理 2。
 页码是页眉上印的页码；r41 的页码按 LibreOffice 排版得出，在 Word 里可能差一页。
 
 ## 总览
@@ -29,8 +29,8 @@
 | [17](#k17) | 24 | 5.6，最后一句 | 5.5 ①；5.6 ③ | 31、34 | ✅ 已解决 |
 | [18](#k18) | 25 | 5.7，图 5.1 混淆矩阵 | 图 5.3 | 35 | ✅ 已解决 |
 | [19](#k19) | 25 | 5.7，执行器数得太多 | 5.7 第一段；5.1 ② | 35 | ✅ 已解决 |
-| [20](#k20) | 25 | 5.7，Information overload | 5.7 第一段；Information overload 那几句 | 35、37 | 🟡 等你确认 |
-| [21](#k21) | 25 | 5.7，资料本身有问题的 BG | 5.7，“In six assemblies …”；规则在 5.2 ① | 37 | 🟡 等你确认 |
+| [20](#k20) | 25 | 5.7，Information overload | 5.7 第一段；Information overload 那几句 | 35、37 | ✅ 已解决 |
+| [21](#k21) | 25 | 5.7，资料本身有问题的 BG | 5.7，“In six assemblies …”；规则在 5.2 ① | 37 | ✅ 已解决 |
 | [22](#k22) | 26 | 5.7，表 5.7 标题 | 5.7 第二段；图 5.4 | 35 | 🔴 还要处理 |
 | [23](#k23) | 26 | 5.7，三个例子 | 5.7 里的例子 | 37 | 🔴 还要处理 |
 | [24](#k24) | 26 | 5.7，0804EN7325 | 没有对应段落 | – | ✅ 已解决 |
@@ -362,7 +362,7 @@
 ---
 
 <a id="k20"></a>
-### 20 · 旧第 25 页 · 5.7，Information overload · 🟡 等你确认
+### 20 · 旧第 25 页 · 5.7，Information overload · ✅ 已解决
 
 **Jonas：** „Ja hier ist wichtig klar zu benennen, woher du auf die Ursache schließt bzw. schließen kannst. Die Schlussfolgerung ist plausibel und ich persönlich denke dass sie stimmt. Doch das macht sie noch nicht zu einer Tatsache. Daher ist die Herkunft dieser Information wichtig. Hat das LLM das selbst so erklärt bzw. geht es aus der erklärung deutlich hervor oder ist das eine beobachtete korrelation zwischen fehler und daten-charakter. 1+2 ist stärker als 2 alleine (auch wenn das m. M. nach auch ausreichen würde). Das ist eine Feinheit und dazu auf hohem Niveau. Dennoch markiert es die grenze zwischen Wissenschaft und Behauptung.“
 
@@ -372,14 +372,14 @@
 |---|---|
 | For six assemblies, the models overlooked actuators or counted two actuators with different directions of motion as one. **Information overload (** 12 assemblies) occurred when the main drawing was outnumbered by supplier catalogues, manuals, quotations or data sheets, so that the model classified a purchased component instead of the assembly. | A cause was only assigned if it was visible in the reasoning or could be linked to a property of the input, for example if the error occurred only with one input representation.<br>…<br>These errors occurred mainly with image input, where the documents of an assembly were sent as many page images. |
 
-**改了什么：** 写了两种依据的总规则，但没有逐类说明每个原因靠的是哪一种。他要的就是这个区分。
+**改了什么：** 开头写明两种归类依据；25.12. 信息过载补充：12 个中 9 个只在图片输入出错，且理由主要描述外购件（v0.7 里还没有）。
 
-**回复：** korrigiert: Grundlage der Zuordnung ergänzt (Begründung des LLM oder Zusammenhang mit einer Eigenschaft der Eingabe).
+**回复：** korrigiert: Grundlage der Zuordnung ergänzt (Begründung des LLM oder Zusammenhang mit einer Eigenschaft der Eingabe). Die Informationsüberladung trat in 9 von 12 Fällen nur bei Bildeingabe auf und ist in den Begründungen der Modelle erkennbar.
 
 ---
 
 <a id="k21"></a>
-### 21 · 旧第 25 页 · 5.7，资料本身有问题的 BG · 🟡 等你确认
+### 21 · 旧第 25 页 · 5.7，资料本身有问题的 BG · ✅ 已解决
 
 **Jonas：** „Aber müsste dies dann nicht durch eine mehrdeutigkeit in der Ground-Truth abgefangen werden? Was denkst du? Das ist ja einer der gründe, aus der sich mehrdeutigkeit ergeben kann.“
 
@@ -389,7 +389,7 @@
 |---|---|
 | For these assemblies, the models confused double-sided guidance and a single-sided cantilever, or were misled by part names such as “Portalachse”. **In five assemblies, the cause lay in the documentation itself: drawings and bill of materials contradicted each other, the 3D model was faulty, or the component that determines the class was missing** . | In six assemblies, the cause lay in the documentation itself: drawings and bill of materials contradicted each other, the 3D model was faulty, or the component that determines the class was missing. |
 
-**改了什么：** 最终复核已经这样做：几个类别都成立的改成多义；综合全部资料只有一个类别成立的仍是单义。正文没有专门写这一点，可以只在回复里说明。
+**改了什么：** 最终复核已这样处理，只在回复里说明，正文不加（25.12. 定）。
 
 **回复：** Ja, das wurde im finalen Review so gehandhabt: Lassen die Unterlagen mehrere Klassen zu, sind mehrere Labels erlaubt. Ist nach der gesamten Dokumentation nur eine Klasse begründbar, bleibt die Baugruppe eindeutig.
 
