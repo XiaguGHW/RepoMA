@@ -59,9 +59,9 @@ The input representation had an effect of similar size. Although all representat
 
 输入方式的影响大小相近。虽然所有输入方式都基于相同的文档，图片输入的准确率比 PDF 输入低 7.6 到 10.8 个百分点，而文本输入在四个模型中的三个上接近 PDF。因此从文档中提取的文本包含了分类所需的大部分信息；这是合理的，因为物料清单和图纸中的文字标明了执行器。使用图片输入时，相关页面更容易淹没在供应商资料中，技术图纸也会被误读（5.4 节）。因此，资料以什么方式提供不只是技术细节，而是需要评估的配置的一部分。
 
-The experiment without documentation puts these results into perspective. With the designation alone, the models already reached a mean accuracy of 86.4 %, which is close to the 89.3 % of the human annotators. This does not mean that the documentation is dispensable. It was needed where the designation was unspecific or misleading, and these are the cases in which a classification adds information that a search by name cannot provide. It does mean, however, that a high overall accuracy must not be taken as evidence that a model has understood the documentation. For this reason, the accuracy on assemblies with unspecific or misleading designations is more informative than the overall value.
+The experiment without documentation puts these results into perspective. With the designation alone, the models already reached a mean accuracy of 86.4 %, which is close to the 89.3 % of the human annotators. For 154 of the 185 assemblies, the designation already indicated an allowed class, and the documentation hardly changed the accuracy. The overall accuracy alone therefore does not show whether a model has used the documentation. Evidence of this comes from the other 31 assemblies: with the documentation, accuracy rose from 40.6 % to 85.5 % for unspecific designations and from 0 % to 56.3 % for misleading ones. These are also the cases in which a classification adds information that a search by name cannot provide.
 
-没有资料的实验让这些结果更容易看清。只凭名称，模型的平均准确率已经达到 86.4 %，接近人工标注者的 89.3 %。这并不意味着资料可有可无。在名称不具体或有误导时就需要资料，而正是在这些情况下，分类才能提供按名称搜索得不到的信息。但这确实意味着，不能把高的总体准确率当作模型理解了资料的证据。因此，在名称不具体或有误导的 BG 上的准确率比总体数值更能说明问题。
+没有资料的实验让这些结果更容易看清。只凭名称，模型的平均准确率已达 86.4 %，接近人工标注者的 89.3 %。185 个 BG 中有 154 个的名称已经指向允许的类别，资料几乎没有改变准确率。因此只看总体准确率，看不出模型是否用了资料。证据来自另外 31 个 BG：有资料后，名称不具体的从 40.6 % 升到 85.5 %，有误导的从 0 % 升到 56.3 %。也正是在这些情况下，分类才能提供按名称搜索得不到的信息。
 
 RQ3 can therefore be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. Both effects depend on the model, so that prompt, input and model should be evaluated together.
 
@@ -97,6 +97,28 @@ RQ3 can therefore be answered as follows: accuracy benefits most from explicit c
 - 本文补上的空白：企业真实资料、多种资料一起使用、与多名人工标注者比较、允许多个标签。
 
 ## 6.3 Limitations | 局限（约 1 页）
+
+The results are subject to limitations concerning the dataset, the reference and the experiments.
+
+结果的局限涉及数据集、参考标签和实验。
+
+**Dataset.** All 185 assemblies come from one company and from the field of handling technology. The results can therefore not be transferred directly to other companies, whose assemblies, documents and naming conventions may differ. For most assemblies, the designation already indicated the class. Where designations are less informative, a lower accuracy is to be expected. The dataset also contains only 27 ambiguous assemblies and between 21 and 28 assemblies per class, so that statements about these subsets are less certain than those about the whole dataset.
+
+**数据集。** 185 个 BG 全部来自一家公司和搬运技术领域。因此结果不能直接推广到其他公司，它们的 BG、文档和命名习惯可能不同。大多数 BG 的名称已经指向类别；在名称信息量较小的情况下，准确率预计会更低。数据集中多义 BG 只有 27 个，每个类别有 21 到 28 个 BG，因此关于这些子集的结论不如关于整个数据集的结论可靠。
+
+**Reference and classification scheme.** The final reference is based on the judgment of a few reviewers, one of whom is the author. The blind and independent review limits the influence of individual views but cannot exclude it completely. In addition, the reference is only valid within the codebook: it states which classes are admissible according to these rules, not which function an assembly has in general. With other counting rules or other class boundaries, some assemblies would be assigned differently.
+
+**参考标签和分类体系。** 最终参考基于少数复核者的判断，其中一人是作者本人。盲审和独立判断限制了个人看法的影响，但不能完全排除。此外，参考标签只在这套 Codebook 内有效：它说明按这些规则哪些类别是允许的，而不是一个 BG 普遍意义上具有什么功能。如果采用其他计数规则或类别边界，有些 BG 会归入不同的类别。
+
+**Experiments.** The prompt variants and input representations were compared on the basis of one run per configuration. Differences of a few assemblies between them should therefore not be overinterpreted. The representations were also processed differently by the providers, so that their effect cannot be attributed to the file format alone (Section 5.4). The causes of the LLM errors were derived partly from the reasoning of the models. Such reasoning can be plausible without being based on the documents: when only the designation "robot" was given for one assembly, Gemini 2.5 Pro stated that the image of an articulated robot confirmed the classification, although no image had been sent. The reasoning was therefore compared with the documentation, but the assigned causes remain an interpretation.
+
+**实验。** prompt 变体和输入方式的比较基于每个配置一次运行，因此不应过度解读它们之间几个 BG 的差别。各提供方对输入方式的处理也不同，所以其影响不能只归因于文件格式（5.4 节）。LLM 错误的原因部分是从模型的理由中得出的。这样的理由可能看起来合理，却并不依据资料：对一个 BG 只给出名称 “robot” 时，Gemini 2.5 Pro 写道，关节机器人的图像证实了这一分类，而实际上并没有发送图片。因此理由都与资料作了对照，但所归的原因仍然是一种解释。
+
+Finally, all results refer to the model versions and list prices at the time of the experiments. As LLMs are updated frequently, newer versions may differ in accuracy, cost and processing time. The figures therefore describe the state at that time, whereas the evaluation approach can be applied to future models.
+
+最后，所有结果都基于实验期间的模型版本和标价。LLM 更新频繁，新版本的准确率、成本和处理时间可能不同。因此这些数字描述的是当时的状态，而评估方法可以用于未来的模型。
+
+（以下为素材）
 
 - 只有一家企业、185 个 BG；多义 BG 只有 27 个，置信区间宽。
 - 参考标签：
