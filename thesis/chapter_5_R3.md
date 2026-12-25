@@ -371,22 +371,22 @@ Gemini 2.5 Pro 准确率最高（表 5.4、图 5.5），每个 BG 成本为 0.03
 
 ### 处理时间
 
-The processing time was recorded for the runs on the 70 assemblies of the second batch, in which seven requests were processed in parallel. Depending on the configuration, a run took between about one minute (DeepSeek-V4-Flash) and about seven minutes (Gemini 2.5 Pro), corresponding to a median of 0.8 to 5.6 s per assembly (Table 5.6). As the requests ran in parallel, these values describe the throughput of a run rather than the time for a single request; assuming that all seven requests were busy throughout, a single request took roughly seven times as long, between about 6 s for DeepSeek-V4-Flash and about 40 s for Gemini 2.5 Pro. For GPT-5.5, only the latency reported by the API is available, with a median of 5.4 s per request. In the workshop, the engineers needed a mean of 31 s and the students 42 s per assembly (Section 4.5.3). A single request is therefore not necessarily faster than a human annotator; a main advantage of the LLM-based classification lies in the possibility of processing many assemblies in parallel at low cost. The times of the LLMs do not include the export and preparation of the documents, which the human annotators replaced by their own research in Teamcenter and DFC.
+The processing time was recorded for the runs on the 70 assemblies of the second batch, in which seven requests were processed in parallel. Depending on the configuration, a run took a mean of between about one minute (DeepSeek-V4-Flash) and about seven minutes (Gemini 2.5 Pro), corresponding to 0.8 to 5.7 s per assembly (Table 5.6; durations of the runs in Appendix E). As the requests ran in parallel, these values describe the throughput of a run rather than the time for a single request. In the workshop, the engineers needed a mean of 31 s and the students 42 s per assembly (Section 4.5.3). These times are not directly comparable: the human annotators worked on one assembly at a time and searched for the information themselves in Teamcenter and DFC, whereas the LLMs processed several assemblies in parallel, and their times do not include the export and preparation of the documents. A main advantage of the LLM-based classification is that many assemblies can be processed in parallel at low cost.
 
-处理时间记录自第二批 70 个 BG 的运行，运行时同时处理七个请求。不同配置跑完一次需要约 1 分钟（DeepSeek-V4-Flash）到约 7 分钟（Gemini 2.5 Pro），相当于每个 BG 的中位数为 0.8 到 5.6 秒（表 5.6）。由于请求是并行的，这些数值描述的是一次运行的吞吐量，而不是单个请求的耗时；假设七个请求始终占满，单个请求大约要七倍的时间，从 DeepSeek-V4-Flash 的约 6 秒到 Gemini 2.5 Pro 的约 40 秒。GPT-5.5 只有 API 报告的延迟，每个请求的中位数为 5.4 秒。研讨会中工程师每个 BG 平均用 31 秒，学生 42 秒（4.5.3 节）。因此单个请求不一定比人工标注者快；基于 LLM 的分类的主要优势在于能以低成本并行处理大量 BG。LLM 的时间不包括文档的导出和准备，而人工标注者是在 Teamcenter 和 DFC 中自己查资料。
+处理时间记录自第二批 70 个 BG 的运行，运行时同时处理七个请求。不同配置跑完一次平均需要约 1 分钟（DeepSeek-V4-Flash）到约 7 分钟（Gemini 2.5 Pro），相当于每个 BG 0.8 到 5.7 秒（表 5.6；各次运行的时长见附录 E）。由于请求是并行的，这些数值描述的是一次运行的吞吐量，而不是单个请求的耗时。研讨会中工程师每个 BG 平均用 31 秒，学生 42 秒（4.5.3 节）。这些时间不能直接比较：人工标注者一次处理一个 BG，并自己在 Teamcenter 和 DFC 中查资料；LLM 则并行处理多个 BG，时间也不包括文档的导出和准备。基于 LLM 的分类的一个主要优势是能以低成本并行处理大量 BG。
 
 **Table 5.6: Mean token usage, cost and processing time per assembly**
 
 | Configuration | Input tokens | Output tokens | Cost per assembly (USD) | Cost for 185 assemblies (USD) | Time per assembly (s) |
 | --- | --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | 50,933 | 363 | 0.053 | 9.75 | 2.6 |
+| Claude Haiku 4.5 (PDF) | 50,933 | 363 | 0.053 | 9.75 | 2.7 |
 | Claude Opus 4.8 (PDF, single run) | 54,792 | 387 | 0.283 | 52.26 | 2.4 |
 | Gemini 2.5 Flash (PDF) | 8,557 | 1,677 | 0.007 | 1.26 | 3.7 |
-| Gemini 2.5 Pro (PDF) | 8,700 | 2,027 | 0.031 | 5.75 | 5.6 |
-| GPT-5.5 (Image) | 17,747 | 301 | 0.089 | 16.50 | (5.4 latency) |
+| Gemini 2.5 Pro (PDF) | 8,700 | 2,027 | 0.031 | 5.75 | 5.7 |
+| GPT-5.5 (Image) | 17,747 | 301 | 0.089 | 16.50 | 4.5 |
 | DeepSeek-V4-Flash (Text) | 22,201 | 146 | 0.004 | 0.70 | 0.8 |
 
-Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026. Time: median duration of a run on the 70 assemblies of the second batch divided by 70, with seven parallel requests (Claude Opus 4.8: runs with P2–P4); GPT-5.5: median latency per request reported by the API.
+Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026. Time: mean duration of the runs with P3 on the 70 assemblies of the second batch divided by 70, with seven parallel requests.
 
 *[Figure 5.5: Cost per assembly (logarithmic scale) and accuracy of the configurations; accuracy as mean over ten runs, Claude Opus 4.8 single run (open marker); dashed line and grey band: human annotators with 95 % BCa interval]*（图 5.5：每个 BG 的成本（对数刻度）与准确率；Opus 为单次运行（空心点）；虚线和灰带为人工及其区间。文件 `thesis/figures/fig_5_5_cost_accuracy.png`。）
 
@@ -488,3 +488,20 @@ Table E.x: Stability of the predictions across the ten runs (number of assemblie
 Note: Varying: assemblies that received more than one class across the ten runs; always wrong: assemblies misclassified in all ten runs.
 
 （来自 stabilitaet_bg.py，18.12.；表号整理附录时再定。）
+
+## 附录 E（各次运行的时长，25.12.，5.8 引用）
+
+Table E.x: Duration of the runs with prompt P3 on the 70 assemblies of the second batch (seven parallel requests)
+
+| Configuration | Recorded runs | Mean (min:s) | Shortest (min:s) | Longest (min:s) | Mean per assembly (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Claude Haiku 4.5 (PDF) | 9 | 3:06 | 2:39 | 3:50 | 2.7 |
+| Claude Opus 4.8 (PDF) | 1 | 2:49 | – | – | 2.4 |
+| Gemini 2.5 Flash (PDF) | 10 | 4:18 | 3:55 | 4:56 | 3.7 |
+| Gemini 2.5 Pro (PDF) | 9 | 6:41 | 6:04 | 7:30 | 5.7 |
+| GPT-5.5 (Image) | 9 | 5:14 | 4:19 | 6:05 | 4.5 |
+| DeepSeek-V4-Flash (Text) | 10 | 0:57 | 0:45 | 1:01 | 0.8 |
+
+Note: Mean per assembly: mean duration of a run divided by 70.
+
+（由 experiment_run_timestamps.md 计算。Haiku、Pro、GPT-5.5 有 9 次记录；是否为十次中有一次没有记时，待用户确认。表号整理附录时再定。）
