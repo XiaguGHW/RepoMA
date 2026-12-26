@@ -238,11 +238,7 @@ The configurations run ten times combine prompt P3 with the native input represe
 Note: All, Unambiguous, Ambiguous: accuracy; for the configurations as mean over ten runs with prompt P3 ± standard deviation across the runs (percentage points); 95 % BCa intervals in Figure 5.2. Macro-P, Macro-R, Macro-F1: macro-averaged precision, recall and F1 on the unambiguous assemblies.
 （22.12. 表 5.4：加回 Macro-P / Macro-R，新增人工一行（回应 Jonas v0.1 第 21、23 页的批注）；“Varying / Always wrong”移到附录 E。人工的 P/R/F1 由 `Konfusionsmatrizen_R3_185.md` 的人工矩阵（两位小数）计算；Macro-R = 89.1，25.12. 已用 Excel 完整小数核对。）
 
-*[Figure 5.2: Accuracy of the five configurations and of the human annotators with 95 % BCa intervals]*（图 5.2：五个配置和人工标注者的准确率及 95 % BCa 区间。顺序同表 5.4，26.12. 去掉灰带。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
-
-Note: Markers show the accuracy (configurations: mean over ten runs), horizontal lines the 95 % BCa intervals; the dashed line marks the accuracy of the human annotators. The scale of the right panel differs.
-
-注：标记为准确率（配置为十次运行的平均值），横线为 95 % BCa 区间；虚线为人工标注者的准确率。右图刻度不同。
+*[Figure 5.2: Accuracy of the five configurations (mean over ten runs) and of the human annotators with 95 % BCa intervals]*（图 5.2：五个配置和人工标注者的准确率及 95 % BCa 区间。顺序同表 5.4，26.12. 去掉灰带。文件 `thesis/figures/fig_5_2_accuracy_ci.png`。放在 5.6 ① 之后也可以。）
 
 <img src="figures/fig_5_2_accuracy_ci.png" alt="Figure 5.2" width="720">
 

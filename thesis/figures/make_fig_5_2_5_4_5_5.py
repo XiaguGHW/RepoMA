@@ -25,7 +25,7 @@ hum = [(89.3, 86.4, 91.7), (88.5, 85.3, 91.2), (94.0, 84.5, 98.2)]
 titles = ["All (n = 185)", "Unambiguous (n = 158)", "Ambiguous (n = 27)"]
 xr = [(80, 100.6), (80, 100.6), (60, 101.2)]
 
-fig, axes = plt.subplots(1, 3, figsize=(16 * CM, 6.2 * CM), sharey=True,
+fig, axes = plt.subplots(1, 3, figsize=(16 * CM, 6.9 * CM), sharey=True,
                          gridspec_kw=dict(width_ratios=[1, 1, 2]))
 labels = ["Human annotators"] + cfg
 ys = list(range(len(labels)))[::-1]
@@ -35,7 +35,7 @@ for k, ax in enumerate(axes):
         m, l, u = hum[k] if name == "Human annotators" else acc[name][k]
         c = HUM if name == "Human annotators" else DARK
         ax.plot([l, u], [y, y], color=c, lw=1.6, solid_capstyle="round", zorder=2)
-        ax.plot(m, y, "o" if c == DARK else "D", ms=5, color=c, mec="white", mew=0.8, zorder=3)
+        ax.plot(m, y, "D", ms=6.5, color=c, mec="white", mew=0.8, zorder=3, clip_on=False)
     ax.set_xlim(*xr[k])
     ax.set_xticks(range(int(xr[k][0]), 101, 10 if k == 2 else 5))
     ax.set_title(titles[k], fontsize=FS, color=DARK, fontweight="bold", pad=4)
@@ -48,7 +48,12 @@ for k, ax in enumerate(axes):
 axes[0].set_yticks(ys)
 axes[0].set_yticklabels(labels, fontsize=FS - 1)
 axes[0].set_ylim(-0.6, len(labels) - 0.4)
-fig.tight_layout(pad=0.3, w_pad=0.8)
+fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0.09, 1, 1))
+from matplotlib.lines import Line2D
+fig.legend(handles=[Line2D([], [], color="#222222", marker="D", ms=5, lw=0, label="Accuracy"),
+                    Line2D([], [], color="#222222", lw=1.6, label="95 % BCa interval"),
+                    Line2D([], [], color=HUM, lw=0.8, ls=(0, (3, 2)), label="Accuracy of the human annotators")],
+           loc="lower center", ncol=3, frameon=False, fontsize=FS - 1, handlelength=1.8, columnspacing=2.2, handletextpad=0.5)
 save(fig, "fig_5_2_accuracy_ci")
 
 # ---------- Abb. 5.3 ----------
