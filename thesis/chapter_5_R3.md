@@ -548,3 +548,47 @@ Table E.x: Mean accuracy (%) of the six models by type of designation (P3, singl
 | Indicates an allowed class | 154 | 97.7 | 97.4 |
 | Unspecific (e.g. "axis system", "handling") | 23 | 40.6 | 85.5 |
 | Points to a class that is not allowed | 8 | 0.0 | 56.3 |
+
+### 附录 E.5：表 E.6 新版（26.12.，由 tools/word_patch/table_pairwise.py 从旧表换算，数值不变）
+
+Table E.6: Pairwise differences in accuracy between the configurations (percentage points) with unadjusted and adjusted p-values (185 assemblies)
+
+| More accurate | Less accurate | Difference | 95 % interval | p | Adj. p | Significant |
+| --- | --- | --- | --- | --- | --- | --- |
+| **All assemblies (n = 185)** |  |  |  |  |  |  |
+| Gemini 2.5 Pro | Claude Haiku 4.5 | 8.1 | 3.9 to 12.9 | 0.0001 | 0.0013 | yes |
+| Gemini 2.5 Flash | Claude Haiku 4.5 | 6.6 | 2.8 to 11.2 | 0.0001 | 0.0013 | yes |
+| Gemini 2.5 Pro | DeepSeek-V4-Flash | 6.0 | 2.3 to 10.5 | 0.0003 | 0.0027 | yes |
+| Gemini 2.5 Flash | DeepSeek-V4-Flash | 4.5 | 1.3 to 8.7 | 0.0037 | 0.0258 | yes |
+| Gemini 2.5 Pro | GPT-5.5 | 4.5 | 1.1 to 8.8 | 0.0102 | 0.0610 | no |
+| GPT-5.5 | Claude Haiku 4.5 | 3.5 | −0.8 to 8.5 | 0.1337 | 0.5347 | no |
+| Gemini 2.5 Flash | GPT-5.5 | 3.1 | −0.4 to 7.4 | 0.0830 | 0.4148 | no |
+| DeepSeek-V4-Flash | Claude Haiku 4.5 | 2.1 | −1.3 to 6.2 | 0.2345 | 0.5812 | no |
+| Gemini 2.5 Pro | Gemini 2.5 Flash | 1.5 | −0.8 to 3.8 | 0.1937 | 0.5812 | no |
+| GPT-5.5 | DeepSeek-V4-Flash | 1.5 | −2.4 to 5.7 | 0.4563 | 0.5812 | no |
+| **Unambiguous assemblies (n = 158)** |  |  |  |  |  |  |
+| Gemini 2.5 Pro | Claude Haiku 4.5 | 6.5 | 2.2 to 12.0 | 0.0023 | 0.0230 | yes |
+| Gemini 2.5 Pro | DeepSeek-V4-Flash | 5.3 | 1.4 to 10.3 | 0.0069 | 0.0621 | no |
+| Gemini 2.5 Flash | Claude Haiku 4.5 | 4.9 | 1.1 to 9.6 | 0.0069 | 0.0621 | no |
+| Gemini 2.5 Flash | DeepSeek-V4-Flash | 3.7 | 0.3 to 8.2 | 0.0357 | 0.2497 | no |
+| GPT-5.5 | Claude Haiku 4.5 | 3.4 | −1.4 to 8.6 | 0.1966 | 0.9831 | no |
+| Gemini 2.5 Pro | GPT-5.5 | 3.2 | −0.6 to 7.6 | 0.1041 | 0.6245 | no |
+| GPT-5.5 | DeepSeek-V4-Flash | 2.1 | −2.1 to 6.7 | 0.3414 | 1.0000 | no |
+| Gemini 2.5 Pro | Gemini 2.5 Flash | 1.6 | −1.1 to 4.2 | 0.2169 | 0.9831 | no |
+| Gemini 2.5 Flash | GPT-5.5 | 1.6 | −2.0 to 5.9 | 0.4408 | 1.0000 | no |
+| DeepSeek-V4-Flash | Claude Haiku 4.5 | 1.3 | −2.5 to 5.9 | 0.5075 | 1.0000 | no |
+| **Ambiguous assemblies (n = 27)** |  |  |  |  |  |  |
+| Gemini 2.5 Pro | Claude Haiku 4.5 | 17.0 | 5.9 to 34.5 | 0.0032 | 0.0323 | yes |
+| Gemini 2.5 Flash | Claude Haiku 4.5 | 16.3 | 3.8 to 34.5 | 0.0064 | 0.0578 | no |
+| Gemini 2.5 Pro | GPT-5.5 | 12.6 | 3.3 to 27.7 | 0.0140 | 0.1122 | no |
+| Gemini 2.5 Flash | GPT-5.5 | 11.9 | 1.4 to 28.1 | 0.0375 | 0.2626 | no |
+| Gemini 2.5 Pro | DeepSeek-V4-Flash | 10.4 | 2.7 to 26.3 | 0.0406 | 0.2626 | no |
+| Gemini 2.5 Flash | DeepSeek-V4-Flash | 9.6 | 0.0 to 26.0 | 0.0628 | 0.3141 | no |
+| DeepSeek-V4-Flash | Claude Haiku 4.5 | 6.7 | 0.0 to 22.1 | 0.1395 | 0.5578 | no |
+| GPT-5.5 | Claude Haiku 4.5 | 4.4 | −9.3 to 21.9 | 0.5012 | 1.0000 | no |
+| DeepSeek-V4-Flash | GPT-5.5 | 2.2 | −9.6 to 13.6 | 0.8578 | 1.0000 | no |
+| Gemini 2.5 Pro | Gemini 2.5 Flash | 0.7 | −1.4 to 6.0 | 0.7518 | 1.0000 | no |
+
+Note: Difference in percentage points between the mean accuracies over ten runs with prompt P3 and native input; 95 % BCa interval of the difference. An interval that includes zero means that the other configuration could also be more accurate. Significant: adjusted p < 0.05 after Holm correction over the ten comparisons within each group of assemblies.
+
+（More accurate = 准确率较高的配置，Less accurate = 较低的配置。区间含 0 表示也可能是另一个更准确。）
