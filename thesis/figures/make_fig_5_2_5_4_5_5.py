@@ -50,9 +50,9 @@ axes[0].set_yticklabels(labels, fontsize=FS - 1)
 axes[0].set_ylim(-0.6, len(labels) - 0.4)
 fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0.09, 1, 1))
 from matplotlib.lines import Line2D
-fig.legend(handles=[Line2D([], [], color="#222222", marker="D", ms=5, lw=0, label="Accuracy"),
+fig.legend(handles=[Line2D([], [], color="#222222", marker="D", ms=5, lw=0, label="Accuracy (LLMs: mean over ten runs)"),
                     Line2D([], [], color="#222222", lw=1.6, label="95 % BCa interval"),
-                    Line2D([], [], color=HUM, lw=0.8, ls=(0, (3, 2)), label="Accuracy of the human annotators")],
+                    Line2D([], [], color=HUM, lw=0.8, ls=(0, (3, 2)), label="Human accuracy for comparison")],
            loc="lower center", ncol=3, frameon=False, fontsize=FS - 1, handlelength=1.8, columnspacing=2.2, handletextpad=0.5)
 save(fig, "fig_5_2_accuracy_ci")
 
