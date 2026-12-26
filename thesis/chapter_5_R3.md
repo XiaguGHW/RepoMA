@@ -14,9 +14,9 @@ The LLM-based classification is evaluated in this chapter against the final refe
 
 ### ① 数据集与排除的 14 个 BG
 
-The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch, two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4 (Section 5.3). Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies. All results refer to the final reference described in Section 5.2.
+The experiments are based on the 199 assemblies of the dataset. Fourteen assemblies from the first batch (Section 4.2), two per class, were used to develop the prompts: they served for a preliminary experiment on the output format and for refining the wording of the prompt variants P1–P4 (Section 5.3). Because the prompts were adapted to them, they were excluded from the evaluation, which therefore covers 185 assemblies. All results refer to the final reference described in Section 5.2.
 
-实验基于数据集中的 199 个 BG。第一批中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 prompt 变体 P1–P4（5.3 节）的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。所有结果均以 5.2 节所述的最终参考为准。
+实验基于数据集中的 199 个 BG。第一批（4.2 节）中每类取 2 个、共 14 个 BG 用于开发 prompt：既做了输出格式的预实验，也用来调整 prompt 变体 P1–P4（5.3 节）的措辞。由于 prompt 是针对它们调整的，这 14 个 BG 不参与评估，因此评估共涉及 185 个 BG。所有结果均以 5.2 节所述的最终参考为准。
 
 ### ② 输出格式
 
