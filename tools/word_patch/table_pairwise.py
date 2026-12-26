@@ -53,6 +53,8 @@ for e in list(body):
 sect.addprevious(new); sect.addprevious(note)
 for i,r in list(d.part.rels.items()):
     if r.reltype.split('/')[-1] not in('styles','settings','fontTable','theme','numbering','webSettings'): del d.part.rels[i]
+for t in('w:footnotePr','w:endnotePr'):  # sonst meldet Word Reparaturen (Teile fehlen)
+    for e in list(d.settings.element.iter(qn(t))): e.getparent().remove(e)
 d.save(OUT)
 print('| '+' | '.join(head)+' |\n|'+' --- |'*7)
 for t,L in blocks: print(f'| **{t}** |  |  |  |  |  |  |'); [print('| '+' | '.join(x)+' |') for x in L]
