@@ -12,8 +12,8 @@ plt.rcParams.update({"axes.edgecolor": "#8EA9C9", "axes.linewidth": 0.8, "xtick.
 HUM = "#7F7F7F"
 
 # ---------- Abb. 5.2 ----------
-cfg = ["Gemini 2.5 Pro (PDF)", "Gemini 2.5 Flash (PDF)", "GPT-5.5 (image)", "DeepSeek-V4-Flash (text)",
-       "Claude Haiku 4.5 (PDF)"]
+cfg = ["Claude Haiku 4.5 (PDF)", "Gemini 2.5 Flash (PDF)", "Gemini 2.5 Pro (PDF)", "GPT-5.5 (image)",
+       "DeepSeek-V4-Flash (text)"]  # Reihenfolge wie Tab. 5.4
 acc = {  # (Mittel, untere, obere Grenze) je Teilmenge: all, unambiguous, ambiguous
     "Gemini 2.5 Pro (PDF)": [(97.2, 94.6, 98.6), (96.8, 93.7, 98.4), (99.3, 96.0, 100.0)],
     "Gemini 2.5 Flash (PDF)": [(95.7, 93.1, 97.5), (95.3, 92.3, 97.2), (98.5, 92.2, 100.0)],
@@ -27,11 +27,9 @@ xr = [(80, 100.6), (80, 100.6), (60, 101.2)]
 
 fig, axes = plt.subplots(1, 3, figsize=(16 * CM, 6.2 * CM), sharey=True,
                          gridspec_kw=dict(width_ratios=[1, 1, 2]))
-labels = cfg + ["Human annotators"]
+labels = ["Human annotators"] + cfg
 ys = list(range(len(labels)))[::-1]
 for k, ax in enumerate(axes):
-    lo, hi = hum[k][1], hum[k][2]
-    ax.axvspan(lo, hi, color="#EDEDED", zorder=0, lw=0)
     ax.axvline(hum[k][0], color=HUM, lw=0.8, ls=(0, (3, 2)), zorder=1)
     for y, name in zip(ys, labels):
         m, l, u = hum[k] if name == "Human annotators" else acc[name][k]
