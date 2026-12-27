@@ -121,9 +121,9 @@ Differences between two configurations, or between a configuration and the human
 
 ### ① 四个变体
 
-Because prompt design can substantially affect LLM performance (Sclar et al., 2024), the amount of codebook information in the prompt was varied to examine what the models need to classify the assemblies. Four prompt variants were defined (Appendix D). P1 contains only the class names, and P2 adds a description of each class. P3 contains the codebook rules, that is, the actuator counting rules, the decision table with the gantry test, the class definitions and five borderline cases. Apart from this, P1 to P3 are identical, including the output format. P4 is a reworded version of P3 with more detailed rules and four worked examples. Each model was run once per variant with its native input representation.
+Because prompt design can substantially affect LLM performance (Sclar et al., 2024), the amount of codebook information in the prompt was varied to examine what the models need to classify the assemblies. Four prompt variants were defined (Appendix D). P1 to P3 are all based on the codebook and contain an increasing amount of its information: P1 gives only the class names, P2 adds the class definitions, and P3 also adds the actuator counting rules, the decision table with the gantry test and five borderline cases. Apart from this, P1 to P3 are identical, including the output format. P4 is a reworded version of P3 with more detailed rules and four worked examples. Each model was run once per variant with its native input representation.
 
-由于 prompt 设计会明显影响 LLM 的表现（Sclar et al., 2024），本研究改变 prompt 中 Codebook 信息的多少，考察模型分类这些 BG 需要哪些信息。共定义了四个 prompt 变体（附录 D）。P1 只有类别名称，P2 加入每个类别的描述。P3 包含 Codebook 规则，即执行器计数规则、带 Gantry 判断的决策表、类别定义和五个边界案例。除此之外，P1 到 P3 完全相同，包括输出格式。P4 是 P3 的改写版，规则更详细，并加了四个带答案的例子。。每个模型用其原生输入方式，每个变体运行一次。
+由于 prompt 设计会明显影响 LLM 的表现（Sclar et al., 2024），本研究改变 prompt 中 Codebook 信息的多少，考察模型分类这些 BG 需要哪些信息。共定义了四个 prompt 变体（附录 D）。P1 到 P3 都以 Codebook 为基础，包含的信息逐步增多：P1 只有类别名称，P2 加入类别定义，P3 再加入执行器计数规则、带 Gantry 判断的决策表和五个边界案例。除此之外，P1 到 P3 完全相同，包括输出格式。P4 是 P3 的改写版，规则更详细，并加了四个带答案的例子。每个模型用其原生输入方式，每个变体运行一次。
 
 ### ② 结果
 
