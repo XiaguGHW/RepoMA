@@ -49,6 +49,7 @@
 | 40 | 5.5 第一段 | 在 “Claude Opus 4.8, which was run only once …” 前分段 | 待查 |
 | 41 | 5.5 第二段（“This applies in particular to GPT-5.5 …”） | 换成 “GPT-5.5 is an example of this: it was run ten times with image input and reached 92.6 %, the third-highest accuracy of the five configurations. In a single run with text input, however, its accuracy was 96.8 %, compared with 93.0 % in the single run with image input (Table 5.3). With text input, GPT-5.5 might therefore have achieved a higher accuracy in the repeated runs as well.” | 待查 |
 | 42 | 5.5 波动段（“The variation between runs was small …”） | “For four configurations” → “For four of the five configurations”；“for Gemini 2.5 Flash it was” → “for the fifth, Gemini 2.5 Flash, it was”；“0.47 and 0.66” → “0.5 and 0.7 percentage points (Table 5.4)”；“1.52” → “1.5”；“their errors occurred” → “their other errors occurred” | 待查 |
+| 43 | 5.5 波动段（“Between 6 (Claude Haiku 4.5) and 36 …”） | 在此分段，并换成 “A stable accuracy does not mean that every assembly was classified identically in each run. Of the 185 assemblies, between 6 (Claude Haiku 4.5) and 36 (Gemini 2.5 Flash) were assigned to more than one class over the ten runs (Table E.4).” | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
