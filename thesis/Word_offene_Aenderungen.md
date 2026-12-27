@@ -1,0 +1,21 @@
+# Word：待改清单（v1.0 之后）
+
+流程：用户发来当前 Word → 逐条检查是否已手动改过 → 只补没改的 → 发回 → 用户加 Zotero 引用。
+基准永远是用户最新的 Word；改前后比对 Zotero 字段和批注；新文字以 md 为准。
+
+| # | 位置 | 修改 | 状态 |
+|---|---|---|---|
+| 1 | 4.2 第一段 | 加一句 “The first batch combines an existing collection … balance among the classes.” | 待查 |
+| 2 | 4.2 “Assemblies were eligible …” 段 | 删最后一句 “The second batch was compiled with a specified number …” | 待查 |
+| 3 | 4.2 “Prior to the workshops …” 段 | 初始标签来源：“For the existing collection, … In the second batch, they match …” | 待查 |
+| 4 | 5.1 第一段 | “from the first batch (Section 4.2), two per class” | 待查 |
+| 5 | 5.1 “A separate request …” 段 | “… were logged (details in Appendix B).” | 用户已改，核对 |
+| 6 | 5.2 第一段第一句 | 删 “, shown in Figure 5.1” | 待查 |
+| 7 | 5.2 第一段盲审句 | 句末加 “(Figure 5.1)” | 待查 |
+| 8 | 图 5.1 | 换 `figures/fig_5_1_reference_development.png`，宽 16 cm，高约 6.3 cm | 待查 |
+| 9 | 图 5.1 图注 | “Establishment of the final reference (based on Fastabend et al., 2027)”，引用由用户用 Zotero 插入（黄色标出） | 待查 |
+| 10 | 图 5.2 | 换 `figures/fig_5_2_accuracy_ci.png`，宽 16 cm，高约 6.9 cm | 待查 |
+| 11 | 图 5.2 图注 | “Accuracy of the five configurations and of the human annotators with 95 % BCa intervals”；若有旧 Note 则删 | 待查 |
+| 12 | 表 E.6 + Note | 换成 `Table_E6_new.docx`（More accurate / Less accurate） | 待查 |
+
+另外（不在这一轮，或由用户完成）：图 6.2 截图；AI 声明（用户与 Jonas 确认后改）；目录 / 图目录 F9。
