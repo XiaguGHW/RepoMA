@@ -281,9 +281,9 @@ The 1,146 judgments of the workshop participants on the 185 assemblies were eval
 
 ### ② LLM 与人工的差异
 
-Table 5.5 shows the differences between the configurations and the human annotators. Gemini 2.5 Pro achieved a significantly higher accuracy than the human annotators on all assemblies (+7.8 percentage points) as well as on the unambiguous (+8.3) and the ambiguous assemblies (+5.2), and Gemini 2.5 Flash on all (+6.4) and the unambiguous assemblies (+6.7); all of these differences remained significant after the Holm correction. Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash did not differ significantly from the human annotators on all assemblies. On the unambiguous assemblies, GPT-5.5 was 5.1 percentage points above the human annotators, but this difference was significant only before the correction. On the ambiguous assemblies, these three configurations were below the human annotators by 5.1 to 11.8 percentage points; only the difference for Claude Haiku 4.5 was significant after the correction. With 27 ambiguous assemblies, the intervals on this subset are wide.
+Table 5.5 shows the differences between the configurations and the human annotators; a positive value means that the configuration was more accurate. A difference is called significant if it is unlikely to result only from the selection of the assemblies (Section 2.6). Differences that are significant after the Holm correction (Section 5.2) are marked with an asterisk (*) in the table. Gemini 2.5 Pro achieved a significantly higher accuracy than the human annotators on all assemblies (+7.8 percentage points) as well as on the unambiguous (+8.3) and the ambiguous assemblies (+5.2), and Gemini 2.5 Flash on all (+6.4) and the unambiguous assemblies (+6.7). Claude Haiku 4.5, GPT-5.5 and DeepSeek-V4-Flash did not differ significantly from the human annotators on all assemblies. On the unambiguous assemblies, GPT-5.5 was 5.1 percentage points above the human annotators, but this difference was significant only before the correction. On the ambiguous assemblies, these three configurations were below the human annotators by 5.1 to 11.8 percentage points; only the difference for Claude Haiku 4.5 was significant after the correction. However, the differences on the ambiguous assemblies are less certain, as they are based on only 27 assemblies.
 
-表 5.5 给出各配置与人工标注者的差异。Gemini 2.5 Pro 在全部 BG（+7.8 个百分点）、单义 BG（+8.3）和多义 BG（+5.2）上的准确率都显著高于人工；Gemini 2.5 Flash 在全部 BG（+6.4）和单义 BG（+6.7）上显著更高；这些差异在 Holm 校正后仍然显著。Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 在全部 BG 上与人工没有显著差异。单义 BG 上 GPT-5.5 比人工高 5.1 个百分点，但只在校正前显著。多义 BG 上这三个配置比人工低 5.1 到 11.8 个百分点，校正后只有 Claude Haiku 4.5 的差异显著。多义 BG 只有 27 个，这一子集上的区间很宽。
+表 5.5 给出各配置与人工标注者的差异；正值表示该配置更准确。如果一个差异不太可能只是由选取的 BG 造成的，就称为显著（2.6 节）。Holm 校正（5.2 节）后仍然显著的差异，在表中用星号（*）标出。Gemini 2.5 Pro 在全部 BG（+7.8 个百分点）、单义 BG（+8.3）和多义 BG（+5.2）上的准确率都显著高于人工；Gemini 2.5 Flash 在全部 BG（+6.4）和单义 BG（+6.7）上显著更高。Claude Haiku 4.5、GPT-5.5 和 DeepSeek-V4-Flash 在全部 BG 上与人工没有显著差异。单义 BG 上 GPT-5.5 比人工高 5.1 个百分点，但只在校正前显著。多义 BG 上这三个配置比人工低 5.1 到 11.8 个百分点，校正后只有 Claude Haiku 4.5 的差异显著。不过，多义 BG 上的差异不太确定，因为只基于 27 个 BG。
 
 **Table 5.5: Difference in accuracy between the configurations and the human annotators (percentage points, 185 assemblies)**
 
@@ -296,7 +296,7 @@ Table 5.5 shows the differences between the configurations and the human annotat
 | GPT-5.5 (Image) − human | +3.3 [−0.7; +7.0] | +5.1 [+0.8; +9.3] | −7.4 [−20.7; +0.0] |
 | DeepSeek-V4-Flash (Text) − human | +1.8 [−2.6; +5.6] | +3.0 [−1.9; +7.1] | −5.1 [−18.7; +0.8] |
 
-Note: Mean accuracy of the configuration over ten runs minus the human accuracy; 95 % BCa intervals of the differences in brackets. * significant after Holm correction within each column (adjusted p < 0.05). Unadjusted and adjusted p-values in Table E.5.
+Note: 95 % BCa intervals in brackets. * adjusted p < 0.05 (Holm correction within each column); p-values in Table E.5.
 
 ### ③ 模型之间的差异
 
