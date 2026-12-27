@@ -36,6 +36,7 @@
 | 27 | 5.4 第一段（“The PDF representation contains all PDF files …” 到 “… (Smith, 2007).”） | 换成 “The PDF representation contains all PDF files of an assembly, that is, drawings, bills of materials and supplier documents such as data sheets and catalogues. The CAD and DFC screenshots, which are available as image files, were converted into one PDF file for this purpose. For the image representation, the opposite applies: the pages of the PDF files were converted into images, while the screenshots were used directly. For the text representation, the text was extracted from the same files and combined into one text file per assembly. The text embedded in the PDF files was read directly; for PDF pages without such text and for the screenshots, the open-source OCR engine Tesseract was used (Smith, 2007). Details of the conversion are given in Appendix B.”；Smith 的 Zotero 字段保留 | 待查 |
 | 28 | 附录 B.3，PDF / Image / Text 三条 | 以 `appendix_B.md` 为准：“… were combined into one further PDF file per assembly.”；“… original CAD and DFC screenshots. The PDF file with the screenshots was not used here.”；“The PDF file with the screenshots was skipped …” | 待查 |
 | 29 | 5.4 第一段最后一句 | “DeepSeek-V4-Flash was run only with text input, because the version used does not accept images or PDF files.” | 待查 |
+| 30 | “Appendix E” 换成具体图表号（7 处） | 4.5.3 → Figure E.1；5.2 → Table E.1；5.4 → Table E.2，并在 “… depended on the designation” 后加 “(Table E.3)”；5.5 → Table E.4；表 5.5 注 → Table E.5；5.6 → Table E.6；5.8 → Table E.7 | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
