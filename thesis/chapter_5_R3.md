@@ -127,9 +127,9 @@ Because prompt design can substantially affect LLM performance (Sclar et al., 20
 
 ### ② 结果
 
-Table 5.2 shows the accuracy of the six models. For the four models with PDF input, the largest change occurred when P3 added the decision logic: compared with P2, accuracy increased by 4.3 to 8.1 percentage points, corresponding to 8 to 15 assemblies. For GPT-5.5 with image input and DeepSeek-V4-Flash with text input, P3 did not lead to such an increase (+0.6 and −2.2 percentage points). The macro-averaged F1 on the unambiguous assemblies changed in the same direction (P3 compared with P2: +3.9 to +8.9 points for the four models with PDF input, +0.7 and −2.5 points for GPT-5.5 and DeepSeek-V4-Flash). Adding the class definitions in P2 did not yield a consistent improvement over P1: accuracy increased for Claude Haiku 4.5 and DeepSeek-V4-Flash, remained almost unchanged for the two Gemini models and GPT-5.5, and decreased for Claude Opus 4.8. The effect of P4 also varied by model; compared with P3, each change corresponded to at most two assemblies.
+Table 5.2 shows the accuracy of the six models. For the four models with PDF input, the largest change occurred when P3 added the decision logic: compared with P2, accuracy increased by 4.3 to 8.1 percentage points, corresponding to 8 to 15 assemblies. For GPT-5.5 with image input and DeepSeek-V4-Flash with text input, P3 did not lead to such an increase (+0.5 and −2.2 percentage points). Adding the class definitions in P2 did not yield a consistent improvement over P1: accuracy increased for Claude Haiku 4.5 and DeepSeek-V4-Flash, remained almost unchanged for the two Gemini models and GPT-5.5, and decreased for Claude Opus 4.8. The effect of P4 also varied by model; compared with P3, each change corresponded to at most two assemblies.
 
-表 5.2 给出六个模型的准确率。对四个用 PDF 输入的模型，变化最大的是 P3 加入决策逻辑时：与 P2 相比，准确率提高 4.3 到 8.1 个百分点，相当于多分对 8 到 15 个 BG。对用图片输入的 GPT-5.5 和用文本输入的 DeepSeek-V4-Flash，P3 没有带来这样的提升（+0.6 和 −2.2 个百分点）。单义 BG 上的宏平均 F1 变化方向相同（P3 相对 P2：四个 PDF 模型 +3.9 到 +8.9，GPT-5.5 和 DeepSeek-V4-Flash 为 +0.7 和 −2.5）。P2 加入类别定义相对 P1 没有一致的改善：Claude Haiku 4.5 和 DeepSeek-V4-Flash 提高，两个 Gemini 模型和 GPT-5.5 基本不变，Claude Opus 4.8 下降。P4 中示例和例外的效果也因模型而异；与 P3 相比，每个变化最多涉及两个 BG。
+表 5.2 给出六个模型的准确率。对四个用 PDF 输入的模型，变化最大的是 P3 加入决策逻辑时：与 P2 相比，准确率提高 4.3 到 8.1 个百分点，相当于多分对 8 到 15 个 BG。对用图片输入的 GPT-5.5 和用文本输入的 DeepSeek-V4-Flash，P3 没有带来这样的提升（+0.5 和 −2.2 个百分点）。P2 加入类别定义相对 P1 没有一致的改善：Claude Haiku 4.5 和 DeepSeek-V4-Flash 提高，两个 Gemini 模型和 GPT-5.5 基本不变，Claude Opus 4.8 下降。P4 中示例和例外的效果也因模型而异；与 P3 相比，每个变化最多涉及两个 BG。
 
 **Table 5.2: Accuracy (%) by prompt variant (native input, single run, 185 assemblies, 95 % BCa intervals in brackets)**
 
@@ -141,13 +141,13 @@ Table 5.2 shows the accuracy of the six models. For the four models with PDF inp
 | Gemini 2.5 Pro | PDF | 91.9 [87.3; 95.1] | 91.4 [86.5; 95.1] | 96.8 [93.5; 98.9] | 97.8 [94.6; 99.5] |
 | GPT-5.5 | Image | 93.0 [89.2; 96.2] | 92.4 [88.1; 95.7] | 93.0 [88.6; 96.2] | 91.9 [87.6; 95.1] |
 | DeepSeek-V4-Flash | Text | 91.9 [87.6; 95.1] | 93.0 [88.6; 96.2] | 90.8 [85.9; 94.1] | 90.3 [85.4; 94.1] |
-| Mean | | 90.4 | 90.6 | 94.2 | 94.0 |
+| Mean | | 90.4 | 90.6 | 94.1 | 94.0 |
 
 ### ③ 结论与 P3 的使用
 
-The mean accuracy across the six models was almost the same for P3 and P4 and 3.4 to 3.8 percentage points higher than for P1 and P2. Differences of one or two assemblies are within the range by which repeated runs of the same configuration vary (Section 5.5). As P4 did not improve the results consistently, P3 was used for the input comparison and the repeated runs. The results suggest that, at least with PDF input, the decision logic of the codebook contributes more to the models' ability to apply the classification rules than the class definitions or worked examples.
+The mean accuracy across the six models was almost the same for P3 and P4 and 3.3 to 3.8 percentage points higher than for P1 and P2. Differences of one or two assemblies are within the range by which repeated runs of the same configuration vary (Section 5.5). As P4 did not improve the results consistently, P3 was used for the input comparison and the repeated runs. The results suggest that, at least with PDF input, the decision logic of the codebook contributes more to the models' ability to apply the classification rules than the class definitions or worked examples.
 
-六个模型的平均准确率在 P3 和 P4 上几乎相同，比 P1 和 P2 高 3.4 到 3.8 个百分点。一两个 BG 的差别在同一配置重复运行的波动范围之内（5.5 节）。由于 P4 没有带来一致的改善，输入方式比较和重复运行都使用 P3。结果表明，至少在 PDF 输入下，Codebook 的决策逻辑比类别定义或个别示例更能帮助模型应用分类规则。
+六个模型的平均准确率在 P3 和 P4 上几乎相同，比 P1 和 P2 高 3.3 到 3.8 个百分点。一两个 BG 的差别在同一配置重复运行的波动范围之内（5.5 节）。由于 P4 没有带来一致的改善，输入方式比较和重复运行都使用 P3。结果表明，至少在 PDF 输入下，Codebook 的决策逻辑比类别定义或个别示例更能帮助模型应用分类规则。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -200,9 +200,9 @@ Of the 214 incorrect classifications in the input comparison, 115 occurred with 
 
 ### ④ 只给名称（25.12. 新增，回应 Jonas 旧第 23 页批注）
 
-To examine how much the models gain from the documentation, each model also classified all assemblies once with P3 based only on their German and English designations, without any documentation. On average across the six models, accuracy was 86.4 % without and 94.2 % with the documentation (native input, Table 5.2; results per model in Appendix E). How much the documentation helped depended on the designation. For 154 assemblies, the designation already indicated an allowed class, for example "gripper" for a gripper. Here, accuracy was almost the same without (97.7 %) and with the documentation (97.4 %). For 23 assemblies, the designation was unspecific, such as "axis system" or "handling". Accuracy was only 40.6 % without the documentation but 85.5 % with it. For the remaining eight assemblies, the designation pointed to a class that was not allowed. Without the documentation, all six models misclassified each of them; with it, 56.3 % of the classifications were correct. One example is 0804JL5526, a linear unit with the designation "Sensor". As the assemblies were grouped only after the results had been reviewed and the last two groups are small, these figures indicate a tendency. They show that the documentation is needed above all when the designation is unspecific or misleading.
+To examine how much the models gain from the documentation, each model also classified all assemblies once with P3 based only on their German and English designations, without any documentation. On average across the six models, accuracy was 86.4 % without and 94.1 % with the documentation (native input, Table 5.2; results per model in Appendix E). How much the documentation helped depended on the designation. For 154 assemblies, the designation already indicated an allowed class, for example "gripper" for a gripper. Here, accuracy was almost the same without (97.7 %) and with the documentation (97.4 %). For 23 assemblies, the designation was unspecific, such as "axis system" or "handling". Accuracy was only 40.6 % without the documentation but 85.5 % with it. For the remaining eight assemblies, the designation pointed to a class that was not allowed. Without the documentation, all six models misclassified each of them; with it, 56.3 % of the classifications were correct. One example is 0804JL5526, a linear unit with the designation "Sensor". As the assemblies were grouped only after the results had been reviewed and the last two groups are small, these figures indicate a tendency. They show that the documentation is needed above all when the designation is unspecific or misleading.
 
-为了考察资料给模型带来多少帮助，每个模型还用 P3 对所有 BG 各分类了一次，只给德文和英文名称，不给任何资料。六个模型平均，没有资料时准确率为 86.4 %，有资料时为 94.2 %（原生输入，表 5.2；各模型结果见附录 E）。资料有多大帮助取决于名称。154 个 BG 的名称已经指向允许的类别，例如夹爪就叫 “gripper”；这时没有资料（97.7 %）和有资料（97.4 %）的准确率几乎一样。23 个 BG 的名称不具体，例如 “axis system” 或 “handling”；没有资料时准确率只有 40.6 %，有资料时为 85.5 %。其余 8 个 BG 的名称指向不允许的类别；没有资料时六个模型全部分错，有资料时 56.3 % 的分类正确。例如 0804JL5526 是一个直线单元，名称却是 “Sensor”。由于分组是看过结果之后才做的，而且后两组很小，这些数字只表示一种趋势。它们说明，主要在名称不具体或有误导时才需要资料。
+为了考察资料给模型带来多少帮助，每个模型还用 P3 对所有 BG 各分类了一次，只给德文和英文名称，不给任何资料。六个模型平均，没有资料时准确率为 86.4 %，有资料时为 94.1 %（原生输入，表 5.2；各模型结果见附录 E）。资料有多大帮助取决于名称。154 个 BG 的名称已经指向允许的类别，例如夹爪就叫 “gripper”；这时没有资料（97.7 %）和有资料（97.4 %）的准确率几乎一样。23 个 BG 的名称不具体，例如 “axis system” 或 “handling”；没有资料时准确率只有 40.6 %，有资料时为 85.5 %。其余 8 个 BG 的名称指向不允许的类别；没有资料时六个模型全部分错，有资料时 56.3 % 的分类正确。例如 0804JL5526 是一个直线单元，名称却是 “Sensor”。由于分组是看过结果之后才做的，而且后两组很小，这些数字只表示一种趋势。它们说明，主要在名称不具体或有误导时才需要资料。
 
 ### 与 Word 旧版（r25）相比的修改
 
@@ -537,7 +537,7 @@ Table E.x: Accuracy (%) with the designation only and with the documentation (P3
 | Gemini 2.5 Pro | 94.1 [89.7; 96.8] | 96.8 [93.5; 98.9] | −2.7 [−6.5; +0.5] | 0.1469 | 0.2939 |
 | GPT-5.5 | 85.9 [81.1; 90.3] | 93.0 [88.6; 96.2] | −7.0 [−11.9; −2.7] | 0.0004 | 0.0017 |
 | DeepSeek-V4-Flash | 84.3 [78.9; 88.6] | 90.8 [85.9; 94.1] | −6.5 [−11.9; −2.2] | 0.0025 | 0.0074 |
-| Mean | 86.4 | 94.2 | −7.7 | | |
+| Mean | 86.4 | 94.1 | −7.7 | | |
 
 Note: With documentation: native input of each model (Table 5.2). Adjusted p: Holm procedure over the six comparisons.
 

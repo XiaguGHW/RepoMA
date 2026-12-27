@@ -28,6 +28,10 @@
 | 19 | 附录 E.5 开头 | 加 “The bootstrap resamples were drawn separately from the two batches, whereas the jackknife used for the BCa correction treated all 185 assemblies as one group. This simplification is expected to have little effect.” | 待查 |
 | 20 | 5.2 统计方法第二段（“Differences between two configurations …”） | 以 md 为准：“Before correction for multiple comparisons, a difference is considered significant if its 95 % interval does not contain zero. A p-value was also derived from the BCa interval of each difference (Hall, 1992, Section 3.12; Thulin, 2024, Sections 7.4.3 and 14.2); it shows how clear the result is and is below 0.05 when the 95 % interval excludes zero (Section 2.6). The p-values are two-sided, that is, they test for a difference in either direction, because it was not known in advance which of the two would be more accurate.”；段末加 “Only differences with an adjusted p-value below 0.05 are reported as significant after correction.”；Hall / Thulin 的 Zotero 字段移到新位置，不删 | 待查 |
 | 21 | 5.3 第一段（“P1 contains only the class names …”） | 换成 “P1 to P3 are all based on the codebook and contain an increasing amount of its information: P1 gives only the class names, P2 adds the class definitions, and P3 also adds the actuator counting rules, the decision table with the gantry test and five borderline cases.” | 待查 |
+| 22 | 5.3 结果段（“Table 5.2 shows the accuracy of the six models …”） | 删整句 “The macro-averaged F1 on the unambiguous assemblies changed in the same direction (…).”；GPT-5.5 “+0.6” → “+0.5” | 待查 |
+| 23 | 表 5.2，Mean 行 P3 | 94.2 → 94.1 | 待查 |
+| 24 | 5.3 末段（“The mean accuracy across the six models …”） | “3.4 to 3.8” → “3.3 to 3.8 percentage points” | 待查 |
+| 25 | 5.4 名称实验段；附录 E.3 表 Mean 行 | 94.2 → 94.1（两处；差值 −7.7 不变） | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
