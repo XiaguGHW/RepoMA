@@ -59,7 +59,7 @@ A separate request was submitted for each assembly, with no information carried 
 
 The reference labels used in this chapter result from several revisions. After the workshop, the initial labels were reviewed against the codebook, which yielded a first reference and the ambiguity regimes (Section 4.4). After the LLM experiments, the author checked the assemblies whose LLM predictions fell outside the allowed labels, because some of these predictions pointed to classifications that had not been considered in the workshop, and extended or corrected some of their labels; as this check was not blind to the source of the labels, it could have benefited the LLMs and led to an overestimation of their performance. The final reference was therefore established in a separate blind review of all labels assigned by humans or LLMs, in which the earlier labels only determined the primary label (Figure 5.1). Establishing the reference only after the classification also avoids using the workshop results directly as the reference, in which case the human judgments would serve both as the benchmark and as the object of evaluation. All results in this chapter refer to this final reference.
 
-*[Figure 5.1: Establishment of the final reference (based on Fastabend et al., 2026b)]*（图 5.1：最终参考的建立。27.12. 重画：人工在左、LLM 在右，盲审和最终参考在中间；早期版本只在正文中说明。文件 `thesis/figures/fig_5_1_reference_development.png`。）
+*[Figure 5.1: Establishment of the final reference (based on Fastabend et al., 2027)]*（图 5.1：最终参考的建立。27.12. 重画：人工在左、LLM 在右，盲审和最终参考在中间；早期版本只在正文中说明。文件 `thesis/figures/fig_5_1_reference_development.png`。）
 
 <img src="figures/fig_5_1_reference_development.png" alt="Figure 5.1" width="720">
 
