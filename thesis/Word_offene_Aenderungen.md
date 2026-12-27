@@ -17,5 +17,9 @@
 | 10 | 图 5.2 | 换 `figures/fig_5_2_accuracy_ci.png`，宽 16 cm，高约 6.9 cm | 待查 |
 | 11 | 图 5.2 图注 | “Accuracy of the five configurations and of the human annotators with 95 % BCa intervals”；若有旧 Note 则删 | 待查 |
 | 12 | 表 E.6 + Note | 换成 `Table_E6_new.docx`（More accurate / Less accurate） | 待查 |
+| 13 | 5.2 第二段第一句 | “The final review, which is also reported in Fastabend et al. (2027), covered …”，引用由用户用 Zotero 插入（黄色标出） | 待查 |
+| 14 | 5.2 第二段 “In total, 213 labels …” | “In total, 213 combinations were rated admissible and 169 inadmissible; each combination was counted only once, regardless of how often the label had been assigned.” | 待查 |
+
+提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
 另外（不在这一轮，或由用户完成）：图 6.2 截图；AI 声明（用户与 Jonas 确认后改）；目录 / 图目录 F9。
