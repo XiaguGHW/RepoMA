@@ -33,6 +33,8 @@
 | 24 | 5.3 末段（“The mean accuracy across the six models …”） | “3.4 to 3.8” → “3.3 to 3.8 percentage points” | 待查 |
 | 25 | 5.4 名称实验段；附录 E.3 表 Mean 行 | 94.2 → 94.1（两处；差值 −7.7 不变） | 待查 |
 | 26 | 5.3 结果段最后一句（“The effect of P4 also varied by model …”） | 换成 “P4 made little difference: compared with P3, the number of correctly classified assemblies changed by at most two per model, with increases for some models and decreases for others.” | 待查 |
+| 27 | 5.4 第一段（“The PDF representation contains all PDF files …”） | 换成 “The PDF representation contains all PDF files of an assembly, that is, drawings, bills of materials and supplier documents such as data sheets and catalogues, together with an additional PDF that combines the CAD and DFC screenshots. In the image representation, the pages of the PDF files are converted into images and provided together with the original CAD and DFC screenshots; the additional PDF is left out so that no screenshot is included twice. The text representation consists of raw text extracted from the same files, using the open-source OCR engine Tesseract to extract text from images (Smith, 2007). Details of the conversion are given in Appendix B.”；Smith 的 Zotero 字段保留 | 待查 |
+| 28 | 附录 B.3，Image 一条 | “… together with the original CAD and DFC screenshots; the additional PDF was not used, so that no screenshot was included twice.” | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
