@@ -26,6 +26,7 @@
 | 18b | 同一段，“The intervals are BCa intervals (Section 2.6), with the acceleration …” 整句 | 换成 “From the 2,000 accuracies, BCa intervals were calculated, which correct for a skewed distribution (Section 2.6).” | 待查 |
 | 18c | 同一段最后一句 “The macro-averaged metrics are reported as point estimates.” | 换成 “For the macro-averaged metrics, no intervals are reported, because precision or recall can be undefined in a resample if a class is never predicted or not drawn.” | 待查 |
 | 19 | 附录 E.5 开头 | 加 “The bootstrap resamples were drawn separately from the two batches, whereas the jackknife used for the BCa correction treated all 185 assemblies as one group. This simplification is expected to have little effect.” | 待查 |
+| 20 | 5.2 统计方法第二段（“Differences between two configurations …”） | 以 md 为准：“Before correction for multiple comparisons, a difference is considered significant if its 95 % interval does not contain zero. A p-value was also derived from the BCa interval of each difference (Hall, 1992, Section 3.12; Thulin, 2024, Sections 7.4.3 and 14.2); it shows how clear the result is and is below 0.05 when the 95 % interval excludes zero (Section 2.6). The p-values are two-sided, that is, they test for a difference in either direction, because it was not known in advance which of the two would be more accurate.”；段末加 “Only differences with an adjusted p-value below 0.05 are reported as significant after correction.”；Hall / Thulin 的 Zotero 字段移到新位置，不删 | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
