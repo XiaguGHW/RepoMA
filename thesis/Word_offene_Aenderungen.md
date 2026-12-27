@@ -45,6 +45,7 @@
 | 36 | 5.5 第一段（“Table 5.4 shows their results …”） | 换成 “Table 5.4 shows their results averaged over the ten runs and includes the human annotators for comparison. The value after ± is the standard deviation across the runs, which shows how much the accuracy varies when the same assemblies are classified again. The macro-averaged metrics cover only the unambiguous assemblies, as these have exactly one allowed label (Section 5.2).” | 待查 |
 | 37 | 表 5.4 标题和注 | 标题 “Accuracy and macro-averaged metrics of the configurations with ten runs and of the human annotators (%)”；注 “Note: ± standard deviation across the ten runs. Macro-P, Macro-R, Macro-F1: macro-averaged precision, recall and F1.” | 待查 |
 | 38 | 5.5 第一段（“On the unambiguous assemblies, … followed the same order.”） | 换成 “On the unambiguous assemblies, the ranking of the five configurations was the same, both for the accuracy and for the macro-averaged precision, recall and F1.” | 待查 |
+| 39 | 5.5 第一段（“… between 82.2 and 88.9 %; with only 27 assemblies, …”） | “… between 82.2 and 88.9 %. However, these values are less certain than those for the unambiguous assemblies, because they are based on only 27 assemblies. This can be seen from the wide confidence intervals in Figure 5.2, for example 63.8 to 93.6 % for Claude Haiku 4.5.” | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
