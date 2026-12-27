@@ -19,6 +19,7 @@
 | 12 | 表 E.6 + Note | 换成 `Table_E6_new.docx`（More accurate / Less accurate） | 待查 |
 | 13 | 5.2 第二段第一句 | “The final review, which is also reported in Fastabend et al. (2027), covered …”，引用由用户用 Zotero 插入（黄色标出） | 待查 |
 | 14 | 5.2 第二段 “In total, 213 labels …” | “In total, 213 combinations were rated admissible and 169 inadmissible; each combination was counted only once, regardless of how often the label had been assigned.” | 待查 |
+| 15 | 5.2 指标段（“For the unambiguous assemblies, which have a single allowed label, …”） | 分号后半句改成 “… in addition. If a configuration never predicts a class, the precision of this class is undefined (Section 2.6), and the class is excluded from the macro precision.” | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
