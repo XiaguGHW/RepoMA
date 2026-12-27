@@ -22,7 +22,7 @@
 | 15 | 5.2 指标段（“For the unambiguous assemblies, which have a single allowed label, …”） | 分号后半句改成 “… in addition. If a configuration never predicts a class, the precision of this class is undefined (Section 2.6), and the class is excluded from the macro precision.” | 待查 |
 | 16 | 5.2 指标段，人工部分（“The human annotators are evaluated with the same metric …” 到 “… randomly selected assembly.”） | 以 md 为准整段替换：“… averaged over the assemblies. Each assembly thus has the same weight … each of these judgments counts as one quarter.” | 待查 |
 | 17 | 5.2 统计方法第一段开头（“With 185 assemblies, the results could change noticeably …”） | “The results are based on a selection of 185 handling assemblies; with a different selection, the accuracies would be somewhat different. To show this uncertainty, 95 % bootstrap confidence intervals are reported …”（该段的 Zotero 引用保留） | 待查 |
-| 18 | 5.2 统计方法第一段（“In each of 2,000 resamples, …”） | 前面加过渡：“The bootstrap imitates such different selections by repeatedly drawing assemblies at random from the dataset and recalculating the accuracy each time. For this purpose, 2,000 resamples were formed. In each of them, the assemblies were drawn …” | 待查 |
+| 18 | 5.2 统计方法第一段（“In each of 2,000 resamples, …”） | 前面加过渡：“The bootstrap imitates such different selections by repeatedly drawing assemblies at random from the dataset. For this purpose, 2,000 resamples were formed. In each of them, 115 and 70 assemblies were drawn with replacement from the first and the second batch, respectively, and combined into a new set of 185 assemblies, for which the accuracy was calculated. Each drawn assembly entered together with all its LLM predictions and human judgments.”（替换原句） | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
