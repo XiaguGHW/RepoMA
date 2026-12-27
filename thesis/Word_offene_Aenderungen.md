@@ -57,7 +57,7 @@
 | 48 | 表 5.5 注 | “Note: 95 % BCa intervals in brackets. * adjusted p < 0.05 (Holm correction within each column); p-values in Table E.5.” | 待查 |
 | 49 | 5.6 第三段第一句（“The pairwise comparisons …”，Word 中为 “… listed in Appendix E.”） | 换成 “In addition, the five configurations were compared with each other. This results in ten pairs, each compared on all, the unambiguous and the ambiguous assemblies, and thus in 30 comparisons. For reasons of space, they are listed in Table E.6; only the main results are described here.” | 待查 |
 | 50 | 5.7 开头 | 新增一段 “The previous sections showed how often the LLMs and the human annotators misclassified assemblies. This section examines which classes were confused and what caused the errors, in order to identify the limits of LLM-based classification and starting points for improvement.” | 待查 |
-| 51 | 5.7 原第一句（“… in the fourteen single runs …”） | 换成 “The LLM errors examined here occurred with prompt P3 in the fifteen single runs of the input comparison (Section 5.4) and in the ten runs of each of the five configurations (Section 5.5).”（十四是数错，表 5.3 有 15 个结果） | 待查 |
+| 51 | 5.7 原第一段（“… in the fourteen single runs …”） | 整段移到图 5.3 之后、“The primary causes are shown in Figure 5.4” 之前；文字以 md 为准（“To find out why the LLMs made these errors, …”；十四改十五） | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
