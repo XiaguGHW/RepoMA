@@ -263,3 +263,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 27.12.：v1.0 之后的 Word 修改汇总在 `Word_offene_Aenderungen.md`；用户会发来当前 Word，由我改，之后她加引用。
 
 - 27.12. 夜 **Word v1.1**（最新）= 用户 27.12. 的 Word + `tools/word_patch/patch_v11.py`，53 项全部完成；Zotero 76→78 字段，批注 45。图 6.2 仍无截图。
+- 27.12. 23:45：新一轮待改清单从头开始（`Word_offene_Aenderungen.md`，v1.1 之后）；旧清单改名 `Word_Aenderungen_v1.1_erledigt.md`。
