@@ -46,6 +46,7 @@
 | 37 | 表 5.4 标题和注 | 标题 “Accuracy and macro-averaged metrics of the configurations with ten runs and of the human annotators (%)”；注 “Note: ± standard deviation across the ten runs. Macro-P, Macro-R, Macro-F1: macro-averaged precision, recall and F1.” | 待查 |
 | 38 | 5.5 第一段（“On the unambiguous assemblies, … followed the same order.”） | 换成 “On the unambiguous assemblies, the ranking of the five configurations was the same, both for the accuracy and for the macro-averaged precision, recall and F1.” | 待查 |
 | 39 | 5.5 第一段（“… between 82.2 and 88.9 %; with only 27 assemblies, …”） | “… between 82.2 and 88.9 %. However, these values are less certain than those for the unambiguous assemblies, because they are based on only 27 assemblies. This can be seen from the wide confidence intervals in Figure 5.2, for example 63.8 to 93.6 % for Claude Haiku 4.5.” | 待查 |
+| 40 | 5.5 第一段 | 在 “Claude Opus 4.8, which was run only once …” 前分段 | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
