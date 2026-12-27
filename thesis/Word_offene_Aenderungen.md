@@ -32,6 +32,7 @@
 | 23 | 表 5.2，Mean 行 P3 | 94.2 → 94.1 | 待查 |
 | 24 | 5.3 末段（“The mean accuracy across the six models …”） | “3.4 to 3.8” → “3.3 to 3.8 percentage points” | 待查 |
 | 25 | 5.4 名称实验段；附录 E.3 表 Mean 行 | 94.2 → 94.1（两处；差值 −7.7 不变） | 待查 |
+| 26 | 5.3 结果段最后一句（“The effect of P4 also varied by model …”） | 换成 “P4 made little difference: compared with P3, the number of correctly classified assemblies changed by at most two per model, with increases for some models and decreases for others.” | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
