@@ -100,9 +100,9 @@ The main metric is the allowed-label-set accuracy, hereafter accuracy (Section 2
 
 ### ④ 统计方法
 
-The results are based on a selection of 185 handling assemblies; with a different selection, the accuracies would be somewhat different. To show this uncertainty, 95 % bootstrap confidence intervals are reported for all accuracies, including those of single runs (Efron & Tibshirani, 1993). The bootstrap imitates such different selections by repeatedly drawing assemblies at random from the dataset. For this purpose, 2,000 resamples were formed. In each of them, 115 and 70 assemblies were drawn with replacement from the first and the second batch, respectively, and combined into a new set of 185 assemblies, for which the accuracy was calculated. The assemblies were drawn as a whole: whenever an assembly was drawn, all its LLM predictions and human judgments were included, because results for the same assembly are not independent of each other. All configurations and the human annotators were thus evaluated on the same resamples. The intervals are BCa intervals (Section 2.6), with the acceleration estimated by leaving out one assembly at a time; this jackknife does not take the stratification into account, a simplification that is expected to have little effect. The macro-averaged metrics are reported as point estimates.
+The results are based on a selection of 185 handling assemblies; with a different selection, the accuracies would be somewhat different. To show this uncertainty, 95 % bootstrap confidence intervals are reported for all accuracies, including those of single runs (Efron & Tibshirani, 1993). The bootstrap imitates such different selections by repeatedly drawing assemblies at random from the dataset. For this purpose, 2,000 resamples were formed. In each of them, 115 and 70 assemblies were drawn with replacement from the first and the second batch, respectively, and combined into a new set of 185 assemblies, for which the accuracy was calculated. The assemblies were drawn as a whole: whenever an assembly was drawn, all its LLM predictions and human judgments were included, because results for the same assembly are not independent of each other. All configurations and the human annotators were thus evaluated on the same resamples. From the 2,000 accuracies, BCa intervals were calculated, which correct for a skewed distribution (Section 2.6). The macro-averaged metrics are reported as point estimates.
 
-结果基于选出的 185 个搬运 BG；换一批 BG，准确率会有些不同。为了体现这种不确定性，对所有准确率（包括单次运行的）报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。Bootstrap 从数据集中反复随机抽取 BG，以此模拟“换一批 BG”的情况。为此进行了 2,000 次重抽样。每次从第一批和第二批中分别有放回地抽取 115 个和 70 个 BG，合成一组新的 185 个 BG，并计算其准确率。BG 是作为整体抽取的：只要抽中一个 BG，它的所有 LLM 预测和人工判断都会计入，因为同一个 BG 的结果并不相互独立。因此所有配置和人工标注者都在同一组重抽样上评估。区间采用 BCa 区间（2.6 节），加速度通过每次去掉一个 BG 来估计；这个 jackknife 没有考虑分层，这一简化预计影响很小。宏平均指标只报告点估计。
+结果基于选出的 185 个搬运 BG；换一批 BG，准确率会有些不同。为了体现这种不确定性，对所有准确率（包括单次运行的）报告 95 % bootstrap 置信区间（Efron & Tibshirani, 1993）。Bootstrap 从数据集中反复随机抽取 BG，以此模拟“换一批 BG”的情况。为此进行了 2,000 次重抽样。每次从第一批和第二批中分别有放回地抽取 115 个和 70 个 BG，合成一组新的 185 个 BG，并计算其准确率。BG 是作为整体抽取的：只要抽中一个 BG，它的所有 LLM 预测和人工判断都会计入，因为同一个 BG 的结果并不相互独立。因此所有配置和人工标注者都在同一组重抽样上评估。根据这 2,000 个准确率计算 BCa 区间，它会修正偏斜的分布（2.6 节）。宏平均指标只报告点估计。
 
 Differences between two configurations, or between a configuration and the human annotators, were calculated in each resample on the same assemblies, and a BCa interval was formed for the differences (Koehn, 2004; Berg-Kirkpatrick et al., 2012). A difference is considered significant if its 95 % interval does not contain zero. The corresponding two-sided p-values were obtained by inverting the BCa interval, that is, as the smallest significance level at which the corresponding interval no longer contains zero (Hall, 1992, Section 3.12; Thulin, 2024, Sections 7.4.3 and 14.2). To account for multiple comparisons, the p-values were adjusted with the Holm procedure (Holm, 1979) separately for each group of comparisons, that is, for the five comparisons with the human annotators and for the ten pairwise comparisons between the LLM configurations, each within all, unambiguous and ambiguous assemblies (Bender & Lange, 2001).
 
@@ -548,6 +548,12 @@ Table E.x: Mean accuracy (%) of the six models by type of designation (P3, singl
 | Indicates an allowed class | 154 | 97.7 | 97.4 |
 | Unspecific (e.g. "axis system", "handling") | 23 | 40.6 | 85.5 |
 | Points to a class that is not allowed | 8 | 0.0 | 56.3 |
+
+### 附录 E.5：开头加一句（27.12.，从 5.2 移来）
+
+The bootstrap resamples were drawn separately from the two batches, whereas the jackknife used for the BCa correction treated all 185 assemblies as one group. This simplification is expected to have little effect.
+
+Bootstrap 是从两批中分别抽取的，而 BCa 修正所用的 jackknife 把 185 个 BG 当作一整组。预计这一简化影响很小。
 
 ### 附录 E.5：表 E.6 新版（26.12.，由 tools/word_patch/table_pairwise.py 从旧表换算，数值不变）
 
