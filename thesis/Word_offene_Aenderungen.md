@@ -37,6 +37,9 @@
 | 28 | 附录 B.3，PDF / Image / Text 三条 | 以 `appendix_B.md` 为准：“… were combined into one further PDF file per assembly.”；“… original CAD and DFC screenshots. The PDF file with the screenshots was not used here.”；“The PDF file with the screenshots was skipped …” | 待查 |
 | 29 | 5.4 第一段最后一句 | “DeepSeek-V4-Flash was run only with text input, because the version used does not accept images or PDF files.” | 待查 |
 | 30 | “Appendix E” 换成具体图表号（7 处） | 4.5.3 → Figure E.1；5.2 → Table E.1；5.4 → Table E.2，并在 “… depended on the designation” 后加 “(Table E.3)”；5.5 → Table E.4；表 5.5 注 → Table E.5；5.6 → Table E.6；5.8 → Table E.7 | 待查 |
+| 31 | 5.4 名称段：例子 | “One example is a linear unit with the designation "Sensor".”（删 BG 编号） | 待查 |
+| 32 | 5.7，五处 BG 编号 | 全部删去，以 md 为准：“the lifting unit in Figure 5.5a”，“the rotary unit in Figure 5.5b”，“For one robot, for example”，“In the first, the axis …”，“In the second, the slide …, but its designation …” | 待查 |
+| 33 | 图 5.5 | 换成无编号版本（只有 (a) Lifting unit、(b) Rotary unit），本地 `/tmp/cad/fig_5_5_examples_ohne_nr.png`；不进仓库 | 待查 |
 
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
 
