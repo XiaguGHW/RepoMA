@@ -57,19 +57,16 @@ fig.legend(handles=[Line2D([], [], color="#222222", marker="D", ms=5, lw=0, labe
 save(fig, "fig_5_2_accuracy_ci")
 
 # ---------- Abb. 5.3 ----------
-causes = [("Actuator miscounting", 36), ("Information overload", 12), ("Gantry test misapplied", 10),
-          ("Incomplete or inconsistent documentation", 6), ("Main function misjudged", 4),
-          ("Occasional errors, not analysed", 9)]
-fig, ax = plt.subplots(figsize=(16 * CM, 5.0 * CM))
+causes = [("Actuator miscounting", 42), ("Information overload", 12), ("Gantry test misapplied", 11),
+          ("Incomplete or inconsistent documentation", 6), ("Main function misjudged", 6)]
+fig, ax = plt.subplots(figsize=(16 * CM, 4.4 * CM))
 yy = list(range(len(causes)))[::-1]
 for y, (name, v) in zip(yy, causes):
-    occ = name.startswith("Occasional")
-    ax.barh(y, v, height=0.62, color="white" if occ else DARK, edgecolor=GREY if occ else DARK,
-            hatch="////" if occ else None, lw=0.8)
+    ax.barh(y, v, height=0.62, color=DARK, edgecolor=DARK, lw=0.8)
     ax.text(v + 0.6, y, f"{v}", va="center", ha="left", fontsize=FS - 1, color="#222222")
 ax.set_yticks(yy)
 ax.set_yticklabels([c[0] for c in causes], fontsize=FS - 1)
-ax.set_xlim(0, 40)
+ax.set_xlim(0, 46)
 ax.set_xlabel("Assemblies (n = 77)", fontsize=FS - 1)
 ax.grid(axis="x", color="#E3E9F1", lw=0.6)
 ax.set_axisbelow(True)

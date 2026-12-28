@@ -29,3 +29,18 @@ Beide: Sensor mit Linearachse/Schlitten. 0804358312: Achse stellt nur die Sensor
 
 ## Zwischenstand Kategorien (77 Fehler-BG)
 Actuator miscounting 29 + 7 = 36; Information overload 12; Gantry test misapplied 10; Incomplete or inconsistent documentation 5 + 1 = 6; Other 2 + 2 = 4 (davon neu: 0804JL5526 Namens-Veto, 0804358312 Hauptfunktion); sporadisch 9; Summe 77.
+
+## Update 28.12.2026 – die 9 sporadischen BG zugeordnet (Begründungen der 11 falschen Läufe gelesen, `sporadische_fehler.py`)
+| BG | falscher Lauf | Vorhersage | Begründung (Kern) | Kategorie |
+|---|---|---|---|---|
+| 0804CW9430 | Flash PDF 1/10 | KE | Pinole (Hub) als translatorische Achse gezählt, R=6, T=1 | Actuator miscounting (zu viele) |
+| 0804GR4842 | Flash PDF 1/10 | LE | Hubachse gezählt (T=1), Greifer nur als Endeffektor | Actuator miscounting (zu viele) |
+| 0804JF2622 | Pro Bild | KE | „Schwenken der Kopfplatte“ als R=1 gezählt | Actuator miscounting (zu viele) |
+| 0804JU4254 | Flash PDF 2/10 | KE | Stopperzylinder als T=1 gezählt | Actuator miscounting (zu viele) |
+| 0804KA8953 | Flash Bild, Pro Bild | KE | zusätzliche translatorische Achse (T=1) | Actuator miscounting (zu viele) |
+| 0804LL3638 | Haiku Text | LE | nur eine Achse gezählt (T=1) | Actuator miscounting (zu wenige) |
+| 0804CH8012 | Flash PDF 1/10 | MA | Gantry-Test als erfüllt gewertet (Führungsschiene mit zwei Trägern = „beidseitig“) | Gantry test misapplied |
+| 0804KC4801 | Haiku Bild | KE | passiv, keine Aktoren, keine Handhabung erkannt, trotzdem KE | Main function misjudged |
+| 0804KU2401 | Flash PDF 1/10 | SO | Namens-Veto: „Hubeinrichtung“ als statischer Träger gedeutet | Main function misjudged |
+
+**Neue Summe (77):** Actuator miscounting 42 (32 zu viele, 10 zu wenige); Information overload 12; Gantry test misapplied 11; Incomplete documentation 6; Main function misjudged 6.
