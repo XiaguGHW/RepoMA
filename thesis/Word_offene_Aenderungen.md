@@ -14,5 +14,7 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 | 6 | 6.3 “The causes of the LLM errors …” 段 | “the justifications given by the models”、“Such justifications can be plausible”、“compared the justifications with the documentation” | 待改 |
 | 7 | 5.7 “To find out why the LLMs …” 段，“The analysis counts assemblies …” 句 | “The errors were counted per assembly rather than per run, because repeated runs of the same configuration often produced the same error. Each assembly was therefore counted only once, even if it was misclassified in several runs.” | 待改 |
 
+**待定（先不改）**：5.7 “Nine assemblies were misclassified in only one or two runs …” 句、“each/the assembly was assigned one primary cause” 句、“The primary causes …” 段的数字、图 5.4。等用户运行 `sporadische_fehler.py`（见 `tools/commands.md`）：若 9 个 BG 都能归类，就改数字和图 5.4，删 “not analysed”；否则写明这 9 个没有归因。初步判断：CW9430、GR4842、LL3638 为执行器计数（83 次里只错一次，理由即该次运行）；CH8012 可能是龙门测试，JU4254、KA8953 可能是执行器计数；KU2401、JF2622、KC4801 待查。
+
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
