@@ -23,7 +23,7 @@ arrow(ax,(mid,m+0.95),(X[3],m+0.95)); arrow(ax,(mid,m-0.95),(X[3],m-0.95))
 ax.plot([0.1,15.9],[3.75,3.75],color=LINE,lw=0.8,ls=(0,(4,3)))
 ax.text(0.1,3.3,"Batch use: many assemblies",fontsize=9.5,fontweight="bold",color=DARK,va="center")
 y=1.1;m=y+H/2
-b(X[0],y,H,"Load Excel list","assemblies and\nrule file",U)
+b(X[0],y,H,"Select files","rule file (lock classes)\nand Excel list",U)
 b(X[1],y,H,"Choose settings","PDF, image or text;\nmodel, number of runs",U)
 b(X[2],y,H,"Classify batch","one result file\nper run",P)
 b(X[3],y,H,"Evaluate results","metrics against\na reference",P)

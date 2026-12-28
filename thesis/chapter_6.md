@@ -201,9 +201,9 @@ The thesis also produced a software prototype, the Bosch Assembly Assistant. It 
 
 ### 6.5.1 Workflow and Functions | 使用流程与功能
 
-The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the user selects a rule file, which in this thesis is the codebook. The assistant extracts the classes and rules from it, and the user checks and locks them. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately with an Excel list and a rule file.
+The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the user selects a rule file, which in this thesis is the codebook. The assistant extracts the classes and rules from it, and the user checks and locks them. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately. Here, too, the user selects a rule file and locks its classes, together with an Excel list of the assemblies.
 
-该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先，用户选择一个规则文件，在本文中就是 Codebook。助手从中提取类别和规则，由用户核对并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动，使用 Excel 列表和规则文件。
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先，用户选择一个规则文件，在本文中就是 Codebook。助手从中提取类别和规则，由用户核对并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动。用户在这里同样要选择规则文件并锁定其中的类别，另外还要选择列有各 BG 的 Excel 列表。
 
 ![Figure 6.1](figures/fig_6_1_assistant_workflow.png)
 
