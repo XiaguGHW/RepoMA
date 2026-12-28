@@ -172,9 +172,9 @@ Classification should not be fully automated. Instead of checking all results, e
 
 分类不应完全自动化。工程师不必检查所有结果，而可以集中在最容易出错的情况：被分为 Combined unit、Linear unit 或 Multi-axis system 的 BG，名称不具体或有误导的 BG，以及资料不完整或互相矛盾的 BG。理由看起来有说服力，或者重复运行结果相同，都不足以省去复核。对多义 BG，应当保存多个类别，使它们在每个类别下都能找到。
 
-The documents should also be prepared before the classification. The main assembly drawing and the bill of materials should come first, while supplier catalogues and manuals should be left out or marked as such. PDF or text input is preferable to images. Contradictory or missing documents cannot be compensated for by the model; such cases should be reported and corrected in Teamcenter or DFC.
+The documents should also be prepared before the classification. The main assembly drawing and the bill of materials should come first. Supplier catalogues and manuals can contain useful details, for example about an actuator, but are usually less important for the main function of the assembly. They should therefore be placed after the main documents and marked as secondary. PDF or text input is preferable to images. Contradictory or missing documents cannot be compensated for by the model; such cases should be reported and corrected in Teamcenter or DFC.
 
-资料也应当在分类之前准备好。主装配图和物料清单应当放在前面，供应商目录和手册应当去掉或加以标注。PDF 或文本输入优于图片。资料矛盾或缺失时，模型无法弥补；这类情况应当报告，并在 Teamcenter 或 DFC 中更正。
+资料也应当在分类之前准备好。主装配图和物料清单应当放在前面。供应商目录和手册可能包含有用的细节，例如关于某个执行器的信息，但对判断 BG 的主功能通常没那么重要。因此，它们应当放在主要资料之后，并标注为次要资料。PDF 或文本输入优于图片。资料矛盾或缺失时，模型无法弥补；这类情况应当报告，并在 Teamcenter 或 DFC 中更正。
 
 Finally, the codebook and the prompt could be refined. As miscounted actuators were the most frequent cause of error, the counting rules offer the greatest potential for improvement. The codebook could list the parts that are not counted, such as guide rods, bearings and movements inside a gripper, and the model could be required to list each actuator with its source in the documents before it assigns a class. This would also make the result easier to check. For the gantry test, pictures of guidance on both sides and of cantilever designs would help both engineers and models. Whether these measures improve accuracy has not been tested in this thesis.
 
