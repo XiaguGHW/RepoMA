@@ -406,6 +406,19 @@ The cost of the LLM-based classification was calculated from the token counts re
 
 LLM 分类的成本按应用程序编程接口（API）报告的 token 数和所用平台的标价计算：Claude 和 Gemini 模型用 Vertex AI，GPT-5.5 和 DeepSeek-V4-Flash 用 Azure AI Foundry（Google Cloud, 2026; Microsoft, 2026）。两个 Claude 模型只有第二批 70 个 BG 的运行完整记录了 token 数，因为脚本最初没有正确读取 Claude 接口返回的 token 数。这个问题在运行第二批之前已经修正，对分类结果没有影响。其他四个配置两批都有 token 数。为了在相同的 BG 上比较所有配置，表 5.6 给出这 70 个 BG 上每个 BG 的平均值，十次运行的配置取所有运行的平均。每个 BG 的成本从 DeepSeek-V4-Flash 的 0.004 美元到 GPT-5.5 的 0.089 美元，Claude Opus 4.8 的单次运行为 0.28 美元。按这些平均值推算，把全部 185 个 BG 分类一次约需 0.70 到 17 美元，用 Claude Opus 4.8 约需 52 美元。
 
+**Table 5.6: Mean token usage, cost and processing time per assembly**
+
+| Configuration | Input tokens | Output tokens | Cost per assembly (USD) | Cost for 185 assemblies (USD) | Time per assembly (s) |
+| --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 (PDF) | 50,933 | 363 | 0.053 | 9.75 | 2.7 |
+| Claude Opus 4.8 (PDF, single run) | 54,792 | 387 | 0.283 | 52.26 | 2.4 |
+| Gemini 2.5 Flash (PDF) | 8,557 | 1,677 | 0.007 | 1.26 | 3.7 |
+| Gemini 2.5 Pro (PDF) | 8,700 | 2,027 | 0.031 | 5.75 | 5.7 |
+| GPT-5.5 (Image) | 17,747 | 301 | 0.089 | 16.50 | 4.5 |
+| DeepSeek-V4-Flash (Text) | 22,201 | 146 | 0.004 | 0.70 | 0.8 |
+
+Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026, with the lower price for cached input tokens (Appendix B). Time: mean duration of the runs with P3 on the 70 assemblies of the second batch divided by 70, with seven parallel requests.
+
 The number of input tokens depended on the extent of the documentation and on how each provider processes the input. Image token counts generally depend on the resolution rather than the content, while text token counts depend on the text length. PDF documents, however, are processed differently: according to the documentation, each page corresponds to a fixed number of tokens for Gemini, whereas Claude additionally receives the text extracted from each page together with the page image (Anthropic, 2026; Google, 2026). Consequently, the input token count of the two Gemini models was only about one sixth of that of the two Claude models for the same PDF documents (about 8,600 compared with 51,000 to 55,000 tokens per assembly). Text input used more input tokens than the PDF input of the Gemini models and the image input of GPT-5.5, with DeepSeek-V4-Flash receiving approximately 22,000 input tokens per assembly. Two reasons contribute to this. First, text input includes the full text of all documents, including lengthy data sheets, so its token count increases with the amount of text, while a page processed as an image is counted equally regardless of its text content. Second, the text files were small enough to be sent in full, whereas some large PDF documents had to be shortened to meet the request size limits.
 
 输入 token 数一方面取决于文档的多少，另一方面取决于各提供方处理输入的方式。图片的 token 数一般取决于分辨率而不是内容，文本 token 数取决于文字长度。PDF 的处理方式则不同：按文档说明，Gemini 每页相当于固定数量的 token，而 Claude 除页面图片外还接收每页提取的文字（Anthropic, 2026; Google, 2026）。因此，同样的 PDF 文档，两个 Gemini 模型的输入 token 数只有两个 Claude 模型的约六分之一（每个 BG 约 8,600 对 51,000 到 55,000 个 token）。文本输入用的 token 比 Gemini 模型的 PDF 输入和 GPT-5.5 的图片输入更多，DeepSeek-V4-Flash 每个 BG 约 22,000 个输入 token。原因有两个：第一，文本输入包含所有文档的全部文字，包括很长的数据表，token 数随文字量增加，而作为图片处理的一页不论文字多少 token 数都一样；第二，文本文件小到可以完整发送，而一些很大的 PDF 文档为满足请求大小限制必须截短。
@@ -422,28 +435,15 @@ Gemini 2.5 Pro reached the highest accuracy (Table 5.4, Figure 5.6) at a cost of
 
 Gemini 2.5 Pro 准确率最高（表 5.4、图 5.6），每个 BG 成本为 0.031 美元。Gemini 2.5 Flash 的成本约为它的五分之一，准确率低 1.5 个百分点，差异不显著（5.6 节）。DeepSeek-V4-Flash 的成本约为 Gemini 2.5 Pro 的八分之一，但准确率低 6.0 个百分点。GPT-5.5 的成本约为 Gemini 2.5 Pro 的三倍，在其十次运行配置下准确率更低。Claude Opus 4.8 因成本较高每个配置只运行一次：每个 BG 0.28 美元，在 token 数相近的情况下约为 Claude Haiku 4.5 的五倍，反映了标价的差别。由于价格经常变化，企业合同的价格也可能不同，表 5.6 中的 token 数可用于按其他价格估算成本。
 
+*[Figure 5.6: Cost per assembly (logarithmic scale) and accuracy of the configurations; accuracy as mean over ten runs, Claude Opus 4.8 single run (open marker); dashed line and grey band: human annotators with 95 % BCa interval]*（图 5.6：每个 BG 的成本（对数刻度）与准确率；Opus 为单次运行（空心点）；虚线和灰带为人工及其区间。文件 `thesis/figures/fig_5_5_cost_accuracy.png`。）
+
+<img src="figures/fig_5_5_cost_accuracy.png" alt="Figure 5.6" width="720">
+
 ### 处理时间
 
 The processing time was recorded for the runs on the 70 assemblies of the second batch, in which seven requests were processed in parallel. Depending on the configuration, a run took a mean of between about one minute (DeepSeek-V4-Flash) and about seven minutes (Gemini 2.5 Pro), corresponding to 0.8 to 5.7 s per assembly (Table 5.6; durations of the runs in Table E.7). As the requests ran in parallel, these values describe the throughput of a run rather than the time for a single request. In the workshop, the engineers needed a mean of 31 s and the students 42 s per assembly (Section 4.5.3). These times are not directly comparable: the human annotators worked on one assembly at a time and searched for the information themselves in Teamcenter and DFC, whereas the LLMs processed several assemblies in parallel, and their times do not include the export and preparation of the documents. A main advantage of the LLM-based classification is that many assemblies can be processed in parallel at low cost.
 
 处理时间记录自第二批 70 个 BG 的运行，运行时同时处理七个请求。不同配置跑完一次平均需要约 1 分钟（DeepSeek-V4-Flash）到约 7 分钟（Gemini 2.5 Pro），相当于每个 BG 0.8 到 5.7 秒（表 5.6；各次运行的时长见表 E.7）。由于请求是并行的，这些数值描述的是一次运行的吞吐量，而不是单个请求的耗时。研讨会中工程师每个 BG 平均用 31 秒，学生 42 秒（4.5.3 节）。这些时间不能直接比较：人工标注者一次处理一个 BG，并自己在 Teamcenter 和 DFC 中查资料；LLM 则并行处理多个 BG，时间也不包括文档的导出和准备。基于 LLM 的分类的一个主要优势是能以低成本并行处理大量 BG。
-
-**Table 5.6: Mean token usage, cost and processing time per assembly**
-
-| Configuration | Input tokens | Output tokens | Cost per assembly (USD) | Cost for 185 assemblies (USD) | Time per assembly (s) |
-| --- | --- | --- | --- | --- | --- |
-| Claude Haiku 4.5 (PDF) | 50,933 | 363 | 0.053 | 9.75 | 2.7 |
-| Claude Opus 4.8 (PDF, single run) | 54,792 | 387 | 0.283 | 52.26 | 2.4 |
-| Gemini 2.5 Flash (PDF) | 8,557 | 1,677 | 0.007 | 1.26 | 3.7 |
-| Gemini 2.5 Pro (PDF) | 8,700 | 2,027 | 0.031 | 5.75 | 5.7 |
-| GPT-5.5 (Image) | 17,747 | 301 | 0.089 | 16.50 | 4.5 |
-| DeepSeek-V4-Flash (Text) | 22,201 | 146 | 0.004 | 0.70 | 0.8 |
-
-Note: Token usage and cost: means per assembly over the 70 assemblies of the second batch and all runs (ten runs; Claude Opus 4.8: one run), one request each; output tokens include reasoning tokens; cost for 185 assemblies extrapolated from the mean per assembly. List prices as of December 2026, with the lower price for cached input tokens (Appendix B). Time: mean duration of the runs with P3 on the 70 assemblies of the second batch divided by 70, with seven parallel requests.
-
-*[Figure 5.6: Cost per assembly (logarithmic scale) and accuracy of the configurations; accuracy as mean over ten runs, Claude Opus 4.8 single run (open marker); dashed line and grey band: human annotators with 95 % BCa interval]*（图 5.6：每个 BG 的成本（对数刻度）与准确率；Opus 为单次运行（空心点）；虚线和灰带为人工及其区间。文件 `thesis/figures/fig_5_5_cost_accuracy.png`。）
-
-<img src="figures/fig_5_5_cost_accuracy.png" alt="Figure 5.6" width="720">
 
 ### 与 Word 旧版（r25）相比的修改
 
