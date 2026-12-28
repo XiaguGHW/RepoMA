@@ -217,9 +217,9 @@ To compare models, the same question can be sent to two to four models, which re
 
 要对比模型，可以把同一个问题发送给两到四个模型，它们得到相同的规则和文档。它们的回答一起显示，差异因此一目了然。这有助于找出需要更仔细检查的 BG。
 
-In addition, many assemblies can be classified in one batch, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
+In addition, many assemblies can be classified in one batch, using PDF, image or text input. The results can then be evaluated against reference labels defined by the user, with one or more admissible classes per assembly. The user can change these reference labels in the assistant at any time and save them as a new reference version. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
 
-此外，可以用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
+此外，可以用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照用户设定的参考标签进行评估，每个 BG 可以有一个或多个允许的类别。用户可以随时在助手中修改这些参考标签，并保存为新的参考版本。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
 
 ### 6.5.2 Relation to the Experimental Results | 与实验结果的关系
 
