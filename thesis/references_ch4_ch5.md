@@ -413,7 +413,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 
 | ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
 |---|---|---|---|---|---|---|
-| ☐ | 6-1 | 6.3 | … because reasoning cannot be switched off for Gemini 2.5 Pro | (Google Cloud, 2026)，黄色<br>搜 “Thinking” | 普通 | (Google Cloud, 2026c) |
+| ☑ | 6-1 | 6.3 | … because reasoning cannot be switched off for Gemini 2.5 Pro | (Google Cloud, 2026)，黄色<br>搜 “Thinking” | 普通 | (Google Cloud, 2026c) |
 
 ## 7 新增：6.3 的 Google Cloud 引用（*Thinking*），具体步骤（28.12.2026）
 

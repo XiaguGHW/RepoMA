@@ -7,6 +7,6 @@
 | # | 位置 | 修改 | 状态 |
 |---|---|---|---|
 
-由用户完成：6.3 黄色引用（Google Cloud, Thinking）换成 Zotero（步骤：`references_ch4_ch5.md` 第 7 节）；图 6.2 截图；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
+由用户完成：图 6.2 截图；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
