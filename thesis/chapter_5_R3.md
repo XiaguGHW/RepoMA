@@ -469,9 +469,9 @@ Over ten runs with P3, the five configurations reached mean accuracies between 8
 
 用 P3 运行十次时，五个配置的平均准确率在 89.1 % 到 97.2 % 之间，人工标注者为 89.3 %；各次运行之间波动很小。两个 Gemini 模型显著高于人工标注者，另外三个配置与人工没有显著差异。在 27 个多义 BG 上，Gemini 2.5 Pro 显著高于人工，Claude Haiku 4.5 显著低于人工。
 
-Most LLM errors resulted from miscounted actuators or from supplier documents that outweighed the main drawing. Combined unit was among the most difficult classes for all configurations and the most difficult class for the human annotators. The cost ranged from USD 0.004 to 0.28 per assembly; Gemini 2.5 Pro, which reached the highest mean accuracy over ten runs, cost USD 0.031. The implications and limitations of these results are discussed in Chapter 6.
+Most LLM errors resulted from miscounted actuators or from supplier documents that outweighed the main drawing. Combined unit was the most difficult class for the human annotators and also one of the most difficult classes for all LLM configurations. The cost ranged from USD 0.004 to 0.28 per assembly; Gemini 2.5 Pro, which reached the highest mean accuracy over ten runs, cost USD 0.031. The implications and limitations of these results are discussed in Chapter 6.
 
-大多数 LLM 错误来自执行器数错，或供应商资料盖过了主图纸。Combined unit 对所有配置来说都是最难的类别之一，对人工标注者则是最难的类别。每个 BG 的成本为 0.004 到 0.28 美元；十次运行平均准确率最高的 Gemini 2.5 Pro 为 0.031 美元。这些结果的意义和局限在第六章讨论。
+大多数 LLM 错误来自执行器数错，或供应商资料盖过了主图纸。Combined unit 对人工标注者是最难的类别，对所有 LLM 配置也是最难的类别之一。每个 BG 的成本为 0.004 到 0.28 美元；十次运行平均准确率最高的 Gemini 2.5 Pro 为 0.031 美元。这些结果的意义和局限在第六章讨论。
 
 ## 待办：5.7 错误分析（18.12.）
 - ~~重新统计错误原因~~：已完成（18.12.），77 个 BG 全部归类，5.7 草稿已写。
