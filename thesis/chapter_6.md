@@ -260,9 +260,13 @@ Several questions remain for future work. First, the approach should be tested w
 
 仍有几个问题留给今后的研究。第一，应当用更多 BG 检验该方法，特别是多义的和名称不具体的 BG，以及来自其他公司和领域的数据。第二，可以把分类分成两步：模型先以结构化形式提取执行器及其出处，再由决策表得出类别。这样计数错误会直接显现出来。同时应当为 Combined unit 和 Gantry 判断制定更精确的规则。
 
-Third, complete examples could be added to the prompt, consisting of the documents of an assembly, its correct class and a short justification. The 14 assemblies used for prompt development would be suitable, as they are not part of the evaluation. Because such examples increase the size of the request, they could initially be limited to classes that are easily confused, such as Combined unit, Linear unit and Multi-axis system. Finally, it should be examined whether the classification actually supports reuse in practice. This would require linking the classes to the existing search and measuring whether engineers find suitable assemblies faster and reuse them more often.
+Third, complete examples could be added to the prompt, consisting of the documents of an assembly, its correct class and a short justification. The 14 assemblies used for prompt development would be suitable, as they are not part of the evaluation. Because such examples increase the size of the request, they could initially be limited to classes that are easily confused, such as Combined unit, Linear unit and Multi-axis system.
 
-第三，可以在 prompt 中加入完整的例子，包括一个 BG 的资料、正确类别和简短理由。用于 prompt 开发的 14 个 BG 适合作为例子，因为它们不在评估集中。由于这样的例子会增大请求，起初可以只限于容易混淆的类别，例如 Combined unit、Linear unit 和 Multi-axis system。最后，应当研究这种分类在实践中是否真的促进复用。这需要把类别接入现有搜索，并测量工程师是否更快找到合适的 BG、是否更常复用它们。
+第三，可以在 prompt 中加入完整的例子，包括一个 BG 的资料、正确类别和简短理由。用于 prompt 开发的 14 个 BG 适合作为例子，因为它们不在评估集中。由于这样的例子会增大请求，起初可以只限于容易混淆的类别，例如 Combined unit、Linear unit 和 Multi-axis system。
+
+Finally, it should be examined whether the classification actually supports reuse in practice. This would require linking the classes to the existing search and measuring whether engineers find suitable assemblies faster and reuse them more often. This thesis provides a basis for this: a codebook with clear classification rules, a reviewed reference dataset, and evidence that LLMs can apply these rules reliably. Existing assemblies could thus be found not only by their number or designation, but also by their function.
+
+最后，应当研究这种分类在实践中是否真的促进复用。这需要把类别接入现有搜索，并测量工程师是否更快找到合适的 BG、是否更常复用它们。本文为此提供了基础：一套规则明确的 codebook、一个经过复核的参考数据集，以及 LLM 能够可靠应用这些规则的证据。这样，已有的 BG 将不仅能按编号或名称，还能按功能找到。
 
 （以下为素材）
 
