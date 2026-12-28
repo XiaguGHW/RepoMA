@@ -24,6 +24,26 @@ class Fig:
             r=p.add_run(); r.text=t; r.font.size=Pt(size); r.font.bold=bold; r.font.name='Arial'; r.font.color.rgb=RGBColor.from_string(color)
         if name: b.name=name
         return b
+    def path(s,*pts):
+        for i in range(len(pts)-1): s.line(*pts[i],*pts[i+1],head=i==len(pts)-2)
+    def text(s,x,y,w,h,t,bold=False,size=12,align='l',color=BLACK): return s.box(x,y,w,h,[(l,bold) for l in t.split('\n')],fill=None,color=color,size=size,align=align,pad=0)
+    def tb(s,x,y,w,h,title,sub='',fill=DARK,color=WHITE,size=12,sub_size=11,align='c',pad=.12):
+        b=s.box(x,y,w,h,[(l,True) for l in title.split('\n')]+[(l,False) for l in sub.split('\n') if l],fill=fill,color=color,size=size,align=align,pad=pad)
+        n=len(title.split('\n'))
+        for p in b.text_frame.paragraphs[n:]:
+            for r in p.runs: r.font.size=Pt(sub_size)
+        return b
+    def diamond(s,cx,cy,w,h,t,fill=BAND,color=BLACK,size=11):
+        s.box(cx-w/2,cy-h/2,w,h,t)._element; b=s.s.shapes[-1]; b.auto_shape_type; b._element.spPr.find(qn('a:prstGeom')).set('prst','diamond')
+        b.fill.fore_color.rgb=RGBColor.from_string(fill); b.text_frame.clear(); b.text_frame.margin_left=b.text_frame.margin_right=0; b.text_frame.word_wrap=False
+        for i,l in enumerate(t.split('\n')):
+            p=b.text_frame.paragraphs[0] if i==0 else b.text_frame.add_paragraph(); p.alignment=PP_ALIGN.CENTER; r=p.add_run(); r.text=l; r.font.size=Pt(size); r.font.name='Arial'; r.font.color.rgb=RGBColor.from_string(color)
+    def pic(s,path,x,y,w,h):
+        from PIL import Image
+        iw,ih=Image.open(path).size; k=min(w/iw,h/ih); s.s.shapes.add_picture(path,Cm(x+(w-iw*k)/2),Cm(y+(h-ih*k)/2),Cm(iw*k),Cm(ih*k))
+    def legend(s,x,y,items):
+        for f,t in items:
+            s.box(x,y,.55,.4,'',fill=f); s.text(x+.75,y-.1,6,.6,t,size=11); x+=1.3+len(t)*.21
     def line(s,x1,y1,x2,y2,head=True):
         c=s.s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,Cm(x1),Cm(y1),Cm(x2),Cm(y2)); st=c._element.find(qn('p:style')); st is not None and c._element.remove(st); c.line.width=Pt(1.25); c.line.color.rgb=RGBColor.from_string(LINE)
         if head:

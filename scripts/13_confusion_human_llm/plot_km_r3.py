@@ -64,6 +64,10 @@ def draw(ax, rows, title, show_rows):
     nr, nc = len(rows), len(COLS)
     n_uni = sum(1 for r in rows if not r[0].startswith("{"))
     for i, (ref, allowed, vals, n) in enumerate(rows):
+        if ST.get("errfill"):
+            for j, v in enumerate(vals):
+                if round(v, 1) and COLS[j] not in allowed:
+                    ax.add_patch(plt.Rectangle((j, i), 1, 1, fc=ST["errfill"], ec="none", zorder=-1))
         if ST["okfill"]:
             for j, c in enumerate(COLS):
                 if c in allowed:
@@ -106,6 +110,7 @@ def main():
     ap.add_argument("--md", required=True)
     ap.add_argument("--out", default="fig_5_1_konfusion_r3.png")
     ap.add_argument("--hoch", action="store_true", help="Hochformat: 3 Zeilen x 2 Spalten (für die Word-Seite)")
+    ap.add_argument("--iced", action="store_true", help="Farben wie im ICED-Paper: Blau = zulässig, Orange hinterlegt = Fehler")
     ap.add_argument("--breite-cm", type=float, default=0,
                     help="mit --hoch: in Endgröße zeichnen (z. B. 16 = Textbreite), Schrift dann in echten pt")
     a = ap.parse_args()
@@ -118,13 +123,16 @@ def main():
         FS[0] = 0.93
         ST.update(ok="#1F4E79", err="#C0392B", frame="black", grid="black", okfill="#DEEBF7",
                   title="#1F4E79", bold_title=True)
+        if a.iced:
+            FS[0] = 1.07
+            ST.update(ok="#00519E", err="#000000", errfill="#F9C9A5", okfill="#CCDCEB", frame="#3E444C", grid="#A0A0A0", title="black")
         w = a.breite_cm / 2.54
-        fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * 1.32), facecolor="white")
+        fig, axes = plt.subplots(nrow, ncol, figsize=(w, w * (1.30 if a.iced else 1.32)), facecolor="white")
         for k, ((key, title), ax) in enumerate(zip(PANELS, axes.flat)):
             draw(ax, data[key], title, show_rows=(k % ncol == 0))
         fig.tight_layout(pad=0.2, h_pad=0.8, w_pad=1.6)
         stem = a.out.rsplit(".", 1)[0]
-        fig.savefig(a.out, dpi=300, facecolor="white")
+        fig.savefig(a.out, dpi=400 if a.iced else 300, facecolor="white")
         fig.savefig(stem + ".svg", facecolor="white")
         fig.savefig(stem + ".pdf", facecolor="white")
         print("gespeichert:", a.out)

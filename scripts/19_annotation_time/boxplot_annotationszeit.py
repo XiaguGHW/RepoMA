@@ -89,17 +89,17 @@ def zeichne_histogramm(daten, xmax, f):
     """Anteil der Klassifikationen je 10-s-Intervall, eine Fläche je Gruppe."""
     fs, breite = f["fs"], 10
     ende = xmax or np.ceil(max(v.max() for v in daten.values()) / 20) * 20
-    fig, axs = plt.subplots(1, 2, figsize=(16 / 2.54, 5.6 / 2.54), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(16.5 / 2.54, 7.6 / 2.54), sharey=True)
     hoehe = 0
     for ax, (k, w) in zip(axs, daten.items()):
         h, kanten = np.histogram(w, bins=np.arange(0, ende + breite, breite))
         anteil = h / len(w) * 100
         hoehe = max(hoehe, anteil.max())
         ax.bar(kanten[:-1], anteil, width=breite * 0.88, align="edge", color=f["mittel"], zorder=3)
-        ax.set_title(f"{k} (n = {len(w)})", fontsize=fs + 0.5, fontweight="bold", color=f["dunkel"], pad=5)
+        ax.set_title(f"{k} (n = {len(w)})", fontsize=fs + 1, fontweight="bold", color=f["dunkel"], pad=5)
         ax.set_xlim(0, ende)
-        ax.set_xticks(np.arange(0, ende + 1, 40))
-        ax.set_xlabel("Annotation time per assembly (s)", fontsize=fs)
+        ax.set_xticks(np.arange(0, ende + 1, 60))
+        ax.set_xlabel("Time per assembly (s)", fontsize=fs)
         ax.grid(axis="y", color=f["gitter"], lw=0.6)
         achse(ax, f)
         ax.text(0.97, 0.90, f"Median {np.median(w):.0f} s\nMean {w.mean():.0f} s", transform=ax.transAxes, ha="right",
@@ -140,13 +140,13 @@ def main():
         if schlecht:
             print(f"  {len(schlecht)} Zellen nicht lesbar, z. B. {', '.join(schlecht[:5])}")
 
-    # Stil wie Abb. 5.2 / 5.4 / 5.5 (thesis/figures/figstyle.py): 16 cm breit, Blau-Palette
+    # Stil wie die übrigen Abbildungen (thesis/figures/iced_style.py): 16,5 cm breit, 11/12 pt
     vorhanden = {f.name for f in font_manager.fontManager.ttflist}
     schrift = next((f for f in ("Arial", "Liberation Sans") if f in vorhanden), "DejaVu Sans")
-    dunkel, mittel, linie, gitter, fs = "#1F4E79", "#2E75B6", "#8EA9C9", "#E3E9F1", 9
+    dunkel, mittel, linie, gitter, fs = "#000000", "#00519E", "#787271", "#D9D9D9", 11
     plt.rcParams.update({"font.family": schrift, "font.size": fs, "axes.edgecolor": linie, "axes.linewidth": 0.8,
                          "xtick.color": "#333333", "ytick.color": "#333333",
-                         "xtick.labelsize": fs - 1, "ytick.labelsize": fs - 1})
+                         "xtick.labelsize": fs, "ytick.labelsize": fs})
     hell, grau = "#DEEBF7", "#7F7F7F"
     art = {"balken": zeichne_balken, "histogramm": zeichne_histogramm}[a.art]
     fig = art(daten, a.max, dict(dunkel=dunkel, mittel=mittel, hell=hell, grau=grau, gitter=gitter, fs=fs))
@@ -154,7 +154,7 @@ def main():
         oben = [int((v > a.max).sum()) for v in daten.values()]
         print(f"Oberhalb von {a.max:g} s nicht dargestellt: Engineers {oben[0]}, Students {oben[1]} (in der Bildunterschrift nennen)")
     ziel = datei.with_name("Boxplot_Annotationszeit.png")
-    fig.savefig(ziel, dpi=300)
+    fig.savefig(ziel, dpi=400)
     print("Gespeichert:", ziel)
 
 

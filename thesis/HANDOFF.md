@@ -269,3 +269,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 
 - 28.12. Word v1.3：用户 22:18 的 Word + 清单 1–24（`tools/word_patch/patch_v13.py`）；79 个 Zotero 字段、45 条批注不变；与 md 对照无内容差异。下次以用户最新 Word 为准。
 - 28.12. 23:10 Word v1.4：用户插入图 6.2 的 v1.3 + 遮住零件号、图注补充、Jonas 28.12. 的 20 条批注（共 65 条）。截图不进 repo。下一步：第 1、2 章按 `Kommentare_Jonas_28.12.md` 改 md（等用户说开始）；图等 Folienmaster。
+- 28.12. 图按 ICED 样式全部重画（`iced_style.py`、`make_schemes_iced.py`、`make_charts_iced.py`、`make_cad_iced.py`），用户看过后放进 Word v1.5。
