@@ -209,9 +209,9 @@ The assistant is a web application that runs locally on the user's computer. Onl
 
 *Figure 6.1: Workflow of the Bosch Assembly Assistant*
 
-For a classification, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask further questions, for example why a certain actuator was not counted or which document mentions it.
+For a classification, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask the model further questions about the assembly, which it answers on the basis of the rules and the documents. Examples are why a certain actuator was not counted or which document mentions it.
 
-分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后用户可以继续提问，例如某个执行器为什么没有计入，或者哪份文档提到了它。
+分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后，用户可以就这个 BG 继续向模型提问，模型依据规则和文档回答。例如某个执行器为什么没有计入，或者哪份文档提到了它。
 
 To compare models, the same question can be sent to two to four models, which receive the same rules and documents. Their answers are shown together, so that differences become visible. This can help to identify assemblies that require closer examination.
 
