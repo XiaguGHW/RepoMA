@@ -97,9 +97,9 @@ RQ3 can thus be answered as follows: accuracy benefits most from explicit classi
 
 ## 6.2 Comparison with Related Work | 与现有研究比较（约 0.5–1 页）
 
-The studies reviewed in Section 2.7 differ from this thesis in their data, classes and tasks, so that accuracies cannot be compared directly. The comparison is therefore limited to the main findings.
+This section compares the results of this thesis with the studies reviewed in Section 2.7. As these studies used different data, classes and tasks, their accuracies cannot be compared directly with those reported here. The comparison therefore focuses on the main findings.
 
-2.7 节回顾的研究在数据、类别和任务上都与本文不同，因此不能直接比较准确率。这里只比较主要发现。
+本节将本文的结果与第 2.7 节回顾的研究进行比较。由于这些研究使用的数据、类别和任务不同，它们的准确率不能与本文的准确率直接比较。因此，这里重点比较主要发现。
 
 The first finding concerns the role of names. Meltzer et al. (2024) showed that LLMs can use the semantic information in part and assembly names, but also that relying on text alone has limits. The experiment without documentation confirms both for assemblies from industrial practice: the designation was often sufficient, but every assembly with a misleading designation was misclassified. While Elhambakhsh et al. (2025) and Grandi and Riquelme (2025) used names as the only input, this thesis also shows how much the technical documentation adds, and for which assemblies. In contrast to Elhambakhsh et al., no fine-tuning was required; the classification rules were provided in the prompt instead.
 
