@@ -12,6 +12,7 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 | 4 | 5.4 “Of the 214 incorrect …” 段 | “The justifications of these classifications suggest two likely causes …” | 待改 |
 | 5 | 5.7 “The primary causes …” 段（信息过载） | “in their justifications, the models mainly described …” | 待改 |
 | 6 | 6.3 “The causes of the LLM errors …” 段 | “the justifications given by the models”、“Such justifications can be plausible”、“compared the justifications with the documentation” | 待改 |
+| 7 | 5.7 “To find out why the LLMs …” 段，“The analysis counts assemblies …” 句 | “The errors were counted per assembly rather than per run, because repeated runs of the same configuration often produced the same error. Each assembly was therefore counted only once, even if it was misclassified in several runs.” | 待改 |
 
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
