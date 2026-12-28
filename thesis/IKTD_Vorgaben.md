@@ -12,3 +12,6 @@
 
 Zotero 要补：会议论文集名称（Berg-Kirkpatrick 2012, Koehn 2004, Karhunen 2024, Plank 2022, Shankar 2020, Fastabend 2027）；出版地（Hall 1992, Thulin 2024, Krippendorff 2018, Hesse & Malisa 2024, Efron & Tibshirani 1993, Pahl 2021）；arXiv 条目 “Extra” 里的 `publisher: [object Object]` 删掉。
 引用格式不再问 Jonas（用户 28.12. 决定）。
+
+## 重画图的样式（28.12.，以 Jonas 论文的图为准，不再要 Folienmaster）
+Arial，尽量 12 pt（至少 10）；直角实心框，无边框；蓝 #00519E、深灰 #3E444C 配白字；底色 #EDEDED；细直角箭头 #787271；图中强调色橙；标题加粗，说明用正常字重；不用浅灰小字、圆角、浅蓝底框。
