@@ -1526,6 +1526,38 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(background(), light)
         self.completed("theme switch")
 
+    def test_only_the_conversation_scrolls(self):
+        """Top bar, chat header and question field stay in view at every browser zoom."""
+        page = self.page
+        page.evaluate("""() => {for (let i = 0; i < 12; i++) {message('Frage ' + i, 'user');
+            message('Die Baugruppe enthaelt einen Greifer mit Sensor. '.repeat(12))}}""")
+        for width, height in ((2866, 1400), (1920, 940), (1280, 627), (960, 470), (768, 376), (640, 313), (480, 235)):
+            with self.subTest(width=width):
+                page.set_viewport_size({"width": width, "height": height})
+                page.mouse.move(width / 2, page.eval_on_selector(
+                    "#chat", "n => {let r = n.getBoundingClientRect(); return (r.top + r.bottom) / 2}"))
+                for wheel in (99999, -99999):
+                    page.mouse.wheel(0, wheel)
+                    page.wait_for_function(
+                        "end => {let c = $('chat'); return end ? c.scrollTop + c.clientHeight > c.scrollHeight - 2 : c.scrollTop === 0}",
+                        arg=wheel > 0)
+                    self.assertEqual(page.evaluate("scrollY"), 0)
+                    for part in (".topbar", ".chat-header", ".header-action", "#question", "#composertools"):
+                        box = page.locator(part).first.bounding_box()
+                        self.assertGreaterEqual(box["y"], 0, part)
+                        self.assertLessEqual(box["y"] + box["height"], height, part)
+                self.assertGreater(page.eval_on_selector("#chat", "n => n.clientHeight"), 40)
+        page.set_viewport_size({"width": 1440, "height": 900})
+        # New text keeps the end in view, but does not pull the user away from what they read.
+        page.evaluate("$('chat').scrollTop = 1e9; followChat(() => $('chat').lastChild.append('neu '.repeat(900)))")
+        self.assertLess(page.evaluate("$('chat').scrollHeight - $('chat').scrollTop - $('chat').clientHeight"), 2)
+        page.evaluate("$('chat').scrollTop = 200; followChat(() => message('mehr'))")
+        self.assertEqual(page.evaluate("$('chat').scrollTop"), 200)
+        # The rule review starts at its beginning, not where the conversation was.
+        page.evaluate("$('chat').scrollTop = 1e9; openRuleArea()")
+        self.assertEqual(page.evaluate("$('chat').scrollTop"), 0)
+        self.completed("fixed frame")
+
     def test_export_asks_where_to_save_and_says_so(self):
         """Export chat: a Save-as window picks the file (cancel: nothing); without that window: download."""
         target = Path(tempfile.mkdtemp()) / "mein Export.md"
