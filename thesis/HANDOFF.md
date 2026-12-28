@@ -268,3 +268,4 @@ r41 正文第 1–5 章共 40 页（5.9 和第 6 章未写）。按价值排序�
 - 28.12.：**Word v1.2**（最新）= v1.1 + `tools/word_patch/patch_v12.py`（26 条全部完成；Zotero 78、批注 45 不变）。新清单从头开始。
 
 - 28.12. Word v1.3：用户 22:18 的 Word + 清单 1–24（`tools/word_patch/patch_v13.py`）；79 个 Zotero 字段、45 条批注不变；与 md 对照无内容差异。下次以用户最新 Word 为准。
+- 28.12. 23:10 Word v1.4：用户插入图 6.2 的 v1.3 + 遮住零件号、图注补充、Jonas 28.12. 的 20 条批注（共 65 条）。截图不进 repo。下一步：第 1、2 章按 `Kommentare_Jonas_28.12.md` 改 md（等用户说开始）；图等 Folienmaster。
