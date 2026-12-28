@@ -113,9 +113,9 @@ The third finding concerns examples in the prompt. In the study by Liu et al. (2
 
 第三个发现涉及 prompt 中的例子。在 Liu et al. (2026) 的研究中，加入纠正后的错误示例使零件检索的准确率最多提高了 23.4 个百分点。在本文中，P4 的四个带答案的例子没有带来一致的改善。不过它们只是简短的文字描述，而且 P4 的规则也比 P3 更详细。因此，带有完整资料的例子是否更有效，仍不清楚。
 
-Finally, the results support the view that several labels can be valid for one item, as has been shown for image datasets (Beyer et al., 2020; Shankar et al., 2020) and discussed for human annotation in general (Plank, 2022). About 15 % of the assemblies had more than one admissible class. Evaluating them against a single label would have counted justified classifications as errors, for humans and LLMs alike. In this way, the thesis addresses the gap identified in Section 2.7: it combines the documentation available in industrial practice, compares LLMs with several human annotators under the same rules, and represents ambiguity explicitly.
+Finally, the results support the view that several labels can be valid for one item, as has been shown for image datasets (Beyer et al., 2020; Shankar et al., 2020) and discussed for human annotation in general (Plank, 2022). About 15 % of the assemblies had more than one admissible class. If only a single label had been used for the evaluation, some justified classifications by both humans and LLMs would have been counted as errors. In this way, the thesis addresses the gap identified in Section 2.7: it combines the documentation available in industrial practice, compares LLMs with several human annotators under the same rules, and represents ambiguity explicitly.
 
-最后，结果支持这样的观点：一个对象可以有多个有效标签，这在图像数据集上已有证明（Beyer et al., 2020; Shankar et al., 2020），对人工标注也有一般性的讨论（Plank, 2022）。约 15 % 的 BG 有不止一个允许的类别。如果用单一标签评估，无论对人还是对 LLM，都会把有依据的分类算作错误。由此，本文回应了 2.7 节指出的研究空缺：结合了工业实践中可用的文档，在相同规则下把 LLM 与多名人工标注者比较，并明确表示了歧义。
+最后，结果支持这样的观点：一个对象可以有多个有效标签，这在图像数据集上已有证明（Beyer et al., 2020; Shankar et al., 2020），对人工标注也有一般性的讨论（Plank, 2022）。约 15 % 的 BG 有不止一个允许的类别。如果仅仅用单一标签来评估，那么人和 LLM 的一些有依据的分类都会被算作错误。由此，本文回应了 2.7 节指出的研究空缺：结合了工业实践中可用的文档，在相同规则下把 LLM 与多名人工标注者比较，并明确表示了歧义。
 
 （以下为素材）
 
