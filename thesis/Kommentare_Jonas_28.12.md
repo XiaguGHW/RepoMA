@@ -8,7 +8,7 @@
 | 1 | 封面 | Erst englischer Titel dann deutscher auf deckblättern, da arbeit auf englisch geschrieben ist | 两张封面都先英文后德文；同时改错字 “assemly” | 待改 |
 | 2 | 1，第 1 章引言 | gut | – | 无需改 |
 | 3 | 1，1.1 第一段 | Verweis / Zitat auf ICED-Paper oder SSP-Abstract fehlt hier. Dieser Absatz ist ja dort der Einleitungstext. Bitte ergänzen. | 注明本段依据 Fastabend et al. (2027) | 待改 |
-| 4 | 1，1.1 第二段 | Verweis korrekt formatiert? | APA 7 正确；问 Jonas 是否要 ICED 的 2026a/b 写法 | 问 Jonas |
+| 4 | 1，1.1 第二段 | Verweis korrekt formatiert? | 改为 IKTD 模板格式（`IKTD_Vorgaben.md`），不再问 Jonas | 待改 |
 | 5 | 1，1.2 第一段 | Grammar correct here? (“and”) | 分成两句 | 待改 |
 | 6 | 3，图 1.1 | Schriftgrösse in abbildung nicht kleiner als im Text wenn möglich … Farbschema /Layout … Stuttgarter Maschinenbau Folienmaster … | 所有图统一重画；需要 Folienmaster | 待改 |
 | 7 | 4，2.1 标题 | In diesem Kapitel wäre eine etwas umfangreichere Quellenarbeit und etwas ausführlichere Details hilfreich. | 扩充，加 Hirtz et al. (2002)、Hesse & Malisa (2024) | 待改 |
