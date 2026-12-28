@@ -213,6 +213,10 @@ When a single assembly is classified, the model receives the locked rules, the s
 
 对单个 BG 分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后，用户可以就这个 BG 继续向模型提问，模型依据规则和文档回答。例如某个执行器为什么没有计入，或者哪份文档提到了它。
 
+（图 6.2 是用户的软件截图，只在 Word 中）
+
+*Figure 6.2: Result of a classification in the Bosch Assembly Assistant (class names as in the German codebook; part number removed)*
+
 To compare models, the same question can be sent to two to four models, which receive the same rules and documents. Their answers are shown together, so that differences become visible. This can help to identify assemblies that require closer examination.
 
 要对比模型，可以把同一个问题发送给两到四个模型，它们得到相同的规则和文档。它们的回答一起显示，差异因此一目了然。这有助于找出需要更仔细检查的 BG。
