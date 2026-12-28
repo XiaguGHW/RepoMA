@@ -41,9 +41,9 @@ Two aspects must be considered when interpreting this comparison. First, the hum
 
 解读这一比较时要考虑两点。第一，人工准确率基于参与者各自单独的判断。多名标注者共同作出的决定可能更准确，但本文没有研究。第二，条件不同：参与者没有时间压力，但需要自己查找信息，而 LLM 得到的是整理好的资料。因此结果表明的是 LLM 与研讨会条件下单个标注者的比较，而不是与人工所能达到的最好分类的比较。
 
-On the ambiguous assemblies, the results differed more between the models. Gemini 2.5 Pro also exceeded the human annotators there, whereas Claude Haiku 4.5 was significantly less accurate than them. A high accuracy on unambiguous assemblies thus does not guarantee that a model also recognises which classes are admissible in ambiguous cases. Whether the Gemini models generally handle ambiguity better remains open because of the small number of ambiguous assemblies (Section 5.6).
+On the ambiguous assemblies, the results differed more between the models. Gemini 2.5 Pro was significantly more accurate than the human annotators, whereas Claude Haiku 4.5 was significantly less accurate. A high accuracy on unambiguous assemblies thus does not guarantee that a model also recognises which classes are admissible in ambiguous cases. Whether the Gemini models generally handle ambiguity better remains open because of the small number of ambiguous assemblies (Section 5.6).
 
-在多义 BG 上，各模型的结果差别更大。Gemini 2.5 Pro 在这里也高于人工，而 Claude Haiku 4.5 显著低于人工。因此单义 BG 上的高准确率并不保证模型在有歧义时也能识别哪些类别是允许的。由于多义 BG 数量少，Gemini 模型是否普遍更会处理歧义仍不能确定（5.6 节）。
+在多义 BG 上，各模型的结果差别更大。Gemini 2.5 Pro 的准确率显著高于人工标注者，而 Claude Haiku 4.5 显著更低。因此单义 BG 上的高准确率并不保证模型在有歧义时也能识别哪些类别是允许的。由于多义 BG 数量少，Gemini 模型是否普遍更会处理歧义仍不能确定（5.6 节）。
 
 Humans and LLMs had similar difficulties. Both most often failed at Combined unit or at distinguishing it from neighbouring classes, and in both cases errors arose from counting the actuators and from the gantry test. This suggests that these difficulties lie partly in the classification task itself and not only in the abilities of the models. The errors differ, however, in how they can be detected. When several participants classified the same assembly, errors of individuals became visible as disagreement. Claude Haiku 4.5, DeepSeek-V4-Flash and GPT-5.5, by contrast, repeated most of their errors in all ten runs, so that a stable prediction of these models is not evidence of a correct one.
 
