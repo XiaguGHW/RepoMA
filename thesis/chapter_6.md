@@ -11,9 +11,9 @@ This chapter interprets the results of Chapters 4 and 5. It first answers the th
 
 ### 6.1.1 Rule-Based Classification and Human Consistency (RQ1) | 规则分类与人工一致性
 
-RQ1 asked how assemblies can be classified consistently by their main function using a set of rules, and how consistently human annotators apply these rules. The results show that such a classification is possible if the class is derived from verifiable features of the assembly rather than from its designation or an overall impression. The codebook therefore prescribes a fixed sequence: the main function is determined, the rotary and translational actuators are counted, and the class is read from a decision table, supplemented by a test for gantries. With these rules, 85.9 % of the assemblies could be assigned to a single class in the first reference and 85.4 % in the final reference.
+The first research question concerned how assemblies can be classified consistently by their main function using a set of rules, and how consistently human annotators apply these rules. The results show that such a classification is possible if the class is derived from verifiable features of the assembly rather than from its designation or an overall impression. The codebook therefore prescribes a fixed sequence: the main function is determined, the rotary and translational actuators are counted, and the class is read from a decision table, supplemented by a test for gantries. With these rules, 85.9 % of the assemblies could be assigned to a single class in the first reference and 85.4 % in the final reference.
 
-RQ1 问的是：如何用一套规则按主功能一致地分类 BG，以及人工标注者应用这些规则时有多一致。结果表明，只要类别是从 BG 可核实的特征得出，而不是凭名称或整体印象，这样的分类是可行的。因此 Codebook 规定了固定步骤：确定主功能，统计旋转和平移执行器，再从决策表中读出类别，并用一个判断来识别 Gantry。按这些规则，第一版参考中 85.9 %、最终参考中 85.4 % 的 BG 可以归入唯一类别。
+第一个研究问题是：如何用一套规则按主功能一致地分类 BG，以及人工标注者应用这些规则时有多一致。结果表明，只要类别是从 BG 可核实的特征得出，而不是凭名称或整体印象，这样的分类是可行的。因此 Codebook 规定了固定步骤：确定主功能，统计旋转和平移执行器，再从决策表中读出类别，并用一个判断来识别 Gantry。按这些规则，第一版参考中 85.9 %、最终参考中 85.4 % 的 BG 可以归入唯一类别。
 
 The human annotators applied the rules consistently, but not without errors. For the assemblies with a single class, Krippendorff's α was 0.808 and thus just above the threshold for reliable agreement, and 88.5 % of the judgments were correct according to the final reference. In the final review, the two reviewers agreed even in 97.6 % of the cases. The two values are not directly comparable, because the reviewers checked given labels instead of choosing a class themselves. They do suggest, however, that the rules leave little room for interpretation once a specific label is checked against the documentation.
 
@@ -23,15 +23,15 @@ Disagreement between the annotators had two different causes. In regime E2, the 
 
 标注者之间的分歧有两种不同的原因。在 E2 中，规则只得出一个类别，但部分参与者选了别的类别。这是应用规则的问题，而不是规则本身的问题；复核也相应地把大多数人工错误归因于规则用错（5.7 节）。受影响最大的是 Combined unit：25 个单义 BG 中有 21 个属于 E2，而 23 个单义机器人全部属于 E1。一个可能的原因是，这个类别要求正确识别所有执行器，还要排除 Gantry。而在 M 中，资料和规则支持不止一个类别。这 27 个 BG 中有 17 个的允许标签包含 Combined unit。例如末端带垂直行程的机械臂，既可以看作 Robot，也可以看作 Combined unit。这种分歧不代表错误，培训标注者也消除不了，需要的是更精确的类别边界规则。
 
-RQ1 can therefore be answered as follows: a codebook with countable criteria allows most assemblies to be classified consistently. About 15 % of the assemblies remain ambiguous, and for these it is more appropriate to record several allowed classes than to force a single label.
+In answer to RQ1, a codebook with countable criteria allows most assemblies to be classified consistently. About 15 % of the assemblies remain ambiguous, and for these it is more appropriate to record several allowed classes than to force a single label.
 
-因此 RQ1 可以这样回答：用可计数判据组成的 Codebook 能让大多数 BG 得到一致的分类。约 15 % 的 BG 仍有歧义，对它们来说，记录多个允许的类别比强行给出单一标签更合适。
+对 RQ1 的回答是，用可计数判据组成的 Codebook 能让大多数 BG 得到一致的分类。约 15 % 的 BG 仍有歧义，对它们来说，记录多个允许的类别比强行给出单一标签更合适。
 
 ### 6.1.2 LLMs Compared with Human Annotators (RQ2) | LLM 与人工比较
 
-RQ2 asked how accurately LLMs classify assemblies compared with human annotators, including assemblies whose documentation supports more than one class. On all assemblies, none of the five configurations was significantly less accurate than the human annotators, and the two Gemini models were significantly more accurate, by 6.4 and 7.8 percentage points. LLMs can therefore reach at least the accuracy of an individual annotator on this task, without task-specific training. How far they exceed it depends on the configuration: the differences between the models were in part larger than those between the models and the human annotators.
+To answer RQ2, the classifications of the LLMs were compared with those of the human annotators, including assemblies whose documentation supports more than one class. On all assemblies, none of the five configurations was significantly less accurate than the human annotators, and the two Gemini models were significantly more accurate, by 6.4 and 7.8 percentage points. LLMs can therefore reach at least the accuracy of an individual annotator on this task, without task-specific training. How far they exceed it depends on the configuration: the differences between the models were in part larger than those between the models and the human annotators.
 
-RQ2 问的是：与人工标注者相比，LLM 分类 BG 有多准确，包括资料支持多个类别的 BG。在全部 BG 上，五个配置没有一个显著低于人工，两个 Gemini 模型则显著更高，高出 6.4 和 7.8 个百分点。因此在这项任务上，LLM 不经过专门训练就能至少达到单个标注者的准确率。能超出多少取决于配置：模型之间的差异有些比模型与人工之间的差异还大。
+为回答 RQ2，把 LLM 的分类与人工标注者的分类作了比较，也包括资料支持多个类别的 BG。在全部 BG 上，五个配置没有一个显著低于人工，两个 Gemini 模型则显著更高，高出 6.4 和 7.8 个百分点。因此在这项任务上，LLM 不经过专门训练就能至少达到单个标注者的准确率。能超出多少取决于配置：模型之间的差异有些比模型与人工之间的差异还大。
 
 Two aspects must be considered when interpreting this comparison. First, the human accuracy describes individual annotations, not the joint decision of several annotators, which might be more accurate. Second, the conditions differed: the participants had no time pressure but had to search for information themselves, whereas the LLMs received the compiled documentation. The results therefore show how LLMs perform compared with individual annotators under the conditions of the workshop, not with the best possible human classification.
 
@@ -45,15 +45,15 @@ Humans and LLMs had similar difficulties. Both most often failed at Combined uni
 
 人和 LLM 的困难相似。两者最常在 Combined unit 上，或在把它与相邻类别区分时出错，两者的错误都来自执行器计数和 Gantry 判断。这表明这些困难部分在于分类任务本身，而不只是模型的能力。不过，错误被发现的方式不同。多名参与者分类同一个 BG 时，个人的错误会以分歧的形式显现出来。而 Claude Haiku 4.5、DeepSeek-V4-Flash 和 GPT-5.5 的大多数错误在十次运行中都重复出现，因此这些模型的预测稳定，并不能证明预测正确。
 
-RQ2 can therefore be answered as follows: with a suitable configuration, LLMs classify assemblies at least as accurately as individual human annotators, and the best configurations significantly more accurately. For ambiguous assemblies, this depends on the model.
+Overall, the answer to RQ2 is that, with a suitable configuration, LLMs classify assemblies at least as accurately as individual human annotators, and the best configurations significantly more accurately. For ambiguous assemblies, this depends on the model.
 
-因此 RQ2 可以这样回答：配置合适时，LLM 对 BG 的分类至少与单个人工标注者一样准确，最好的配置显著更准确。对多义 BG，这取决于所用的模型。
+总的来说，RQ2 的答案是：配置合适时，LLM 对 BG 的分类至少与单个人工标注者一样准确，最好的配置显著更准确。对多义 BG，这取决于所用的模型。
 
 ### 6.1.3 Influence of Prompt Design and Input Representation (RQ3) | Prompt 与输入方式的影响
 
-RQ3 asked how prompt design and input representation influence classification accuracy. For the prompt, the decisive step was the addition of the codebook rules in P3, at least for the models with PDF input. Class definitions alone (P2) did not lead to a consistent improvement, and neither did the more detailed rules and worked examples in P4. The models therefore appear to benefit mainly from an explicit procedure that leads from the actuators to the class. The improvement can only be attributed to the rules as a whole, because P3 added the counting rules, the decision table, the gantry test and the borderline cases at the same time. It was also limited to the four models with PDF input: the accuracy of GPT-5.5 with image input remained almost unchanged, and that of DeepSeek-V4-Flash with text input decreased slightly. Whether this is due to the model or to the input representation cannot be determined from the experiment.
+RQ3 addressed the influence of prompt design and input representation on classification accuracy. For the prompt, the decisive step was the addition of the codebook rules in P3, at least for the models with PDF input. Class definitions alone (P2) did not lead to a consistent improvement, and neither did the more detailed rules and worked examples in P4. The models therefore appear to benefit mainly from an explicit procedure that leads from the actuators to the class. The improvement can only be attributed to the rules as a whole, because P3 added the counting rules, the decision table, the gantry test and the borderline cases at the same time. It was also limited to the four models with PDF input: the accuracy of GPT-5.5 with image input remained almost unchanged, and that of DeepSeek-V4-Flash with text input decreased slightly. Whether this is due to the model or to the input representation cannot be determined from the experiment.
 
-RQ3 问的是 prompt 设计和输入方式如何影响分类准确率。在 prompt 方面，决定性的一步是 P3 加入 Codebook 规则，至少对 PDF 输入的模型如此。只有类别定义（P2）没有带来一致的改善，P4 中更详细的规则和带答案的例子也没有。因此模型主要受益的似乎是一套从执行器推导到类别的明确步骤。这一提高只能归因于整套规则，因为 P3 同时加入了计数规则、决策表、Gantry 判断和边界案例。而且它只出现在四个 PDF 输入的模型上：图片输入的 GPT-5.5 几乎没变，文本输入的 DeepSeek-V4-Flash 略有下降。这是模型还是输入方式造成的，从这个实验中无法判断。
+RQ3 研究的是 prompt 设计和输入方式对分类准确率的影响。在 prompt 方面，决定性的一步是 P3 加入 Codebook 规则，至少对 PDF 输入的模型如此。只有类别定义（P2）没有带来一致的改善，P4 中更详细的规则和带答案的例子也没有。因此模型主要受益的似乎是一套从执行器推导到类别的明确步骤。这一提高只能归因于整套规则，因为 P3 同时加入了计数规则、决策表、Gantry 判断和边界案例。而且它只出现在四个 PDF 输入的模型上：图片输入的 GPT-5.5 几乎没变，文本输入的 DeepSeek-V4-Flash 略有下降。这是模型还是输入方式造成的，从这个实验中无法判断。
 
 The input representation had an effect of similar size. Although all representations were based on the same documents, image input was 7.6 to 10.8 percentage points less accurate than PDF input, while text input was close to PDF input for three of the four models. Text extracted from the documents thus contains most of the information needed for the classification, which is plausible because the bill of materials and the labels in the drawings name the actuators. With image input, the relevant pages were more easily lost among supplier documents, and technical drawings were misread (Section 5.4). How the documents are provided is therefore not a mere technical detail but part of the configuration that has to be evaluated.
 
@@ -63,7 +63,7 @@ The experiment without documentation puts these results into perspective. With t
 
 没有资料的实验让这些结果更容易看清。只凭名称，模型的平均准确率已达 86.4 %，接近人工标注者的 89.3 %。185 个 BG 中有 154 个的名称已经指向允许的类别，资料几乎没有改变准确率。因此只看总体准确率，看不出模型是否用了资料。证据来自另外 31 个 BG：有资料后，名称不具体的从 40.6 % 升到 85.5 %，有误导的从 0 % 升到 56.3 %。也正是在这些情况下，分类才能提供按名称搜索得不到的信息。
 
-RQ3 can therefore be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. The effect of the rules differed between the configurations, so that prompt, input and model should be evaluated together.
+RQ3 can thus be answered as follows: accuracy benefits most from explicit classification rules in the prompt and from providing the documents as PDF or text rather than as images. The effect of the rules differed between the configurations, so that prompt, input and model should be evaluated together.
 
 因此 RQ3 可以这样回答：对准确率帮助最大的，是 prompt 中明确的分类规则，以及以 PDF 或文本而不是图片提供资料。规则的作用在不同配置之间有差别，因此 prompt、输入方式和模型应当一起评估。
 
