@@ -7,6 +7,7 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 | # | 位置 | 修改 | 状态 |
 |---|---|---|---|
 | 1 | 5.1 “A separate request …” 段 | “the text extracted by OCR from all its documents” → 删 “by OCR”（PDF 自带文字直接读取，与 5.4、B.3 一致） | 待改 |
+| 2 | 5.7 “For all five configurations, Combined unit …” 段，最后一句 | “By contrast, some classes were hardly ever confused: the LLMs recognised grippers almost without errors, and the human annotators classified all robots correctly.” | 待改 |
 
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
