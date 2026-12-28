@@ -8,6 +8,10 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 |---|---|---|---|
 | 1 | 5.1 “A separate request …” 段 | “the text extracted by OCR from all its documents” → 删 “by OCR”（PDF 自带文字直接读取，与 5.4、B.3 一致） | 待改 |
 | 2 | 5.7 “For all five configurations, Combined unit …” 段，最后一句 | “By contrast, some classes were hardly ever confused: the LLMs recognised grippers almost without errors, and the human annotators classified all robots correctly.” | 待改 |
+| 3 | 5.7 “To find out why the LLMs …” 段 | 开头改为 “To find out why the LLMs made these errors, the justifications that the prompt required for each classification (Section 5.1) were examined. All models provided such a justification, regardless of whether they generate internal reasoning tokens.”；同段 “the justifications from the erroneous runs were compared”、“visible in the justification”、“their justifications were not analysed individually” | 待改 |
+| 4 | 5.4 “Of the 214 incorrect …” 段 | “The justifications of these classifications suggest two likely causes …” | 待改 |
+| 5 | 5.7 “The primary causes …” 段（信息过载） | “in their justifications, the models mainly described …” | 待改 |
+| 6 | 6.3 “The causes of the LLM errors …” 段 | “the justifications given by the models”、“Such justifications can be plausible”、“compared the justifications with the documentation” | 待改 |
 
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
