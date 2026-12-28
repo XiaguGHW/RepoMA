@@ -278,7 +278,8 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | Fleiss, 1971 | 2.5 |
 | Gao et al., 2026 | 2.7 |
 | Google, 2026 | 2.3、5.8 |
-| Google Cloud, 2026 | 5.8 |
+| Google Cloud, 2026（两个价格页） | 5.8 |
+| Google Cloud, 2026（*Thinking*） | 6.3 |
 | Grandi & Riquelme, 2025 | 2.7 |
 | Hall, 1992 | 2.6、5.2 |
 | Hesse & Malisa, 2024 | 4.1 |
@@ -407,3 +408,51 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | ☐ | 5-10 | 5.8 | … from each page together with the page image | (Anthropic, 2026; Google, 2026) | 普通 | 同左 |
 
 另外：3.2 节黄色的 `[citation]`（内部 DFC 资料）单独处理。
+
+### 第 6 章（28.12.2026 新增）
+
+| ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
+|---|---|---|---|---|---|---|
+| ☐ | 6-1 | 6.3 | … because reasoning cannot be switched off for Gemini 2.5 Pro | (Google Cloud, 2026)，黄色<br>搜 “Thinking” | 普通 | (Google Cloud, 2026c) |
+
+## 7 新增：6.3 的 Google Cloud 引用（*Thinking*），具体步骤（28.12.2026）
+
+这是一个新网页，和 5.8 引用的两个 Google Cloud 价格页不同。
+
+### 7.1 在 Zotero 里新建条目
+
+**方法 A：从剪贴板导入（推荐）**
+1. 在 GitHub 打开 `thesis/zotero_import_thinking.ris`，点右上角的 “Copy raw file”。
+2. 在 Zotero 里点 Datei → Aus Zwischenablage importieren（Strg + Umschalt + Alt + I）。
+3. 点开新条目，和下表核对。
+
+**方法 B：手动新建**
+1. Zotero 工具栏点绿色加号（Neuer Eintrag）→ Webseite。
+2. 按下表填写。
+
+| 字段 | 内容 |
+|---|---|
+| Eintragsart | Webseite |
+| Titel | Thinking |
+| Autor | Google Cloud（**单栏**，不分姓和名；写法和两个价格页完全一样） |
+| Titel der Website | Google Cloud Documentation |
+| Datum | 2026 |
+| URL | https://docs.cloud.google.com/vertex-ai/generative-ai/docs/thinking |
+| Heruntergeladen am | 28.12.2026 |
+
+作者栏如果分成两栏，点右边的小图标切换成单栏。
+
+### 7.2 在 Word 里替换
+
+1. 打开 `MA_Duanni_Wang_v1.2.docx`，Strg + F 搜 `switched off for Gemini`，找到 6.3 节 “Experiments.” 段里的黄色 “(Google Cloud, 2026)”。
+2. 选中黄色部分，**连括号一起**删掉；保留前面的空格和后面的句号。
+3. 光标停在原处，Zotero 选项卡 → Add/Edit Citation。
+4. 输入 `Thinking`，选作者为 Google Cloud 的那一条，回车。不要选 “Cost of building and deploying AI models in Vertex AI” 或 “Partner models pricing”。
+5. 如果新引用还是黄色，选中它，在 Start 选项卡把文本突出显示颜色设为 “Keine Farbe”。
+6. Zotero 选项卡 → Refresh，参考文献表会自动加上这一条。
+
+### 7.3 检查
+
+- 6.3 显示 (Google Cloud, 2026c)；5.8 仍是 (Google Cloud, 2026a, 2026b; …)。a、b、c 由 Zotero 按标题字母顺序自动分配，不要手动改。
+- 参考文献表里有三条 Google Cloud：Cost of building …（a）、Partner models pricing（b）、Thinking（c）。
+- 如果 6.3 没有字母，说明作者写法和价格页不一致，回 Zotero 改成一样，再点 Refresh。
