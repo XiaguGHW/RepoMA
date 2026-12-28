@@ -376,9 +376,9 @@ In the remaining six assemblies, the models misjudged the main function or did n
 
 （图 5.5：Examples of misclassified assemblies，(a) 0804LR0554，(b) 0804GE7738。CAD 图只在 Word 里，不进 repo。）
 
-Most errors therefore arose before the decision matrix was applied: in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
+Most errors therefore arose before the class was determined with the decision table (Section 4.1.2): in counting the actuators and in identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
 
-因此大多数错误发生在应用决策矩阵之前：统计执行器，以及判断哪些资料描述的是装配体本身。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
+因此，大多数错误发生在用决策表（第 4.1.2 节）确定类别之前：统计执行器，以及判断哪些资料描述的是装配体本身。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
 
 Probable causes of the human errors were also recorded during the review of the workshop results. Most errors were attributed to a wrong application of the codebook rules, for example when a Combined unit was not distinguished from a gantry or when the actuators of a gripper or ejector were counted as handling motions. Less often, the documentation was insufficient or the rules did not clearly cover the assembly. As with the LLMs, counting the actuators and the gantry test were thus sources of error. These causes reflect the reviewers' interpretation, as the participants did not explain every decision.
 
