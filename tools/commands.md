@@ -4,6 +4,16 @@
 
 ---
 
+## 28.12.2026 – 9 个偶发错误 BG：具体是哪一次运行
+在 GitHub 打开 `scripts/17_pdf_metrics/sporadische_fehler.py` → Download raw file，放到 `00_Skripte`（和 `fehler_ursachen_r3.py` 同一个文件夹；其他辅助文件 18.12. 已经在那里）。
+```powershell
+conda activate thesis
+cd C:\Users\wdu4fe\Downloads\R1_Auswertung\00_Skripte
+python sporadische_fehler.py --gt R3.md --input "..\02_Input_P3" --zehn "..\03_Wiederholung_10runs" --out "..\05_Ergebnisse_R3\Sporadische_Fehler_R3.xlsx"
+```
+- 终端：每个错误一条（BG、模型、输入方式、文件名 = 哪一次运行、参考标准 → 预测）；最后一行应为 “10 falsche Läufe, 9 von 9 BG”
+- Excel：同样的内容，加上完整理由
+
 ## 25.12.2026 – 纯名称基线（Name-only，P3，每个模型一次，185 BG）
 **1) 分类**：在 GitHub 打开 `scripts/18_name_only/run_name_only_p3.py` → Download raw file，放到 `Experimente\Task3_Prompt_Development`（`run_prompt_development_with_text_only.py`、`llm_connector_with_prompt_caching.py` 和 `prompts` 所在的文件夹）。
 - 提问的措辞和文本实验一样，只去掉资料全文那一段；P3 默认读 `prompts\P3_original.txt`
