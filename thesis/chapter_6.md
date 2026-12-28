@@ -209,9 +209,9 @@ The assistant is a web application that runs locally on the user's computer. Onl
 
 *Figure 6.1: Workflow of the Bosch Assembly Assistant*
 
-For a classification, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask the model further questions about the assembly, which it answers on the basis of the rules and the documents. Examples are why a certain actuator was not counted or which document mentions it.
+When a single assembly is classified, the model receives the locked rules, the summaries and relevant excerpts from the documents. It returns one class, one to three decisive reasons with their sources, the main uncertainty and a recommendation on what to check (Figure 6.2). The user can then ask the model further questions about the assembly, which it answers on the basis of the rules and the documents. Examples are why a certain actuator was not counted or which document mentions it.
 
-分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后，用户可以就这个 BG 继续向模型提问，模型依据规则和文档回答。例如某个执行器为什么没有计入，或者哪份文档提到了它。
+对单个 BG 分类时，模型得到锁定的规则、摘要和文档中的相关摘录。它返回一个类别、一到三条带出处的决定性理由、主要的不确定点以及建议检查的内容（图 6.2）。之后，用户可以就这个 BG 继续向模型提问，模型依据规则和文档回答。例如某个执行器为什么没有计入，或者哪份文档提到了它。
 
 To compare models, the same question can be sent to two to four models, which receive the same rules and documents. Their answers are shown together, so that differences become visible. This can help to identify assemblies that require closer examination.
 
@@ -223,13 +223,13 @@ In addition, many assemblies can be classified in one batch, using PDF, image or
 
 ### 6.5.2 Relation to the Experimental Results | 与实验结果的关系
 
-Several features of the assistant address difficulties that were observed in the experiments. To reduce the risk of information overload, long documents are not sent in full. For PDF files of more than 20 pages, the assistant selects pages, for example the first pages, pages with part numbers from the bill of materials and pages containing terms from the classification rules. Because a plausible justification may not be based on the documents (Section 6.3), each reason must cite its source, and the program checks whether the cited passages were actually provided to the model. It cannot check, however, whether a passage supports the reason. This remains the task of the user.
+Several features of the assistant address difficulties that were observed in the experiments. When a single assembly is classified, long documents are not sent in full, in order to reduce the risk of information overload. For PDF files of more than 20 pages, the assistant selects pages, for example the first pages, pages with part numbers from the bill of materials and pages containing terms from the classification rules. Because a plausible justification may not be based on the documents (Section 6.3), each reason must cite its source, and the program checks whether the cited passages were actually provided to the model. It cannot check, however, whether a passage supports the reason. This remains the task of the user.
 
-助手的若干功能针对实验中观察到的困难。为降低信息过载的风险，长文档不会全部发送。对超过 20 页的 PDF 文件，助手会选取页面，例如开头几页、含有物料清单中零件号的页面，以及包含分类规则中术语的页面。由于看似合理的理由可能并不依据资料（6.3 节），每条理由都必须标明出处，程序会检查所引用的内容是否确实提供给了模型。但它无法检查该内容是否支持这条理由，这仍然是用户的任务。
+助手的若干功能针对实验中观察到的困难。对单个 BG 分类时，为降低信息过载的风险，长文档不会全部发送。对超过 20 页的 PDF 文件，助手会选取页面，例如开头几页、含有物料清单中零件号的页面，以及包含分类规则中术语的页面。由于看似合理的理由可能并不依据资料（6.3 节），每条理由都必须标明出处，程序会检查所引用的内容是否确实提供给了模型。但它无法检查该内容是否支持这条理由，这仍然是用户的任务。
 
-Ambiguity is also made visible. In addition to the class, the assistant can name an alternative class and states what makes the decision uncertain. The result is therefore presented as a proposal to be reviewed, in line with the recommendation for targeted human review (Section 6.4). Finally, neither the rules nor the model are fixed in the program. The codebook can be replaced by a revised version, and new models can be compared on the same reference using the batch function.
+Ambiguity is also made visible. For a single assembly, the assistant can name an alternative class in addition to the selected one and point out what could change the decision. In batch classification, other possible classes can be listed in the result table. The result is therefore presented as a proposal to be reviewed, in line with the recommendation for targeted human review (Section 6.4). Finally, neither the rules nor the model are fixed in the program. The codebook can be replaced by a revised version, and new models can be compared on the same reference using the batch function.
 
-歧义也会显示出来。除类别外，助手还可以给出一个备选类别，并说明是什么使判断不确定。因此结果是作为有待复核的建议呈现的，这与有针对性的人工复核的建议一致（6.4 节）。最后，规则和模型都没有固定在程序中。Codebook 可以换成修订版，新模型也可以用批量功能在同一参考上比较。
+歧义也会显示出来。对单个 BG 分类时，除所选类别外，助手还可以给出一个备选类别，并指出哪些因素可能改变判断。批量分类时，结果表中可以列出其他可能的类别。因此结果是作为有待复核的建议呈现的，这与有针对性的人工复核的建议一致（6.4 节）。最后，规则和模型都没有固定在程序中。Codebook 可以换成修订版，新模型也可以用批量功能在同一参考上比较。
 
 ### 6.5.3 Current Status and Limitations | 现状与局限
 
