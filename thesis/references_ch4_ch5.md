@@ -414,6 +414,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | ✓ | # | 节 | 前文（用来在 Word 里查找） | 原引用 | 类型 | 插入后应为 |
 |---|---|---|---|---|---|---|
 | ☑ | 6-1 | 6.3 | … because reasoning cannot be switched off for Gemini 2.5 Pro | (Google Cloud, 2026)，黄色<br>搜 “Thinking” | 普通 | (Google Cloud, 2026c) |
+| ☐ | 6-2 | 6.3 | … a phenomenon known as hallucination | (Huang et al., 2025)，黄色（下一版 Word）<br>搜 “Hallucination” | 普通 | 同左 |
 
 ## 7 新增：6.3 的 Google Cloud 引用（*Thinking*），具体步骤（28.12.2026）
 
@@ -456,3 +457,23 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 - 6.3 显示 (Google Cloud, 2026c)；5.8 仍是 (Google Cloud, 2026a, 2026b; …)。a、b、c 由 Zotero 按标题字母顺序自动分配，不要手动改。
 - 参考文献表里有三条 Google Cloud：Cost of building …（a）、Partner models pricing（b）、Thinking（c）。
 - 如果 6.3 没有字母，说明作者写法和价格页不一致，回 Zotero 改成一样，再点 Refresh。
+
+## 8 新增：6.3 的 hallucination 引用（Huang et al.），具体步骤（28.12.2026）
+
+文献：Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., Feng, X., Qin, B., & Liu, T. *A Survey on Hallucination in Large Language Models: Principles, Taxonomy, Challenges, and Open Questions.* ACM Transactions on Information Systems. DOI 10.1145/3703155
+
+### 8.1 导入 Zotero
+
+1. Zotero 工具栏点魔术棒（Eintrag über Identifier hinzufügen）。
+2. 粘贴 `10.1145/3703155`，回车。
+3. 检查类型是 Zeitschriftenartikel，期刊是 ACM Transactions on Information Systems，共 11 位作者。
+4. 检查年份：在线发表于 2024 年 11 月，正式刊期一般引为 2025 年。以出版社页面（https://doi.org/10.1145/3703155）上的刊期为准；如果是 2024，正文会自动显示 (Huang et al., 2024)，不影响使用。
+
+不要用 arXiv 编号 2311.05232 导入，否则会变成 2023 年的预印本。
+
+### 8.2 在 Word 里插入
+
+1. 等下一版 Word 里出现黄色的 “(Huang et al., 2025)”；用 Strg + F 搜 `known as hallucination`。
+2. 选中黄色部分，连括号一起删掉，保留前面的空格和后面的句号。
+3. Zotero → Add/Edit Citation，输入 `Hallucination`，选 Huang 那一条，回车。
+4. Zotero → Refresh。
