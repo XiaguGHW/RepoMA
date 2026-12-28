@@ -358,9 +358,15 @@ The primary causes are shown in Figure 5.4. Actuator miscounting is the largest 
 
 主要原因见图 5.4。执行器计数错误是最大的一类，占 77 个 BG 中的 42 个。对这些 BG，模型没有按 Codebook 正确统计执行器。最常见的是数出的执行器太多（32 个 BG），例如把导杆、轴承、型材框架或操作面板的摆动支架等被动零件，或夹爪内部的运动，当成实现主功能的轴。在 10 个 BG 中，模型漏看了一根轴，或把两个执行器算成一个。例如，图 5.5a 中的升降单元有两个伺服电机：一个通过滚珠丝杠使单元升降，另一个通过齿形带使其上端的圆盘旋转。它有一个平移执行器和一个旋转执行器，因此属于组合单元。但在 50 次重复运行中，有 36 次模型把这个 BG 判为直线单元，并把第二个伺服电机描述为辅助功能。
 
+*[Figure 5.4: Primary causes of misclassification (number of assemblies, n = 77)]*（图 5.4：错误主要原因（BG 数，n = 77）。文件 `thesis/figures/fig_5_4_error_causes.png`。19.12. 取代原表 5.6（内容相同）。）
+
+<img src="figures/fig_5_4_error_causes.png" alt="Figure 5.4" width="720">
+
 Information overload (12 assemblies) occurred when the main drawing was outnumbered by supplier catalogues, manuals, quotations or data sheets, so that the model classified a purchased component instead of the assembly. Nine of the twelve assemblies were misclassified only with image input, where the documents of an assembly were sent as many page images; in their justifications, the models mainly described the purchased component. For the rotary unit in Figure 5.5b, for example, four of the five models with image input described only the purchased guided cylinder from its data sheet and classified the assembly as Linear unit, whereas the rotary module was recognised with PDF and text input.
 
 信息过载（12 个 BG）出现在主图纸被供应商目录、手册、报价或数据表淹没的时候，模型分类的是外购件，而不是装配体本身。12 个 BG 中有 9 个只在图片输入时分错，此时一个 BG 的资料以大量页面图片的形式发送；模型的理由主要描述的是外购件。例如对图 5.5b 中的旋转单元，使用图片输入的五个模型中有四个只根据数据表描述了外购的导向气缸，把装配体判为直线单元，而用 PDF 和文本输入时识别出了旋转模块。
+
+（图 5.5：Examples of misclassified assemblies，(a) 0804LR0554，(b) 0804GE7738。CAD 图只在 Word 里，不进 repo。）
 
 The gantry test was misapplied in eleven assemblies. For these assemblies, the models confused double-sided guidance and a single-sided cantilever, or were misled by part names such as “Portalachse”. In six assemblies, the cause lay in the documentation itself: drawings and bill of materials contradicted each other, the 3D model was faulty, or the component that determines the class was missing. For one robot, for example, the bill of materials lists the robot base, plates and fittings but not the robot itself, which appears only as a reference contour in the drawing; with text input, DeepSeek-V4-Flash therefore found no actuator and predicted None of the classes. These errors do not necessarily reflect faulty model reasoning. They were nevertheless counted as errors, because the reference labels were determined from the full documentation and apply equally to all input representations.
 
@@ -369,12 +375,6 @@ The gantry test was misapplied in eleven assemblies. For these assemblies, the m
 In the remaining six assemblies, the models misjudged the main function or did not apply their judgement: one base frame, for example, was described as passive and without actuators but was still classified as Combined unit. In two other assemblies, both with a sensor on a linear axis, the main function itself was misjudged. In the first, the axis only adjusts the position of the sensor. The assembly therefore has no handling function and belongs to None of the classes, but the models classified it as Linear unit. In the second, the slide does move parts, so the assembly is a Linear unit. However, its designation “Sensor” led Claude Haiku 4.5 in all ten runs to classify it as None of the classes. In both cases, the axis was recognised, but its purpose was judged incorrectly.
 
 其余六个 BG 中，模型对主功能判断错误，或没有按自己的判断来分类：例如有一个底架，模型说明它是被动的、没有执行器，却仍把它判为组合单元。另外两个 BG 都是直线轴上装有传感器，模型对它们的主功能本身就判断错了。第一个的轴只用来调整传感器的位置，因此这个 BG 没有搬运功能，属于“不属于任何类别”，但模型把它判为直线单元。第二个的滑台确实在搬运工件，因此它是直线单元。但它的名称“Sensor”使 Claude Haiku 4.5 在全部十次运行中都把它判为“不属于任何类别”。两种情况下轴都被识别出来了，但对轴的用途判断错了。
-
-*[Figure 5.4: Primary causes of misclassification (number of assemblies, n = 77)]*（图 5.4：错误主要原因（BG 数，n = 77）。文件 `thesis/figures/fig_5_4_error_causes.png`。19.12. 取代原表 5.6（内容相同）。）
-
-<img src="figures/fig_5_4_error_causes.png" alt="Figure 5.4" width="720">
-
-（图 5.5：Examples of misclassified assemblies，(a) 0804LR0554，(b) 0804GE7738。CAD 图只在 Word 里，不进 repo。）
 
 Most errors therefore arose before the class was determined with the decision table (Section 4.1.2), namely when counting the actuators and identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. Two measures might therefore reduce the number of errors. The rules for counting the actuators could be explained in more detail, and supplier documents could be separated from the main drawing before the documents are sent to the model.
 
