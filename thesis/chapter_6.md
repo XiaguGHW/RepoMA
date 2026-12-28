@@ -132,9 +132,9 @@ The results are subject to limitations concerning the dataset, the reference and
 
 **参考标签和分类体系。** 最终参考基于少数复核者的判断，其中一人是作者本人。盲审和独立判断限制了个人看法的影响，但不能完全排除。此外，参考标签只在这套 Codebook 内有效：它说明按这些规则哪些类别是允许的，而不是一个 BG 普遍意义上具有什么功能。如果采用其他计数规则或类别边界，有些 BG 会归入不同的类别。
 
-**Experiments.** The prompt variants and input representations were compared on the basis of one run per configuration. Differences of a few assemblies between them should therefore not be overinterpreted. The representations were also processed differently by the providers, so that their effect cannot be attributed to the file format alone (Section 5.4). The causes of the LLM errors were derived partly from the justifications given by the models. Such justifications can be plausible without being based on the documents: when only the designation "robot" was given for one assembly, Gemini 2.5 Pro stated that the image of an articulated robot confirmed the classification, although no image had been sent. The author and the supervisor therefore compared the justifications with the documentation when assigning the causes, but these remain an interpretation.
+**Experiments.** The prompt variants and input representations were compared on the basis of one run per configuration. Differences of a few assemblies between them should therefore not be overinterpreted. The representations were also processed differently by the providers, so that their effect cannot be attributed to the file format alone (Section 5.4). In addition, all models were used with their default reasoning settings, so that some generated reasoning tokens and others did not (Appendix B). A uniform setting without reasoning was not possible, because reasoning cannot be switched off for Gemini 2.5 Pro (Google Cloud, 2026). Whether reasoning improves the accuracy was not examined. Claude Opus 4.8, however, reached 97.3 % in a single run without reasoning, similar to Gemini 2.5 Pro with reasoning. Reasoning therefore does not appear to be necessary for a high accuracy on this task. The causes of the LLM errors were derived partly from the justifications given by the models. Such justifications can be plausible without being based on the documents: when only the designation "robot" was given for one assembly, Gemini 2.5 Pro stated that the image of an articulated robot confirmed the classification, although no image had been sent. The author and the supervisor therefore compared the justifications with the documentation when assigning the causes, but these remain an interpretation.
 
-**实验。** prompt 变体和输入方式的比较基于每个配置一次运行，因此不应过度解读它们之间几个 BG 的差别。各提供方对输入方式的处理也不同，所以其影响不能只归因于文件格式（5.4 节）。LLM 错误的原因部分是从模型的理由中得出的。这样的理由可能看起来合理，却并不依据资料：对一个 BG 只给出名称 “robot” 时，Gemini 2.5 Pro 写道，关节机器人的图像证实了这一分类，而实际上并没有发送图片。因此作者和导师在归类原因时把理由与资料作了对照，但所归的原因仍然是一种解释。
+**实验。** prompt 变体和输入方式的比较基于每个配置一次运行，因此不应过度解读它们之间几个 BG 的差别。各提供方对输入方式的处理也不同，所以其影响不能只归因于文件格式（5.4 节）。此外，所有模型都使用默认的推理设置，因此有些模型生成了推理 token，有些没有（附录 B）。无法统一设为不推理，因为 Gemini 2.5 Pro 的推理不能关闭（Google Cloud, 2026）。推理是否能提高准确率，本文没有研究。但 Claude Opus 4.8 在没有推理的单次运行中达到 97.3 %，与开启推理的 Gemini 2.5 Pro 相近。因此，在这项任务上，推理似乎不是达到高准确率的必要条件。LLM 错误的原因部分是从模型的理由中得出的。这样的理由可能看起来合理，却并不依据资料：对一个 BG 只给出名称 “robot” 时，Gemini 2.5 Pro 写道，关节机器人的图像证实了这一分类，而实际上并没有发送图片。因此作者和导师在归类原因时把理由与资料作了对照，但所归的原因仍然是一种解释。
 
 Finally, all results refer to the model versions and list prices at the time of the experiments. As LLMs are updated frequently, newer versions may differ in accuracy, cost and processing time. The figures therefore describe the state at that time, whereas the evaluation approach can be applied to future models.
 
@@ -182,7 +182,7 @@ The results allow several recommendations for the use of LLM-based classificatio
 - 针对主要错误原因的改进（按数量排序，来自 5.7）：
   - **执行器计数（42 BG）**：在 Codebook 和 Prompt 中列出不计入的零件（导杆、轴承、型材框架、操作面板摆动支架、夹爪内部运动）；要求模型先列出每个执行器及其出处（BOM 中的电机、气缸），再分类。
   - **信息过载（12）**：输入前整理资料，优先主装配图和 BOM，供应商目录和数据表单独标注或不发送；优先 PDF/文本输入。
-  - **龙门判断（10）**：用示例区分双侧导向和单侧悬臂；提醒模型不依据零件名称（如 “Portalachse”）判断。
+  - **龙门判断（11）**：用示例区分双侧导向和单侧悬臂；提醒模型不依据零件名称（如 “Portalachse”）判断。
   - **资料不完整（6）**：属于 Teamcenter/DFC 数据质量问题，系统应提示人工检查。
   - 主功能误判（6）不单独写改进。
 - 成本与时间：每个 BG 不到 1 美分到几美分，对比人工 31 / 42 秒。
