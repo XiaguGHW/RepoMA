@@ -21,6 +21,7 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 | 13 | 图 5.4 | 换成 `figures/fig_5_4_error_causes.png`（42 / 12 / 11 / 6 / 6，无斜线柱；宽 16 cm，高 4.4 cm，图注不变） | 待改 |
 | 14 | 5.7 “The gantry test was misapplied …” 段 | 在 “In the remaining six assemblies …” 前分段，文字不变 | 待改 |
 | 15 | 5.7 “Most errors therefore arose …” 段，开头 | “Most errors therefore arose before the class was determined with the decision table (Section 4.1.2), namely when counting the actuators and identifying which documents describe the assembly.” | 待改 |
+| 16 | 5.7 “Most errors therefore arose …” 段，最后一句 “This points to …” | “Two measures might therefore reduce the number of errors. The rules for counting the actuators could be explained in more detail, and supplier documents could be separated from the main drawing before the documents are sent to the model.” | 待改 |
 
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。

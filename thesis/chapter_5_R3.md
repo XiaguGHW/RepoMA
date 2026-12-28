@@ -376,9 +376,9 @@ In the remaining six assemblies, the models misjudged the main function or did n
 
 （图 5.5：Examples of misclassified assemblies，(a) 0804LR0554，(b) 0804GE7738。CAD 图只在 Word 里，不进 repo。）
 
-Most errors therefore arose before the class was determined with the decision table (Section 4.1.2), namely when counting the actuators and identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. This points to the preparation of the input documents and the guidance for counting actuators as the main starting points for improvement.
+Most errors therefore arose before the class was determined with the decision table (Section 4.1.2), namely when counting the actuators and identifying which documents describe the assembly. Errors in applying the class rules themselves, such as the gantry test, occurred less often. Two measures might therefore reduce the number of errors. The rules for counting the actuators could be explained in more detail, and supplier documents could be separated from the main drawing before the documents are sent to the model.
 
-因此，大多数错误发生在用决策表（第 4.1.2 节）确定类别之前，也就是在统计执行器和判断哪些资料描述装配体本身的时候。类别规则本身的应用错误（如龙门判断）较少。改进的主要切入点因此在于输入资料的整理和执行器计数规则的说明。
+因此，大多数错误发生在用决策表（第 4.1.2 节）确定类别之前，也就是在统计执行器和判断哪些资料描述装配体本身的时候。类别规则本身的应用错误（如龙门判断）较少。因此，有两项措施可能减少错误：可以把执行器计数规则解释得更详细，也可以在把资料发给模型之前，把供应商资料与主图纸分开。
 
 Probable causes of the human errors were also recorded during the review of the workshop results. Most errors were attributed to a wrong application of the codebook rules, for example when a Combined unit was not distinguished from a gantry or when the actuators of a gripper or ejector were counted as handling motions. Less often, the documentation was insufficient or the rules did not clearly cover the assembly. As with the LLMs, counting the actuators and the gantry test were thus sources of error. These causes reflect the reviewers' interpretation, as the participants did not explain every decision.
 
