@@ -6,6 +6,7 @@
 
 | # | 位置 | 修改 | 状态 |
 |---|---|---|---|
+| 1 | 6.3、6.4、6.5.1，10 段开头的加粗标题 | 去掉加粗标题，改为普通主题句或直接删除（逐段文字以 `chapter_6.md` 为准）：“Dataset.” → “The first limitation concerns the dataset.”；“Reference and classification scheme.” → “The second limitation concerns the reference and the classification scheme.”；“Experiments.” → “The third limitation concerns the experiments.”；“Choice of configuration.” → 删除；“Targeted human review.” → 删除；“Preparation of the documents.” → “The documents should also be prepared before the classification.”；“Refinement of the codebook and the prompt.” → “Finally, the codebook and the prompt could be refined.”；“Classification and questions.” → 删除；“Model comparison. The same question” → “To compare models, the same question”；“Batch classification and evaluation. Many” → “In addition, many”；新文字不加粗 | 待改 |
 
 由用户完成：图 6.2 截图；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。
