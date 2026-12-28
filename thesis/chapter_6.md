@@ -201,9 +201,9 @@ The thesis also produced a software prototype, the Bosch Assembly Assistant. It 
 
 ### 6.5.1 Workflow and Functions | 使用流程与功能
 
-The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the user selects a rule file, which in this thesis is the codebook. The assistant extracts the classes and rules from it, and the user checks and locks them. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately. Here, too, the user selects a rule file and locks its classes, together with an Excel list of the assemblies.
+The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the user selects a rule file, which in this thesis is the codebook. The assistant extracts the classes and rules from it, and the user checks and locks them. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately. Here, too, the user selects a rule file and locks its classes. In addition, the user provides an Excel file in a fixed format, which lists the assemblies to be classified with their identification numbers, designations and document folders.
 
-该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先，用户选择一个规则文件，在本文中就是 Codebook。助手从中提取类别和规则，由用户核对并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动。用户在这里同样要选择规则文件并锁定其中的类别，另外还要选择列有各 BG 的 Excel 列表。
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先，用户选择一个规则文件，在本文中就是 Codebook。助手从中提取类别和规则，由用户核对并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动。用户在这里同样要选择规则文件并锁定其中的类别。此外，用户还要提供一个固定格式的 Excel 文件，其中列出需要分类的 BG 及其编号、名称和资料文件夹。
 
 ![Figure 6.1](figures/fig_6_1_assistant_workflow.png)
 
@@ -217,9 +217,9 @@ To compare models, the same question can be sent to two to four models, which re
 
 要对比模型，可以把同一个问题发送给两到四个模型，它们得到相同的规则和文档。它们的回答一起显示，差异因此一目了然。这有助于找出需要更仔细检查的 BG。
 
-In addition, many assemblies can be classified in one batch from an Excel list, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
+In addition, many assemblies can be classified in one batch, using PDF, image or text input. The results can then be evaluated against a reference that allows several labels per assembly. The assistant calculates the metrics used in this thesis, including confidence intervals and confusion matrices.
 
-此外，可以依据一个 Excel 列表，用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
+此外，可以用 PDF、图片或文本输入批量分类许多 BG。结果随后可以对照参考标签进行评估，每个 BG 可有多个允许的标签。助手会计算本文使用的指标，包括置信区间和混淆矩阵。
 
 ### 6.5.2 Relation to the Experimental Results | 与实验结果的关系
 
