@@ -201,9 +201,9 @@ The thesis also produced a software prototype, the Bosch Assembly Assistant. It 
 
 ### 6.5.1 Workflow and Functions | 使用流程与功能
 
-The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the codebook is loaded as a rule file, and the classes and rules extracted from it are checked and locked by the user. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately with an Excel list and a rule file.
+The assistant is a web application that runs locally on the user's computer. Only the content needed for a request is sent to the selected model through the company's internal model gateway. The interface is available in German, English and Chinese. Figure 6.1 shows the workflow. First, the user selects a rule file, which in this thesis is the codebook. The assistant extracts the classes and rules from it, and the user checks and locks them. The user then selects the folder of an assembly and the documents to be considered. The assistant reads the documents and summarises them, which prepares the classification and the model comparison. Batch classification is started separately with an Excel list and a rule file.
 
-该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先把 Codebook 作为规则文件载入，用户核对从中提取的类别和规则并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动，使用 Excel 列表和规则文件。
+该助手是一个在用户电脑本地运行的网页应用。只有请求所需的内容会通过公司内部的模型网关发送给所选模型。界面有德语、英语和中文。图 6.1 展示了使用流程。首先，用户选择一个规则文件，在本文中就是 Codebook。助手从中提取类别和规则，由用户核对并锁定。然后用户选择一个 BG 的文件夹和要考虑的文档，助手读取文档并作摘要，为分类和模型对比做好准备。批量分类则单独启动，使用 Excel 列表和规则文件。
 
 ![Figure 6.1](figures/fig_6_1_assistant_workflow.png)
 

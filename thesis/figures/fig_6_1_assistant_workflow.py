@@ -10,7 +10,7 @@ def b(x,y,h,t,s,k):
 H=1.7
 ax.text(0.1,8.3,"Interactive use: one assembly",fontsize=9.5,fontweight="bold",color=DARK,va="center")
 y=5.1
-b(X[0],y,H,"Load codebook","check and lock\nclasses and rules",U)
+b(X[0],y,H,"Select rule file","check and lock\nclasses and rules",U)
 b(X[1],y,H,"Select assembly","choose folder\nand documents",U)
 b(X[2],y,H,"Read documents","summarise and\ncombine",P)
 b(X[3],y+0.95,H,"Classification","class, reasons, sources;\nfollow-up questions",P)
