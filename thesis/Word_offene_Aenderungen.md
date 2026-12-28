@@ -19,6 +19,7 @@ v1.1 及以前的条目：`Word_Aenderungen_v1.1_erledigt.md`（全部完成）�
 | 11 | 5.7 “The primary causes …” 段，数字 | “42 of the 77 assemblies”、“too many actuators (32 assemblies)”、“For ten assemblies, the models overlooked …” | 待改 |
 | 12 | 5.7 “The gantry test was misapplied …” 段 | “in eleven assemblies”；“In the remaining six assemblies, the models misjudged the main function or did not apply their judgement: one base frame, for example, was described as passive and without actuators but was still classified as Combined unit. In two other assemblies, both with a sensor on a linear axis, the main function itself was misjudged. In the first, the axis only adjusts the position of the sensor. The assembly therefore has no handling function and belongs to None of the classes, but the models classified it as Linear unit. In the second, the slide does move parts, so the assembly is a Linear unit. However, its designation “Sensor” led Claude Haiku 4.5 in all ten runs to classify it as None of the classes.”（后接原句 “In both cases, …”） | 待改 |
 | 13 | 图 5.4 | 换成 `figures/fig_5_4_error_causes.png`（42 / 12 / 11 / 6 / 6，无斜线柱；宽 16 cm，高 4.4 cm，图注不变） | 待改 |
+| 14 | 5.7 “The gantry test was misapplied …” 段 | 在 “In the remaining six assemblies …” 前分段，文字不变 | 待改 |
 
 由用户完成：图 6.2 截图（v1.1 里为空）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
