@@ -25,8 +25,12 @@ MAX_DOCUMENT_BYTES = 80 * 1024 * 1024
 MAX_CHUNK_CHARS = 3500
 MAX_CHUNKS_PER_DOCUMENT = 900
 # Version 2: nonpaged text/DOCX chunks carry "section i/n", CSV chunks their row
-# range. Older index records are re-extracted locally (no model call) on reuse.
-LABEL_VERSION = 3
+# range. Version 4: tables are cut between rows, long text between sentences, and an excerpt
+# knows its table header or the sentence before it ("lead").
+# Older index records are re-extracted locally (no model call) on reuse.
+LABEL_VERSION = 4
+MAX_LEAD_CHARS = 400
+CONTEXT_EXCERPTS = 4       # neighbours added to the excerpts found for a question without rules
 MAX_EXCEL_ROWS_PER_SHEET = 2000
 MAX_VISUALS_PER_REQUEST = 5
 # Bosch Farm sends file attachments base64-encoded.  Keep the binary total
@@ -218,31 +222,97 @@ def _sectioned(label, chunks):
 
 
 def _row_ranges(label, chunks):
-    """Label CSV chunks with the actual first/last data row they contain."""
+    """Label table chunks with the actual first/last data row they contain."""
     for chunk in chunks:
         rows = re.findall(r"(?m)^Row (\d+):", chunk["text"])
         if rows:
-            chunk["label"] = f"{label} — rows {rows[0]}-{rows[-1]}"
+            chunk["label"] = f"{label} — rows {rows[0]}-{rows[-1]}" if len(chunks) > 1 else label
     return chunks
 
 
+SENTENCE_END = re.compile(r"(?<=\w\w)[.!?:;]\s+|[。！？；]\s*|\n")
+
+
+def _cut(text: str, table: bool = False) -> int:
+    """Where to cut a text that is too long: between rows or sentences, else between cells or words."""
+    window = text[:MAX_CHUNK_CHARS]
+    if len(window) == len(text):
+        return len(text)
+    earliest = MAX_CHUNK_CHARS // 2  # no tiny excerpts
+    for border in (re.compile(r"\n"), re.compile(r" \| ")) if table else (SENTENCE_END,):
+        ends = [match.end() for match in border.finditer(window) if match.end() > earliest]
+        if ends:
+            return ends[-1]
+    space = window.rfind(" ")
+    return space + 1 if space > earliest else len(window)
+
+
+def _split(text: str, table: bool = False) -> list[str]:
+    parts = []
+    while text:
+        end = _cut(text, table)
+        parts.append(text[:end].strip())
+        text = text[end:].strip()
+    return [part for part in parts if part]
+
+
+def _last_sentence(text: str) -> str:
+    """The end of the excerpt before, at most MAX_LEAD_CHARS, from the start of a sentence if possible."""
+    tail = text[-MAX_LEAD_CHARS:]
+    starts = [match.end() for match in SENTENCE_END.finditer(tail) if match.end() < len(tail) - 40]
+    if starts:
+        return tail[starts[0]:].strip()
+    return text.strip() if len(text) <= MAX_LEAD_CHARS else tail[tail.find(" ") + 1:].strip()
+
+
 def _chunks(label, text):
-    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
-    result, current = [], ""
-    for paragraph in paragraphs:
-        if len(paragraph) > MAX_CHUNK_CHARS:
-            parts = [paragraph[i:i + MAX_CHUNK_CHARS] for i in range(0, len(paragraph), MAX_CHUNK_CHARS)]
-        else:
-            parts = [paragraph]
-        for part in parts:
-            candidate = part if not current else current + "\n\n" + part
-            if current and len(candidate) > MAX_CHUNK_CHARS:
+    """Excerpts of at most MAX_CHUNK_CHARS.  ``lead`` repeats the end of the excerpt before: it is
+    searched and sent with an answer, but is not part of ``text``, so nothing is read twice."""
+    result: list[dict[str, Any]] = []
+    current = ""
+    for paragraph in (part.strip() for part in re.split(r"\n\s*\n", text)):
+        for part in _split(paragraph):
+            if current and len(current) + 2 + len(part) > MAX_CHUNK_CHARS:
                 result.append({"label": label, "text": current})
                 current = part
             else:
-                current = candidate
+                current = current + "\n\n" + part if current else part
     if current:
         result.append({"label": label, "text": current})
+    for before, chunk in zip(result, result[1:]):
+        chunk["lead"] = "… " + _last_sentence(before["text"])
+    return result
+
+
+def _header(rows: list[list[str]]) -> int | None:
+    """Index of the row with the column names: among the first rows, wide enough and without numbers."""
+    widths = [sum(bool(cell.strip()) for cell in row) for row in rows[:20]]
+    wide = max(widths, default=0)
+    for index, row in enumerate(rows[:10]):
+        cells = [cell.strip() for cell in row if cell.strip()]
+        if wide >= 2 and len(cells) >= max(2, 0.6 * wide) and all(re.search(r"[^\W\d_]", cell) for cell in cells):
+            return index
+    return None
+
+
+def _table(label, rows: list[list[str]], numbers: list[int] | None = None, title: str = "") -> list[dict[str, Any]]:
+    """Excerpts of whole rows.  Every excerpt after the first repeats the column names as its ``lead``."""
+    lines = [(f"Row {numbers[index]}: " if numbers else "") + " | ".join(row) for index, row in enumerate(rows)]
+    header = _header(rows)
+    result: list[dict[str, Any]] = []
+    current: list[str] = [title] if title else []
+    for line in lines:
+        for part in _split(line, table=True):
+            if current and sum(map(len, current)) + len(current) + len(part) > MAX_CHUNK_CHARS:
+                result.append({"label": label, "text": "\n".join(current)})
+                current = []
+            current.append(part)
+    if current:
+        result.append({"label": label, "text": "\n".join(current)})
+    if header is not None:
+        for chunk in result[1:]:
+            if lines[header] not in chunk["text"]:
+                chunk["lead"] = "\n".join(filter(None, [title, lines[header]]))[:MAX_LEAD_CHARS]
     return result
 
 
@@ -658,7 +728,7 @@ class LocalDocumentLibrary:
             documents.sort(key=lambda item: (MATERIAL_ROLE_PRIORITY.get(item.get("material_role", "other"), 50), item.get("name", "").casefold()))
         places = [(document, index, chunk) for document in documents for index, chunk in enumerate(document.get("chunks", []))]
         scored = []
-        for (document, index, chunk), score in zip(places, lexical_search.bm25([chunk["text"] for _d, _i, chunk in places], terms)):
+        for (document, index, chunk), score in zip(places, lexical_search.bm25([lexical_search.excerpt(chunk) for _d, _i, chunk in places], terms)):
             text = chunk["text"].lower()
             # BOM part numbers and rule words from the session count less than the question's own words.
             score += min(1.5, 0.3 * sum(1 for term in (extra_terms or ()) if term in text))
@@ -700,7 +770,8 @@ class LocalDocumentLibrary:
                     selected.append(item)
                     used.add(key)
         overview = bool(similarity) and no_word_found and not classification
-        if not selected and documents:
+        beginnings = not selected
+        if beginnings and documents:
             # Nothing to look for ("Fasse das zusammen"): the beginning of every file, in turn.
             selected = [(0, document, index, chunk) for document, index, chunk in sorted(places, key=lambda item: item[1])][:limit]
         elif overview:
@@ -709,18 +780,23 @@ class LocalDocumentLibrary:
             taken = {(item[1]["id"], item[2]) for item in close}
             selected = close + [(0, document, index, chunk) for document, index, chunk in sorted(places, key=lambda item: item[1])
                                 if (document["id"], index) not in taken][:limit - len(close)]
-        if selected and not classification and not overview:
-            # A page in isolation is a frequent source of wrong technical
-            # answers. Keep its immediate local context before taking more
-            # distant keyword hits.
-            contextual, contextual_used = [], set()
-            for _score, document, index, _chunk in selected[:3]:
-                for neighbour in range(max(0, index - 1), min(len(document.get("chunks", [])), index + 2)):
-                    key = (document["id"], neighbour)
-                    if key not in contextual_used:
-                        contextual.append((_score if neighbour == index else max(0, _score - 1), document, neighbour, document["chunks"][neighbour]))
-                        contextual_used.add(key)
-            selected = contextual + [item for item in selected if (item[1]["id"], item[2]) not in contextual_used]
+        if selected and not classification and not overview and not beginnings:
+            # A page in isolation is a frequent source of wrong technical answers: up to
+            # CONTEXT_EXCERPTS neighbours come along, those of the best excerpts first.
+            found = {(item[1]["id"], item[2]) for item in selected}
+            if len(places) <= limit:
+                selected += [(0, *place) for place in places if (place[0]["id"], place[1]) not in found]
+            else:
+                extra, contextual = CONTEXT_EXCERPTS, []
+                for score, document, index, chunk in selected:
+                    for near in (index - 1, index, index + 1):
+                        if near == index:
+                            contextual.append((score, document, index, chunk))
+                        elif extra and 0 <= near < len(document["chunks"]) and (document["id"], near) not in found:
+                            found.add((document["id"], near))
+                            contextual.append((max(0, score - 1), document, near, document["chunks"][near]))
+                            extra -= 1
+                selected, limit = contextual, limit + CONTEXT_EXCERPTS
         # Classification favours coverage; normal chat retains the old small context.
         result_limit = max(limit, 12) if classification and preferred else limit
         return [
@@ -728,7 +804,7 @@ class LocalDocumentLibrary:
                 "id": item[1]["id"],
                 "name": item[1]["name"],
                 "label": item[3]["label"],
-                "text": item[3]["text"],
+                "text": lexical_search.excerpt(item[3]),
                 "visual": item[3].get("visual"),
             }
             for item in selected[:result_limit]
@@ -1116,12 +1192,20 @@ class LocalDocumentLibrary:
             raise ValueError("Word support requires python-docx. Run: python -m pip install -r requirements.txt") from exc
         document = Document(path)
         import rule_documents
-        parts = [text for paragraph in document.paragraphs if (text := rule_documents.paragraph_text(paragraph)).strip()]
+        text = "\n\n".join(text for paragraph in document.paragraphs
+                           if (text := rule_documents.paragraph_text(paragraph)).strip())
+        chunks = _chunks(path.name, text)
         for number, table in enumerate(document.tables, start=1):
-            rows = [" | ".join(str(cell.text).strip().replace("\n", " ") for cell in row.cells) for row in table.rows]
-            if rows:
-                parts.append(f"Table {number}:\n" + "\n".join(rows))
-        return _sectioned(path.name, _chunks(path.name, "\n\n".join(parts)))
+            rows = [[str(cell.text).strip().replace("\n", " ") for cell in row.cells] for row in table.rows]
+            if not rows:
+                continue
+            for part in _table(path.name, rows, title=f"Table {number}:"):
+                # Small tables share an excerpt with what stands before them.
+                if "lead" not in part and chunks and len(chunks[-1]["text"]) + 2 + len(part["text"]) <= MAX_CHUNK_CHARS:
+                    chunks[-1]["text"] += "\n\n" + part["text"]
+                else:
+                    chunks.append(part)
+        return _sectioned(path.name, chunks)
 
     def _excel(self, path: Path):
         try:
@@ -1129,37 +1213,46 @@ class LocalDocumentLibrary:
         except ImportError as exc:
             raise ValueError("Excel support requires openpyxl. Run: python -m pip install -r requirements.txt") from exc
         chunks = []
-        sheets: dict[str, builtins.list[tuple[int, str]]] = {}
+        sheets: dict[str, builtins.list[tuple[int, builtins.list[str]]]] = {}
         for sheet, number, row in excel_rows(path, last=MAX_EXCEL_ROWS_PER_SHEET + 1):
             rows = sheets.setdefault(sheet, [])
             if number > MAX_EXCEL_ROWS_PER_SHEET:
-                rows.append((number, f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]"))
+                rows.append((number, [f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]"]))
                 continue
             values = [str(value).replace("\n", " ")[:500] if value is not None else "" for value in row]
             if any(values):
-                rows.append((number, f"Row {number}: " + " | ".join(values)))
+                rows.append((number, values))
         for sheet, rows in sheets.items():
+            header = _header([values for _number, values in rows])
             # Keep ranges small enough that the matching rows can also be
             # rendered as a visual table for the model when needed.
             for start in range(0, len(rows), 80):
-                end = min(len(rows), start + 80)
-                first_row, last_row = rows[start][0], rows[end - 1][0]
-                label = f"{path.name} — sheet {sheet}, rows {first_row}-{last_row}"
-                range_chunks = _chunks(label, "\n".join(text for _, text in rows[start:end]))
+                part = rows[start:start + 80]
+                numbers = [number for number, _values in part]
+                range_chunks = _table("", [values for _number, values in part], numbers)
                 for chunk in range_chunks:
-                    chunk["visual"] = {"kind": "excel_range", "path": str(path), "sheet": sheet, "start_row": first_row, "end_row": last_row}
+                    own = [int(number) for number in re.findall(r"(?m)^Row (\d+):", chunk["text"])]
+                    first, last = (own[0], own[-1]) if own else (numbers[0], numbers[-1])
+                    chunk["label"] = f"{path.name} — sheet {sheet}, rows {first}-{last}"
+                    chunk["visual"] = {"kind": "excel_range", "path": str(path), "sheet": sheet, "start_row": first, "end_row": last}
+                    chunk.pop("lead", None)
+                    if header is not None and rows[header][0] < first:
+                        chunk["lead"] = (f"Row {rows[header][0]}: " + " | ".join(rows[header][1]))[:MAX_LEAD_CHARS]
                 chunks.extend(range_chunks)
         return chunks
 
     def _csv(self, path: Path):
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        text = read_local_text(path).lstrip("\ufeff")
+        lines = text.splitlines()
+        sample = "\n".join(lines[:20])
+        delimiter = max(",;\t", key=sample.count)  # a German Excel writes semicolons
         rows = []
-        for number, row in enumerate(csv.reader(text.splitlines()), start=1):
+        for number, row in enumerate(csv.reader(lines, delimiter=delimiter), start=1):
             if number > MAX_EXCEL_ROWS_PER_SHEET:
-                rows.append(f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]")
+                rows.append([f"[Stopped after {MAX_EXCEL_ROWS_PER_SHEET} rows]"])
                 break
-            rows.append(f"Row {number}: " + " | ".join(cell[:500] for cell in row))
-        return _row_ranges(path.name, _chunks(path.name, "\n".join(rows)))
+            rows.append([cell[:500] for cell in row])
+        return _row_ranges(path.name, _table(path.name, rows, builtins.list(range(1, len(rows) + 1))))
 
     @staticmethod
     def _pdf_page_count(path: Path) -> int:

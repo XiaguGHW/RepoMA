@@ -80,6 +80,11 @@ _WORD = re.compile(rf"[^\W_{_HAN}]{{2,}}")
 _HAN_RUN = re.compile(rf"[{_HAN}]{{2,}}")
 
 
+def excerpt(chunk: dict) -> str:
+    """What is searched and sent: the text, after the table header or sentence it belongs to."""
+    return "\n".join(filter(None, (chunk.get("lead"), chunk["text"])))
+
+
 def words(text: str) -> list[str]:
     """Lower-case words of two or more characters, each part number also as a whole.
 
