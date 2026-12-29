@@ -259,21 +259,21 @@
 - **怎么改**（29.12. 17:10 新版，等确认）：接在 “… about 95 % of the resulting intervals would contain the true value.” 后面。
   > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). This assumption may not hold for accuracy, which can only lie between 0 and 100 %: the closer it is to one of these limits, the less symmetric its distribution becomes. Rank-based tests do not require a normal distribution. The Kruskal–Wallis test compares several independent samples (Kruskal & Wallis, 1952). It is therefore not suitable when the classifiers are evaluated on the same items, because their results are then not independent. The Wilcoxon signed-rank test can be used when two classifiers are evaluated on the same items. It calculates the difference between the two results for each item and ranks these differences (Demšar, 2006, pp. 7–8). However, neither the Kruskal–Wallis test nor the Wilcoxon signed-rank test directly provides an interval for a single accuracy.
   >
-  > An alternative is the bootstrap, which estimates the uncertainty of a value by repeatedly resampling the observed data (Efron & Tibshirani, 1993). It does not require a particular distribution and can provide intervals both for a single accuracy and for the difference between two accuracies. If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods, which include the bootstrap, as the first choice, but also point out that the bootstrap is less effective for small test sets.
+  > An alternative is the bootstrap, which estimates the uncertainty of a value by repeatedly resampling the observed data (Efron & Tibshirani, 1993). It does not require a particular distribution and can provide intervals both for a single accuracy and for the difference between two accuracies. It is also used for a variety of tasks in natural language processing (Dror et al., 2018, p. 1388).
   >
   > 为此可以使用几种统计方法。t 检验和方差分析（ANOVA）假设数值服从正态分布（Demšar, 2006, S. 6, 10）。准确率不一定满足这个假设，因为它只能在 0 到 100 % 之间：越接近其中一个边界，分布就越不对称。基于秩的检验不要求正态分布。Kruskal-Wallis 检验比较多个互相独立的样本组（Kruskal & Wallis, 1952）。因此，如果各分类器在同一批样本上评估，它就不适用，因为这时的结果不是互相独立的。Wilcoxon 符号秩检验可以用于两个分类器在同一批样本上评估的情况。它计算每个样本上两个结果的差值，并对这些差值排序（Demšar, 2006, S. 7–8）。但 Kruskal-Wallis 检验和 Wilcoxon 符号秩检验都不直接给出单个准确率的区间。
   >
-  > 另一种方法是 bootstrap，它通过对观测数据反复重抽样来估计一个数值的不确定性（Efron & Tibshirani, 1993）。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间。如果分布未知，Dror et al. (2018, S. 1388) 建议首选基于抽样的方法，bootstrap 就属于这一类，但也指出测试集较小时 bootstrap 的效果较差。
+  > 另一种方法是 bootstrap，它通过对观测数据反复重抽样来估计一个数值的不确定性（Efron & Tibshirani, 1993）。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间。它也用于自然语言处理中的多种任务（Dror et al., 2018, S. 1388）。
 
   然后**另起一段**，原文的句子只改开头：
   - 原文：The bootstrap can produce such intervals by repeatedly drawing …
   - 改为：**To obtain an interval,** samples of the same size **are repeatedly drawn** with replacement from the observed data, **and the statistic is calculated again** for each sample (Efron & Tibshirani, 1993).
-  - 中文：**为了得到区间，**从观测数据中有放回地反复抽取同样大小的样本，并对每次重抽样重新计算统计量（Efron & Tibshirani, 1993）。
+  - 中文：**为了得到区间**，从观测数据中有放回地反复抽取同样大小的样本，并对每次重抽样重新计算统计量（Efron & Tibshirani, 1993）。
 
   思路：什么是区间 → 可以怎么算 → 其他方法有什么不足 → bootstrap 是什么 → 为什么适合 → 具体怎么做。
 - **新文献**：Dror et al. (2018)，已在 `zotero_neue_literatur.ris`；Demšar (2006)，*Journal of Machine Learning Research* 7, 1–30，已加进 `zotero_neue_literatur_2.ris`。两篇的页码都已在全文核对（29.12.）。Kruskal & Wallis (1952)，*Journal of the American Statistical Association* 47(260), 583–621，已加进 `zotero_neue_literatur_2.ris`。
 - **没有出处的一句**：“This assumption may not hold for accuracy …” 是自己的推理，不是文献里的话，所以不引用。
-- **答辩时的补充理由**：Wilcoxon 一次只能比较两个分类器，比较多个成对结果要用 Friedman 检验（Demšar, 2006, S. 11）；本文也是两两比较，再用 Holm 校正，所以这不是不用 Wilcoxon 的理由，真正的理由是它不直接给出单个准确率的区间。LLM 准确率是十次运行的平均，人工准确率是多名标注者的平均，不是简单的对 / 错；同一 BG 的结果互相不独立。bootstrap 按整个 BG 抽样，正好能处理（5.2 ④）。
+- **答辩时的补充理由**：Dror et al. (2018, S. 1388) 建议分布未知时首选基于抽样的方法（bootstrap、置换检验），也指出测试集较小时 bootstrap 效果较差，但没有给出“多小算小”的界限；本文有 185 个 BG，区间的宽度本身就反映了样本数量有限。Wilcoxon 一次只能比较两个分类器，比较多个成对结果要用 Friedman 检验（Demšar, 2006, S. 11）；本文也是两两比较，再用 Holm 校正，所以这不是不用 Wilcoxon 的理由，真正的理由是它不直接给出单个准确率的区间。LLM 准确率是十次运行的平均，人工准确率是多名标注者的平均，不是简单的对 / 错；同一 BG 的结果互相不独立。bootstrap 按整个 BG 抽样，正好能处理（5.2 ④）。
 - **注意**：旧草稿说 bootstrap 也用于 Macro-F1，和 5.2 不符（宏指标不报告区间），已删。“Willis”：批注原文就是这样写的，没有这个名字的常用检验。最可能是 **Kruskal-Wallis**（拼写最接近，而且常和 t-test、ANOVA 一起出现），所以正文两种都写：Kruskal-Wallis 和 Wilcoxon。
 - **回复**：Begründung und Alternativen ergänzt
 
