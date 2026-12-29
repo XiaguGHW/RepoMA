@@ -16,7 +16,7 @@
 | 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 6 | 第 3 页，图 1.1 | 字太小，配色和版式 | 图 | ✅ v1.5，已回复 |
 | 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 扩充版等确认 |
-| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，第 1 句页码以后可补 |
+| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，页码已核对 |
 | 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | 待改 |
 | 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
@@ -114,12 +114,12 @@
 - **原文**：Q
 - **翻译**：出处？
 - **解释**：这是定义，后面第 4 句才出现引用，读者看不出第 1 句也来自 Pahl/Beitz。
-- **怎么改**（29.12. 已写进 md）：第 1 句写明来源，不写页码；段中原来的 p. 16 保留：
-  > **Pahl et al. (2021) describe a technical system by its function**, that is, the intended relationship between its inputs and outputs. **According to the authors, the overall function** can be divided into several subfunctions. … Whether a function is treated as main or auxiliary depends on where the system boundary is drawn (Pahl et al., 2021, p. 16).
+- **怎么改**（29.12. 已写进 md）：第 1 句写明来源和页码 p. 14；段中原来的 p. 16 保留：
+  > **Pahl et al. (2021, p. 14) describe a technical system by its function**, that is, the intended relationship between its inputs and outputs. **According to the authors, the overall function** can often be divided into several subfunctions. … Whether a function is treated as main or auxiliary depends on where the system boundary is drawn (Pahl et al., 2021, p. 16).
   >
-  > **Pahl et al.（2021）用功能来描述技术系统**，也就是输入与输出之间预期的关系。**按照作者的说法，总功能**可以划分为若干分功能。……一项功能属于主功能还是辅助功能，取决于系统边界如何划定（Pahl et al., 2021, S. 16）。
+  > **Pahl et al.（2021，S. 14）用功能来描述技术系统**，也就是输入与输出之间预期的关系。**按照作者的说法，总功能**往往可以划分为若干分功能。……一项功能属于主功能还是辅助功能，取决于系统边界如何划定（Pahl et al., 2021, S. 16）。
 
-  以后可补：第 1 句的页码。可能是 S. 14（功能定义）和 S. 15（总功能分解），还没有在第 9 版里核实（29.12. SpringerLink 503）。
+  页码已核对（29.12.，第 9 版 PDF 原页）：功能定义和总功能分解都在 S. 14。
 - **回复**：korrigiert: Quelle ergänzt
 
 ## 9. 2.1 第 2 段第 1 句：缺出处
