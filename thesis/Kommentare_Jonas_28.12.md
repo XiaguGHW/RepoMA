@@ -52,7 +52,7 @@
   > The motivation in this paragraph follows Fastabend et al. (2027), a paper from the same research collaboration.
   >
   > 本段的动机依据 Fastabend et al. (2027)，该论文来自同一个合作研究项目。
-- **回复**：korrigiert: Verweis auf das ICED-Paper ergänzt
+- **回复**：korrigiert: Verweis ergänzt
 
 ## 4. 1.1 第 2 段：引用格式
 - **位置**：“… in the existing systems (Fastabend, Zheng, et al., 2026).”
@@ -114,7 +114,7 @@
   - 新增 Ferrero et al. (2022), DOI 10.1115/1.4052720（**Jonas 的 KickOff 资料里有**，预印本 arXiv 2107.07042）；Dang & Berger (2015), ASEAN Engineering Journal Part A 5(2)：见 `zotero_neue_literatur_2.ris`
   - Hesse & Malisa (2024)：已在 Zotero；页码按目录 S. 201, 213, 217, 249（移动）、S. 340（夹爪）
 - **核对情况**：Pahl et al. S. 14–17 已在第 9 版原页上核对（29.12. 照片）；三种含义在原书中引自 Vermaas (2009)。Stone & Wood、Hirtz、Han、Ferrero 只看了摘要（F1 原值 0.617 / 0.624 / 0.415，来自 Autodesk Research 页面）；五组功能取自 Dang & Berger 的转述，没有看 VDI 2860 原文，所以引用 Dang & Berger。VDI 2860:1990-05 已撤回（DIN Media 网站）；按用户意见正文不写，Jonas 问起时可以说明。Dang & Berger 第五组写的是 “controlling”，这里按德文 Kontrollieren 译为 “checking”。段 A 最后一句和段 B 最后三句是自己的推论，没有引用。
-- **回复**：korrigiert: Abschnitt um Ansätze zur Funktionsbeschreibung und Quellen erweitert
+- **回复**：korrigiert: Abschnitt erweitert, Quellen ergänzt
 
 ## 8. 2.1 第 1 段第 1 句：缺出处
 - **位置**：“… the intended relationship between its inputs and outputs.”
@@ -161,7 +161,7 @@
   >
   > 上述四种文档不一定会明确写出 BG 的主功能。**技术图纸和物料清单只记录产品的特征，例如几何、空间布置、公差、材料和零件结构。功能等产品属性的信息，只能隐含地或在附加文件中表示（Vajna et al., 2018, S. 58）。**CAD 模型**同样**包含几何、公差和材料信息（Jeon et al., 2016），**而数据表**描述的是单个外购件，而不是整个 BG。名称也不能作为可靠依据，……
 - **核对**：S. 58、288、525、636 已和书的原页核对（29.12. 照片）。VDI 4500 不再需要。
-- **回复**：korrigiert: allgemeine Einführung zur technischen Dokumentation ergänzt
+- **回复**：korrigiert: allgemeine Einführung ergänzt
 
 ## 11. 2.2 第 2 段第 1 句：有没有出处
 - **位置**：“No single document necessarily states an assembly's main function explicitly.”
@@ -193,7 +193,7 @@
   | 2.4 第 2 段 | For this reason, several prompt variants … | 保留，他称赞了这一句 |
   | 2.5 第 2 段 | In this thesis, agreement is measured with … / as in this thesis | 缩成段末一句 |
   | 2.6 | this thesis uses …（95 %、Macro-F1、BCa） | 保留，都是一句话的选择，且给了理由 |
-- **回复**：korrigiert: Aussagen zum eigenen Vorgehen in Kapitel 2 gekürzt bzw. in die Methodenkapitel verschoben
+- **回复**：korrigiert: Methode in Kap. 4 und 5 verschoben bzw. gekürzt
 
 ## 13. 2.4 末句：称赞
 - **位置**：“For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).”
@@ -233,7 +233,7 @@
   | The corresponding metric is defined in Section 2.6. | Section 2.6 defines the corresponding metric. |
 
 - **文献**：Artstein & Poesio (2008)，已在 Zotero，不用新加；第 556、557、574 页已在全文核对（29.12.）。
-- **回复**：korrigiert: Mehrfachannotation und Agreement vorab erklärt
+- **回复**：korrigiert: Annotation und Agreement vorab erklärt
 
 ## 15. 2.5 第 2 段：多义时系数的局限
 - **位置**：“… Fleiss' κ assumes an equal number of ratings per item (Fleiss, 1971).”
@@ -244,7 +244,7 @@
   > Both kinds of coefficient assume that each item has exactly one correct category. If an item can reasonably be assigned to several categories, different but equally valid choices are counted as disagreement. A low value can therefore result from ambiguous items and does not necessarily indicate careless annotation or unclear guidelines.
   >
   > 这两类系数都假设每个对象只有一个正确类别。如果一个对象可以合理地归入多个类别，不同但同样成立的选择也会被算作不一致。因此，数值低可能来自对象本身的歧义，不一定说明标注不仔细或规则不清楚。
-- **回复**：korrigiert: Grenzen der Koeffizienten bei Mehrdeutigkeit ergänzt
+- **回复**：korrigiert: Grenzen ergänzt
 
 ## 16. 2.6：为什么用 bootstrap
 - **位置**：“The bootstrap can produce such intervals by …”
@@ -262,7 +262,7 @@
 - **新文献**：Dror et al. (2018)，已在 `zotero_neue_literatur.ris`；第 1386–1388 页已核对（29.12.）。
 - **答辩时的补充理由**：LLM 准确率是十次运行的平均，人工准确率是多名标注者的平均，不是简单的对 / 错；同一 BG 的结果互相不独立。bootstrap 按整个 BG 抽样，正好能处理（5.2 ④）。
 - **注意**：旧草稿说 bootstrap 也用于 Macro-F1，和 5.2 不符（宏指标不报告区间），已删。“Willis” 可能指 Wilcoxon、Kruskal-Wallis 或 Wilson 区间。
-- **回复**：korrigiert: Wahl des Bootstraps begründet und Alternativen ergänzt
+- **回复**：korrigiert: Begründung und Alternativen ergänzt
 
 ## 17. 2.6 显著性水平：Gut erklärt
 - **翻译**：解释得好。不用改。
@@ -285,7 +285,7 @@
      >
      > 另一些研究考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难。不过，这个基准测试的是问答，而不是 BG 的功能分类。
 - **新文献**：Doris et al. (2025), *DesignQA*, J. Comput. Inf. Sci. Eng. 25(2), 021009（arXiv 2404.07917），已在 `zotero_neue_literatur.ris`；摘要已核对（29.12.）。2.1 节也新增了 Han 2019 和 Ferrero 2022，两者都不在 ICED 文献里。
-- **回复**：korrigiert: Bezug zum ICED-Paper offengelegt und weitere Quellen ergänzt
+- **回复**：korrigiert: Bezug zum ICED-Paper genannt, Quellen ergänzt
 
 ## 20. 图 4.4：字体和字号
 - **位置**：4.4 节，三种歧义情况的例子。
