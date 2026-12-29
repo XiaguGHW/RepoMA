@@ -1,14 +1,14 @@
 TY  - JOUR
-AU  - Wang, Zhansong
-AU  - Tian, Ling
-AU  - Duan, Wenrui
-PY  - 2014
-TI  - Annotation and retrieval system of CAD models based on functional semantics
-T2  - Chinese Journal of Mechanical Engineering
-VL  - 27
-SP  - 1112
-EP  - 1124
-DO  - 10.3901/CJME.2014.0815.134
+AU  - Ferrero, Vincenzo
+AU  - DuPont, Bryony
+AU  - Hassani, Kaveh
+AU  - Grandi, Daniele
+PY  - 2022
+TI  - Classifying Component Function in Product Assemblies With Graph Neural Networks
+T2  - Journal of Mechanical Design
+VL  - 144
+IS  - 2
+DO  - 10.1115/1.4052720
 ER  - 
 
 TY  - JOUR
