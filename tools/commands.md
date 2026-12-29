@@ -4,6 +4,21 @@
 
 ---
 
+## 29.12.2026 – 图 E.1 重画（新样式）
+先从 GitHub 下载新版 `scripts/19_annotation_time/boxplot_annotationszeit.py`，覆盖旧版。在脚本所在的文件夹打开终端：
+```powershell
+conda activate thesis
+```
+找 Excel 的文件名：
+```powershell
+dir "..\06_Stammdaten\*.xlsx"
+```
+画图（把 `<用时表>` 换成文件名；数据不在第一个工作表时，后面加 `--blatt "工作表名"`）：
+```powershell
+python boxplot_annotationszeit.py --datei "..\06_Stammdaten\<用时表>.xlsx" --engineers E2:E171 --students K2:K685
+```
+核对平均值：Engineers 约 31 秒，Students 约 42 秒。图 `Boxplot_Annotationszeit.png` 在 Excel 旁边。
+
 ## 29.12.2026 – Gemini-Prompt：在 Vajna 2018 里找第 10、11 条的出处
 
 上传 Vajna 2018 的 PDF（只上传这本书），然后粘贴：
