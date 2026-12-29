@@ -1289,6 +1289,38 @@ class BrowserRelease(unittest.TestCase):
         self.assertTrue(self.page.locator("#classifybutton").is_visible())
         self.assertEqual(dialogs, [])
 
+    def test_file_list_closes_with_a_click_outside_and_escape(self):
+        (self.f.bg_a / "Montage.txt").write_text("Montage der Achse", encoding="utf-8")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        chip = self.page.locator('#scopebar [aria-expanded]')
+        menu = self.page.locator("#scopebar .scope-menu")
+        header = self.page.locator(".chat-header")
+        for close in (lambda: self.page.locator("#chat").click(position={"x": 5, "y": 5}),
+                      lambda: header.click(position={"x": 5, "y": 5}),
+                      lambda: self.page.locator("#question").click(),
+                      lambda: self.page.keyboard.press("Escape"),
+                      chip.click):
+            chip.click()
+            menu.wait_for()
+            self.assertEqual(chip.get_attribute("aria-expanded"), "true")
+            close()
+            self.assertEqual(menu.count(), 0)
+            self.assertEqual(chip.get_attribute("aria-expanded"), "false")
+        # A choice in the list still works, and so does a button that is clicked while the list is open.
+        chip.click()
+        menu.locator("button").first.click()
+        self.assertTrue(self.page.evaluate("!!scopeFocusId"))
+        chip.click()
+        self.page.locator('#scopebar .scope-chip').first.click()
+        self.assertFalse(self.page.evaluate("!!scopeFocusId"))
+        self.assertEqual(menu.count(), 0)
+        chip.click()
+        self.page.locator("#classifybutton").click()
+        self.page.locator("#chat .classify-request").first.wait_for()
+        self.assertEqual(menu.count(), 0)
+
     def test_ready_card_guides_to_the_classify_button_and_suggests_questions(self):
         self.language("en")
         self.prepare_rules()
