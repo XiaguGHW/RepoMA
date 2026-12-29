@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、7、8、9、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、7、8、9、11、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -19,7 +19,7 @@
 | 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，页码已核对 |
 | 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | ✅ 已写进 md（和第 7 条一起） |
 | 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
-| 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
+| 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 12 | 第 6 页，2.3 第 2 段 | 现有技术和自己的方法混在一起 | **改写** | 待改 |
 | 13 | 第 6 页，2.4 末句 | 这样收尾很好 | 称赞 | 不用改 |
 | 14 | 第 7 页，2.5 第 1 段 | 先解释 agreement 和多人标注 | **补写** | 待改 |
@@ -160,12 +160,12 @@
 - **原文**：Q: gibt es dafür eine Quelle?
 - **翻译**：这个说法有出处吗？
 - **解释**：这是一个很强的一般性判断。没有出处的话，读者会问你怎么知道。
-- **怎么改**：改成有依据、语气更弱的说法，并和后面的 Shahwan 连起来：
-  > The main function of an assembly is often not stated explicitly in its documentation. CAD models mainly describe geometry, tolerances and material [Quelle], and user-defined component names may be inconsistent and are therefore unreliable for identifying functions (Shahwan et al., 2015, sec. 4.3).
+- **怎么改**（29.12. 已写进 md）：
+  > The documentation of an assembly does not necessarily state its main function explicitly. CAD models contain information on geometry, tolerances and material (Jeon et al., 2016), while user-defined component names may be inconsistent and are therefore unreliable for identifying functions (Shahwan et al., 2015, sec. 4.3).
   >
-  > BG 的主功能在文档中往往没有明确写出。CAD 模型主要描述几何、公差和材料，而用户自定义的零件名称可能不一致，因此不能可靠地用来识别功能。
-- **新文献**：⚠ [Quelle] 可用 *Automatic CAD model retrieval based on design documents using semantic processing and rule processing*, Computers in Industry, DOI 10.1016/j.compind.2016.01.002，它的引言写到 CAD 模型包含几何、公差和材料信息。
-- **回复**：korrigiert: Aussage abgeschwächt und mit Quellen belegt
+  > BG 的文档不一定会明确写出它的主功能。CAD 模型包含几何、公差和材料信息（Jeon et al., 2016），而用户自定义的零件名称可能不一致，因此不能可靠地用来识别功能（Shahwan et al., 2015, 第 4.3 节）。
+- **新文献**：Jeon et al. (2016), Computers in Industry 77, DOI 10.1016/j.compind.2016.01.002。引言已核对；原文只说“包含”，没有说“主要”，所以不写 mainly。
+- **回复**：korrigiert: Aussage umformuliert und Quelle hinzugefügt
 
 ## 12. 2.3 第 2 段：现有技术和自己的方法混在一起
 - **位置**：“For a fair comparison, this thesis used the same documents in all three forms wherever possible (Section 5.4).”
