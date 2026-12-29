@@ -430,7 +430,8 @@ function chooseRulesHtml(){
   return '<span class="classify-control"><button type="button" id="chooserules" class="classify-button again" title="'+escAttr(t('classify.no_rules_help'))+'" onclick="'+(draft&&!running?'viewCodebook()':"openContextDrawer('rules')")+'"><span>'+esc(label)+'</span></button></span>';
 }
 function startClassification(){if(busy||!lastStatusSnapshot?.bg_context)return;scopeFocusId='';scopeOpen=false;chat({classify:true})}
-function isClassifyRequest(text){return Object.values(I18N).some(messages=>messages['classify.request']===text)}
+const FORMER_CLASSIFY_REQUEST='Klassifizieren Sie diese Baugruppe anhand aller ausgewählten Materialien nach den gesperrten Klassifikationsregeln.';  // wording in chats saved before 2026-12-29
+function isClassifyRequest(text){return text===FORMER_CLASSIFY_REQUEST||Object.values(I18N).some(messages=>messages['classify.request']===text)}
 function classifyRequestTag(){let tag=document.createElement('div');tag.className='classify-request';fillScopeTag(tag,null,true);registerUI(tag,'classify_request',null);$('chat').append(tag);$('chat').scrollTop=1e9;return tag}
 // An empty conversation on a confirmed assembly shows a ready card: what is
 // prepared, where the classify button is, and a few questions built locally
