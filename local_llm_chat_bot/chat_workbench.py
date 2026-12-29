@@ -533,6 +533,18 @@ def last_classification_summary(state: ProjectState) -> dict[str, Any] | None:
             "current": record.get("context_revision") == state.data.get("context_revision", "")}
 
 
+def material_title(data: dict[str, Any]) -> str:
+    """"BG_A", and "BG_A · Rotationseinheit" as soon as the current materials and rules gave a class."""
+    target, record = data.get("selected_target"), data.get("last_bg_analysis")
+    if not data.get("active_source_ids") or not isinstance(target, dict) or not target.get("path"):
+        return ""
+    name = re.split(r"[\\/]", str(target["path"]).rstrip("\\/"))[-1]
+    if isinstance(record, dict) and isinstance(record.get("classification"), dict) \
+            and record.get("context_revision") == data.get("context_revision", ""):
+        return f"{name} · {record['classification'].get('label') or ''}".rstrip(" ·")
+    return name
+
+
 def session_list_item(root: Path) -> dict[str, Any]:
     """Small, local-only metadata for the ChatGPT-style session sidebar."""
     state_file = root / "state.json"
@@ -543,14 +555,17 @@ def session_list_item(root: Path) -> dict[str, Any]:
         pass
     if not isinstance(data, dict):
         data = {}
-    title = str(data.get("sidebar_title") or root.name)
-    title_key = "session.new_title" if (not data.get("sidebar_title") and root.name.startswith("chat_")
+    question = str(data.get("sidebar_title") or "").strip()
+    given = question if data.get("sidebar_named") else "" if root.name == "default" or root.name.startswith("chat_") else root.name
+    material = material_title(data) if not given else ""
+    title = given or material or question or root.name
+    title_key = "session.new_title" if (not question and title == root.name and root.name.startswith("chat_")
                                       or is_new_session_title(title)) else ""
     try:
         updated = state_file.stat().st_mtime
     except OSError:
         updated = 0.0
-    return {"name": root.name, "title": title[:100], "title_key": title_key,
+    return {"name": root.name, "title": title[:100], "title_key": title_key, "from_material": bool(material),
             "pinned": bool(data.get("sidebar_pinned", False)),
             "updated_at": updated}
 
@@ -560,6 +575,12 @@ def available_sessions(state: ProjectState) -> list[dict[str, Any]]:
     if not root.is_dir():
         return [session_list_item(state.root)]
     records = [session_list_item(item) for item in root.iterdir() if item.is_dir()]
+    titles = [item["title"] for item in records]
+    for item in records:  # several chats about the same materials: the time tells them apart
+        if item["from_material"] and titles.count(item["title"]) > 1:
+            made = re.fullmatch(r"chat_(\d{8}_\d{6}).*", item["name"])
+            moment = datetime.strptime(made[1], "%Y%m%d_%H%M%S") if made else datetime.fromtimestamp(item["updated_at"])
+            item["title"] += f" · {moment:%d.%m. %H:%M}"
     records.sort(key=lambda item: (not item["pinned"], -item["updated_at"], item["name"].casefold()))
     return records or [session_list_item(state.root)]
 
@@ -1271,6 +1292,12 @@ def write_session_export(data: Session) -> Path:
     return target
 
 
+def confidence_copy(value, copy) -> str:
+    """The model's high / medium / low in the reader's language; any other wording stays as it is."""
+    word = str(value or "")
+    return copy("classification.confidence_" + word.lower()) if word.lower() in ("high", "medium", "low") else word
+
+
 def classification_export_lines(classification, copy) -> list[str]:
     """The concise result first, then the details; older results without
     reasons list their evidence instead."""
@@ -1280,7 +1307,7 @@ def classification_export_lines(classification, copy) -> list[str]:
         return [f"- {item}" for item in items if str(item).strip()]
     lines = ["## " + copy("classification.title"), "",
              f"- {copy('classification.label')}: {classification.get('label', '')}"
-             f" ({copy('classification.confidence')} {classification.get('confidence', '')})"]
+             f" ({copy('classification.confidence')} {confidence_copy(classification.get('confidence'), copy)})"]
     if classification.get("alternative_label"):
         lines.append(f"- {copy('classification.alternative')}: {classification['alternative_label']}")
     reasons = [item for item in classification.get("reasons") or [] if isinstance(item, dict)]
@@ -3019,20 +3046,28 @@ def rename_session(request: SessionRenameRequest):
     with LOCK:
         data = session()
         name = safe_name(request.name.strip())
-        state = data["state"] if not request.source.strip() else ProjectState(app_state_home(), data["state"].workspace, safe_name(request.source.strip()))
+        state = data["state"]
+        if request.source.strip() and safe_name(request.source.strip()) != state.root.name:
+            state = ProjectState(app_state_home(), state.workspace, safe_name(request.source.strip()))
         reject_active_session_while_busy(state.root)
         if not state.root.is_dir():
             raise HTTPException(404, ui_message(ACTIVE, 'error.session_missing'))
         target = state.root.parent / name
+        if target != state.root and target.exists():
+            raise HTTPException(409, ui_message(ACTIVE, 'error.session_exists'))
+        # The name the user chose is shown from now on instead of the automatic title.
+        before = {key: state.data.get(key) for key in ("sidebar_title", "sidebar_named")}
+        state.data.update({"sidebar_title": request.name.strip()[:100], "sidebar_named": True})
+        state.save()
         if target == state.root:
             return status_data(data)
-        if target.exists():
-            raise HTTPException(409, ui_message(ACTIVE, 'error.session_exists'))
         try:
             state.root.rename(target)
         except OSError as exc:
+            state.data.update(before)
+            state.save()
             raise HTTPException(500, ui_message(ACTIVE, 'error.session_rename', detail=error_copy(exc, ACTIVE))) from exc
-        return activate_local_session(data, name) if state.root == data["state"].root else status_data(data)
+        return activate_local_session(data, name) if state is data["state"] else status_data(data)
 
 
 @app.post("/api/session/delete")
@@ -3502,7 +3537,7 @@ def current_scan_report():
 def get_target_tree(target: str):
     folder = Path(target.strip().strip('"')).expanduser().resolve()
     if not folder.is_dir():
-        raise HTTPException(400, ui_message(ACTIVE, 'tree.path_required'))
+        raise HTTPException(400, ui_message(ACTIVE, 'tree.not_found', path=target.strip().strip('"')))
     tree, truncated = target_tree(folder)
     saved_paths, missing, changed = load_material_selection(folder)
     return {"tree": tree, "truncated": truncated,

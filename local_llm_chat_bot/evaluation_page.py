@@ -26,12 +26,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 import rule_files
-from workbench_i18n import UIMessage
+from workbench_i18n import UIMessage, localize_message
 
 STATIC = Path(__file__).resolve().parent / "static" / "evaluation.html"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,59}$")
@@ -609,6 +609,60 @@ def batch_job(request: BatchRequest) -> Any:
     return job
 
 
+def batch_problems(request: BatchRequest) -> list[tuple[list[str], UIMessage]]:
+    """Everything that would stop the batch, at once: ([field ids of the page], message)."""
+    import zipfile
+
+    from openpyxl.utils.exceptions import InvalidFileException
+
+    import batch_classification as bc
+    problems: list[tuple[list[str], UIMessage]] = []
+
+    def attempt(field: str, action: Callable[[], Any]) -> None:
+        try:
+            action()
+        except (zipfile.BadZipFile, InvalidFileException):  # .xls, .csv, encrypted, damaged or another file type
+            problems.append(([field], msg("not_excel", file=Path(request.input_excel.strip().strip('"')).name)))
+        except HTTPException as exc:
+            problems.append(([field], exc.detail if isinstance(exc.detail, UIMessage) else msg("error", detail=str(exc.detail))))
+        except (ValueError, OSError, KeyError) as exc:
+            message = engine_message(exc)
+            problems.append((["b_sheet" if message.message_key.endswith("sheet_missing") else field], message))
+
+    def read_list() -> None:
+        dataset = bc.load_dataset(_path(request.input_excel, "list"), request.sheet_name.strip() or bc.DEFAULT_SHEET)
+        bc.select_rows(dataset, request.selection, request.max_rows if (request.max_rows or 1) > 0 else None)
+
+    def output_folder() -> None:
+        path = Path(request.output_dir.strip().strip('"')).expanduser()
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryFile(dir=path):
+                pass
+        except OSError as exc:
+            raise HTTPException(400, msg("output_dir", path=str(path), detail=str(exc))) from exc
+
+    attempt("b_excel", read_list)
+    if not re.fullmatch(r"[A-Za-z0-9._@:/-]{1,120}", request.model.strip()):
+        problems.append((["b_model"], msg("model_id")))
+    attempt("b_prompt", lambda: rule_files.read_rule_text(_path(request.prompt_file, "rules")))
+    if request.mode == "text" and request.text_input_dir.strip():
+        attempt("b_textdir", lambda: _path(request.text_input_dir, "text_dir", "dir"))
+    if request.output_dir.strip():
+        attempt("b_out", output_folder)
+    if request.resume.strip():
+        attempt("b_resume", lambda: _path(request.resume, "result"))
+    limits = [field for field, fine in (
+        ("b_runs", 1 <= request.runs <= 100), ("b_workers", 1 <= request.max_workers <= 16),
+        ("b_retry", 0 <= request.retry_rounds <= 5), ("b_tokens", 1 <= request.max_output_tokens <= 64000),
+        ("b_maxrows", request.max_rows is None or request.max_rows >= 1)) if not fine]
+    if limits:
+        problems.append((limits, msg("limits")))
+    if not 0 <= request.temperature <= 2:
+        problems.append((["b_temp"], msg("temperature")))
+    return problems
+
+
 def _run_batch(job: Any) -> None:
     import batch_classification as bc
     lines: list[str] = []
@@ -958,6 +1012,13 @@ def rule_file_classes(request: RuleClassesRequest) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(400, engine_message(exc)) from exc
     return {**_rule_info(text), **found}
+
+
+@router.post("/api/batch/check")
+def batch_check(request: BatchRequest, x_workbench_language: str = Header("en")) -> dict[str, Any]:
+    """What still has to be fixed before Start, field by field."""
+    return {"problems": [{"fields": fields, "message": str(localize_message(message, x_workbench_language))}
+                         for fields, message in batch_problems(request)]}
 
 
 @router.post("/api/batch/start")
