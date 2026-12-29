@@ -151,7 +151,11 @@ p.addnext(q)
 p=find('Following the concept of main'); tt=[x for x in p.iter(W+'t') if '. Apart from the gripper' in (x.text or '')]; assert len(tt)==1; tt[0].text=tt[0].text.replace('. Apart from the gripper','. The system boundary is the assembly as a whole. Actuators that only serve auxiliary functions, such as clamping or locking, do not affect the class. Apart from the gripper')
 p=find('Because prompt design can'); rep(p,'and four worked examples.','and four worked examples. These examples follow the idea of few-shot prompting (Section 2.4), but are short textual descriptions rather than complete assemblies with their documentation.')
 # 6.3: noch kein Zotero-Feld, Markierung war verloren gegangen
-p=[x for x in body if x.tag==W+'p' and '(Huang et al., 2025)' in txt(x)]; assert len(p)==1; yellow(p[0],'(Huang et al., 2025)')
+p=[x for x in body if x.tag==W+'p' and '(Huang et al., 2025)' in txt(x)]; assert len(p)==1; p=p[0]
+r1=next(r for r in p.findall(W+'r') if txt(r).endswith('(Huang ')); r2=r1.getnext(); r3=r2.getnext(); assert txt(r2)=='et al.' and txt(r3).startswith(', 2025)')
+rp=basepr(p); r1.find(W+'t').text=txt(r1)[:-7]; rest=txt(r3)[7:]
+new_=texts('(Huang et al., 2025)',rp,True)+[run(rest,rp)]; p.remove(r2); p.remove(r3); at=r1
+for e in new_: at.addnext(e); at=e
 # ---- Antworten
 W14='{http://schemas.microsoft.com/office/word/2010/wordml}';W15='{http://schemas.microsoft.com/office/word/2012/wordml}';CID='{http://schemas.microsoft.com/office/word/2016/wordml/cid}';CEX='{http://schemas.microsoft.com/office/word/2018/wordml/cex}'
 cx={n:etree.fromstring(z.read(f'word/{n}.xml')) for n in('comments','commentsExtended','commentsIds','commentsExtensible')}
