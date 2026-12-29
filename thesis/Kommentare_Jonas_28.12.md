@@ -206,11 +206,13 @@
 - **原文**：S: bevor du details zu disagreement erklärst würde ich erstmal erklären, was agreement beim annotieren ist und warum überhaupt mehrfachannotation betrieben wird. Was du schreibst ist alles korrekt, beginnt allerdings schon auf einer tieferen Detailebene.
 - **翻译**：在讲不一致的细节之前，我会先解释标注中的一致性是什么，以及为什么要由多人标注。你写的都对，只是一开始就进入了较深的细节。
 - **解释**：缺一个铺垫：为什么要多人标注 → 什么是一致性 → 然后才是不一致意味着什么。
-- **怎么改**：在 “However, such labels are not free of error.” 之前加：
-  > Items are often labeled by several people independently, because a single annotator can make mistakes or interpret the rules differently, which would remain unnoticed. Agreement describes how far the annotators assign the same labels to the same items. High agreement indicates that the classification scheme can be applied consistently and is a prerequisite for trusting the labels (Artstein & Poesio, 2008).
+- **怎么改**（29.12. 核对后的版本，等确认）：在 “However, such labels are not free of error.” 之前加：
+  > Items are often labeled independently by several annotators, because mistakes or a different interpretation of the rules by a single annotator would otherwise remain unnoticed. Agreement describes how far the annotators assign the same labels to the same items. If they agree consistently, this suggests that they understand the annotation guidelines in a similar way. Such reliability is a prerequisite for showing that a classification scheme is valid (Artstein & Poesio, 2008, p. 556), but it does not prove that the labels are correct.
   >
-  > 样本通常由多人各自独立标注，因为单个标注者可能出错，或者对规则有不同的理解，而这不会被发现。一致性描述的是标注者在多大程度上给同样的样本分配了同样的标签。一致性高，说明分类方案能被一致地应用，这是信任这些标签的前提。
-- **文献**：Artstein & Poesio (2008) 已在文献里，文章开头就讲一致性和可靠性的关系。⚠ 请补页码。
+  > 样本通常由多名标注者各自独立标注，否则单个标注者的错误或对规则的不同理解就不会被发现。一致性描述的是标注者在多大程度上给同样的样本分配了同样的标签。如果他们始终一致，说明他们对标注规则的理解相近。这种可靠性是证明分类方案有效的前提（Artstein & Poesio, 2008, S. 556），但并不能证明标签一定正确。
+
+  后面 “However, such labels are not free of error.” 改为 “Reference labels are therefore not free of error.”
+- **文献**：Artstein & Poesio (2008)，已在 Zotero，只需加页码 556（29.12. 已在全文核对）。
 - **回复**：korrigiert: Mehrfachannotation und Agreement vorab erklärt
 
 ## 15. 2.5 第 2 段：多义时系数的局限
@@ -233,11 +235,13 @@
   1. t 检验和 ANOVA 假设均值近似正态分布；这里准确率接近 100 %，分布是偏的。
   2. Wilcoxon 和 Kruskal-Wallis 比较的是秩，主要给出 p 值，不直接给出准确率的置信区间。
   3. bootstrap 不需要假设分布，而且准确率、Macro-F1 和两者之差都能用同一种方法算。
-- **怎么改**：在 “The bootstrap can produce …” 之前加：
-  > Several methods can be used for this purpose. The t-test and analysis of variance (ANOVA) assume approximately normally distributed means, which is questionable for accuracies close to 100 %. Rank-based tests such as the Wilcoxon or Kruskal–Wallis test do not require this assumption but do not directly provide a confidence interval for the accuracy. The bootstrap makes no assumption about the form of the distribution and can be applied in the same way to accuracy, Macro-F1 and differences between them (Efron & Tibshirani, 1993). It is also an established method for comparing systems in natural language processing (Berg-Kirkpatrick et al., 2012; Dror et al., 2018).
+- **怎么改**（29.12. 核对后的版本，等确认）：在 “The bootstrap can produce …” 之前加：
+  > Several methods are available for quantifying this uncertainty and comparing accuracies. Parametric methods, such as the t-test and analysis of variance (ANOVA), rely on the assumption of a normal distribution, which is questionable for accuracies close to 100 %. Rank-based tests, such as the Wilcoxon signed-rank test, do not need this assumption, but they use only the ranks of the differences and do not directly provide a confidence interval for the accuracy. The bootstrap requires no particular form of distribution and provides intervals both for a single accuracy and for the difference between two accuracies. If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods such as the bootstrap as the first choice, but note that the bootstrap is less effective for small test sets.
   >
-  > 为此有几种方法可用。t 检验和方差分析（ANOVA）假设均值近似正态分布，而准确率接近 100 % 时，这一点值得怀疑。Wilcoxon、Kruskal-Wallis 等基于秩的检验不需要这个假设，但不能直接给出准确率的置信区间。bootstrap 对分布的形式不作假设，并且可以用同样的方式处理准确率、Macro-F1 以及它们之间的差值。它也是自然语言处理中比较系统的常用方法。
-- **新文献**：Dror et al. (2018), *The Hitchhiker's Guide to Testing Statistical Significance in NLP*, ACL, 1383–1392, DOI 10.18653/v1/P18-1128。⚠ 我只看到摘要，引用前请在全文里核对 bootstrap 部分。
+  > 要量化这种不确定性并比较准确率，有几种方法可用。t 检验和方差分析（ANOVA）等参数方法以正态分布为前提，而准确率接近 100 % 时，这一点值得怀疑。Wilcoxon 符号秩检验等基于秩的检验不需要这个前提，但只使用差值的秩，也不直接给出准确率的置信区间。bootstrap 不要求特定的分布形式，既能给出单个准确率的区间，也能给出两个准确率之差的区间。如果分布未知，Dror et al. (2018, S. 1388) 建议首选 bootstrap 等基于抽样的方法，但也指出测试集较小时 bootstrap 的效果较差。
+- **新文献**：Dror et al. (2018)，已在 `zotero_neue_literatur.ris`；第 1386–1388 页已核对（29.12.）。
+- **答辩时的补充理由**：LLM 准确率是十次运行的平均，人工准确率是多名标注者的平均，不是简单的对 / 错；同一 BG 的结果互相不独立。bootstrap 按整个 BG 抽样，正好能处理（5.2 ④）。
+- **注意**：旧草稿说 bootstrap 也用于 Macro-F1，和 5.2 不符（宏指标不报告区间），已删。“Willis” 可能指 Wilcoxon、Kruskal-Wallis 或 Wilson 区间。
 - **回复**：korrigiert: Wahl des Bootstraps begründet und Alternativen ergänzt
 
 ## 17. 2.6 显著性水平：Gut erklärt
@@ -257,10 +261,10 @@
      >
      > 本节以 Fastabend et al. (2027) 中梳理的文献为基础，并补充了关于 LLM 处理技术文档的研究。
   2. “Vision-based methods …” 段之后加一段：
-     > Other studies examine how well multimodal models understand technical documentation. The DesignQA benchmark combines textual design requirements, CAD images and engineering drawings; the tested models had difficulty recognising components in CAD images and analysing drawings (Doris et al., 2025). These benchmarks test question answering, however, and not the functional classification of assemblies.
+     > Other studies examine how well multimodal models understand technical documentation. The DesignQA benchmark combines textual design requirements, CAD images and engineering drawings; the tested models had difficulty recognizing components in CAD images and analyzing drawings (Doris et al., 2025). However, this benchmark tests question answering and not the functional classification of assemblies.
      >
-     > 另一些研究考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难。不过，这类基准测试的是问答，而不是 BG 的功能分类。
-- **新文献**：Doris et al. (2025), *DesignQA*, J. Comput. Inf. Sci. Eng. 25(2), 021009（arXiv 2404.07917）。可再加 MechVQA（arXiv 2605.30794，机械图纸理解）。
+     > 另一些研究考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难。不过，这个基准测试的是问答，而不是 BG 的功能分类。
+- **新文献**：Doris et al. (2025), *DesignQA*, J. Comput. Inf. Sci. Eng. 25(2), 021009（arXiv 2404.07917），已在 `zotero_neue_literatur.ris`；摘要已核对（29.12.）。2.1 节也新增了 Han 2019 和 Ferrero 2022，两者都不在 ICED 文献里。
 - **回复**：korrigiert: Bezug zum ICED-Paper offengelegt und weitere Quellen ergänzt
 
 ## 20. 图 4.4：字体和字号
