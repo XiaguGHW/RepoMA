@@ -252,18 +252,23 @@
 - **翻译**：为什么用 bootstrap？有哪些替代方法？（t 检验、Willis、ANOVA……）我也觉得 bootstrap 很合适，但你怎么说明理由？而从 bootstrap 到 BCa 这一步解释得很好。
 - **解释**：正文只讲了 bootstrap 怎么做，没讲为什么选它。“Willis” 可能指 Kruskal-Wallis 检验，或者 Wilcoxon 检验。答辩时也很可能问到。
 - **理由**：
-  1. t 检验和 ANOVA 假设均值近似正态分布；这里准确率接近 100 %，分布是偏的。
-  2. Wilcoxon 和 Kruskal-Wallis 比较的是秩，主要给出 p 值，不直接给出准确率的置信区间。
-  3. bootstrap 不需要假设分布，而且准确率、Macro-F1 和两者之差都能用同一种方法算。
+  1. t 检验和 ANOVA 假设正态分布，准确率不一定满足。
+  2. Kruskal-Wallis 要求样本组互相独立，而各分类器分类的是同一批 BG。
+  3. Wilcoxon 适合成对结果，但不直接给出单个准确率的区间。
+  4. bootstrap 不需要特定的分布，单个准确率和两个准确率之差都能算出区间。
 - **怎么改**（29.12. 17:10 新版，等确认）：接在 “… about 95 % of the resulting intervals would contain the true value.” 后面。
-  > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). This assumption may not hold for accuracy, which can only lie between 0 and 100 %: the closer it is to one of these limits, the less symmetric its distribution becomes. Rank-based tests do not require a normal distribution. The Kruskal–Wallis test compares several independent samples (Kruskal & Wallis, 1952). When two classifiers are evaluated on the same items, however, the results are not independent: for each item there are two results, for example a correct classification by one classifier and an incorrect one by the other. The Wilcoxon signed-rank test is designed for such paired results of two classifiers and ranks the differences between them (Demšar, 2006, pp. 7–8). However, neither test directly provides an interval for a single accuracy. An alternative is the bootstrap, which estimates the uncertainty of a value by repeatedly resampling the observed data (Efron & Tibshirani, 1993). It does not require a particular distribution and can provide intervals both for a single accuracy and for the difference between two accuracies. If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods, which include the bootstrap, as the first choice. However, they also point out that the bootstrap is less effective for small test sets.
+  > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). This assumption may not hold for accuracy, which can only lie between 0 and 100 %: the closer it is to one of these limits, the less symmetric its distribution becomes. Rank-based tests do not require a normal distribution. The Kruskal–Wallis test compares several independent samples (Kruskal & Wallis, 1952). When two classifiers are evaluated on the same items, however, the results are not independent: for each item there are two results, for example a correct classification by one classifier and an incorrect one by the other. The Wilcoxon signed-rank test is designed for such paired results of two classifiers and ranks the differences between them (Demšar, 2006, pp. 7–8). However, neither test directly provides an interval for a single accuracy.
   >
-  > 为此可以使用几种统计方法。t 检验和方差分析（ANOVA）假设数值服从正态分布（Demšar, 2006, S. 6, 10）。准确率不一定满足这个假设，因为它只能在 0 到 100 % 之间：越接近其中一个边界，分布就越不对称。基于秩的检验不要求正态分布。Kruskal-Wallis 检验比较多个互相独立的样本组（Kruskal & Wallis, 1952）。但如果两个分类器在同一批样本上评估，结果就不是互相独立的：每个样本都有两个结果，例如一个分类器分类正确，另一个分类错误。Wilcoxon 符号秩检验就是为两个分类器的这种成对结果设计的，它对两个结果之间的差值进行排序（Demšar, 2006, S. 7–8）。但这两种检验都不直接给出单个准确率的区间。另一种方法是 bootstrap，它通过对观测数据反复重抽样来估计一个数值的不确定性（Efron & Tibshirani, 1993）。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间。如果分布未知，Dror et al. (2018, S. 1388) 建议首选基于抽样的方法，bootstrap 就属于这一类。不过他们也指出，测试集较小时 bootstrap 的效果较差。
+  > An alternative is the bootstrap, which estimates the uncertainty of a value by repeatedly resampling the observed data (Efron & Tibshirani, 1993). It does not require a particular distribution and can provide intervals both for a single accuracy and for the difference between two accuracies. If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods, which include the bootstrap, as the first choice, but also point out that the bootstrap is less effective for small test sets.
+  >
+  > 为此可以使用几种统计方法。t 检验和方差分析（ANOVA）假设数值服从正态分布（Demšar, 2006, S. 6, 10）。准确率不一定满足这个假设，因为它只能在 0 到 100 % 之间：越接近其中一个边界，分布就越不对称。基于秩的检验不要求正态分布。Kruskal-Wallis 检验比较多个互相独立的样本组（Kruskal & Wallis, 1952）。但如果两个分类器在同一批样本上评估，结果就不是互相独立的：每个样本都有两个结果，例如一个分类器分类正确，另一个分类错误。Wilcoxon 符号秩检验就是为两个分类器的这种成对结果设计的，它对两个结果之间的差值进行排序（Demšar, 2006, S. 7–8）。但这两种检验都不直接给出单个准确率的区间。
+  >
+  > 另一种方法是 bootstrap，它通过对观测数据反复重抽样来估计一个数值的不确定性（Efron & Tibshirani, 1993）。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间。如果分布未知，Dror et al. (2018, S. 1388) 建议首选基于抽样的方法，bootstrap 就属于这一类，但也指出测试集较小时 bootstrap 的效果较差。
 
   然后**另起一段**，原文的句子只改开头：
   - 原文：The bootstrap can produce such intervals by repeatedly drawing …
-  - 改为：**For this purpose,** samples of the same size **are repeatedly drawn** with replacement from the observed data, **and the statistic is calculated again** for each sample (Efron & Tibshirani, 1993).
-  - 中文：**为此，**从观测数据中有放回地反复抽取同样大小的样本，并对每次重抽样重新计算统计量（Efron & Tibshirani, 1993）。
+  - 改为：**To obtain an interval,** samples of the same size **are repeatedly drawn** with replacement from the observed data, **and the statistic is calculated again** for each sample (Efron & Tibshirani, 1993).
+  - 中文：**为了得到区间，**从观测数据中有放回地反复抽取同样大小的样本，并对每次重抽样重新计算统计量（Efron & Tibshirani, 1993）。
 
   思路：什么是区间 → 可以怎么算 → 其他方法有什么不足 → bootstrap 是什么 → 为什么适合 → 具体怎么做。
 - **新文献**：Dror et al. (2018)，已在 `zotero_neue_literatur.ris`；Demšar (2006)，*Journal of Machine Learning Research* 7, 1–30，已加进 `zotero_neue_literatur_2.ris`。两篇的页码都已在全文核对（29.12.）。Kruskal & Wallis (1952)，*Journal of the American Statistical Association* 47(260), 583–621，已加进 `zotero_neue_literatur_2.ris`。
