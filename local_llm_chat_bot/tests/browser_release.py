@@ -193,10 +193,12 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function(
             "(path)=>lastStatusSnapshot.bg_context?.folder===path", arg=str(folder)
         )
-        # Confirming opens the scan report above the drawer; close it first.
-        self.page.wait_for_function("$('scanbackdrop').classList.contains('open')")
-        self.page.evaluate("closeScanReport()")
-        self.close_drawer()
+        self.materials_done()
+
+    def materials_done(self):
+        """Every file was read: the window closes by itself and says so; no report to close as well."""
+        self.page.wait_for_function("!$('contextbackdrop').classList.contains('open') && $('notice-toast')?.className.includes('ok')")
+        self.assertFalse(self.page.evaluate("$('scanbackdrop').classList.contains('open')"))
 
     def ask(self, question):
         self.page.locator("#question").fill(question)
@@ -261,9 +263,9 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(self.page.input_value("#retrievalmode"), "bm25")
         self.page.locator("#confirmmaterials").click()
         self.accept_confirm_if_shown()
-        self.page.wait_for_function("$('scanbackdrop').classList.contains('open')")
-        self.page.evaluate("closeScanReport()")
+        self.materials_done()
         self.assertEqual(self.page.locator("#retrievalchip").count(), 0)
+        self.open_drawer("materials")
         self.f.embedding_gate = threading.Event()
         self.addCleanup(self.f.embedding_gate.set)
         self.page.select_option("#retrievalmode", "hybrid")
@@ -661,9 +663,7 @@ class BrowserRelease(unittest.TestCase):
                 ) as response:
                     confirm.click()
                 self.assertEqual(response.value.status, 200)
-                self.page.wait_for_function("$('scanbackdrop').classList.contains('open')")
-                self.page.evaluate("closeScanReport()")
-                self.close_drawer()
+                self.materials_done()
                 self.page.wait_for_function(
                     "!document.getElementById('contextbackdrop').classList.contains('open')"
                 )
@@ -1565,10 +1565,9 @@ class BrowserRelease(unittest.TestCase):
         page.locator("#contexttargetpath").press("Enter")
         page.locator("input.tree-file").first.wait_for(state="attached")
         page.locator("#confirmmaterials").click()
-        page.wait_for_function("$('scanbackdrop').classList.contains('open')")
-        page.evaluate("closeScanReport()")
-        self.close_drawer()
+        self.materials_done()
         page.wait_for_function("$('chat').innerText.includes('is ready')")  # says what is prepared, also without rules
+        self.assertEqual(page.locator("#chooserules").inner_text(), "Choose rules")
         self.ask("What does the motor do?")
         self.prepare_rules()
         self.lock_rules()
@@ -1677,6 +1676,149 @@ class BrowserRelease(unittest.TestCase):
         self.assertFalse(page.locator("#cancelchat").is_visible())
         self.assertEqual(page.locator("#chat .message.user").count(), 1)
         self.completed("chat list and busy notice")
+
+    def test_chat_titles_answer_format_and_side_cards(self):
+        page = self.page
+        self.language("de")
+        title = "document.querySelector('.session-row.active .session-title').textContent"
+        self.assertEqual(page.evaluate(title), "default")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        page.wait_for_function(title + " === 'BG_A'")
+        page.locator("#classifybutton").click()
+        page.wait_for_function("!busy && document.querySelector('.result-card')")
+        page.wait_for_function(title + " === 'BG_A · Rotationseinheit'")
+        self.assertIn("Konfidenz hoch", page.locator(".result-card").inner_text())
+        self.assertIn("Konfidenz hoch", page.locator(".classify-control").inner_text())
+        self.assertEqual(page.locator("#context-material-summary").inner_text(), "BG_A · 1 Datei")
+        self.assertEqual(page.locator("#context-material-summary").locator("..").get_attribute("title"), str(self.f.bg_a))
+        self.assertRegex(page.locator("#context-audit-summary").inner_text(), r"^\d+ / \d+ Token · (< )?\$0\.\d{4}$")
+        # The model's Markdown is shown as headings, lists, bold and tables; HTML in it stays text.
+        answer = "## Funktion\n- **Motor** dreht <img src=x onerror=boom()>\n1. Achse\n\n| Teil | Rolle |\n|---|---|\n| Motor | Antrieb |\n\nNr. 5**7 und `A*B`"
+        page.evaluate("text => showAnswer({answer: text}, null)", answer)
+        shown = page.locator("#chat .rich").last
+        self.assertEqual([shown.locator(tag).count() for tag in ("h4", "li", "b", "td", "code", "img")], [1, 2, 1, 2, 1, 0])
+        self.assertIn("<img src=x onerror=boom()>", shown.inner_text())
+        self.assertIn("Nr. 5**7", shown.inner_text())
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        shown.locator(".copy-answer").click()
+        page.wait_for_function("$('notice-toast').textContent === t('chat.copied')")
+        self.assertEqual(page.evaluate("navigator.clipboard.readText()"), answer)
+        page.screenshot(path=str(OUTPUT / "answer-format.png"))
+        # Rules removed: the old result says so, the class leaves the title, the next step is offered.
+        self.open_drawer("rules")
+        page.evaluate("deleteCodebook()")
+        page.wait_for_function("document.querySelector('.old-rules') && $('chooserules')")
+        self.close_drawer()
+        page.evaluate("refreshChatTitle()")
+        page.wait_for_function(title + " === 'BG_A'")
+        # A name given by hand stays.
+        page.evaluate("api('/api/session/rename', {method: 'POST', body: JSON.stringify({name: 'Mein Name', source: currentSessionName})}).then(() => loadSessions(true))")
+        page.wait_for_function(title + " === 'Mein Name'")
+        self.open_drawer("materials")
+        page.locator("#contexttargetpath").fill(str(self.f.bg_b))
+        page.locator("#contexttargetpath").press("Enter")
+        page.wait_for_function("path => lastTargetTreePayload?.tree?.path === path", arg=str(self.f.bg_b))
+        page.locator("#confirmmaterials").click()
+        page.wait_for_function("lastStatusSnapshot.materials?.name === 'BG_B'")
+        page.wait_for_timeout(500)
+        self.assertEqual(page.evaluate(title), "Mein Name")
+        self.completed("titles, format, side cards")
+
+    def test_progress_and_ready_rules_and_missing_folder_are_told(self):
+        page = self.page
+        self.language("en")
+        self.slow_answers(3)
+        page.locator("#question").fill("How long?")
+        page.keyboard.press("Enter")
+        page.wait_for_function("/· \\d+ s/.test(document.querySelector('[data-process-time]')?.textContent)", timeout=6000)
+        page.wait_for_function("document.querySelector('.processing-card.waiting')")
+        page.wait_for_function("!busy", timeout=15000)
+        self.assertEqual(page.locator(".processing-card.waiting").count(), 0)
+        self.open_drawer("materials")
+        page.locator("#contexttargetpath").fill(str(self.f.root / "BG_missing"))
+        page.locator("#contexttargetpath").press("Enter")
+        page.wait_for_function("$('treestatus').textContent.includes('was not found')")
+        self.assertIn("BG_missing", page.locator("#treestatus").inner_text())
+        self.close_drawer()
+        # Rules that become ready while the window is closed do not open by themselves.
+        gate = threading.Event()
+        self.addCleanup(gate.set)
+        self.f.response_transform = lambda response, *_: (gate.wait(10), response)[1]
+        self.open_drawer("rules")
+        page.locator("#contextcodebookpath").fill(str(self.f.rules))
+        self.button("contextSyncRule();prepareCodebook()").click()
+        page.wait_for_function("codebookRunning()")
+        self.close_drawer()
+        gate.set()
+        page.wait_for_function("$('notice-toast')?.querySelector('button')", timeout=20000)
+        self.assertFalse(page.evaluate("$('chat').classList.contains('codebook-workspace')"))
+        page.locator("#notice-toast button").click()
+        page.wait_for_function("$('chat').classList.contains('codebook-workspace')")
+        # The bar with the buttons sits on the lower edge of the review.
+        page.set_viewport_size({"width": 1366, "height": 560})
+        page.wait_for_timeout(500)
+        gap = page.evaluate("$('chat').getBoundingClientRect().bottom - document.querySelector('.workspace-actions').getBoundingClientRect().bottom")
+        self.assertLess(gap, 3)
+        self.completed("progress, ready rules, missing folder")
+
+    def test_batch_problems_at_once_progress_in_the_chat_and_no_labels(self):
+        import evaluation_page as ep
+        from test_batch_classification import write_dataset, write_image
+        from test_evaluation_page import FakeFarm
+        FakeFarm.calls, FakeFarm.delay, FakeFarm.gate = [], 0.6, None
+        for patcher in (patch.object(ep, "BATCH_CONNECTOR", FakeFarm), patch.object(ep, "BATCH", ep.BatchState()),
+                        patch.object(ep, "_farm", lambda: ("browser-key", "http://farm.test/api"))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        rows = []
+        for number in range(1, 7):
+            write_image(self.f.root / f"BG{number}" / "foto.png")
+            rows.append({"SAP-Nummer": str(number), "Data_Folder_Path": str(self.f.root / f"BG{number}")})
+        write_dataset(self.f.root / "dataset.xlsx", rows)
+        (self.f.root / "P1.txt").write_text('Classify. Answer {"class_label": "..."}', encoding="utf-8")
+        page = self.page
+        self.language("en")
+        page.click("#evaluationlink")
+        page.wait_for_function("$('batchframe').contentWindow.evaluationReady === true")
+        frame = next(item for item in page.frames if "/evaluation" in item.url)
+        frame.click("#tab_eval")
+        self.assertIn("import first", frame.locator("#evalversion").inner_text())
+        frame.click("#evalimport")
+        self.assertTrue(frame.locator("#importpath").is_visible())
+        frame.click("#tab_batch")
+        frame.fill("#b_excel", str(self.f.rules))  # not an Excel file
+        frame.fill("#b_runs", "0")
+        frame.click("#b_start")
+        frame.wait_for_function("document.querySelectorAll('.problems li').length >= 3")
+        self.assertEqual({node.get_attribute("id") for node in frame.locator(".bad").all()}, {"b_excel", "b_prompt", "b_runs"})
+        page.screenshot(path=str(OUTPUT / "batch-problems.png"))
+        frame.fill("#b_excel", str(self.f.root / "dataset.xlsx"))
+        self.assertEqual(frame.locator("#b_excel.bad").count(), 0)
+        frame.fill("#b_runs", "1")
+        frame.fill("#b_workers", "1")
+        frame.select_option("#b_mode", "image")
+        frame.fill("#b_out", str(self.f.root / "out"))
+        frame.fill("#b_prompt", str(self.f.root / "P1.txt"))
+        frame.dispatch_event("#b_prompt", "change")
+        frame.wait_for_function("!document.getElementById('rulemodal').hidden && rpDoc && classState === 'ready'")
+        frame.click("#rm_lock")
+        frame.wait_for_function("document.getElementById('rulemodal').hidden")
+        frame.click("#b_start")
+        frame.wait_for_function("batch.status === 'running'")
+        page.wait_for_timeout(700)
+        self.assertLess(frame.locator("#batchstatus .bar").bounding_box()["y"], page.viewport_size["height"])
+        page.click("#modechat")
+        page.wait_for_function("/^\\d+\\/6$/.test($('evaluationlink').dataset.badge)")
+        page.reload()  # the progress is also found again after a reload
+        page.wait_for_function("typeof askBatchState !== 'undefined' && /^\\d+\\/6$/.test($('evaluationlink').dataset.badge)")
+        page.screenshot(path=str(OUTPUT / "batch-progress-in-chat.png"))
+        page.wait_for_function("$('evaluationlink').dataset.badge === '✓'", timeout=20000)
+        self.assertIn("6/6", page.locator("#notice-toast").inner_text())
+        page.locator("#notice-toast button").click()
+        page.wait_for_function("document.body.classList.contains('mode-batch') && !$('evaluationlink').dataset.badge")
+        self.completed("batch problems and progress")
 
     def test_random_order_of_clicks_keeps_the_page_usable(self):
         """Real users do not follow the intended order: click around at random and check the page after each round."""
@@ -1821,7 +1963,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#importpath", str(gt_file))
         self.page.click("#t_import_go")
         self.page.wait_for_function("document.getElementById('gtmsg').textContent.includes('R2')")
-        self.assertIn("6 Baugruppen", self.page.locator("#versioninfo").inner_text())
+        self.assertIn("6 assemblies", self.page.locator("#versioninfo").inner_text())
         self.assertTrue(self.page.locator("#versionscard").is_visible())
         self.completed("ground truth imported")
 
@@ -2095,7 +2237,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)
         status = self.page.locator("#batchstatus").inner_text()
-        self.assertIn("Run 2/2: 3/3 Baugruppen", status)
+        self.assertIn("Run 2/2: 3/3 assemblies", status)
         self.assertIn(str(self.f.root / "BG3"), status)
         self.assertEqual({c[0] for c in FakeFarm.calls}, {"gemini-2.5-flash"})
         self.assertEqual(self.page.locator("#batchstatus button:has-text('Open result')").count(), 2)  # one per run

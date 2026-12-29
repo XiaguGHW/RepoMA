@@ -115,7 +115,7 @@ class Evaluation(unittest.TestCase):
         self.assertIn("only 2 of 3", pro.notes[0])
         haiku = next(g for g in e.groups if g.name.startswith("claude"))
         self.assertEqual((len(haiku.batches), haiku.statistic), (2, "per_bg"))
-        self.assertIn("1 Baugruppen are in more than one batch", haiku.notes[0])
+        self.assertIn("1 assemblies are in more than one batch", haiku.notes[0])
         shares = haiku.predictions_per_bg()
         self.assertEqual(shares["0804AA0003"], [R, G])           # pooled over both batches
         self.assertAlmostEqual(e.results[haiku.name]["overall"]["all"]["acc"], np.mean([1, 1, 1]))

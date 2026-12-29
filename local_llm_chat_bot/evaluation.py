@@ -79,12 +79,12 @@ ABBREVIATIONS: dict[str, dict[str, Any]] = {
 TEXT = {
     "en": {
         "overview": "Overview", "values": "Values", "runs": "Runs", "stability": "Stability", "checks": "Checks",
-        "all": "All Baugruppen", "unambiguous": "Unambiguous", "ambiguous": "Ambiguous",
+        "all": "All assemblies", "unambiguous": "Unambiguous", "ambiguous": "Ambiguous",
         "group": "Group", "scope": "Scope", "overall": "all batches", "batch": "batch", "n_runs": "Runs",
         "statistic": "Statistic", "per_run": "per run", "per_bg": "per BG", "mean": "Mean", "sd": "SD (pp)",
         "ci": "95% CI (BCa)", "macro": "Unambiguous: macro values", "precision": "Precision", "recall": "Recall",
         "f1": "F1", "n_bg": "n BG", "file": "File", "rows": "Rows", "valid": "Valid", "empty": "Empty",
-        "invalid": "Not recognised", "bg": "Baugruppe", "name": "Name", "allowed": "Allowed labels",
+        "invalid": "Not recognised", "bg": "Assembly", "name": "Name", "allowed": "Allowed labels",
         "correct_runs": "Correct runs", "predictions": "Predictions", "type": "Type", "detail": "Detail",
         "folder": "Data_Folder_Path", "status": "Processing_Status", "reference": "Reference / prediction",
         "missing": "missing", "not_valid": "invalid", "correct": "correct", "accuracy": "Accuracy",
@@ -92,7 +92,7 @@ TEXT = {
         "legend_ok": "correct", "legend_wrong": "misclassified (dark: ≥ 1)",
         "mean_runs": "mean of {r} runs, n = {n}", "sum_runs": "sum over {r} runs, n = {n}",
         "per_bg_runs": "each BG split over its runs, n = {n}", "one_run": "1 run, n = {n}",
-        "note_mean": "Values are mean counts per run (each Baugruppe counts 1, split over its predictions).",
+        "note_mean": "Values are mean counts per run (each assembly counts 1, split over its predictions).",
         "note_sum": "Values are counts summed over all runs.",
     },
     "de": {
@@ -537,7 +537,7 @@ def write_gt_excel(path: Path, name: str, rows: Iterable[dict[str, Any]], log: I
     _table(ws, list(GT_MD_HEAD), gt_table(rows), widths={1: 16, 2: 16, 3: 30, 4: 10, 5: 50, 6: 18})
     log = [e for e in log if e.get("action") == "edit"]
     if log:
-        _table(book.create_sheet("Changes"), ["Time", "Baugruppe", "Before", "After", "Note"],
+        _table(book.create_sheet("Changes"), ["Time", "Assembly", "Before", "After", "Note"],
                [[e.get("time", ""), e.get("key", ""), e.get("before", ""), e.get("after", ""), e.get("note", "")]
                 for e in log], widths={1: 20, 2: 16, 3: 40, 4: 40, 5: 40})
     book.save(path)
@@ -971,7 +971,7 @@ def split_batches(files: list[ResultFile]) -> tuple[list[Batch], list[str]]:
         if target is None:
             target = next((b for b in batches if keys < set(b.keys)), None)
             if target is not None:
-                notes.append(f"{f.path.name}: only {len(keys)} of {len(target.keys)} Baugruppen of its batch")
+                notes.append(f"{f.path.name}: only {len(keys)} of {len(target.keys)} assemblies of its batch")
         if target is None:
             batches.append(Batch(sorted(keys), [f]))
         else:
@@ -998,7 +998,7 @@ def build_groups(files: list[ResultFile], group_by: Sequence[str], statistic: st
                     overlap.add(k)
                 seen.setdefault(k, index)
         if overlap:
-            group.notes.append(f"{len(overlap)} Baugruppen are in more than one batch; their runs are pooled "
+            group.notes.append(f"{len(overlap)} assemblies are in more than one batch; their runs are pooled "
                                f"({', '.join(sorted(overlap)[:10])}{' …' if len(overlap) > 10 else ''})")
         same_runs = len({len(batch.files) for batch in batches}) == 1
         if statistic == "auto":
@@ -1346,11 +1346,11 @@ def write_excel(path: Path, gt: GroundTruth, groups: list[Group], results: dict[
     _table(ws, head, rows, pct, {1: 40, 2: 22})
     notes = [
         "Mean: allowed-label-set accuracy per run, mean over the runs (statistic per run); per BG: share of correct "
-        "runs per Baugruppe, mean over the Baugruppen (used when batches have different run counts).",
-        "95% CI: BCa bootstrap over Baugruppen (2000 draws, seed 42, with replacement, each Baugruppe with all its "
+        "runs per assembly, mean over the assemblies (used when batches have different run counts).",
+        "95% CI: BCa bootstrap over assemblies (2000 draws, seed 42, with replacement, each assembly with all its "
         "runs; stratified by batch; acceleration from the jackknife). Percentile CI in sheet "
         f"'{t['values']}'.",
-        "Unambiguous: no further allowed label. Macro precision/recall/F1 on unambiguous Baugruppen (per run, "
+        "Unambiguous: no further allowed label. Macro precision/recall/F1 on unambiguous assemblies (per run, "
         "averaged; per BG: pooled over all runs).",
         f"Ground truth: {gt.name}. Empty predictions are left out of their run (sheet '{t['checks']}').",
     ]
@@ -1543,7 +1543,7 @@ def evaluate(gt: GroundTruth, result_paths: Iterable[Path | str], out_dir: Path 
              draws_dir: Path | str | None = None, scan: Scan | None = None) -> Evaluation:
     scan = scan or scan_results(gt, result_paths, group_by, statistic, sheet)
     if not scan.files:
-        raise ValueError("No result files with Baugruppen of the ground truth found.")
+        raise ValueError("No result files with assemblies of the ground truth found.")
     groups, issues = scan.groups, scan.issues
     out = Path(out_dir) if out_dir else Path.cwd()
     draws = get_draws(strata_for(groups, stratify), Path(draws_dir) if draws_dir else out, gt.name)
@@ -1631,7 +1631,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--group-by", default="model,prompt,mode",
                         help="comma list of model, prompt, mode, folder (default model,prompt,mode)")
     parser.add_argument("--statistic", choices=["auto", "per-run", "per-bg"], default="auto")
-    parser.add_argument("--no-stratify", action="store_true", help="draw over all Baugruppen together")
+    parser.add_argument("--no-stratify", action="store_true", help="draw over all assemblies together")
     parser.add_argument("--labels", choices=["en", "de"], default="en",
                         help="abbreviations and texts: en (MAS, RU, ...) or de (LE, RE, ...)")
     parser.add_argument("--matrix", choices=["mean", "sum", "both", "none"], default="mean")
@@ -1643,7 +1643,7 @@ def main(argv: list[str] | None = None) -> int:
     gt = load_gt(args.gt, args.gt_name)
     for text in gt.issues:
         print("! " + text)
-    print(f"GT {gt.name}: {len(gt.labels)} Baugruppen ({sum(gt.ambiguous(k) for k in gt.labels)} ambiguous)"
+    print(f"GT {gt.name}: {len(gt.labels)} assemblies ({sum(gt.ambiguous(k) for k in gt.labels)} ambiguous)"
           + (f", {len(gt.excluded)} excluded" if gt.excluded else ""))
     ev = evaluate(gt, args.results, args.out, group_by, args.statistic, not args.no_stratify, args.labels,
                   args.matrix, args.sheet)

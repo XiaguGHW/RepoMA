@@ -49,6 +49,20 @@ class EvaluationPage(unittest.TestCase):
     def import_gt(self, name=""):
         return self.post("/api/eval/gt/import", {"path": str(self.gt_file), "name": name})
 
+    def test_batch_check_names_every_problem_at_once_in_the_page_language(self):
+        body = {"mode": "text", "input_excel": str(self.fixture.rules), "prompt_file": "", "model": "bad model",
+                "text_input_dir": str(self.root / "none"), "runs": 0}
+        result = self.client.post("/api/batch/check", json=body, headers={"X-Workbench-Language": "de"}).json()["problems"]
+        self.assertEqual([item["fields"] for item in result], [["b_excel"], ["b_model"], ["b_prompt"], ["b_textdir"], ["b_runs"]])
+        self.assertTrue(all(item["message"].strip() for item in result))
+        self.assertIn("Regeldatei", result[2]["message"])
+        write_dataset(self.root / "list.xlsx", [{"SAP-Nummer": "1", "Data_Folder_Path": str(self.root)}])
+        (self.root / "P1.txt").write_text('Answer {"class_label": "..."}', encoding="utf-8")
+        body = {"mode": "pdf", "input_excel": str(self.root / "list.xlsx"), "prompt_file": str(self.root / "P1.txt"),
+                "model": "gemini-2.5-pro", "sheet_name": "Nope"}
+        self.assertEqual([item["fields"] for item in self.post("/api/batch/check", body)["problems"]], [["b_sheet"]])
+        self.assertEqual(self.post("/api/batch/check", {**body, "sheet_name": ""})["problems"], [])
+
     def test_page_and_main_page_link(self):
         page = self.client.get("/evaluation")
         self.assertEqual(page.status_code, 200)

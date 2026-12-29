@@ -86,6 +86,28 @@ class RuleRemoval(Base):
         exported = self.post("/api/export/session", {})["content"]
         self.assertIn("Explain facts", exported)
 
+    def test_titles_follow_materials_and_result_and_tell_twins_apart(self):
+        def titles():
+            return {item["name"]: item["title"] for item in self.client.get("/api/sessions").json()["sessions"]}
+        self.post("/api/chat", {"question": "What can you do?"})
+        self.assertEqual(titles()["default"], "What can you do?")
+        self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
+        self.post("/api/codebook/lock", {})
+        target = {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]}
+        self.post("/api/target", target)
+        self.assertEqual(titles()["default"], "BG_A")
+        self.post("/api/chat", {"question": "classify"})
+        self.assertEqual(titles()["default"], "BG_A · Rotationseinheit")
+        self.post("/api/target", target)
+        self.post("/api/session/new", {})
+        self.post("/api/target", target)
+        twins = titles()
+        self.assertEqual(len(set(twins.values())), 2)
+        for title in twins.values():
+            self.assertRegex(title, r"^BG_A · \d\d\.\d\d\. \d\d:\d\d( \(2\))?$")
+        self.post("/api/session/rename", {"name": "Station 20", "source": "default"})
+        self.assertIn("Station 20", titles().values())
+
     def test_changed_but_unlocked_rules_still_require_locking(self):
         self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
         self.post("/api/codebook/lock", {})

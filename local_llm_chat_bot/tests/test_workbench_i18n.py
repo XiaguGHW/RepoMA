@@ -79,6 +79,18 @@ assert.equal(materialDraftDirty,true);
             with self.assertRaises(ValueError):
                 validate_catalog(catalog)
 
+    def test_baugruppe_is_used_in_german_only(self):
+        """English says assembly, Chinese 装配体 (ui_terminology.json)."""
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        messages = json.loads((root / "workbench_i18n.json").read_text(encoding="utf-8"))["messages"]
+        for language in ("en", "zh"):
+            self.assertEqual({key: text for key, text in messages[language].items() if "baugruppe" in text.lower()}, {})
+        for line in (root / "static" / "evaluation.html").read_text(encoding="utf-8").splitlines():
+            if line.startswith(("en:{", "zh:{")):
+                self.assertNotIn("baugruppe", line.lower())
+
     def test_literal_translation_calls_have_keys(self):
         source = ui_source()
         source = '\n'.join(line for line in source.splitlines()
