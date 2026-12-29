@@ -18,10 +18,10 @@ w=(W-2*g)/3-.02
 for i,(t,p) in enumerate(k[4:]): tile(f,.03+i*(w+g),5.2,w,4.9,p,t.replace(' (N','\n(N').replace('(N = ','N = ').replace(')',''),bh=1.2)
 f.save('fig_4_1',O)
 # 4.4
-H=['Example','Initial label','Participant\nvotes','Review finding','Allowed\nlabels','Regime']; B=[3.0,2.35,2.9,3.95,2.75,1.55]; p=.06
-R=[('e1.png','Articulated robot','Robot','Robot (3/3)','Unanimous; label\nconsistent with\nthe codebook','Robot','E1'),
-('e2.png','Mounting part','None of\nthe classes','None of the\nclasses (2/3)\nGripper (1/3)','Dissenting vote\nnot supported: no\ngripping function\n(R = 0, T = 0)','None of\nthe classes','E2'),
-('m.png','Lifting unit','Linear unit','Linear unit\n(2/3)\nCombined\nunit (1/3)','Secondary rotary\ncomponent; both\nclasses consistent\nwith the codebook','Linear unit,\nCombined\nunit','M')]
+H=['Example','Initial label','Participant\nvotes','Review result','Allowed\nlabels','Regime']; B=[3.0,2.35,2.9,3.95,2.75,1.55]; p=.06
+R=[('e1.png','Articulated robot','Robot','Robot (3/3)','All agree;\nlabel is correct','Robot','E1'),
+('e2.png','Mounting part','None of\nthe classes','None of the\nclasses (2/3)\nGripper (1/3)','Gripper is incorrect:\nno gripping\nfunction\n(R = 0, T = 0)','None of\nthe classes','E2'),
+('m.png','Lifting unit','Linear unit','Linear unit\n(2/3)\nCombined\nunit (1/3)','Secondary rotary\ncomponent: both\nclasses are correct','Linear unit,\nCombined\nunit','M')]
 X=[sum(B[:i]) for i in range(6)]; hh,rh=1.2,3.7; f=Fig(W,hh+3*rh)
 for x,b,t in zip(X,B,H): f.box(x,0,b-(p if x<14.9 else 0),hh-p,[(l,True) for l in t.split('\n')],size=11,pad=.02)
 for i,r in enumerate(R):
