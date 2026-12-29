@@ -1,27 +1,251 @@
-# Jonas 的批注，28.12.2026（第 1、2 章）
+# Jonas 的批注（28.12.2026）：原文、翻译、解释和改法
 
-来源：`MA_Duanni_Wang_v0.4_Fa.docx`（旧版）。20 条新批注，没有修订痕迹。第 1–4 章正文从那以后没有改动，所以全部仍适用于 Word v1.3。
-状态：待改 = 等用户确认；无需改 = 称赞。页码 = 旧版印刷页码（LibreOffice 排版，可能差一页）。
+- 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
+- 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
+- 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
+- “建议改法”里的英文是草稿，**除第 15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
-| # | 页 / 位置 | 原话 | 计划 | 状态 |
+## 总览
+
+| # | 位置 | 一句话 | 类型 | 状态 |
 |---|---|---|---|---|
-| 1 | 封面 | Erst englischer Titel dann deutscher auf deckblättern, da arbeit auf englisch geschrieben ist | 两张封面都先英文后德文；同时改错字 “assemly” | 待改 |
-| 2 | 1，第 1 章引言 | gut | – | 无需改 |
-| 3 | 1，1.1 第一段 | Verweis / Zitat auf ICED-Paper oder SSP-Abstract fehlt hier. Dieser Absatz ist ja dort der Einleitungstext. Bitte ergänzen. | 注明本段依据 Fastabend et al. (2027) | 待改 |
-| 4 | 1，1.1 第二段 | Verweis korrekt formatiert? | 改为 IKTD 模板格式（`IKTD_Vorgaben.md`），不再问 Jonas | 待改 |
-| 5 | 1，1.2 第一段 | Grammar correct here? (“and”) | 分成两句 | 待改 |
-| 6 | 3，图 1.1 | Schriftgrösse in abbildung nicht kleiner als im Text wenn möglich … Farbschema /Layout … Stuttgarter Maschinenbau Folienmaster … | 所有图统一重画；需要 Folienmaster | 待改 |
-| 7 | 4，2.1 标题 | In diesem Kapitel wäre eine etwas umfangreichere Quellenarbeit und etwas ausführlichere Details hilfreich. | 扩充，加 Hirtz et al. (2002)、Hesse & Malisa (2024) | 待改 |
-| 8 | 4，2.1 第一段第一句 | Q | 补出处（Pahl et al., 2021） | 待改 |
-| 9 | 4，2.1 第二段第一句 | Q | 补出处 | 待改 |
-| 10 | 4，2.2 开头 | Erstmal allgemein technische Dokumentation erklären, bevor du auf das konkrete Setup eingehst. Was ist TD, welche TD gibt es, … | 新增一段一般介绍（VDI 4500 Blatt 1） | 待改 |
-| 11 | 5，2.2 第二段第一句 | Q: gibt es dafür eine Quelle? | 找出处，否则改写为由后文推出 | 待改 |
-| 12 | 6，2.3 “For a fair comparison …” | Hier vermischt du den St.d.T. etwas mit deiner Forschungsmethode. Kommt an ein paar stellen im Kapitel vor. … | 第 2 章中“本文怎么做”的句子移走或删去，只留简短的段末句 | 待改 |
-| 13 | 6，2.4 最后一句 | Als schlusssatz passen die methodischen entscheidungen auch schon im St.d.T. aber dort nur sehr kurz (so wie hier). Gut! | – | 无需改 |
-| 14 | 7，2.5 “Disagreement” | bevor du details zu disagreement erklärst würde ich erstmal erklären, was agreement beim annotieren ist und warum überhaupt mehrfachannotation betrieben wird. | 前面加一段：多人标注的原因、agreement 的含义 | 待改 |
-| 15 | 7，2.5 κ / α | Gut gegenübergestellt. Ergänzen: Grenzen der Koeffizienten bei Mehrdeutigkeit … Welche Schlussfolgerungen … ah okay das folgt noch danach | 加一两句：多义时 α 的局限；第二个问题他自己已收回 | 待改 |
-| 16 | 8，2.6 bootstrap | Why using bootstrap? What would be the alternatives? (t-test, Willis, ANOVA, …) … wie würdest du das begründen? | 加理由和替代方法（Dror et al., 2018） | 待改 |
-| 17 | 9，2.6 显著性水平 | Gut erklärt | – | 无需改 |
-| 18 | 9，2.6 p 值 | Interessante Erweiterung | – | 无需改 |
-| 19 | 10，2.7 第一段 | Quellen entsprechen sehr stark dem ICED-Draft. Das bitte transparent machen oder um weitere Quellen erweitern. | 注明与 Fastabend et al. (2027) 的关系，并补充文献 | 待改 |
-| 20 | 图 4.4（4.4 节） | Schriftart und Schriftgröße der Abbildungen wie im Text bitte. | 同第 6 条 | 待改 |
+| 1 | 封面、内封 | 先英文标题，后德文 | 小改 | 待改 |
+| 2 | 第 1 页，第 1 章引言 | 好 | 称赞 | 不用改 |
+| 3 | 第 1 页，1.1 第 1 段 | 注明依据 ICED 论文 | 小改 | 待改 |
+| 4 | 第 1 页，1.1 第 2 段 | 引用格式对吗 | 格式 | 换 IKTD 样式时解决 |
+| 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | 待改 |
+| 6 | 第 3 页，图 1.1 | 字太小，配色和版式 | 图 | 已重画，待放进 Word |
+| 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 待改 |
+| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | 待改 |
+| 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | 待改 |
+| 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
+| 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
+| 12 | 第 6 页，2.3 第 2 段 | 现有技术和自己的方法混在一起 | **改写** | 待改 |
+| 13 | 第 6 页，2.4 末句 | 这样收尾很好 | 称赞 | 不用改 |
+| 14 | 第 7 页，2.5 第 1 段 | 先解释 agreement 和多人标注 | **补写** | 待改 |
+| 15 | 第 7 页，2.5 κ / α 段 | 补充多义时系数的局限 | 小改 | **md 已改** |
+| 16 | 第 8 页，2.6 | 为什么用 bootstrap | **补写** | 待改 |
+| 17 | 第 9 页，2.6 显著性水平 | 解释得好 | 称赞 | 不用改 |
+| 18 | 第 9 页，2.6 p 值 | 有意思的扩展 | 称赞 | 不用改 |
+| 19 | 第 10 页，2.7 第 2 段 | 文献和 ICED 草稿太像 | **补写** | 待改 |
+| 20 | 第 21 页，图 4.4 | 图的字体字号和正文一致 | 图 | 已重画，待放进 Word |
+
+---
+
+## 1. 封面：标题顺序
+- **位置**：批注挂在目录标题 “Table of Contents” 上，说的是前面的两页封面。
+- **原文**：Erst englischer Titel dann deutscher auf deckblättern, da arbeit auf englisch geschrieben ist
+- **翻译**：封面上先写英文标题，再写德文标题，因为论文是用英文写的。
+- **解释**：论文语言是英文，所以英文标题是主标题，德文是译名。
+- **怎么改**：两页封面都调换顺序。顺便改正内封的错字 “assemly” → “assembly”。标题要和注册时的一致；封面上的 Abgabetag 也要检查。
+- **回复**：korrigiert: englischer Titel steht jetzt zuerst
+
+## 2. 第 1 章引言：gut
+- **翻译**：好。不用改，也不用回复。
+
+## 3. 1.1 第 1 段：缺 ICED 论文的引用
+- **位置**：段首 “In special-purpose machine building, …”
+- **原文**：Verweis / Zitat auf ICED-Paper oder SSP-Abstract fehlt hier. Dieser Absatz ist ja dort der Einleitungstext. Bitte ergänzen.
+- **翻译**：这里缺少对 ICED 论文或 SSP 摘要的引用。这一段在那里就是引言的文字。请补上。
+- **解释**：这段的思路和文献与你们共同的论文很像。即使是同一个项目的论文，也要写明来源，否则可能被当作没有标注的引用（自我抄袭 / 抄袭）。
+- **怎么改**：整段依据同一来源时，IKTD 模板的写法是把引用放在段末句号之后。在段末加：
+  > The motivation in this paragraph follows Fastabend et al. (2027), a paper from the same research collaboration.
+  >
+  > 本段的动机依据 Fastabend et al. (2027)，该论文来自同一个合作研究项目。
+- **回复**：korrigiert: Verweis auf das ICED-Paper ergänzt
+
+## 4. 1.1 第 2 段：引用格式
+- **位置**：“… in the existing systems (Fastabend, Zheng, et al., 2026).”
+- **原文**：Verweis korrekt formatiert?
+- **翻译**：这个引用的格式对吗？
+- **解释**：按 APA 7 是对的：三篇论文第一作者和年份都相同，所以要多写一个名字来区分。但 IKTD 模板要求的是 Harvard 格式，区分用 2026a / b / c。
+- **怎么改**：换成 `iktd-harvard-english.csl` 后，Zotero 会自动变成 (Fastabend *et al.*, 2026a)，不用手改。最后和新文献一起换。
+- **回复**：korrigiert: Zitierstil auf die IKTD-Vorgaben umgestellt
+
+## 5. 1.2 第 1 段：语法
+- **位置**：“… the chosen system boundary (Pahl et al., 2021, p. 16), **and** different engineers may describe …”
+- **原文**：Grammar correct here?
+- **翻译**：这里语法对吗？
+- **解释**：语法没有错，但句子太长，中间又隔着引用，读起来像断开了。
+- **怎么改**：拆成两句：
+  > Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16). **Different engineers may therefore describe the same assembly in different ways.**
+  >
+  > 哪些功能算主功能，取决于观察角度和所选的系统边界。**因此，不同的工程师可能对同一个 BG 有不同的描述。**
+- **回复**：korrigiert: Satz geteilt
+
+## 6. 图 1.1：图的呈现
+- **位置**：1.4 节，Structure of the thesis。
+- **原文**：D: Schriftgrösse in abbildung nicht kleiner als im Text wenn möglich. Schrift (insbesondere Hellgrau, ist hier sehr klein). Bitte Schriftgrösse und Schriftart der Abbildungen nach möglichkeit an den Text anpassen. Farbschema /Layout nach Möglichkeit an den Stuttgarter Maschinenbau Folienmaster noch anpassen. So sehen die Abbildungen sehr stark nach KI Unterstützung aus. Ich selbst sehe das nicht kritisch, denn die Unterstützung ist hinten angemerkt und erlaubt, aber es könnte sein dass mein Gruppenleiter das anmerkt.
+- **翻译**：图中的字号尽量不要比正文小，尤其是浅灰色的字，这里非常小。请尽量让图的字号和字体与正文一致。配色和版式尽量按 Stuttgarter Maschinenbau 的 PPT 模板调整。现在的图看起来很像是在 AI 帮助下做的。我自己不介意，因为文末已经注明，而且是允许的，但我的组长可能会提出来。
+- **解释**：三个要求：字够大、字体一致、像研究所的风格。邮件里他说也可以参照 ICED 论文的图。
+- **怎么改**：全文的图已按 ICED 论文的样式重画（Arial，11–12 pt，蓝和深灰，直角框）。例外：图 5.3 约 8 pt；图 6.2 是截图，约 7 pt，建议重截；图 E.1 要用新脚本重跑。
+- **回复**：korrigiert: Abbildungen einheitlich neu erstellt, Schrift wie im Text, Layout nach dem ICED-Paper
+
+## 7. 2.1 整节：文献和细节太少
+- **位置**：标题 “Functional Classification of Assemblies”。
+- **原文**：In diesem Kapitel wäre eine etwas umfangreichere Quellenarbeit und etwas ausführlichere Details hilfreich.
+- **翻译**：这一节如果文献工作更充分一些、细节更详细一些，会更好。
+- **解释**：2.1 是全文的理论基础，但现在讲“功能”只引用了 Pahl/Beitz。他想看到别人怎样描述和分类功能。
+- **怎么改**：在第 1 段和第 2 段之间加一段，讲已有的功能描述方法，再过渡到搬运功能：
+  > Several approaches describe functions in a standardised form. In the functional basis of Stone and Wood (2000), a function is expressed as a verb–object pair, that is, an operation on a flow of material, energy or signals. Hirtz et al. (2002) merged this vocabulary with a second one developed in parallel. A shared vocabulary makes it possible to search a repository for products with a similar function (Stone & Wood, 2000). For handling technology, the guideline VDI 2860 distinguishes five groups of handling functions: storing, changing quantities, moving, securing and checking. Such vocabularies describe individual functions; the classes in this thesis describe the main function of a complete assembly.
+  >
+  > 有几种方法用标准化的形式描述功能。Stone 和 Wood (2000) 的 functional basis 把功能写成“动词 + 对象”，即对物料、能量或信号流的一种操作。Hirtz et al. (2002) 把这套词汇和另一套同期开发的词汇合并。有了共同的词汇，就能在资料库中搜索功能相似的产品。在搬运技术中，VDI 2860 区分五组搬运功能：存放、改变数量、移动、固定和检查。这类词汇描述的是单个功能，而本文的类别描述的是整个 BG 的主功能。
+- **新文献**：
+  - Stone & Wood (2000), Development of a Functional Basis for Design, *Journal of Mechanical Design* 122(4)
+  - Hirtz et al. (2002), DOI 10.1007/s00163-001-0008-3
+  - ⚠ VDI 2860 (1990) **已撤回**，正文要写明，或改引 Hesse & Malisa (2024)，这本你已经在用，请查对应页码
+- **回复**：korrigiert: Abschnitt um Ansätze zur Funktionsbeschreibung und Quellen erweitert
+
+## 8. 2.1 第 1 段第 1 句：缺出处
+- **位置**：“… the intended relationship between its inputs and outputs.”
+- **原文**：Q
+- **翻译**：出处？
+- **解释**：这是定义，后面第 4 句才出现引用，读者看不出第 1 句也来自 Pahl/Beitz。
+- **怎么改**：句末加 (Pahl et al., 2021, p. …)。⚠ 页码请在 SpringerLink 的第 2 章里查 “Funktionszusammenhang” 一节，主功能和辅助功能的定义在第 16 页。
+- **回复**：korrigiert: Quelle ergänzt
+
+## 9. 2.1 第 2 段第 1 句：缺出处
+- **位置**：“… because classifying assemblies manually by their main function takes considerable effort (Section 1.1).”
+- **原文**：Q
+- **翻译**：出处？
+- **解释**：只指向 1.1 节还不够，这个判断本身需要文献支持。
+- **怎么改**：引用自动给装配体标注功能的研究，例如 Han et al. (2019)，他们提出这种方法是为了更快找到具有特定功能的 CAD 装配模型：
+  > Researchers have investigated automated approaches, for example to find CAD assembly models with a specific function more quickly (Han et al., 2019).
+  >
+  > 研究者探索了自动化方法，例如为了更快地找到具有特定功能的 CAD 装配模型。
+- **新文献**：⚠ *Structure-function correlations analysis and functional semantic annotation of mechanical CAD assembly model*, Assembly Automation, DOI 10.1108/AA-09-2017-109。用 DOI 导入 Zotero，**作者和年份以 Zotero 为准**。
+- **回复**：korrigiert: Quelle ergänzt
+
+## 10. 2.2 第 1 段：先一般性地解释技术文档
+- **位置**：段首 “The technical documentation considered in this study comprises …”
+- **原文**：Erstmal allgemein technische Dokumentation erklären, bevor du auf das konkrete Setup eingehst. Was ist TD, welche TD gibt es, …
+- **翻译**：先一般性地解释技术文档，再讲你的具体情况。什么是技术文档，有哪些技术文档，……
+- **解释**：现在一开头就是“本研究考虑的四种文档”，缺少“技术文档是什么”。顺序应该是从一般到具体。
+- **怎么改**：在最前面加一段：
+  > Technical documentation comprises the documents that describe a product over its life cycle. The guideline VDI 4500 Part 1 distinguishes between internal and external technical documentation (VDI 4500 Part 1, 2006). Internal documentation remains within the company and includes, for example, drawings, bills of materials and calculations. External documentation is intended for customers and users, for example operating instructions. For the classification of assemblies, internal documents are the main source of information, supplemented by the external documentation of the suppliers of purchased parts.
+  >
+  > 技术文档是指在产品整个生命周期中描述产品的各种文件。VDI 4500 第 1 部分区分内部和外部技术文档。内部文档留在企业内，例如图纸、物料清单和计算书。外部文档面向客户和用户，例如使用说明书。对 BG 分类来说，内部文档是主要的信息来源，外购件供应商的外部文档作为补充。
+
+  原来的第 1 段接在后面，开头改为 “Four types of documents are relevant for the functional classification of assemblies: …”。
+- **新文献**：⚠ VDI 4500 Blatt 1 (2006-06)。内部 / 外部的区分在目录里能确认；定义和例子请在规范原文里核对（大学图书馆一般可以查 VDI 规范）。
+- **回复**：korrigiert: allgemeine Einführung zur technischen Dokumentation ergänzt
+
+## 11. 2.2 第 2 段第 1 句：有没有出处
+- **位置**：“No single document necessarily states an assembly's main function explicitly.”
+- **原文**：Q: gibt es dafür eine Quelle?
+- **翻译**：这个说法有出处吗？
+- **解释**：这是一个很强的一般性判断。没有出处的话，读者会问你怎么知道。
+- **怎么改**：改成有依据、语气更弱的说法，并和后面的 Shahwan 连起来：
+  > The main function of an assembly is often not stated explicitly in its documentation. CAD models mainly describe geometry, tolerances and material [Quelle], and user-defined component names may be inconsistent and are therefore unreliable for identifying functions (Shahwan et al., 2015, sec. 4.3).
+  >
+  > BG 的主功能在文档中往往没有明确写出。CAD 模型主要描述几何、公差和材料，而用户自定义的零件名称可能不一致，因此不能可靠地用来识别功能。
+- **新文献**：⚠ [Quelle] 可用 *Automatic CAD model retrieval based on design documents using semantic processing and rule processing*, Computers in Industry, DOI 10.1016/j.compind.2016.01.002，它的引言写到 CAD 模型包含几何、公差和材料信息。
+- **回复**：korrigiert: Aussage abgeschwächt und mit Quellen belegt
+
+## 12. 2.3 第 2 段：现有技术和自己的方法混在一起
+- **位置**：“For a fair comparison, this thesis used the same documents in all three forms wherever possible (Section 5.4).”
+- **原文**：Hier vermischt du den St.d.T. etwas mit deiner Forschungsmethode. Kommt an ein paar stellen im Kapitel vor. St.d.T: Wie werden die Probleme aktuell gelöst, was sind Rahmenbedingungen und schwierigkeiten, aber auch möglichkeiten und Chanchen (alles durch quellen belegt). Methode: Wie ist dein konkretes Vorgehen in der Masterarbeit, um die Forschungsfragen bestmöglich zu beantworten. Dabei benutzt du den vorher erklärten St.d.T. zum Begründen deines Lösungsweges. Ich denke an den meisten stellen passt das schon ganz gut, kann an manchen aber noch präziser getrennt werden.
+- **翻译**：这里你把现有技术和自己的研究方法混在了一起，本章有几处都这样。现有技术：目前怎样解决这些问题，有哪些条件和困难，也有哪些可能性和机会，都要有文献依据。方法：你在论文里具体怎么做，才能最好地回答研究问题；这时用前面讲过的现有技术来说明你为什么这样做。我觉得大部分地方已经不错，但有些地方可以分得更清楚。
+- **解释**：第 2 章只讲“别人怎么做、已知什么”，“本文怎么做”放到第 3–5 章。例外见第 13 条：段末用一句很短的话引出方法是可以的。
+- **怎么改**：逐处处理（正文第 2 章里所有 “in this thesis / in this study”）：
+
+  | 位置 | 句子 | 处理 |
+  |---|---|---|
+  | 2.1 第 1 段 | In this thesis, the main function … The system boundary is the assembly as a whole. | 定义留一句，“哪些执行器不算”和系统边界移到 4.1 |
+  | 2.2 第 1 段 | considered in this study | 按第 10 条改写 |
+  | 2.2 第 2 段 | serve as clues in this study … / has to be consulted in this thesis … / This also motivates … | 前两句删掉（4.1 和 4.3 已讲），只留最后一句 |
+  | 2.3 第 2 段 | For a fair comparison, this thesis used … | **删掉**，5.4 已写 |
+  | 2.3 第 3 段 | which is why one configuration per model was run repeatedly … | 保留，是简短的段末句 |
+  | 2.4 第 1 段 | The four prompt variants in this thesis differ …（3 句） | 移到 5.3，这里删掉 |
+  | 2.4 第 2 段 | For this reason, several prompt variants … | 保留，他称赞了这一句 |
+  | 2.5 第 2 段 | In this thesis, agreement is measured with … / as in this thesis | 缩成段末一句 |
+  | 2.6 | this thesis uses …（95 %、Macro-F1、BCa） | 保留，都是一句话的选择，且给了理由 |
+- **回复**：korrigiert: Aussagen zum eigenen Vorgehen in Kapitel 2 gekürzt bzw. in die Methodenkapitel verschoben
+
+## 13. 2.4 末句：称赞
+- **位置**：“For this reason, several prompt variants were compared for each model in this thesis (Section 5.3).”
+- **原文**：Als schlusssatz passen die methodischen entscheidungen auch schon im St.d.T. aber dort nur sehr kurz (so wie hier). Gut!
+- **翻译**：作为段落的结尾句，方法上的决定也可以放在现有技术里，但只能很短，就像这里这样。很好！
+- **解释**：不用改。这一句是第 12 条的参照标准。
+
+## 14. 2.5 第 1 段：先讲 agreement 是什么
+- **位置**：“Disagreement among annotators therefore does not necessarily indicate an error …”
+- **原文**：S: bevor du details zu disagreement erklärst würde ich erstmal erklären, was agreement beim annotieren ist und warum überhaupt mehrfachannotation betrieben wird. Was du schreibst ist alles korrekt, beginnt allerdings schon auf einer tieferen Detailebene.
+- **翻译**：在讲不一致的细节之前，我会先解释标注中的一致性是什么，以及为什么要由多人标注。你写的都对，只是一开始就进入了较深的细节。
+- **解释**：缺一个铺垫：为什么要多人标注 → 什么是一致性 → 然后才是不一致意味着什么。
+- **怎么改**：在 “However, such labels are not free of error.” 之前加：
+  > Items are often labeled by several people independently, because a single annotator can make mistakes or interpret the rules differently, which would remain unnoticed. Agreement describes how far the annotators assign the same labels to the same items. High agreement indicates that the classification scheme can be applied consistently and is a prerequisite for trusting the labels (Artstein & Poesio, 2008).
+  >
+  > 样本通常由多人各自独立标注，因为单个标注者可能出错，或者对规则有不同的理解，而这不会被发现。一致性描述的是标注者在多大程度上给同样的样本分配了同样的标签。一致性高，说明分类方案能被一致地应用，这是信任这些标签的前提。
+- **文献**：Artstein & Poesio (2008) 已在文献里，文章开头就讲一致性和可靠性的关系。⚠ 请补页码。
+- **回复**：korrigiert: Mehrfachannotation und Agreement vorab erklärt
+
+## 15. 2.5 第 2 段：多义时系数的局限
+- **位置**：“… Fleiss' κ assumes an equal number of ratings per item (Fleiss, 1971).”
+- **原文**：Gut gegenübergestellt. Ergänzen: Grenzen der Koeffizienten bei Mehrdeutigkeit (hinsichtlich der aussagekraft). Ebenso: Welche Schlussfolgerungen zieht man üblicherweise aus dem Koeffizienten? → ah okay das folgt noch danach
+- **翻译**：对比得很好。请补充：存在多义时，这些系数在说明力方面的局限。另外：一般从系数得出什么结论？→ 啊好的，后面写了。
+- **解释**：κ 和 α 默认每个对象只有一个正确答案。两个人对多义的 BG 各选一个合理的类别，也会算作不一致。第二个问题他自己收回了。Word 显示的 “Fehlender Inhalt” 只是因为那个箭头符号，没有丢内容。
+- **怎么改**：✅ 已写进 md（用户 29.12. 同意），接在 α 阈值那句后面：
+  > Both kinds of coefficient assume that each item has exactly one correct category. If an item can reasonably be assigned to several categories, different but equally valid choices are counted as disagreement. A low value can therefore result from ambiguous items and does not necessarily indicate careless annotation or unclear guidelines.
+  >
+  > 这两类系数都假设每个对象只有一个正确类别。如果一个对象可以合理地归入多个类别，不同但同样成立的选择也会被算作不一致。因此，数值低可能来自对象本身的歧义，不一定说明标注不仔细或规则不清楚。
+- **回复**：korrigiert: Grenzen der Koeffizienten bei Mehrdeutigkeit ergänzt
+
+## 16. 2.6：为什么用 bootstrap
+- **位置**：“The bootstrap can produce such intervals by …”
+- **原文**：Why using bootstrap? What would be the alternatives? (t-test, Willis, ANOVA, …) Ich denke auch, dass Bootstrap gut geeignet ist, aber wie würdest du das begründen? Der Schritt von Bootstrap zu BCa ist hingegen gut erklärt.
+- **翻译**：为什么用 bootstrap？有哪些替代方法？（t 检验、Willis、ANOVA……）我也觉得 bootstrap 很合适，但你怎么说明理由？而从 bootstrap 到 BCa 这一步解释得很好。
+- **解释**：正文只讲了 bootstrap 怎么做，没讲为什么选它。“Willis” 可能指 Kruskal-Wallis 检验，或者 Wilcoxon 检验。答辩时也很可能问到。
+- **理由**：
+  1. t 检验和 ANOVA 假设均值近似正态分布；这里准确率接近 100 %，分布是偏的。
+  2. Wilcoxon 和 Kruskal-Wallis 比较的是秩，主要给出 p 值，不直接给出准确率的置信区间。
+  3. bootstrap 不需要假设分布，而且准确率、Macro-F1 和两者之差都能用同一种方法算。
+- **怎么改**：在 “The bootstrap can produce …” 之前加：
+  > Several methods can be used for this purpose. The t-test and analysis of variance (ANOVA) assume approximately normally distributed means, which is questionable for accuracies close to 100 %. Rank-based tests such as the Wilcoxon or Kruskal–Wallis test do not require this assumption but do not directly provide a confidence interval for the accuracy. The bootstrap makes no assumption about the form of the distribution and can be applied in the same way to accuracy, Macro-F1 and differences between them (Efron & Tibshirani, 1993). It is also an established method for comparing systems in natural language processing (Berg-Kirkpatrick et al., 2012; Dror et al., 2018).
+  >
+  > 为此有几种方法可用。t 检验和方差分析（ANOVA）假设均值近似正态分布，而准确率接近 100 % 时，这一点值得怀疑。Wilcoxon、Kruskal-Wallis 等基于秩的检验不需要这个假设，但不能直接给出准确率的置信区间。bootstrap 对分布的形式不作假设，并且可以用同样的方式处理准确率、Macro-F1 以及它们之间的差值。它也是自然语言处理中比较系统的常用方法。
+- **新文献**：Dror et al. (2018), *The Hitchhiker's Guide to Testing Statistical Significance in NLP*, ACL, 1383–1392, DOI 10.18653/v1/P18-1128。⚠ 我只看到摘要，引用前请在全文里核对 bootstrap 部分。
+- **回复**：korrigiert: Wahl des Bootstraps begründet und Alternativen ergänzt
+
+## 17. 2.6 显著性水平：Gut erklärt
+- **翻译**：解释得好。不用改。
+
+## 18. 2.6 p 值：Interessante Erweiterung
+- **翻译**：有意思的扩展。不用改。
+
+## 19. 2.7 第 2 段：文献和 ICED 草稿太像
+- **位置**：“The most closely related study reviewed here is by Elhambakhsh et al. (2025), …”
+- **原文**：Quellen entsprechen sehr stark dem ICED-Draft. Das bitte transparent machen oder um weitere Quellen erweitern.
+- **翻译**：文献和 ICED 草稿非常一致。请说明这一点，或者补充更多文献。
+- **解释**：他给了两个选择：写明关系，**或者**增加文献。最好两样都做。
+- **怎么改**：
+  1. 第 1 段末尾写明：
+     > This section builds on the literature reviewed in Fastabend et al. (2027) and extends it with studies on LLMs for technical documentation.
+     >
+     > 本节以 Fastabend et al. (2027) 中梳理的文献为基础，并补充了关于 LLM 处理技术文档的研究。
+  2. “Vision-based methods …” 段之后加一段：
+     > Other studies examine how well multimodal models understand technical documentation. The DesignQA benchmark combines textual design requirements, CAD images and engineering drawings; the tested models had difficulty recognising components in CAD images and analysing drawings (Doris et al., 2025). These benchmarks test question answering, however, and not the functional classification of assemblies.
+     >
+     > 另一些研究考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难。不过，这类基准测试的是问答，而不是 BG 的功能分类。
+- **新文献**：Doris et al. (2025), *DesignQA*, J. Comput. Inf. Sci. Eng. 25(2), 021009（arXiv 2404.07917）。可再加 MechVQA（arXiv 2605.30794，机械图纸理解）。
+- **回复**：korrigiert: Bezug zum ICED-Paper offengelegt und weitere Quellen ergänzt
+
+## 20. 图 4.4：字体和字号
+- **位置**：4.4 节，三种歧义情况的例子。
+- **原文**：Schriftart und Schriftgröße der Abbildungen wie im Text bitte.
+- **翻译**：图的字体和字号请和正文一样。
+- **怎么改**：和第 6 条一起处理，已重画（Arial 11–12 pt）。
+- **回复**：korrigiert: siehe Abbildung 1.1
+
+---
+
+## 新文献一览（要导入 Zotero）
+| 文献 | DOI / 编号 | 用在 |
+|---|---|---|
+| Stone & Wood 2000 | 在 Zotero 里按标题搜索 | 2.1 |
+| Hirtz et al. 2002 | 10.1007/s00163-001-0008-3 | 2.1 |
+| Structure-function correlations … | 10.1108/AA-09-2017-109 | 2.1 |
+| VDI 4500 Blatt 1, 2006 | 手动建条目 | 2.2 |
+| Automatic CAD model retrieval … | 10.1016/j.compind.2016.01.002 | 2.2 |
+| Dror et al. 2018 | 10.18653/v1/P18-1128 | 2.6 |
+| Doris et al. 2025 (DesignQA) | arXiv 2404.07917 | 2.7 |
