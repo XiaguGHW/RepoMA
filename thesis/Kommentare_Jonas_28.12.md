@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、8、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、7、8、9、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -15,9 +15,9 @@
 | 4 | 第 1 页，1.1 第 2 段 | 引用格式对吗 | 格式 | ✅ 用户已改并回复 |
 | 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 6 | 第 3 页，图 1.1 | 字太小，配色和版式 | 图 | ✅ v1.5，已回复 |
-| 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 扩充版等确认 |
+| 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，页码已核对 |
-| 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | 待改 |
+| 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | ✅ 已写进 md（和第 7 条一起） |
 | 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
 | 12 | 第 6 页，2.3 第 2 段 | 现有技术和自己的方法混在一起 | **改写** | 待改 |
@@ -86,7 +86,7 @@
 - **原文**：In diesem Kapitel wäre eine etwas umfangreichere Quellenarbeit und etwas ausführlichere Details hilfreich.
 - **翻译**：这一节如果文献工作更充分一些、细节更详细一些，会更好。
 - **解释**：2.1 是全文的理论基础，但现在讲“功能”只引用了 Pahl/Beitz。他想看到别人怎样描述和分类功能。
-- **怎么改**（29.12. 扩充版，等确认）：2.1 从 2 段变成 4 段：主功能概念（原有）→ 功能的标准化描述（新）→ 搬运功能（新）→ 自动分类方法（扩充，同时解决第 9 条）。
+- **怎么改**（29.12. 已写进 md；最终文字以 `chapter_2_alternating_sentences.md` 2.1 为准，下面是当时的草稿）：2.1 从 2 段变成 4 段：主功能概念（原有）→ 功能的标准化描述（新）→ 搬运功能（新）→ 自动分类方法（扩充，同时解决第 9 条）。
 
   **第 1 段补两句**（放在 “… where the system boundary is drawn (Pahl et al., 2021, p. 16).” 之后，“In this thesis, …” 之前）
   > The two cannot always be sharply separated. The term function is also used with different meanings: it can refer to the intended behavior of a system, to the desired effects of this behavior or to the purpose for which the system is used (Pahl et al., 2021, p. 16).
