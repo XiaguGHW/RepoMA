@@ -215,7 +215,7 @@ For single-assembly classification, the model is given the locked rules, the sum
 
 （图 6.2 是用户的软件截图，只在 Word 中）
 
-*Figure 6.2: Result of a classification in the Bosch Assembly Assistant (class names as in the German codebook; part number removed)*
+*Figure 6.2: Result of a classification in the Bosch Assembly Assistant (class names as in the German codebook)*
 
 To compare models, the same question can be sent to two to four models, which receive the same rules and documents. The answers are displayed together to make differences easy to see. This can help to identify assemblies that require closer examination.
 
