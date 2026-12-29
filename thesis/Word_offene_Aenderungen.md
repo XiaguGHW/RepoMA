@@ -15,7 +15,7 @@
 | 9 | 2.1 最后一段 | 整段换成 “Previous studies have explored …”；保留 Shahwan、Fastabend 的 Zotero 域，Han、Ferrero 标黄；批注 7、9 回复 | md 已改 |
 | 10 | 2.7 第 1 句 | based on rules and machine learning → based on rules, ontologies and machine learning | md 已改 |
 | 11 | 2.2 第 2 段前几句 | 从 “No single document …” 到 “… functional identification.” 整体换成 “The four document types described above … (Fastabend et al., 2026a; Section 3.2).”，以 md 为准；Vajna、Jeon 标黄；批注 11 回复：korrigiert: Aussage umformuliert und Quelle hinzugefügt | md 已改 |
-| 12 | 2.2 最前面 | 新加一段 “Technical product documentation comprises …”（Vajna 标黄）；原第 1 段开头改为 “Four types of documents are relevant …”；批注 10 回复 | md 已改 |
+| 12 | 2.2 最前面 | 新加一段 “Technical product documentation comprises …”（整段只在段末句号后引用一次：(Vajna et al., 2018, pp. 288, 525, 636)，标黄）；原第 1 段开头改为 “Four types of documents are relevant …”；批注 10 回复 | md 已改 |
 
 由用户完成：6.3 黄色 “(Huang et al., 2025)” 换成 Zotero（`references_ch4_ch5.md` 第 8 节）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。

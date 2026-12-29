@@ -146,7 +146,7 @@
 - **原文**：Erstmal allgemein technische Dokumentation erklären, bevor du auf das konkrete Setup eingehst. Was ist TD, welche TD gibt es, …
 - **翻译**：先一般性地解释技术文档，再讲你的具体情况。什么是技术文档，有哪些技术文档，……
 - **解释**：现在一开头就是“本研究考虑的四种文档”，缺少“技术文档是什么”。顺序应该是从一般到具体。
-- **怎么改**（29.12. 已写进 md，用 Vajna et al. 2018 代替 VDI 4500；最终文字以 chapter_2 2.2 为准）：在最前面加一段：
+- **怎么改**（29.12. 已写进 md，用 Vajna et al. 2018 代替 VDI 4500；最终文字以 chapter_2 2.2 为准，引用已合并到段末）：在最前面加一段：
   > Technical product documentation comprises all technical documents created during the life cycle of a product (Vajna et al., 2018, p. 636). Documents for production typically include technical drawings, bills of materials, and work and assembly plans, which should be derived from the 3D model as completely and automatically as possible (Vajna et al., 2018, p. 288). In product development, CAD data are the main carriers of information. They represent the three-dimensional shape of a product as well as its material and technological properties (Vajna et al., 2018, p. 525).
   >
   > 技术产品文档包括在产品生命周期中产生的全部技术文件（Vajna et al., 2018, S. 636）。用于生产的文件通常有技术图纸、物料清单以及工艺和装配计划，它们应尽可能完整、自动地从三维模型中导出（Vajna et al., 2018, S. 288）。在产品开发中，CAD 数据是主要的信息载体，它们表示产品的三维形状以及材料和工艺特性（Vajna et al., 2018, S. 525）。
