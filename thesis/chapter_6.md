@@ -105,9 +105,9 @@ The first finding concerns the role of names. Meltzer et al. (2024) showed that 
 
 第一个发现涉及名称的作用。Meltzer et al. (2024) 表明，LLM 能利用零件和装配体名称中的语义信息，但只依赖文本也有局限。没有资料的实验在来自工业实践的 BG 上证实了这两点：名称往往已经足够，但每个名称有误导的 BG 都被分错。Elhambakhsh et al. (2025) 以及 Grandi and Riquelme (2025) 只用名称作为输入，本文则还表明技术文档能带来多少补充，以及对哪些 BG 有用。与 Elhambakhsh et al. (2025) 不同，本文不需要微调，而是把分类规则写在 prompt 中。
 
-The second finding concerns images. Gao et al. (2026) classified individual parts with an accuracy of 92.6 % on the basis of rendered views, whereas image input was the weakest representation in this thesis. The two results do not contradict each other. The images used by Gao et al. show the geometry of a single part. This thesis, by contrast, examines assemblies, which consist of several components and are therefore documented in several sources. Most of the images are accordingly pages of drawings, bills of materials and supplier documents. The weakness observed here therefore probably lies less in visual input as such than in providing extensive documents as a large number of page images.
+The second finding concerns images. Gao et al. (2027) classified individual parts with an accuracy of 92.6 % on the basis of rendered views, whereas image input was the weakest representation in this thesis. The two results do not contradict each other. The images used by Gao et al. show the geometry of a single part. This thesis, by contrast, examines assemblies, which consist of several components and are therefore documented in several sources. Most of the images are accordingly pages of drawings, bills of materials and supplier documents. The weakness observed here therefore probably lies less in visual input as such than in providing extensive documents as a large number of page images.
 
-第二个发现涉及图片。Gao et al. (2026) 依据渲染视图对单个零件分类，准确率为 92.6 %，而图片输入在本文中是最弱的输入方式。这两个结果并不矛盾。Gao et al. (2026) 使用的图片显示单个零件的几何形状。而本文研究的是装配体，它们由多个部件组成，因此资料来自多个来源。相应地，本文的大多数图片是图纸、物料清单和供应商资料的页面。因此这里观察到的弱点可能不在于视觉输入本身，而在于把大量资料以许多页面图片的形式提供。
+第二个发现涉及图片。Gao et al. (2027) 依据渲染视图对单个零件分类，准确率为 92.6 %，而图片输入在本文中是最弱的输入方式。这两个结果并不矛盾。Gao et al. (2027) 使用的图片显示单个零件的几何形状。而本文研究的是装配体，它们由多个部件组成，因此资料来自多个来源。相应地，本文的大多数图片是图纸、物料清单和供应商资料的页面。因此这里观察到的弱点可能不在于视觉输入本身，而在于把大量资料以许多页面图片的形式提供。
 
 The third finding concerns examples in the prompt. In the study by Liu et al. (2026), corrected examples of previous errors improved the accuracy of part retrieval by up to 23.4 percentage points. In this thesis, the four worked examples in P4 brought no consistent improvement. They were, however, short textual descriptions, and P4 also contained more detailed rules than P3. It therefore remains open whether complete examples with their documentation would be more effective.
 
@@ -119,7 +119,7 @@ Finally, the results support the view that several labels can be valid for one i
 
 （以下为素材）
 
-- 与 2.7 的研究对应：Elhambakhsh et al. (2025)、Meltzer et al. (2024)、Grandi & Riquelme (2025)、Gao et al. (2026)、Liu et al. (2026)。数据和任务不同，准确率不能直接比较，只比较结论方向。
+- 与 2.7 的研究对应：Elhambakhsh et al. (2025)、Meltzer et al. (2024)、Grandi & Riquelme (2025)、Gao et al. (2027)、Liu et al. (2026)。数据和任务不同，准确率不能直接比较，只比较结论方向。
 - 本文补上的空白：企业真实资料、多种资料一起使用、与多名人工标注者比较、允许多个标签。
 
 ## 6.3 Limitations | 局限（约 1 页）

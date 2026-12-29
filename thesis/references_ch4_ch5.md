@@ -276,7 +276,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | Fastabend et al., 2026c | 2.1 |
 | Fastabend et al., 2027 | 3.3、4.1 |
 | Fleiss, 1971 | 2.5 |
-| Gao et al., 2026 | 2.7 |
+| Gao et al., 2027 | 2.7 |
 | Google, 2026 | 2.3、5.8 |
 | Google Cloud, 2026（两个价格页） | 5.8 |
 | Google Cloud, 2026（*Thinking*） | 6.3 |
@@ -369,7 +369,7 @@ arXiv 用 `10.48550/arXiv.…` 的写法，因为 12.11. 直接输入 `arXiv:` �
 | ☐ | 2-33 | 2.7 | … closely related study reviewed here is by | Elhambakhsh et al. (2025) | 句中：Omit Author | 同左 |
 | ☐ | 2-34 | 2.7 | … knowledge that LLMs derive from such names. | Meltzer et al. (2024) | 句中：Omit Author | 同左 |
 | ☐ | 2-35 | 2.7 | … the limits of relying on text alone. | Grandi and Riquelme (2025) | 句中：Omit Author | 同左 |
-| ☐ | 2-36 | 2.7 | … and other CAD model data in place of names. | Gao et al. (2026) | 句中：Omit Author | 同左 |
+| ☐ | 2-36 | 2.7 | … and other CAD model data in place of names. | Gao et al. (2027) | 句中：Omit Author | 同左 |
 | ☐ | 2-37 | 2.7 | … % accuracy using just 250 training samples. | Liu et al. (2026) | 句中：Omit Author | 同左 |
 
 ### 第 3 章
