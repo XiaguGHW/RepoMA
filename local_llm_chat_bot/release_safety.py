@@ -229,6 +229,8 @@ def valid_document_record(document):
     for chunk in chunks:
         if not isinstance(chunk, dict) or any(not isinstance(chunk.get(key), str) for key in ("label", "text")):
             return False
+        if not isinstance(chunk.get("lead", ""), str):
+            return False
         visual = chunk.get("visual")
         if visual is not None and (
             not isinstance(visual, dict)

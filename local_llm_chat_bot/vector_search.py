@@ -459,7 +459,7 @@ class VectorIndex:
         chunk = document["chunks"][index]
         title = str(chunk.get("label") or document.get("name", ""))
         if kind == "text":
-            return embedder.passage, title, chunk["text"]
+            return embedder.passage, title, lexical_search.excerpt(chunk)
 
         def unreadable() -> np.ndarray:
             raise ValueError("picture could not be prepared")
