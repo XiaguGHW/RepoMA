@@ -161,9 +161,9 @@
 - **翻译**：这个说法有出处吗？
 - **解释**：这是一个很强的一般性判断。没有出处的话，读者会问你怎么知道。
 - **怎么改**（29.12. 已写进 md）：
-  > The documentation of an assembly does not necessarily state its main function explicitly. CAD models contain information on geometry, tolerances and material (Jeon et al., 2016), while user-defined component names may be inconsistent and are therefore unreliable for identifying functions (Shahwan et al., 2015, sec. 4.3).
+  > The four document types described above do not necessarily state an assembly's main function explicitly. CAD models contain information on geometry, tolerances and material (Jeon et al., 2016). Technical drawings specify dimensions and tolerances, bills of materials list the constituent parts, and data sheets describe individual purchased components rather than the assembly as a whole. Names are not a reliable indication either, because the names designers give to components may be inconsistent (Shahwan et al., 2015, sec. 4.3).
   >
-  > BG 的文档不一定会明确写出它的主功能。CAD 模型包含几何、公差和材料信息（Jeon et al., 2016），而用户自定义的零件名称可能不一致，因此不能可靠地用来识别功能（Shahwan et al., 2015, 第 4.3 节）。
+  > 上述四种文档不一定会明确写出 BG 的主功能。CAD 模型包含几何、公差和材料信息（Jeon et al., 2016）。技术图纸规定尺寸和公差，物料清单列出组成零件，数据表描述的是单个外购件，而不是整个 BG。名称也不能作为可靠依据，因为设计者给零件起的名称可能不一致（Shahwan et al., 2015, 第 4.3 节）。
 - **新文献**：Jeon et al. (2016), Computers in Industry 77, DOI 10.1016/j.compind.2016.01.002。引言已核对；原文只说“包含”，没有说“主要”，所以不写 mainly。
 - **回复**：korrigiert: Aussage umformuliert und Quelle hinzugefügt
 

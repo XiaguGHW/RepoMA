@@ -14,7 +14,7 @@
 | 8 | 2.1 第 1、2 段之间 | 新加两段：“A typical function description …” 和 “For handling technology, …”；新引用标黄 | md 已改 |
 | 9 | 2.1 最后一段 | 整段换成 “Previous studies have explored …”；保留 Shahwan、Fastabend 的 Zotero 域，Han、Ferrero 标黄；批注 7、9 回复 | md 已改 |
 | 10 | 2.7 第 1 句 | based on rules and machine learning → based on rules, ontologies and machine learning | md 已改 |
-| 11 | 2.2 第 2 段前两句 | 换成 “The documentation of an assembly does not necessarily state … (Shahwan et al., 2015, sec. 4.3).”；Jeon 标黄；批注 11 回复：korrigiert: Aussage umformuliert und Quelle hinzugefügt | md 已改 |
+| 11 | 2.2 第 2 段前两句 | 换成 “The four document types described above do not necessarily state … (Shahwan et al., 2015, sec. 4.3).”；Jeon 标黄；批注 11 回复：korrigiert: Aussage umformuliert und Quelle hinzugefügt | md 已改 |
 
 由用户完成：6.3 黄色 “(Huang et al., 2025)” 换成 Zotero（`references_ch4_ch5.md` 第 8 节）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。
