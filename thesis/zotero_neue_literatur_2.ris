@@ -50,3 +50,16 @@ SP  - 1
 EP  - 30
 UR  - https://jmlr.org/papers/v7/demsar06a.html
 ER  - 
+
+TY  - JOUR
+AU  - Kruskal, William H.
+AU  - Wallis, W. Allen
+PY  - 1952
+TI  - Use of Ranks in One-Criterion Variance Analysis
+T2  - Journal of the American Statistical Association
+VL  - 47
+IS  - 260
+SP  - 583
+EP  - 621
+DO  - 10.1080/01621459.1952.10483441
+ER  - 
