@@ -104,7 +104,7 @@ class RuleRemoval(Base):
         twins = titles()
         self.assertEqual(len(set(twins.values())), 2)
         for title in twins.values():
-            self.assertRegex(title, r"^BG_A · \d\d\.\d\d\. \d\d:\d\d$")
+            self.assertRegex(title, r"^BG_A · \d\d\.\d\d\. \d\d:\d\d( \(2\))?$")
         self.post("/api/session/rename", {"name": "Station 20", "source": "default"})
         self.assertEqual(titles()["Station 20"], "Station 20")
 

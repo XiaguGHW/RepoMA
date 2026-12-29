@@ -581,6 +581,12 @@ def available_sessions(state: ProjectState) -> list[dict[str, Any]]:
             made = re.fullmatch(r"chat_(\d{8}_\d{6}).*", item["name"])
             moment = datetime.strptime(made[1], "%Y%m%d_%H%M%S") if made else datetime.fromtimestamp(item["updated_at"])
             item["title"] += f" · {moment:%d.%m. %H:%M}"
+    seen: dict[str, int] = {}
+    for item in sorted(records, key=lambda item: item["name"]):  # made in the same minute: a number as well
+        if item["from_material"]:
+            seen[item["title"]] = seen.get(item["title"], 0) + 1
+            if seen[item["title"]] > 1:
+                item["title"] += f" ({seen[item['title']]})"
     records.sort(key=lambda item: (not item["pinned"], -item["updated_at"], item["name"].casefold()))
     return records or [session_list_item(state.root)]
 
