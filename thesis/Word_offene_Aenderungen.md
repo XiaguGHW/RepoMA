@@ -29,6 +29,8 @@
 | 23 | 2.3 第 1 段第 1 句 | “LLMs are neural networks …” → “LLMs are machine learning models, more precisely neural networks …” | md 已改 |
 | 24 | 2.6 “All of these metrics …” 段 | 在 “… contain the true value.” 后加 “Several statistical methods …”；新段 “An alternative is the bootstrap …”；再另起一段 “To obtain an interval, samples of the same size are repeatedly drawn …”；Demšar、Kruskal & Wallis、Dror 标黄；批注 16 挂到 “An alternative is the bootstrap” 并回复 | md 已改 |
 | 25 | Gao et al. 2026 → 2027 | 用户在 Zotero 改标题、年份 2027、DOI 10.1016/j.cad.2026.104158，然后 Refresh | 用户做 |
+| 26 | 2.7 第 1 段末 | “, and also drew on the reference lists …” → “. In addition, the reference lists … This section and the research gap build on Fastabend et al. (2027) …”（引用标黄） | md 已改 |
+| 27 | 2.7 “Vision-based methods” 段后 | 新加一段 “A further line of research examines …”（Doris 标黄）；批注 19 回复 | md 已改 |
 
 由用户完成：6.3 黄色 “(Huang et al., 2025)” 换成 Zotero（`references_ch4_ch5.md` 第 8 节）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。

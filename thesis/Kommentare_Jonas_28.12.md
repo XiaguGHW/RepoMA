@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 19 条外都已写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**全部已写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -27,7 +27,7 @@
 | 16 | 第 8 页，2.6 | 为什么用 bootstrap | **补写** | ✅ 已写进 md，等下一版 Word |
 | 17 | 第 9 页，2.6 显著性水平 | 解释得好 | 称赞 | 不用改 |
 | 18 | 第 9 页，2.6 p 值 | 有意思的扩展 | 称赞 | 不用改 |
-| 19 | 第 10 页，2.7 第 2 段 | 文献和 ICED 草稿太像 | **补写** | 待改 |
+| 19 | 第 10 页，2.7 第 2 段 | 文献和 ICED 草稿太像 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 20 | 第 21 页，图 4.4 | 图的字体字号和正文一致 | 图 | ✅ v1.5，已回复 |
 
 ---
@@ -288,15 +288,16 @@
 - **原文**：Quellen entsprechen sehr stark dem ICED-Draft. Das bitte transparent machen oder um weitere Quellen erweitern.
 - **翻译**：文献和 ICED 草稿非常一致。请说明这一点，或者补充更多文献。
 - **解释**：他给了两个选择：写明关系，**或者**增加文献。最好两样都做。
-- **怎么改**：
-  1. 第 1 段末尾写明：
-     > This section builds on the literature reviewed in Fastabend et al. (2027) and extends it with studies on LLMs for technical documentation.
+- **怎么改**（29.12. 已写进 md）：
+  1. 第 1 段末尾，“…, and also drew on the reference lists of the studies found.” 换成：
+     > In addition, the reference lists of the studies found were checked for further relevant studies. This section and the research gap build on Fastabend et al. (2027), a paper from the same research collaboration, and extend it with work on LLMs for technical documentation.
      >
-     > 本节以 Fastabend et al. (2027) 中梳理的文献为基础，并补充了关于 LLM 处理技术文档的研究。
+     > 此外，还查看了所找到文献的参考文献列表，以寻找更多相关研究。本节和研究空缺以 Fastabend et al. (2027) 为基础，该论文来自同一个合作研究项目；本节还补充了关于 LLM 处理技术文档的研究。
   2. “Vision-based methods …” 段之后加一段：
-     > Other studies examine how well multimodal models understand technical documentation. The DesignQA benchmark combines textual design requirements, CAD images and engineering drawings; the tested models had difficulty recognizing components in CAD images and analyzing drawings (Doris et al., 2025). However, this benchmark tests question answering and not the functional classification of assemblies.
+     > A further line of research examines how well multimodal models understand technical documentation. The DesignQA benchmark combines textual design requirements, CAD images and engineering drawings; the tested models had difficulty recognizing components in CAD images and analyzing drawings (Doris et al., 2025). However, this benchmark tests question answering and not the functional classification of assemblies.
      >
-     > 另一些研究考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难。不过，这个基准测试的是问答，而不是 BG 的功能分类。
+     > 另一个研究方向考察多模态模型对技术文档的理解能力。DesignQA 基准结合了文字形式的设计要求、CAD 图片和工程图纸；被测模型在识别 CAD 图片中的零部件和分析图纸方面有困难（Doris et al., 2025）。不过，这个基准测试的是问答，而不是 BG 的功能分类。
+- **背景**：2.7 原来的 5 篇（Elhambakhsh、Meltzer、Grandi & Riquelme、Gao、Liu）在 ICED 里全部都有；三个研究空缺也依据 ICED 引言。
 - **新文献**：Doris et al. (2025), *DesignQA*, J. Comput. Inf. Sci. Eng. 25(2), 021009（arXiv 2404.07917），已在 `zotero_neue_literatur.ris`；摘要已核对（29.12.）。2.1 节也新增了 Han 2019 和 Ferrero 2022，两者都不在 ICED 文献里。
 - **回复**：Bezug zum ICED-Paper genannt, Quellen ergänzt
 
