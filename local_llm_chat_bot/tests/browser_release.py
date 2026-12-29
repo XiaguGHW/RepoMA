@@ -1736,6 +1736,7 @@ class BrowserRelease(unittest.TestCase):
         page.wait_for_function("document.querySelector('.processing-card.waiting')")
         page.wait_for_function("!busy", timeout=15000)
         self.assertEqual(page.locator(".processing-card.waiting").count(), 0)
+        self.assertLess(page.locator(".processing-card.done").last.bounding_box()["height"], 45)  # one line
         self.open_drawer("materials")
         page.locator("#contexttargetpath").fill(str(self.f.root / "BG_missing"))
         page.locator("#contexttargetpath").press("Enter")
