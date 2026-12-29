@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、7、8、9、11、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、7–11、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -18,7 +18,7 @@
 | 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，页码已核对 |
 | 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | ✅ 已写进 md（和第 7 条一起） |
-| 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 新版等确认，页码待核对 |
+| 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 12 | 第 6 页，2.3 第 2 段 | 现有技术和自己的方法混在一起 | **改写** | 待改 |
 | 13 | 第 6 页，2.4 末句 | 这样收尾很好 | 称赞 | 不用改 |
@@ -146,7 +146,7 @@
 - **原文**：Erstmal allgemein technische Dokumentation erklären, bevor du auf das konkrete Setup eingehst. Was ist TD, welche TD gibt es, …
 - **翻译**：先一般性地解释技术文档，再讲你的具体情况。什么是技术文档，有哪些技术文档，……
 - **解释**：现在一开头就是“本研究考虑的四种文档”，缺少“技术文档是什么”。顺序应该是从一般到具体。
-- **怎么改**（29.12. 新版，用 Vajna et al. 2018 代替 VDI 4500；等确认）：在最前面加一段：
+- **怎么改**（29.12. 已写进 md，用 Vajna et al. 2018 代替 VDI 4500；最终文字以 chapter_2 2.2 为准）：在最前面加一段：
   > Technical product documentation comprises all technical documents created during the life cycle of a product (Vajna et al., 2018, p. 636). Documents for production typically include technical drawings, bills of materials, and work and assembly plans, which should be derived from the 3D model as completely and automatically as possible (Vajna et al., 2018, p. 288). In product development, CAD data are the main carriers of information. They represent the three-dimensional shape of a product as well as its material and technological properties (Vajna et al., 2018, p. 525).
   >
   > 技术产品文档包括在产品生命周期中产生的全部技术文件（Vajna et al., 2018, S. 636）。用于生产的文件通常有技术图纸、物料清单以及工艺和装配计划，它们应尽可能完整、自动地从三维模型中导出（Vajna et al., 2018, S. 288）。在产品开发中，CAD 数据是主要的信息载体，它们表示产品的三维形状以及材料和工艺特性（Vajna et al., 2018, S. 525）。
@@ -156,11 +156,11 @@
   >
   > **对 BG 的功能分类来说，有四类文档比较重要：**(a) 三维 CAD 模型及其视图，……
 
-- **同时加强第 11 条**（Vajna S. 58 正好说明图纸和物料清单不直接写出功能；等确认）：
+- **同时加强第 11 条**（Vajna S. 58；已写进 md）：
   > The four document types described above do not necessarily state an assembly's main function explicitly. **Technical drawings and bills of materials record only product characteristics, such as geometry, spatial arrangement, tolerances, materials and part structure. Information about product properties, which include the function, can be represented only implicitly or in additional documents (Vajna et al., 2018, p. 58).** CAD models **likewise** contain information on geometry, tolerances and material (Jeon et al., 2016), **while data sheets** describe individual purchased components rather than the assembly as a whole. Names are not a reliable indication either, …
   >
   > 上述四种文档不一定会明确写出 BG 的主功能。**技术图纸和物料清单只记录产品的特征，例如几何、空间布置、公差、材料和零件结构。功能等产品属性的信息，只能隐含地或在附加文件中表示（Vajna et al., 2018, S. 58）。**CAD 模型**同样**包含几何、公差和材料信息（Jeon et al., 2016），**而数据表**描述的是单个外购件，而不是整个 BG。名称也不能作为可靠依据，……
-- **核对**：引文和页码来自 Gemini（公司电脑），⚠ 用户还要在 PDF 里核对 S. 58（含脚注 11）、288、525、636。
+- **核对**：S. 58、288、525、636 已和书的原页核对（29.12. 照片）。VDI 4500 不再需要。
 - **回复**：korrigiert: allgemeine Einführung zur technischen Dokumentation ergänzt
 
 ## 11. 2.2 第 2 段第 1 句：有没有出处
