@@ -206,13 +206,27 @@
 - **原文**：S: bevor du details zu disagreement erklärst würde ich erstmal erklären, was agreement beim annotieren ist und warum überhaupt mehrfachannotation betrieben wird. Was du schreibst ist alles korrekt, beginnt allerdings schon auf einer tieferen Detailebene.
 - **翻译**：在讲不一致的细节之前，我会先解释标注中的一致性是什么，以及为什么要由多人标注。你写的都对，只是一开始就进入了较深的细节。
 - **解释**：缺一个铺垫：为什么要多人标注 → 什么是一致性 → 然后才是不一致意味着什么。
-- **怎么改**（29.12. 核对后的版本，等确认）：在 “However, such labels are not free of error.” 之前加：
-  > Items are often labeled independently by several annotators, because mistakes or a different interpretation of the rules by a single annotator would otherwise remain unnoticed. Agreement describes how far the annotators assign the same labels to the same items. If they agree consistently, this suggests that they understand the annotation guidelines in a similar way. Such reliability is a prerequisite for showing that a classification scheme is valid (Artstein & Poesio, 2008, p. 556), but it does not prove that the labels are correct.
-  >
-  > 样本通常由多名标注者各自独立标注，否则单个标注者的错误或对规则的不同理解就不会被发现。一致性描述的是标注者在多大程度上给同样的样本分配了同样的标签。如果他们始终一致，说明他们对标注规则的理解相近。这种可靠性是证明分类方案有效的前提（Artstein & Poesio, 2008, S. 556），但并不能证明标签一定正确。
+- **怎么改**（29.12. 新版，等确认）：2.5 节开头的一段重新排成三段，从一般到具体。粗体是新写或改过的，其余是原文。
 
-  后面 “However, such labels are not free of error.” 改为 “Reference labels are therefore not free of error.”
-- **文献**：Artstein & Poesio (2008)，已在 Zotero，只需加页码 556（29.12. 已在全文核对）。
+  **第 1 段：样本、标注、标签是什么**
+  > **In a classification task, each object to be classified is called an item, for example a text, an image or an assembly. Annotation is the process of assigning a class to each item according to defined rules; the assigned class is called its label, and the people who assign the labels are called annotators (Artstein & Poesio, 2008, p. 557).** Evaluating automated classification requires knowing the correct class for each item. Reference labels, also called ground truth, are usually assigned by human annotators and serve as the standard for comparing results.
+  >
+  > **在分类任务中，每个要分类的对象称为一个样本（item），例如一段文本、一张图片或一个 BG。标注（annotation）是按照规定的规则给每个样本分配类别的过程；分配的类别称为标签（label），分配标签的人称为标注者（annotator）（Artstein & Poesio, 2008, S. 557）。**要评估自动分类，需要知道每个样本的正确类别。参考标签也称为 ground truth，通常由人工标注者给出，用作比较结果的标准。
+
+  （原文第 2 句 “The class assigned to an item is called its label.” 删掉，因为前面已经定义。）
+
+  **第 2 段：为什么多人标注，什么是一致性（全部是新的）**
+  > **Items are often labeled by several annotators working independently, because the mistakes of a single annotator, or a different interpretation of the rules, would otherwise remain unnoticed. Agreement describes how far the annotators assign the same labels to the same items. If they agree consistently, this suggests that they understand the annotation guidelines in a similar way. Such reliability is a prerequisite for showing that a classification scheme is valid (Artstein & Poesio, 2008, pp. 556, 574), but it does not prove that the labels are correct.**
+  >
+  > **样本通常由多名标注者各自独立标注，否则单个标注者的错误，或他对规则的不同理解，就不会被发现。一致性描述的是标注者在多大程度上给同样的样本分配了同样的标签。如果他们始终一致，说明他们对标注规则的理解相近。这种可靠性是证明分类方案有效的前提（Artstein & Poesio, 2008, S. 556, 574），但并不能证明标签一定正确。**
+
+  **第 3 段：参考标签也会有错（原文，只改第 1 句）**
+  > **Reference labels are therefore not free of error.** Reviews of labels in widely used benchmark datasets found that some were incorrect or incomplete and that many items had more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One way to address this is to establish the reference labels through an explicit review and record the set of allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). The corresponding metric is defined in Section 2.6.
+  >
+  > **因此，参考标签也并非没有错误。**两项对常用基准数据集标签的复核发现，部分标签有误或不完整，且许多样本有多个有效标签（Beyer et al., 2020；Shankar et al., 2020）。因此，标注者之间的分歧不一定意味着有人出错；对有些样本，它反映的是单个参考标签无法表达的真实歧义（Plank, 2022）。一种方法是通过明确的复核流程确定参考标签，并为每个样本记录允许标签集，使证据支持的每个标签都计为正确（Beyer et al., 2020；Shankar et al., 2020）。相应的指标在 2.6 节定义。
+
+  （原来的第 1 句是 “However, such labels are not free of error.”）
+- **文献**：Artstein & Poesio (2008)，已在 Zotero，不用新加；第 556、557、574 页已在全文核对（29.12.）。
 - **回复**：korrigiert: Mehrfachannotation und Agreement vorab erklärt
 
 ## 15. 2.5 第 2 段：多义时系数的局限
