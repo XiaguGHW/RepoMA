@@ -57,22 +57,34 @@ class PlainMode(Base):
 
 
 class RuleRemoval(Base):
-    def test_removed_rules_allow_plain_material_reconfirmation(self):
+    def test_removed_rules_leave_a_chat_with_ordinary_questions(self):
         self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
         self.post("/api/codebook/lock", {})
         self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})
         self.assertEqual(self.client.delete("/api/codebook").status_code, 200)
-        self.assertEqual(w.ACTIVE["state"].data["context_issue"], "rules_removed")
-        self.assertIsNone(w.ACTIVE["state"].data.get("bg_context"))
-        # Old scope must still be reconfirmed before any question ...
-        response = self.client.post("/api/chat", json={"question": "Explain facts"})
-        self.assertEqual(response.status_code, 409, response.text)
-        # ... and reconfirmation now works directly, in ordinary mode.
-        result = self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})
-        self.assertFalse(result["classification"])
         self.assertEqual(w.ACTIVE["state"].data["context_issue"], "")
+        self.assertIsNone(w.ACTIVE["state"].data.get("bg_context"))
         answer = self.post("/api/chat", {"question": "Explain facts"})
         self.assertIsNone(answer["classification"])
+
+    def test_materials_first_then_rules_needs_no_second_confirmation(self):
+        self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})
+        self.post("/api/chat", {"question": "Explain facts"})
+        self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
+        # Rules that are only being prepared do not disturb an ordinary chat.
+        self.assertEqual(self.client.get("/api/status").json()["context_issue"], "")
+        self.post("/api/chat", {"question": "Explain more"})
+        self.post("/api/codebook/lock", {})
+        status = self.client.get("/api/status").json()
+        self.assertEqual((status["context_issue"], status["materials"]), ("", {"name": "BG_A", "count": 1}))
+        self.assertEqual(status["bg_context"]["folder"], str(self.f.bg_a))
+        self.assertEqual([item["role"] for item in self.client.get("/api/history").json()["history"]],
+                         ["user", "assistant", "user", "assistant", "divider"])
+        answer = self.post("/api/chat", {"question": "classify"})
+        self.assertEqual(answer["classification"]["label"], "Rotationseinheit")
+        self.assertNotIn("Explain facts", json.dumps(self.f.calls[-1]))  # answered without rules, not sent again
+        exported = self.post("/api/export/session", {})["content"]
+        self.assertIn("Explain facts", exported)
 
     def test_changed_but_unlocked_rules_still_require_locking(self):
         self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
