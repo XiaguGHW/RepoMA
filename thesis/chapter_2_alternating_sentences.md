@@ -40,9 +40,9 @@ Previous studies have explored how to identify functions automatically in CAD mo
 
 ### ① 技术文档的一般定义（29.12. 新增，Jonas 28.12. 批注 10）
 
-Technical product documentation comprises all technical documents created during the life cycle of a product. Documents for production typically include technical drawings, bills of materials, and work and assembly plans, which should be derived from the 3D model as completely and automatically as possible. In product development, CAD data are the main carriers of information. They represent the three-dimensional shape of a product as well as its material and technological characteristics. (Vajna et al., 2018, pp. 288, 525, 636)
+Technical product documentation comprises all technical documents created during the life cycle of a product. Documents for production typically include technical drawings, bills of materials, and work and assembly plans, which can be derived from the 3D model. In product development, CAD data are the main carriers of information. They represent the three-dimensional shape of a product as well as its material and technological characteristics. (Vajna et al., 2018, pp. 288, 525, 636)
 
-技术产品文档包括在产品生命周期中产生的全部技术文件。用于生产的文件通常有技术图纸、物料清单以及工艺和装配计划，它们应尽可能完整、自动地从三维模型中导出。在产品开发中，CAD 数据是主要的信息载体，它们表示产品的三维形状以及材料和工艺特征。（Vajna et al., 2018, S. 288, 525, 636）
+技术产品文档包括在产品生命周期中产生的全部技术文件。用于生产的文件通常有技术图纸、物料清单以及工艺和装配计划，它们可以从三维模型中导出。在产品开发中，CAD 数据是主要的信息载体，它们表示产品的三维形状以及材料和工艺特征。（Vajna et al., 2018, S. 288, 525, 636）
 
 ### ② BG 文档的组成
 
