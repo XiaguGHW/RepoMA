@@ -161,3 +161,5 @@ body{height:100vh;overflow:hidden}
 .toast button{margin-left:14px;padding:5px 12px;border-radius:8px;font-size:12.5px}
 .toast.ok,.toast.info,.toast.error{pointer-events:auto}
 #evaluationlink[data-badge]:after{content:attr(data-badge);margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11.5px;background:var(--ui-green);color:#fff;font-variant-numeric:tabular-nums}
+[data-process-time]{margin-left:6px}
+.processing-card.done [data-process-time]{display:none}
