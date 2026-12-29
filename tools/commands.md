@@ -4,6 +4,32 @@
 
 ---
 
+## 29.12.2026 – Gemini-Prompt：在 Vajna 2018 里找第 10、11 条的出处
+
+上传 Vajna 2018 的 PDF（只上传这本书），然后粘贴：
+
+```text
+Du hilfst mir, Belegstellen in dem hochgeladenen Fachbuch (Vajna et al. 2018, CAx für Ingenieure) zu finden. Verwende NUR dieses Buch, kein eigenes Wissen.
+
+Suche Textstellen zu diesen Fragen:
+1. Was ist technische Dokumentation bzw. welche technischen Unterlagen beschreiben ein Produkt (z. B. technische Zeichnung, Stückliste, Berechnung, Arbeitsplan)?
+2. Wie wird die Stückliste definiert, und welche Informationen enthält sie?
+3. Welche Informationen enthält eine technische Zeichnung?
+4. Was ist ein Produktmodell bzw. ein CAD-Modell, und welche Informationen enthält es (Geometrie, Toleranzen, Werkstoff, Struktur)?
+5. Sagt das Buch, dass CAD-Modelle vor allem Geometrie beschreiben und die Funktion oder Konstruktionsabsicht nicht oder nur teilweise enthalten?
+6. Wie verwaltet PDM diese Dokumente?
+
+Gib für jede Frage höchstens 3 Stellen an, die beste zuerst, als Tabelle:
+| Frage | wörtliches Zitat (1-3 Sätze, unverändert, Deutsch) | gedruckte Seitenzahl im Buch | Seite in der PDF-Datei | Kapitel (Nummer und Titel) |
+
+Regeln:
+- Zitate exakt aus dem Buch übernehmen, nichts zusammenfassen oder umformulieren.
+- Definitionen haben Vorrang vor bloßen Erwähnungen.
+- Wenn es zu einer Frage keine passende Stelle gibt, schreibe "nicht gefunden". Nichts erfinden.
+```
+
+之后：在 PDF 里用 Ctrl+F 搜每条引文的几个词，确认原话和印刷页码都对，再把核对过的页拍下来。
+
 ## 28.12.2026 – 9 个偶发错误 BG：具体是哪一次运行
 在 GitHub 打开 `scripts/17_pdf_metrics/sporadische_fehler.py` → Download raw file，放到 `00_Skripte`（和 `fehler_ursachen_r3.py` 同一个文件夹；其他辅助文件 18.12. 已经在那里）。
 ```powershell
