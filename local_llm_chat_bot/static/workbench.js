@@ -502,6 +502,14 @@ function restorePending(){
 function askSuggested(question){if(!question)return;let input=$('question');if(!input||input.disabled)return;setQuestion(question);input.focus();input.setSelectionRange(question.length,question.length)}
 function setScopeFocus(id){scopeFocusId=id||'';scopeOpen=false;renderScopeBar();$('question')?.focus()}
 function toggleScopeMenu(){scopeOpen=!scopeOpen;renderScopeBar()}
+// Without a new drawing of the bar: the click that closes the list may be meant for a button in it.
+function closeScopeMenu(){
+  if(!scopeOpen)return;scopeOpen=false;
+  document.querySelector('#scopebar .scope-menu')?.remove();
+  document.querySelector('#scopebar [aria-expanded]')?.setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',e=>{if(!e.target.closest?.('.scope-menu,[onclick="toggleScopeMenu()"]'))closeScopeMenu()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeScopeMenu()});
 // The range of an answer ("Bereich: ..."). A classification shows it next to
 // its "Klassifikation nach Regeln" tag; an explanation in a line above the answer.
 function fillScopeTag(node,scope,isRequest){
