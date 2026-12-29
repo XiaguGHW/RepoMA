@@ -9,6 +9,7 @@
 | 3 | 图 E.1 | 用户用新版脚本 `scripts/19_annotation_time/boxplot_annotationszeit.py` 重画（命令见 `tools/commands.md` 25.12.） | 等用户 |
 | 4 | 1.1 第 1 段末 | 加句：The motivation in this paragraph follows Fastabend et al. (2027), a paper from the same research collaboration.（Zotero 引用标黄）；批注 3 回复 | md 已改 |
 | 5 | 1.2 第 1 段 | “…, p. 16), and different engineers may describe …” → “…, p. 16). Different engineers may therefore describe …”；批注 5 回复 | md 已改 |
+| 6 | 2.1 第 1 段 | 第 1 句改为 “Pahl et al. (2021, pp. 14–16) describe a technical system by its function, …”；第 2 句 “According to the authors, the overall function can be …”；段中 “(Pahl et al., 2021, p. 16)” 删掉（把这个 Zotero 域移到第 1 句，页码 14–16）；批注 8 回复 | md 已改 |
 
 由用户完成：6.3 黄色 “(Huang et al., 2025)” 换成 Zotero（`references_ch4_ch5.md` 第 8 节）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。

@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、8、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -16,7 +16,7 @@
 | 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 6 | 第 3 页，图 1.1 | 字太小，配色和版式 | 图 | ✅ v1.5，已回复 |
 | 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 扩充版等确认 |
-| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | 新版等确认 |
+| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | ✅ 已写进 md，页码待目视确认 |
 | 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | 待改 |
 | 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
@@ -115,11 +115,11 @@
 - **翻译**：出处？
 - **解释**：这是定义，后面第 4 句才出现引用，读者看不出第 1 句也来自 Pahl/Beitz。
 - **怎么改**（29.12. 新版，等确认）：不在同一段里引两次，而是把引用移到第 1 句，后面用 “According to the authors” 接上，段中原来的 (Pahl et al., 2021, p. 16) 删掉：
-  > **Pahl et al. (2021, p. 16) describe a technical system by its function**, that is, the intended relationship between its inputs and outputs. **According to the authors, the overall function** can be divided into several subfunctions. Main functions are those subfunctions that directly serve the overall function, whereas auxiliary functions contribute to it only indirectly, in the sense of supporting functions. Whether a function is treated as main or auxiliary depends on where the system boundary is drawn. In this thesis, …
+  > **Pahl et al. (2021, pp. 14–16) describe a technical system by its function**, that is, the intended relationship between its inputs and outputs. **According to the authors, the overall function** can be divided into several subfunctions. Main functions are those subfunctions that directly serve the overall function, whereas auxiliary functions contribute to it only indirectly, in the sense of supporting functions. Whether a function is treated as main or auxiliary depends on where the system boundary is drawn. In this thesis, …
   >
-  > **Pahl et al.（2021，S. 16）用功能来描述技术系统**，也就是输入与输出之间预期的关系。**按照作者的说法，总功能**可以划分为若干分功能。（后面不变）
+  > **Pahl et al.（2021，S. 14–16）用功能来描述技术系统**，也就是输入与输出之间预期的关系。**按照作者的说法，总功能**可以划分为若干分功能。（后面不变）
 
-  ⚠ 第 16 页已核对的是主 / 辅助功能的定义。请在 SpringerLink 的第 2 章 2.3 “Funktionszusammenhang” 里看第 1 句的定义在哪一页；如果在第 15 页，就写 pp. 15–16。
+  ⚠ 页码 14–16（29.12. 用户给出）：第 16 页核对过；第 14、15 页是二手信息，提交前在 SpringerLink PDF 上看一眼。
 - **回复**：korrigiert: Quelle ergänzt
 
 ## 9. 2.1 第 2 段第 1 句：缺出处
