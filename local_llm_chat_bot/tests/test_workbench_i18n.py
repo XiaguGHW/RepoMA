@@ -91,6 +91,21 @@ assert.equal(materialDraftDirty,true);
             if line.startswith(("en:{", "zh:{")):
                 self.assertNotIn("baugruppe", line.lower())
 
+    def test_german_addresses_the_reader_with_du(self):
+        """"Sie" may only start a sentence (it, they); "Wählen Sie" and "Ihre" are the formal address."""
+        import json
+        import re
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        texts = list(json.loads((root / "workbench_i18n.json").read_text(encoding="utf-8"))["messages"]["de"].values())
+        texts += [line.split("=", 1)[1].strip() for line in
+                  (root / "launcher_messages.txt").read_text(encoding="utf-8").splitlines() if line.startswith("de.")]
+        for line in (root / "static" / "evaluation.html").read_text(encoding="utf-8").splitlines():
+            if line.startswith("de:{"):
+                texts += re.findall(r':"([^"]*)"', line)
+        formal = re.compile(r"(?<![.?!:]\s)(?<!^)\bSie\b|\bIhnen\b|\bIhre?[nmrs]?\b")
+        self.assertEqual([text for text in texts if formal.search(text)], [])
+
     def test_literal_translation_calls_have_keys(self):
         source = ui_source()
         source = '\n'.join(line for line in source.splitlines()
