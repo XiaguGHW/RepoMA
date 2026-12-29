@@ -23,6 +23,7 @@
 | 17 | 2.4 第 1 段 | 删 “The four prompt variants in this thesis differ …” 起 3 句 | md 已改 |
 | 18 | 5.3 第 1 段 | 在 “four worked examples.” 后加 “These examples follow the idea of few-shot prompting (Section 2.4), …” | md 已改 |
 | 19 | 2.5 第 2 段 | “In this thesis, agreement is measured with …” → “One such coefficient is …”；删 “, as in this thesis (Section 4.4)”；“metric data (…).” 后加 “It is therefore used in this thesis (Section 4.4).” | md 已改 |
+| 20 | 2.5 第 1 段 | 换成三段（“In classification, an item is …”、“Items are often labeled …”、“Reference labels can therefore …”），保留 Beyer、Shankar、Plank 的 Zotero 域，Artstein 新引用标黄；批注 14 保留在 “Disagreement among annotators …” 上并回复 | md 已改 |
 
 由用户完成：6.3 黄色 “(Huang et al., 2025)” 换成 Zotero（`references_ch4_ch5.md` 第 8 节）；AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。

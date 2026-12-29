@@ -107,14 +107,27 @@ Sclar et al. (2024) 表明，仅仅改变 prompt 的格式（例如分隔符或�
 
 ## 2.5 Reference Labels and Inter-Annotator Agreement | 参考标签与标注者一致性
 
-### ① 参考标签的问题
-Evaluating automated classification requires knowing the correct class for each item. The class assigned to an item is called its label. Reference labels, also called ground truth, are usually assigned by human annotators and serve as the standard for comparing results. However, such labels are not free of error. Reviews of labels in widely used benchmark datasets found that some were incorrect or incomplete and that many items had more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One way to address this is to establish the reference labels through an explicit review and record the set of allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). The corresponding metric is defined in Section 2.6.
+### ① 样本、标注和标签（29.12. 重写开头，Jonas 28.12. 批注 14）
 
-要评估自动分类，首先需要知道每个样本的正确类别。给一个样本分配的类别称为它的标签（label）。参考标签（reference label）也称为 ground truth，通常由人工标注者给出，用作比较结果的标准。然而，这些标签并非没有错误。两项对常用基准数据集标签的复核发现，部分标签有误或不完整，且许多样本有多个有效标签（Beyer et al., 2020；Shankar et al., 2020）。因此，标注者之间的分歧不一定意味着有人出错；对有些样本，它反映的是单个参考标签无法表达的真实歧义（Plank, 2022）。一种方法是通过明确的复核流程确定参考标签，并为每个样本记录允许标签集，使证据支持的每个标签都计为正确（Beyer et al., 2020；Shankar et al., 2020）。相应的指标在 2.6 节定义。
+In classification, an item is any object to be classified, such as a text, an image or an assembly. Annotation is the process of assigning a class to each item according to defined rules; the assigned class is called its label, and the people who assign the labels are called annotators (Artstein & Poesio, 2008, p. 557). To evaluate automated classification, the correct class of each item must be known. Reference labels, also called ground truth, are usually assigned by human annotators and serve as the standard for comparing results.
+
+在分类任务中，样本（item）是指任何需要分类的对象，例如一段文本、一张图片或一个 BG。标注（annotation）是按既定规则给每个样本分配类别的过程。分配给样本的类别称为标签（label），分配标签的人称为标注者（annotator）（Artstein & Poesio, 2008, S. 557）。评估自动分类时，需要知道每个样本的正确类别。参考标签也称为 ground truth，通常由人工标注者给出，用作比较分类结果的基准。
+
+### ② 多人标注与一致性
+
+Items are often labeled by several annotators working independently, because the mistakes of a single annotator, or a different interpretation of the rules, would otherwise remain unnoticed. Agreement refers to the extent to which annotators give the same labels to the same items. If they agree consistently, this suggests that they understand the annotation guidelines in a similar way. This reliability is necessary to demonstrate the validity of a classification scheme (Artstein & Poesio, 2008, pp. 556, 574), but it does not prove that the labels are correct.
+
+样本通常由多名标注者各自独立标注，否则单个标注者的错误或对规则的不同理解可能无法被发现。一致性指的是不同标注者给同一样本分配相同标签的程度。如果他们的标注结果持续一致，说明他们对标注指南的理解可能相近。这种可靠性是证明分类方案有效的必要条件（Artstein & Poesio, 2008, S. 556, 574），但并不能证明标签一定正确。
+
+### ③ 参考标签也可能有误
+
+Reference labels can therefore contain errors. Reviews of labels in widely used benchmark datasets found that some were incorrect or incomplete and that many items had more than one valid label (Beyer et al., 2020; Shankar et al., 2020). Disagreement among annotators therefore does not necessarily indicate an error; for some items, it reflects genuine ambiguity that a single reference label cannot represent (Plank, 2022). One way to address this is to establish the reference labels through an explicit review and record the set of allowed labels for each item, so that every label supported by the evidence counts as correct (Beyer et al., 2020; Shankar et al., 2020). Section 2.6 defines the corresponding metric.
+
+因此，参考标签也可能有误。对常用基准数据集标签的复核发现，部分标签有误或不完整，而且许多样本有多个有效标签（Beyer et al., 2020；Shankar et al., 2020）。因此，标注者之间的分歧不一定意味着有人出错。对某些样本而言，这种分歧反映的是真实的歧义，单个参考标签无法表达这种歧义（Plank, 2022）。一种处理方法是通过明确的复核流程确定参考标签，并为每个样本记录允许标签集，使每个有证据支持的标签都计为正确（Beyer et al., 2020；Shankar et al., 2020）。第 2.6 节定义了相应的评价指标。
 
 （新增文献 Plank, B. (2022). The “Problem” of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation. *Proceedings of EMNLP 2022*, 10671–10682. DOI 10.18653/v1/2022.emnlp-main.731 —— 可选；它说明“标注分歧 ≠ 错误”，正好支撑 E2 / M 的区分。不想加就删掉这一句的引用。）
 
-### ② 标注者一致性：Krippendorff's α
+### ④ 标注者一致性：Krippendorff's α
 How reliable human labels are also depends on how consistently the annotators apply the classification scheme. Since some agreement is expected even when labels are assigned at random, consistency is measured with chance-corrected coefficients. They indicate how far the observed agreement exceeds the agreement that would be expected by chance (Artstein & Poesio, 2008). One such coefficient is Krippendorff's α, defined as
 
   α = 1 − D_o / D_e                                                    (2.1)

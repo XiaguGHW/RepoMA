@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、7–12、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、7–12、14、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -22,7 +22,7 @@
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 12 | 第 6 页，2.3 第 2 段 | 现有技术和自己的方法混在一起 | **改写** | ✅ 已写进 md，等下一版 Word |
 | 13 | 第 6 页，2.4 末句 | 这样收尾很好 | 称赞 | 不用改 |
-| 14 | 第 7 页，2.5 第 1 段 | 先解释 agreement 和多人标注 | **补写** | 待改 |
+| 14 | 第 7 页，2.5 第 1 段 | 先解释 agreement 和多人标注 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 15 | 第 7 页，2.5 κ / α 段 | 补充多义时系数的局限 | 小改 | ✅ v1.5，已回复 |
 | 16 | 第 8 页，2.6 | 为什么用 bootstrap | **补写** | 待改 |
 | 17 | 第 9 页，2.6 显著性水平 | 解释得好 | 称赞 | 不用改 |
@@ -206,7 +206,7 @@
 - **原文**：S: bevor du details zu disagreement erklärst würde ich erstmal erklären, was agreement beim annotieren ist und warum überhaupt mehrfachannotation betrieben wird. Was du schreibst ist alles korrekt, beginnt allerdings schon auf einer tieferen Detailebene.
 - **翻译**：在讲不一致的细节之前，我会先解释标注中的一致性是什么，以及为什么要由多人标注。你写的都对，只是一开始就进入了较深的细节。
 - **解释**：缺一个铺垫：为什么要多人标注 → 什么是一致性 → 然后才是不一致意味着什么。
-- **怎么改**（29.12. 新版，等确认）：2.5 节开头的一段重新排成三段，从一般到具体。粗体是新写或改过的，其余是原文。
+- **怎么改**（29.12. 已写进 md；最终文字以 chapter_2 2.5 ①–③ 为准，下面是草稿）：2.5 节开头的一段重新排成三段，从一般到具体。粗体是新写或改过的，其余是原文。
 
   **第 1 段：样本、标注、标签是什么**
   > **In a classification task, each object to be classified is called an item, for example a text, an image or an assembly. Annotation is the process of assigning a class to each item according to defined rules; the assigned class is called its label, and the people who assign the labels are called annotators (Artstein & Poesio, 2008, p. 557).** Evaluating automated classification requires knowing the correct class for each item. Reference labels, also called ground truth, are usually assigned by human annotators and serve as the standard for comparing results.
