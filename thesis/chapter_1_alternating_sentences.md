@@ -8,9 +8,9 @@ Industrial production systems rely on handling assemblies to grip, move and posi
 
 ### ① 复用的价值与现状
 
-In special-purpose machine building, each production system is developed for a specific product and process. Reusing components from earlier projects can lower design costs and reduce lead times (Brière-Côté et al., 2010). However, design reuse in such engineer-to-order settings faces challenges related to methodological support and the structuring of product information (Karhunen et al., 2024; Mustonen & Harkonen, 2024). Knowledge is also often shared and reused between projects in an incomplete and unstructured way (Løkkegaard et al., 2023), which can make suitable assemblies from earlier projects hard to find.
+In special-purpose machine building, each production system is developed for a specific product and process. Reusing components from earlier projects can lower design costs and reduce lead times (Brière-Côté et al., 2010). However, design reuse in such engineer-to-order settings faces challenges related to methodological support and the structuring of product information (Karhunen et al., 2024; Mustonen & Harkonen, 2024). Knowledge is also often shared and reused between projects in an incomplete and unstructured way (Løkkegaard et al., 2023), which can make suitable assemblies from earlier projects hard to find. The motivation in this paragraph follows Fastabend et al. (2027), a paper from the same research collaboration.
 
-在专用机械制造中，每套生产系统都是为特定的产品和工艺开发的。通过复用以往项目的组件，可以降低设计成本并缩短交付周期（Brière-Côté et al., 2010）。然而，这类按订单设计（engineer-to-order）环境中的设计复用仍面临方法支持和产品信息结构化方面的挑战（Karhunen et al., 2024；Mustonen & Harkonen, 2024）。此外，项目之间的知识传递和复用往往缺乏组织，内容也不完整（Løkkegaard et al., 2023），这使得以往项目中合适的 BG 有时难以找到。
+在专用机械制造中，每套生产系统都是为特定的产品和工艺开发的。通过复用以往项目的组件，可以降低设计成本并缩短交付周期（Brière-Côté et al., 2010）。然而，这类按订单设计（engineer-to-order）环境中的设计复用仍面临方法支持和产品信息结构化方面的挑战（Karhunen et al., 2024；Mustonen & Harkonen, 2024）。此外，项目之间的知识传递和复用往往缺乏组织，内容也不完整（Løkkegaard et al., 2023），这使得以往项目中合适的 BG 有时难以找到。本段的动机依据 Fastabend et al.（2027），该论文来自同一个合作研究项目。
 
 ### ② 研究项目、BMG 现状与按主功能分类的作用
 
@@ -31,9 +31,9 @@ LLM 为这一任务提供了新的途径。它们可以遵循文字指令完成�
 
 ### ① 功能的主观性与歧义
 
-An assembly's function is not an objective property that its documentation directly reveals. Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16), and different engineers may describe the same assembly in different ways. For some assemblies, the documentation can reasonably support several classes, so there is no single correct answer. Disagreement in such cases does not necessarily indicate an error (Plank, 2022), and an evaluation of automated classification has to take this into account.
+An assembly's function is not an objective property that its documentation directly reveals. Which functions are regarded as main functions depends on the viewpoint and the chosen system boundary (Pahl et al., 2021, p. 16). Different engineers may therefore describe the same assembly in different ways. For some assemblies, the documentation can reasonably support several classes, so there is no single correct answer. Disagreement in such cases does not necessarily indicate an error (Plank, 2022), and an evaluation of automated classification has to take this into account.
 
-BG 的功能并非能够直接从文档中读出的客观属性。哪些功能被视为主功能，取决于观察角度和所选的系统边界（Pahl et al., 2021, S. 16），不同的工程师也可能以不同方式描述同一个 BG。对于某些 BG，文档可以为不止一个类别提供合理依据，因此没有唯一正确的答案。这种情况下的分歧不一定意味着有人出错（Plank, 2022），对自动分类的评估必须考虑到这一点。
+BG 的功能并非能够直接从文档中读出的客观属性。哪些功能被视为主功能，取决于观察角度和所选的系统边界（Pahl et al., 2021, S. 16）。因此，不同的工程师可能以不同方式描述同一个 BG。对于某些 BG，文档可以为不止一个类别提供合理依据，因此没有唯一正确的答案。这种情况下的分歧不一定意味着有人出错（Plank, 2022），对自动分类的评估必须考虑到这一点。
 
 ### ② 文档的多样性
 

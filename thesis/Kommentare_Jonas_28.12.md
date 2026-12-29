@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 3、5、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -11,12 +11,12 @@
 |---|---|---|---|---|
 | 1 | 封面、内封 | 先英文标题，后德文 | 小改 | ✅ 用户已改并回复 |
 | 2 | 第 1 页，第 1 章引言 | 好 | 称赞 | 不用改 |
-| 3 | 第 1 页，1.1 第 1 段 | 注明依据 ICED 论文 | 小改 | 待改 |
+| 3 | 第 1 页，1.1 第 1 段 | 注明依据 ICED 论文 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 4 | 第 1 页，1.1 第 2 段 | 引用格式对吗 | 格式 | ✅ 用户已改并回复 |
-| 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | 待改 |
+| 5 | 第 1 页，1.2 第 1 段 | “and” 语法对吗 | 小改 | ✅ 已写进 md，等下一版 Word |
 | 6 | 第 3 页，图 1.1 | 字太小，配色和版式 | 图 | ✅ v1.5，已回复 |
-| 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 待改 |
-| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | 待改 |
+| 7 | 第 4 页，2.1 标题 | 文献和细节要多一些 | **补写** | 扩充版等确认 |
+| 8 | 第 4 页，2.1 第 1 段 | 缺出处 | 小改 | 新版等确认 |
 | 9 | 第 4 页，2.1 第 2 段 | 缺出处 | 小改 | 待改 |
 | 10 | 第 4 页，2.2 第 1 段 | 先一般性地解释技术文档 | **补写** | 待改 |
 | 11 | 第 5 页，2.2 第 2 段 | 有没有出处 | 小改 | 待改 |
@@ -86,14 +86,27 @@
 - **原文**：In diesem Kapitel wäre eine etwas umfangreichere Quellenarbeit und etwas ausführlichere Details hilfreich.
 - **翻译**：这一节如果文献工作更充分一些、细节更详细一些，会更好。
 - **解释**：2.1 是全文的理论基础，但现在讲“功能”只引用了 Pahl/Beitz。他想看到别人怎样描述和分类功能。
-- **怎么改**：在第 1 段和第 2 段之间加一段，讲已有的功能描述方法，再过渡到搬运功能：
-  > Several approaches describe functions in a standardised form. In the functional basis of Stone and Wood (2000), a function is expressed as a verb–object pair, that is, an operation on a flow of material, energy or signals. Hirtz et al. (2002) merged this vocabulary with a second one developed in parallel. A shared vocabulary makes it possible to search a repository for products with a similar function (Stone & Wood, 2000). For handling technology, the guideline VDI 2860 distinguishes five groups of handling functions: storing, changing quantities, moving, securing and checking. Such vocabularies describe individual functions; the classes in this thesis describe the main function of a complete assembly.
+- **怎么改**（29.12. 扩充版，等确认）：2.1 从 2 段变成 4 段：主功能概念（原有）→ 功能的标准化描述（新）→ 搬运功能（新）→ 自动分类方法（扩充，同时解决第 9 条）。
+
+  **新段 A：功能的标准化描述**
+  > Several approaches describe functions in a standardized form. In the functional basis of Stone and Wood (2000), a product function is expressed as a verb–object pair, in which the verb names an operation and the object a flow of material, energy or signals. Hirtz et al. (2002) merged this vocabulary with one developed independently at the National Institute of Standards and Technology (NIST). Standardized terms are intended to make functional models repeatable (Hirtz et al., 2002) and to support the archiving and exchange of design information (Stone & Wood, 2000). Without them, the same function may be recorded under different names, which makes it harder to find similar solutions.
   >
-  > 有几种方法用标准化的形式描述功能。Stone 和 Wood (2000) 的 functional basis 把功能写成“动词 + 对象”，即对物料、能量或信号流的一种操作。Hirtz et al. (2002) 把这套词汇和另一套同期开发的词汇合并。有了共同的词汇，就能在资料库中搜索功能相似的产品。在搬运技术中，VDI 2860 区分五组搬运功能：存放、改变数量、移动、固定和检查。这类词汇描述的是单个功能，而本文的类别描述的是整个 BG 的主功能。
-- **新文献**：
-  - Stone & Wood (2000), Development of a Functional Basis for Design, *Journal of Mechanical Design* 122(4)
-  - Hirtz et al. (2002), DOI 10.1007/s00163-001-0008-3
-  - ⚠ VDI 2860 (1990) **已撤回**，正文要写明，或改引 Hesse & Malisa (2024)，这本你已经在用，请查对应页码
+  > 有几种方法用标准化的形式描述功能。Stone 和 Wood (2000) 的 functional basis 把产品功能写成“动词 + 对象”，动词表示操作，对象表示物料、能量或信号流。Hirtz et al. (2002) 把这套词汇与美国国家标准与技术研究院（NIST）独立开发的另一套词汇合并。标准化术语的目的是让功能模型可以重复得到，并支持设计信息的存档和交流。没有统一术语，同一功能可能以不同名称记录，相似的方案就更难找到。
+
+  **新段 B：搬运功能**
+  > For handling technology, the guideline VDI 2860, which has since been withdrawn, provided definitions and symbols for handling functions. It distinguishes five groups: storing, changing quantities, moving, securing and checking (Dang & Berger, 2015). The group of moving functions includes rotating, sliding, swivelling and positioning. Handling devices can be grouped in a similar way: Hesse and Malisa (2024) treat linear, swivel, rotary and gantry units as devices for moving, and grippers as devices for securing. These vocabularies describe elementary functions, whereas a complete assembly often combines several of them. A lifting and swivelling unit with a gripper, for example, moves and secures a part. Assigning such an assembly to a single class therefore requires a decision about which function is the main one.
+  >
+  > 在搬运技术中，VDI 2860（现已撤回）给出了搬运功能的定义和符号。它区分五组功能：存放、改变数量、移动、固定和检查。移动功能包括转动、平移、摆动和定位等。搬运设备也可以类似地分组：Hesse 和 Malisa (2024) 把直线、摆动、旋转和门架单元归为移动设备，把夹爪归为固定设备。这些词汇描述的是基本功能，而一个完整的 BG 往往组合了几种功能。例如，带夹爪的升降摆动单元既移动又固定零件。因此，要把这样的 BG 归入一个类别，就必须判断哪一项是主功能。
+
+  **原第 2 段扩充：自动分类方法**（粗体是新的）
+  > **Researchers have investigated automated approaches to identify functions in CAD models, mainly to make existing designs easier to find and reuse (Wang et al., 2014; Han et al., 2019).** Rule-based methods infer the functional designation of components, such as screws or nuts, from their geometric interfaces in CAD assembly models (Shahwan et al., 2015). **Ontology-based methods link CAD models to formally defined functions. Wang et al. (2014) annotate models semi-automatically by comparing them with models that are already partly annotated, while Han et al. (2019) divide an assembly model into functional regions and relate their structure to functions.** Machine learning approaches learn the classification from labeled examples (Fastabend et al., 2026c). **These approaches** require work up front, either to formalize the rules **or the ontology**, or to compile and curate enough training data. LLM-based approaches, which may avoid **this effort**, are discussed in Section 2.7, after the necessary fundamentals have been introduced.
+  >
+  > **研究者探索了自动识别 CAD 模型功能的方法，主要是为了让已有设计更容易被找到和复用。**基于规则的方法根据零件在 CAD 装配模型中的几何接触面，推断零件（例如螺钉或螺母）的功能名称。**基于本体的方法把 CAD 模型与形式化定义的功能联系起来。Wang et al. (2014) 把模型与已部分标注的模型比较，半自动地标注功能；Han et al. (2019) 把装配模型划分为功能区域，并把区域的结构与功能对应起来。**机器学习方法从带标签的样本中学习分类。**这些方法**都需要前期投入，即形式化规则**或本体**，或整理足够的训练数据。基于 LLM 的方法可能避免**这些投入**，在介绍完必要的基础之后，于 2.7 节讨论。
+- **文献**：
+  - Stone & Wood (2000)、Hirtz et al. (2002)、Han et al. (2019)：已在 `zotero_neue_literatur.ris`
+  - 新增 Wang, Tian & Duan (2014), DOI 10.3901/CJME.2014.0815.134；Dang & Berger (2015), ASEAN Engineering Journal Part A 5(2)：见 `zotero_neue_literatur_2.ris`
+  - Hesse & Malisa (2024)：已在 Zotero；页码按目录 S. 201, 213, 217, 249（移动）、S. 340（夹爪）
+- **核对情况**：Stone & Wood、Hirtz、Wang、Han 只看了摘要；五组功能取自 Dang & Berger 的转述，没有看 VDI 2860 原文，所以引用 Dang & Berger。VDI 2860 已撤回：在 DIN Media 网站上确认。Dang & Berger 第五组写的是 “controlling”，这里按德文 Kontrollieren 译为 “checking”。段 A 最后一句和段 B 最后三句是自己的推论，没有引用。
 - **回复**：korrigiert: Abschnitt um Ansätze zur Funktionsbeschreibung und Quellen erweitert
 
 ## 8. 2.1 第 1 段第 1 句：缺出处
@@ -101,7 +114,12 @@
 - **原文**：Q
 - **翻译**：出处？
 - **解释**：这是定义，后面第 4 句才出现引用，读者看不出第 1 句也来自 Pahl/Beitz。
-- **怎么改**：句末加 (Pahl et al., 2021, p. …)。⚠ 页码请在 SpringerLink 的第 2 章里查 “Funktionszusammenhang” 一节，主功能和辅助功能的定义在第 16 页。
+- **怎么改**（29.12. 新版，等确认）：不在同一段里引两次，而是把引用移到第 1 句，后面用 “According to the authors” 接上，段中原来的 (Pahl et al., 2021, p. 16) 删掉：
+  > **Pahl et al. (2021, p. 16) describe a technical system by its function**, that is, the intended relationship between its inputs and outputs. **According to the authors, the overall function** can be divided into several subfunctions. Main functions are those subfunctions that directly serve the overall function, whereas auxiliary functions contribute to it only indirectly, in the sense of supporting functions. Whether a function is treated as main or auxiliary depends on where the system boundary is drawn. In this thesis, …
+  >
+  > **Pahl et al.（2021，S. 16）用功能来描述技术系统**，也就是输入与输出之间预期的关系。**按照作者的说法，总功能**可以划分为若干分功能。（后面不变）
+
+  ⚠ 第 16 页已核对的是主 / 辅助功能的定义。请在 SpringerLink 的第 2 章 2.3 “Funktionszusammenhang” 里看第 1 句的定义在哪一页；如果在第 15 页，就写 pp. 15–16。
 - **回复**：korrigiert: Quelle ergänzt
 
 ## 9. 2.1 第 2 段第 1 句：缺出处
