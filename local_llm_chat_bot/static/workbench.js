@@ -142,6 +142,19 @@ async function changeLanguage(){uiLanguage=$('language').value;applyLanguage();t
 // The page no longer fills #workspace on restore (the server opens the
 // automatic session folder), so an empty field matches the server's session.
 let codebookAttachedTaskId=null;
+// Reloaded while the program was still busy (an answer, reading files): show the chat at once and
+// open it normally as soon as that work has ended.
+let setupError='';
+async function attachToEndingWork(){
+  if(setupError!=='error.busy')return;
+  restoringWork=true;$('startupnotice')?.remove();
+  try{
+    let s=await api('/api/status').catch(()=>null);
+    if(s?.model_busy){notify({message_key:'busy.after_reload'},'info');renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory()])}
+    do{do{await new Promise(resolve=>setTimeout(resolve,400));s=await api('/api/status').catch(()=>null)}while(s?.model_busy)}
+    while(!await setup()&&setupError==='error.busy');
+  }finally{restoringWork=false}
+}
 async function attachToRunningRulePreparation(){
   try{
     let job=await api('/api/codebook/task');if(!job.running||!job.task)return false;
@@ -167,7 +180,8 @@ async function restoreLastWorkspace(){
     $('session').innerHTML='<option>'+ esc(s.session||'default') +'</option>';
     setUIMessage($('setupmsg'),{message_key:'workspace.restoring'});
     if(await attachToRunningRulePreparation())return;
-    await setup();
+    if(!await setup())await attachToEndingWork();
+    restorePending();
   }catch{
     setUIMessage($('setupmsg'),{message_key:'workspace.restore_failed'});
   }
@@ -427,11 +441,11 @@ let emptyChatToken=0;
 function chatIsEmpty(chat){return !ruleEditState&&!chat.classList.contains('codebook-workspace')&&[...chat.children].every(node=>node.dataset.emptyChat)}
 async function renderEmptyChat(){
   let chat=$('chat'),snap=lastStatusSnapshot,token=++emptyChatToken;if(!chat||!chatIsEmpty(chat))return;
-  let bg=snap?.bg_context;
+  let bg=snap?.bg_context||snap?.materials;
   if(!bg||snap.context_issue){chat.innerHTML='';uiMessageNode({message_key:'session.new_hint'}).dataset.emptyChat='1';return}
   let docs=[];try{docs=await api('/api/documents')}catch{}
   if(token!==emptyChatToken||!chatIsEmpty(chat))return;
-  let name=String(bg.folder||'').split(/[\\/]/).filter(Boolean).pop()||'';
+  let name=snap.materials?.name||'';
   let data={docs:docs.map(d=>({name:d.name,material_role:d.material_role})),rules:bg.codebook_name||'',name};
   let card=document.createElement('section');card.className='ready-card';card.dataset.emptyChat='1';card.innerHTML=readyCardHtml(data);
   registerUI(card,'ready',data);chat.innerHTML='';chat.append(card);
@@ -440,15 +454,38 @@ async function renderEmptyChat(){
 // A ready card stays above the conversation: it always shows the rules as they are now.
 function refreshReadyCards(){let rules=lastStatusSnapshot?.bg_context?.codebook_name||'';document.querySelectorAll('#chat .ready-card').forEach(card=>{let data=card.uiData;if(!data||data.rules===rules)return;data.rules=rules;card.innerHTML=readyCardHtml(data)})}
 function refreshEmptyChat(){let chat=$('chat');if(chat&&chat.children.length===1&&chat.firstElementChild.dataset.emptyChat&&chatIsEmpty(chat))renderEmptyChat()}
-function askSuggested(question){if(!question)return;let input=$('question');if(!input||input.disabled)return;input.value=question;input.focus();input.setSelectionRange(question.length,question.length)}
+// The question field: several lines, Enter sends, and what is typed stays with its chat (also after a reload).
+function questionKey(event){if(event.key!=='Enter'||event.shiftKey||event.isComposing||event.keyCode===229)return;event.preventDefault();chat()}
+function draftKey(){return 'workbench.draft.'+(lastStatusSnapshot?.session_name||'')}
+function fitQuestion(){let q=$('question');q.style.height='auto';q.style.height=(q.scrollHeight+q.offsetHeight-q.clientHeight)+'px'}
+function questionChanged(){fitQuestion();try{let text=$('question').value;if(text)localStorage.setItem(draftKey(),text);else localStorage.removeItem(draftKey())}catch(e){}}
+window.addEventListener('resize',()=>fitQuestion());
+function setQuestion(text){$('question').value=text;questionChanged()}
+function restoreDraft(){let text='';try{text=localStorage.getItem(draftKey())||''}catch(e){}$('question').value=text;fitQuestion()}
+function moveDraft(from,to){try{let key='workbench.draft.',text=localStorage.getItem(key+from);localStorage.removeItem(key+from);if(to&&text)localStorage.setItem(key+to,text)}catch(e){}}
+function syncComposer(){$('composer').classList.toggle('working',busy||!!activeOperation)}  // while working: Stop instead of Send
+// Something still runs: say so where the user looks, instead of doing nothing.
+function blockedByWork(){let key=restoringWork?'busy.after_reload':codebookRunning()?'busy.rules':busy||activeOperation?'busy.answer':'';if(key)notify({message_key:key},'info');return !!key}
+// The question on its way. A reload stops the answer; the question then comes back into the field.
+let historyLength=0,restoringWork=false;
+function rememberPending(question){try{sessionStorage.setItem('workbench.pending',JSON.stringify({session:lastStatusSnapshot?.session_name,question,length:historyLength}))}catch(e){}}
+function forgetPending(){try{sessionStorage.removeItem('workbench.pending')}catch(e){}}
+function restorePending(){
+  let pending=null;try{pending=JSON.parse(sessionStorage.getItem('workbench.pending'))}catch(e){}
+  forgetPending();if(!pending||pending.session!==lastStatusSnapshot?.session_name||historyLength>pending.length)return;
+  if(!pending.question){notify({message_key:'pending.classify'},'info');return}
+  if(!$('question').value)setQuestion(pending.question);notify({message_key:'pending.question'},'info');
+}
+function askSuggested(question){if(!question)return;let input=$('question');if(!input||input.disabled)return;setQuestion(question);input.focus();input.setSelectionRange(question.length,question.length)}
 function setScopeFocus(id){scopeFocusId=id||'';scopeOpen=false;renderScopeBar();$('question')?.focus()}
 function toggleScopeMenu(){scopeOpen=!scopeOpen;renderScopeBar()}
 // The range of an answer ("Bereich: ..."). A classification shows it next to
 // its "Klassifikation nach Regeln" tag; an explanation in a line above the answer.
 function fillScopeTag(node,scope,isRequest){
+  let asked=node.asked??=lastQuestion;
   node.innerHTML=(isRequest?'<span class="request-pill">'+CLASSIFY_ICON+esc(t('classify.request_tag'))+'</span>':'')+
     (scope?'<span class="chip">'+esc(scope.kind==='file'?t('scope.tag_file',{name:scope.name}):t('scope.tag_all',{count:scope.count}))+'</span>':'');
-  if(scope?.kind==='file'&&scopeDocs.length>1){let again=document.createElement('button');again.className='ghost';again.textContent=t('scope.reask_all');again.onclick=()=>{setScopeFocus('');$('question').value=lastQuestion;chat()};node.append(again)}
+  if(scope?.kind==='file'&&scopeDocs.length>1){let again=document.createElement('button');again.className='ghost';again.textContent=t('scope.reask_all');again.onclick=()=>{setScopeFocus('');chat({question:asked})};node.append(again)}
 }
 function scopeTag(scope,requestTag){
   if(!scope||!lastStatusSnapshot?.bg_context)return null;
@@ -473,13 +510,18 @@ function refreshContextPanel(){
   if($('context-audit-summary'))$('context-audit-summary').textContent=audit;
   renderContextGuard();
 }
+// Why questions have to wait, with the button that solves it: [text, button, action].
+function contextGuard(){
+  let issue=lastStatusSnapshot?.context_issue;if(!issue)return null;
+  if(issue!=='rules_changed')return ['guard.materials','guard.materials_button',"openContextDrawer('materials')"];
+  return lastCodebookProfile?.status==='draft'?['guard.lock_rules','guard.lock_rules_button','viewCodebook()']:codebookLocked()?['guard.materials','guard.materials_button',"openContextDrawer('materials')"]:['guard.rules','guard.rules_button',"openContextDrawer('rules')"];
+}
 function renderContextGuard(){
-  let issue=!!lastStatusSnapshot?.context_issue,host=$('contextguard');
-  if(!host&&$('composer')){host=document.createElement('div');host.id='contextguard';host.className='muted';$('composer').before(host)}
-  if(host)host.textContent=issue?t('context.reconfirm'):'';
-  if($('question'))$('question').disabled=issue;
+  let guard=contextGuard(),issue=!!guard,host=$('contextguard');
+  if(!host&&$('composer')){host=document.createElement('div');host.id='contextguard';$('composer').before(host)}
+  if(host){host.hidden=!issue||codebookRunning();host.innerHTML=issue?'<span>'+esc(t(guard[0]))+'</span><button type="button" onclick="'+escAttr(guard[2])+'">'+esc(t(guard[1]))+'</button>':''}
   renderScopeBar();
-  document.querySelectorAll('button[onclick="chat()"],button[onclick="compareModels()"]').forEach(button=>button.disabled=issue);
+  document.querySelectorAll('button[onclick="compareModels()"]').forEach(button=>button.disabled=issue);
   let draft=$('contextcodebookpath')?.value.trim(),prepared=lastCodebookProfile?.source_path||'';
   let rulemsg=$('contextrulemsg');if(rulemsg&&!rulemsg.querySelector('.error')&&!(rulemsg.querySelector('.ok')&&!draft))rulemsg.textContent=draft&&prepared&&draft!==prepared&&!codebookRunning()?t('rules.pending_path',{path:prepared}):'';
 }
@@ -726,7 +768,7 @@ function codebookLocked(){return lastCodebookProfile?.status==='locked'}
 function applyCodebookLockState(){let locked=codebookLocked(),running=codebookRunning(),profile=lastCodebookProfile||{};for(let id of ['rulefilepick','contextcodebookpath','rulemodel','rulemodelselect','codebook']){let node=$(id);if(node)node.disabled=running||locked}for(let node of document.querySelectorAll('button[onclick="pick(\'file\',\'codebook\')"]'))node.disabled=running||locked;if(locked){let path=profile.source_path||profile.source_name||'';for(let id of ['contextcodebookpath','codebook']){let node=$(id);if(node&&path)node.value=path}let model=$('rulemodel');if(model&&profile.parser_model)model.value=profile.parser_model}syncRuleModelSelect();renderRuleModelHint()}
 function applyCodebookBusyState(){let running=codebookRunning(),reason=running?t('rulejob.busy_controls'):'';for(let id of ['ruleprepare','rulefilepick','contextcodebookpath','rulemodel','rulemodelselect','ruleview','rulereplace','ruledelete','codebook']){let node=$(id);if(node){node.disabled=running;if(running)node.title=reason;else if(node.title===t('rulejob.busy_controls'))node.removeAttribute('title')}}for(let node of document.querySelectorAll('button[onclick="prepareCodebook()"],button[onclick="viewCodebook()"],button[onclick="viewPreparedCodebook()"],button[onclick="changeCodebook()"],button[onclick="replaceCodebook()"],button[onclick="deleteCodebook()"],button[onclick="lockCodebook()"],button[onclick="editCodebookDraft()"],button[onclick="pick(\'file\',\'codebook\')"]'))node.disabled=running;applyCodebookLockState()}
 async function loadCodebookTask(){try{let x=await api('/api/codebook/task');codebookStatusError=null;codebookModelDefaults={default_model:x.default_model||'',recommended_model:x.recommended_model||codebookModelDefaults.recommended_model};let input=$('rulemodel');if(input&&ruleModelDraft==null&&!input.value)input.value=ruleModelValue();setCodebookTask(x.task)}catch(e){codebookStatusError={message_key:'rulejob.status_unavailable',params:{detail:e.uiMessage||{text:e.message}}};renderRuleJobPanel()}}
-function setCodebookTask(task){let wasRunning=codebookRunning();lastCodebookTask=task||null;renderRuleJobPanel();if(codebookRunning())startCodebookPolling();else{stopCodebookPolling();if(wasRunning||codebookOperation)finishCodebookPreparation()}}
+function setCodebookTask(task){let wasRunning=codebookRunning();lastCodebookTask=task||null;if(wasRunning!==codebookRunning())renderContextGuard();renderRuleJobPanel();if(codebookRunning())startCodebookPolling();else{stopCodebookPolling();if(wasRunning||codebookOperation)finishCodebookPreparation()}}
 function startCodebookPolling(){if(codebookPollTimer)return;codebookPollFailures=0;codebookPollTimer=setInterval(pollCodebookTask,1000)}
 function stopCodebookPolling(){if(codebookPollTimer)clearInterval(codebookPollTimer);codebookPollTimer=null}
 async function pollCodebookTask(){try{let x=await api('/api/codebook/task');codebookPollFailures=0;codebookStatusError=null;setCodebookTask(x.task)}catch(e){codebookPollFailures+=1;codebookStatusError={message_key:'rulejob.status_unavailable',params:{detail:e.uiMessage||{text:e.message}}};if(codebookPollFailures>=5){stopCodebookPolling();if(lastCodebookTask?.state==='running')lastCodebookTask=null;if(codebookOperation){endOperation(codebookOperation);codebookOperation=null}}renderRuleJobPanel()}}
@@ -734,7 +776,7 @@ async function finishCodebookPreparation(){
   let operation=codebookOperation,task=lastCodebookTask;codebookOperation=null;codebookStopRequested=false;if(operation)endOperation(operation);
   let ownJob=(operation&&task?.request_id===operation.id)||(codebookAttachedTaskId&&task?.task_id===codebookAttachedTaskId);codebookAttachedTaskId=null;
   if(ownJob&&task.context_after&&!pageContextStale&&workbenchContext===task.context_before)workbenchContext=task.context_after;
-  try{let profile=await api('/api/codebook');renderCodebookStatus(profile);renderStatus(await api('/api/status'));if(operation&&task?.state==='succeeded'&&profile?.version===task.result?.profile_version)showCodebookWorkspace(profile)}catch(e){setUIMessage($('codebookstatus'),e.uiMessage||{text:e.message},'error')}
+  try{let profile=await api('/api/codebook');renderCodebookStatus(profile);renderStatus(await api('/api/status'));if(operation&&task?.state==='succeeded'&&profile?.version===task.result?.profile_version)showCodebookWorkspace(profile);else if(!busy&&lastStatusSnapshot?.context_issue&&!$('chat').classList.contains('codebook-workspace'))await loadHistory()}catch(e){setUIMessage($('codebookstatus'),e.uiMessage||{text:e.message},'error')}
   renderRuleJobPanel();
 }
 async function prepareCodebook(){
@@ -765,7 +807,7 @@ function appPrompt(text,value=''){return appDialog(text,{kind:'prompt',value})}
 async function lockCodebook(){if(codebookRunning())return;if(!await allowRuleDraftTransition())return;if(!await appConfirm(t('rulews.lock_confirm')))return;try{let profile=await api('/api/codebook/lock',{method:'POST'});renderCodebookStatus(profile);renderStatus(await api('/api/status'));await closeRuleReview();setUIMessage($('setupmsg'),{message_key:'rulews.lock_success'},'ok');renderRuleJobPanel()}catch(e){setUIMessage($('codebookstatus'),e.uiMessage||{text:e.message},'error')}}
 // Replace and delete both remove the prepared rules (the status card
 // disappears with them); replace then asks for the new rule file.
-async function removeCodebook(confirmKey,successKey){if(codebookRunning())return false;if(!await allowRuleDraftTransition())return false;if(!await appConfirm(t(confirmKey)))return false;try{await api('/api/codebook',{method:'DELETE'});$('codebook').value='';let input=$('contextcodebookpath');if(input)input.value='';lastCodebookTask=null;renderCodebookStatus({status:'none'});if($('chat').classList.contains('codebook-workspace'))await leaveCodebookWorkspace();renderRuleJobPanel();setUIMessage($('contextrulemsg')||$('setupmsg'),{message_key:successKey},'ok');return true}catch(e){setUIMessage($('contextrulemsg')||$('codebookstatus'),e.uiMessage||{text:e.message},'error');return false}}
+async function removeCodebook(confirmKey,successKey){if(codebookRunning())return false;if(!await allowRuleDraftTransition())return false;if(!await appConfirm(t(confirmKey)))return false;try{await api('/api/codebook',{method:'DELETE'});$('codebook').value='';let input=$('contextcodebookpath');if(input)input.value='';lastCodebookTask=null;renderCodebookStatus({status:'none'});renderStatus(await api('/api/status'));if($('chat').classList.contains('codebook-workspace'))await leaveCodebookWorkspace();else await loadHistory();renderRuleJobPanel();setUIMessage($('contextrulemsg')||$('setupmsg'),{message_key:successKey},'ok');return true}catch(e){setUIMessage($('contextrulemsg')||$('codebookstatus'),e.uiMessage||{text:e.message},'error');return false}}
 async function replaceCodebook(){if(await removeCodebook('rulews.replace_confirm','rulews.replace_success')&&activeContextDrawer==='rules')contextPickRule()}
 async function deleteCodebook(){await removeCodebook('rulews.delete_confirm','rulews.delete_success')}
 const changeCodebook=replaceCodebook;
@@ -773,18 +815,38 @@ let sessionOffset=0,sessionHasMore=false,sessionLoading=false,currentSessionName
 function initSessionSidebar(){if($('sessionpanel'))return;let left=document.querySelector('.shell > .side');if(!left)return;let style=document.createElement('style');style.textContent='.side.left{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}.left-content{overflow:auto;min-height:0;padding-right:2px}.session-panel{border-top:1px solid var(--c-334155);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;min-height:155px;max-height:42vh}.session-new{width:100%;margin-bottom:8px;text-align:left}.session-list{overflow:auto;min-height:0}.session-row{display:flex;align-items:center;gap:4px;border-radius:7px;margin:2px 0;padding:6px 5px;cursor:pointer;color:var(--c-dbeafe)}.session-row:hover,.session-row.active{background:var(--c-263244)}.session-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.session-more{visibility:hidden;width:25px;padding:2px 3px;background:transparent;color:var(--c-cbd5e1)}.session-row:hover .session-more,.session-row.active .session-more{visibility:visible}.session-pin{font-size:10px;color:var(--c-7ccdc7)}.session-loading{text-align:center;padding:8px;color:var(--c-94a3b8)}.session-menu{position:fixed;z-index:100;min-width:130px;padding:5px;background:var(--c-1e293b);border:1px solid var(--c-475569);border-radius:8px;box-shadow:0 12px 30px var(--c-0-0-0-4)}.session-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--c-e5e7eb);padding:7px 9px}.session-menu button:hover{background:var(--c-334155)}.session-menu button.delete{color:var(--c-ff8a8b)}';document.head.append(style);left.classList.add('left');let content=document.createElement('div');content.className='left-content';while(left.firstChild)content.append(left.firstChild);left.append(content);let old=$('session')?.closest('.field');if(old)old.style.display='none';let panel=document.createElement('section');panel.id='sessionpanel';panel.className='session-panel';panel.innerHTML='<button id="newsessionbutton" class="ghost session-new" onclick="newSession()"></button><div id="sessionlist" class="session-list"></div>';left.append(panel);localizeSessionChrome();$('sessionlist').addEventListener('scroll',()=>{let el=$('sessionlist');if(sessionHasMore&&!sessionLoading&&el.scrollTop+el.clientHeight>=el.scrollHeight-18)loadSessions(false)});document.addEventListener('click',event=>{if(!event.target.closest('.session-more')&&!event.target.closest('#sessionmenu'))closeSessionMenu()})}
 function localizeSessionChrome(){setI18nText($('newsessionbutton'),'session.new')}
 function closeSessionMenu(){$('sessionmenu')?.remove()}
-async function loadSessions(reset=true){if(sessionLoading)return;if(reset){sessionOffset=0;sessionHasMore=false;renderSessionRows([],true)}sessionLoading=true;try{let x=await api('/api/sessions?offset='+sessionOffset+'&limit=10');currentSessionName=x.current;let existingCount=$('sessionlist').querySelectorAll('.session-row').length,items=x.sessions;renderSessionRows(items,!reset);let rows=[...$('sessionlist').querySelectorAll('.session-row')];items.forEach((item,index)=>rows[existingCount+index].dataset.name=item.name);sessionOffset+=items.length;sessionHasMore=!!x.has_more}catch(e){$('sessionmsg').textContent=e.message}finally{sessionLoading=false;$('sessionloading')?.remove()}}
+async function loadSessions(reset=true){if(sessionLoading)return;if(reset){sessionOffset=0;sessionHasMore=false;renderSessionRows([],true)}sessionLoading=true;try{let x=await api('/api/sessions?offset='+sessionOffset+'&limit=10');currentSessionName=x.current;let existingCount=$('sessionlist').querySelectorAll('.session-row').length,items=x.sessions;renderSessionRows(items,!reset);let rows=[...$('sessionlist').querySelectorAll('.session-row')];items.forEach((item,index)=>rows[existingCount+index].dataset.name=item.name);sessionOffset+=items.length;sessionHasMore=!!x.has_more}catch(e){$('sessionmsg').textContent=e.message}finally{sessionLoading=false;$('sessionloading')?.remove()}
+  let list=$('sessionlist');if(sessionHasMore&&list.clientHeight&&list.scrollHeight<=list.clientHeight+18)await loadSessions(false)}  // room left: the list could not be scrolled to load more
 async function restoreSessionTree(target,paths){$('treestatus').textContent=rt('session.restoring');let x=await api('/api/target-tree?target='+encodeURIComponent(target));savedTargetSelection=new Set(paths||[]);treeRestoreNote=rt('session.restored');let host=$('targettree');host.classList.remove('muted');host.innerHTML='';host.append(makeTreeNode(x.tree));refreshAllFolderStates()}
 async function restoreSessionContext(){try{let x=await api('/api/session/context');setSelectedModel(x.model);let target=x.target||{};$('targetpath').value=target.path||'';$('codebook').value=x.codebook_path||'';if(target.path&&target.kind==='文件夹'){await restoreSessionTree(target.path,target.selected_paths)}else{clearTargetTree()}materialDraftDirty=false;await loadCodebookStatus();loadDocs();loadCoverage()}catch(e){console.warn('Could not restore session context',e);setUIMessage($('treestatus'),[{message_key:'session.restore_failed'},{text:e.message}],'error')}}
-async function openSessionByName(name){if(!await allowRuleDraftTransition())return;try{closeSessionMenu();let s=await api('/api/session/open',{method:'POST',body:JSON.stringify({name})});renderStatus(s);await restoreSessionContext();await loadHistory();await loadSessions(true)}catch(e){setUIMessage($('sessionmsg'),e.uiMessage||{text:e.message},'error')}}
-async function newSession(){if(!await allowRuleDraftTransition())return;try{let s=await api('/api/session/new',{method:'POST'});renderStatus(s);$('targetpath').value='';$('codebook').value='';clearTargetTree();forgetMaterialResults();await loadHistory();await loadSessions(true);loadDocs();loadCodebookStatus();loadCoverage()}catch(e){setUIMessage($('sessionmsg'),e.uiMessage||{text:e.message},'error')}}
-async function renameSession(name){let value=await appPrompt(t('session.rename_prompt'),name);if(!value?.trim())return;try{let s=await api('/api/session/rename',{method:'POST',body:JSON.stringify({name:value.trim(),source:name})});renderStatus(s);await loadSessions(true)}catch(e){appNotice(e.message)}}
+async function openSessionByName(name){if(blockedByWork()||!await allowRuleDraftTransition())return;try{closeSessionMenu();let s=await api('/api/session/open',{method:'POST',body:JSON.stringify({name})});renderStatus(s);await restoreSessionContext();await loadHistory();await loadSessions(true)}catch(e){notify(e.uiMessage||{text:e.message},'error')}}
+async function newSession(){if(blockedByWork()||!await allowRuleDraftTransition())return;try{let s=await api('/api/session/new',{method:'POST'});renderStatus(s);$('targetpath').value='';$('codebook').value='';clearTargetTree();forgetMaterialResults();await loadHistory();await loadSessions(true);loadDocs();loadCodebookStatus();loadCoverage()}catch(e){notify(e.uiMessage||{text:e.message},'error')}}
+async function renameSession(name){let value=await appPrompt(t('session.rename_prompt'),name);if(!value?.trim())return;try{let s=await api('/api/session/rename',{method:'POST',body:JSON.stringify({name:value.trim(),source:name})});moveDraft(name,name===currentSessionName?s.session_name:value.trim());renderStatus(s);await loadSessions(true)}catch(e){appNotice(e.message)}}
 async function pinSession(item){try{await api('/api/session/pin',{method:'POST',body:JSON.stringify({name:item.name,pinned:!item.pinned})});await loadSessions(true)}catch(e){appNotice(e.message)}}
-async function deleteSession(name){if(name===currentSessionName&&!await allowRuleDraftTransition())return;if(!await appConfirm(t('session.delete_confirm')))return;try{let wasCurrent=name===currentSessionName;let s=await api('/api/session/delete',{method:'POST',body:JSON.stringify({confirmed:true,name})});renderStatus(s);if(wasCurrent){await restoreSessionContext();await loadHistory()}await loadSessions(true)}catch(e){appNotice(e.message)}}
+async function deleteSession(name){if(name===currentSessionName&&blockedByWork())return;if(name===currentSessionName&&!await allowRuleDraftTransition())return;if(!await appConfirm(t('session.delete_confirm')))return;try{let wasCurrent=name===currentSessionName;let s=await api('/api/session/delete',{method:'POST',body:JSON.stringify({confirmed:true,name})});moveDraft(name);renderStatus(s);if(wasCurrent){await restoreSessionContext();await loadHistory()}await loadSessions(true)}catch(e){appNotice(e.message)}}
 // A history reload that returns after a new question was sent must not wipe it.
 let chatGeneration=0;
-async function loadHistory(){if(ruleEditState)return;let generation=chatGeneration;try{let x=await api('/api/history');if(ruleEditState||busy||generation!==chatGeneration)return;$('chat').innerHTML='';if(!x.history.length){renderEmptyChat();return}for(let item of x.history){if(item.role==='user'&&isClassifyRequest(item.content))classifyRequestTag();else if(item.multi)$('chat').append(multiBlock(item.multi));else message(item.content,item.role==='user'?'user':'assistant')}$('chat').scrollTop=1e9}catch{}}
-async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');showStartupNotice(detail);return false}}
+async function loadHistory(){
+  if(ruleEditState)return;let generation=chatGeneration;
+  try{
+    let x=await api('/api/history');if(ruleEditState||busy||generation!==chatGeneration)return;
+    $('chat').innerHTML='';historyLength=x.history.length;restoreDraft();
+    if(!x.history.length){renderEmptyChat();return}
+    let tag=null;
+    for(let item of x.history){
+      if(item.role==='divider')dividerLine(item.content);
+      else if(item.role==='user'){tag=null;if(isClassifyRequest(item.content))tag=classifyRequestTag();else{lastQuestion=item.content;message(item.content,'user')}}
+      else if(item.multi)$('chat').append(multiBlock(item.multi));
+      else showAnswer({answer:item.content,...item.card},tag);
+    }
+    $('chat').scrollTop=1e9;
+  }catch{}
+}
+// Above this line: turns the model no longer sees, because the rules changed.
+function dividerLine(key){for(let node of $('chat').children)node.classList.add('earlier');let line=document.createElement('div');line.className='chat-divider';line.textContent=t(key);$('chat').append(registerUI(line,'message',{message_key:key}))}
+// An answer with its result card, the same right away and after a reload.
+function showAnswer(x,requestTag){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);message(x.answer);if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary)}
+async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setupError=e.uiMessage?.message_key||'';setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');if(!restoringWork||setupError!=='error.busy')showStartupNotice(detail);return false}}
 async function openLegacySession(){if(!$('session').value)return;await setup()}
 async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){
   // Refused while a task runs: the menu shows the model that is really in use.
@@ -993,7 +1055,7 @@ function updateProcessing(card,event){let text=card.querySelector('[data-process
 const TECHNICAL_NOTICES=new Set(['notice.auto_prepared','notice.dossier_created','notice.dossier_reused','notice.short_drawings','notice.image_groups','notice.image_group_full','notice.image_group_overview','notice.dfc','notice.nonstream','notice.stream_fallback','notice.schema_fallback','notice.repair','notice.classification_ignored']);
 function isTechnicalNotice(item){return TECHNICAL_NOTICES.has(item?.message_key)}
 function fillNoticeDetails(node,data){node.querySelector('summary').textContent=t('notice.technical',{count:data.length});node.querySelector('.notice-lines').textContent=data.map(uiCopy).join('\n')}
-function showChatResult(x,requestTag=null){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);message(x.answer);if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary);if(x.reasoning){let d=document.createElement('details');d.className='reason';d.innerHTML='<summary>'+t('model.reasoning')+'</summary><pre></pre>';d.querySelector('pre').textContent=x.reasoning;registerUI(d,'reasoning',x.reasoning);$('chat').append(d)}if(x.notices?.length){let data=x.notice_messages||x.notices,technical=data.filter(isTechnicalNotice),visible=data.filter(item=>!isTechnicalNotice(item));if(visible.length)registerUI(message(visible.map(uiCopy).join('\n'),'assistant'),'notices',visible);if(technical.length){let d=document.createElement('details');d.className='reason notice-details';d.innerHTML='<summary></summary><div class="notice-lines"></div>';fillNoticeDetails(d,technical);$('chat').append(registerUI(d,'notice_details',technical))}}renderEvidenceSources(x.sources,x.dfc_evidence);$('analysisexport').innerHTML=x.can_export_bg?'<button class="ghost" onclick="exportBgAnalysis()">'+t('export.assembly')+'</button><div class="muted" id="analysisexportmsg"></div>':t('export.assembly_unavailable');if(!x.can_export_bg)setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});renderUsageDetail(x.turn_usage,x.model_response);renderStatus(x.usage)}
+function showChatResult(x,requestTag=null){showAnswer(x,requestTag);if(x.reasoning){let d=document.createElement('details');d.className='reason';d.innerHTML='<summary>'+t('model.reasoning')+'</summary><pre></pre>';d.querySelector('pre').textContent=x.reasoning;registerUI(d,'reasoning',x.reasoning);$('chat').append(d)}if(x.notices?.length){let data=x.notice_messages||x.notices,technical=data.filter(isTechnicalNotice),visible=data.filter(item=>!isTechnicalNotice(item));if(visible.length)registerUI(message(visible.map(uiCopy).join('\n'),'assistant'),'notices',visible);if(technical.length){let d=document.createElement('details');d.className='reason notice-details';d.innerHTML='<summary></summary><div class="notice-lines"></div>';fillNoticeDetails(d,technical);$('chat').append(registerUI(d,'notice_details',technical))}}renderEvidenceSources(x.sources,x.dfc_evidence);$('analysisexport').innerHTML=x.can_export_bg?'<button class="ghost" onclick="exportBgAnalysis()">'+t('export.assembly')+'</button><div class="muted" id="analysisexportmsg"></div>':t('export.assembly_unavailable');if(!x.can_export_bg)setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});renderUsageDetail(x.turn_usage,x.model_response);renderStatus(x.usage)}
 let activeChat=null;
 // ---- The program closes itself a little after its last page is closed (page_presence.py) ----
 const PAGE_ID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9-]/g,'');
@@ -1062,8 +1124,8 @@ function showMultiResult(x,requestTag=null){let tag=scopeTag(x.scope,requestTag)
 function retryMultiModel(payload,model){if(busy)return;chat({question:payload.question,models:[model],requireClassification:payload.kind==='classification'})}
 async function continueWithModel(model){multiMode=false;saveMulti();renderMultiControls();setSelectedModel(model);await switchModel();message(t('multi.continued',{model}))}
 let activeOperation=null;
-function beginOperation(){let operation={id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeOperation=operation;$('cancelchat').disabled=false;return operation}
-function endOperation(operation){if(activeOperation!==operation)return;activeOperation=null;if(!activeChat)$('cancelchat').disabled=true}
+function beginOperation(){let operation={id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeOperation=operation;$('cancelchat').disabled=false;syncComposer();return operation}
+function endOperation(operation){if(activeOperation!==operation)return;activeOperation=null;if(!activeChat)$('cancelchat').disabled=true;setTimeout(syncComposer)}
 async function stopChat(){
   if(!activeChat&&activeOperation&&!activeOperation.stopping){
     activeOperation.stopping=true;$('cancelchat').disabled=true;
@@ -1092,13 +1154,15 @@ async function settleChat(task,wait){
 }
 async function chat(options={}){
   let classify=!!options.classify&&!!lastStatusSnapshot?.bg_context;
-  if(busy||(!classify&&!options.question&&!$('question').value.trim()))return;
+  if(!classify&&!options.question&&!$('question').value.trim())return;
+  if(blockedByWork())return;
   if(multiMode&&!options.models&&multiModels.length<2){message(t('multi.need_two'));return}
-  if(lastStatusSnapshot?.context_issue){message(t('context.reconfirm'));return}
+  if(lastStatusSnapshot?.context_issue){notify({message_key:contextGuard()[0]},'info');return}
   if(materialDraftDirty){message(t('materials.reconfirm'));return}
-  busy=true;chatGeneration++;let task={controller:new AbortController(),id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeChat=task;$('cancelchat').disabled=false;
+  busy=true;chatGeneration++;let task={controller:new AbortController(),id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeChat=task;$('cancelchat').disabled=false;syncComposer();
   // The classify button sends a fixed request and keeps any draft in the input.
-  let q,requestTag=null;if(classify){q=t('classify.request');requestTag=classifyRequestTag()}else if(options.question){q=options.question;message(q,'user')}else{q=$('question').value;lastQuestion=q;$('question').value='';message(q,'user')}
+  let q,requestTag=null;if(classify){q=t('classify.request');requestTag=classifyRequestTag()}else if(options.question){q=options.question;message(q,'user')}else{q=$('question').value;lastQuestion=q;setQuestion('');message(q,'user')}
+  rememberPending(classify?'':q);
   renderScopeBar();
   let wait=processingCard(),buffer='',result=null,error=null,preview=null,previewText=null,failureText='';
   function resetPreview(){preview?.remove();preview=null;previewText=null}
@@ -1144,8 +1208,9 @@ async function chat(options={}){
     resetPreview();let status=await settleChat(task,wait);
     if(task.stopping)updateProcessing(wait,{message_key:status?.state==='completed'?'stream.completed':'stream.cancelled'});
     else if(failureText){wait.querySelector('[data-process-text]').textContent=failureText;
-      if(!classify&&!options.question&&!$('question').value)$('question').value=q}  // a failed question can be sent again
-    activeChat=null;busy=false;$('cancelchat').disabled=true;followChat(renderScopeBar);
+      if(!classify&&!options.question&&!$('question').value)setQuestion(q)}  // a failed question can be sent again
+    forgetPending();if(!failureText)historyLength+=2;
+    activeChat=null;busy=false;$('cancelchat').disabled=true;syncComposer();followChat(renderScopeBar);
   }
 }
 // Exports are downloaded (a copy also stays in the workspace's exports folder); a short notice shows

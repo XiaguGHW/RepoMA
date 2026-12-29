@@ -487,6 +487,17 @@ class ProjectState:
         self.data["history"] = self.data["history"][-8:]
         self.save()
 
+    def start_new_part(self, reason: str):
+        """Later questions no longer see the turns so far; the page still shows them, above a line that says why."""
+        records = self.full_history(limit=10 ** 6)
+        self.data["history"] = []
+        self.data["summary"] = ""
+        while records and records[-1].get("role") == "divider":
+            records.pop()  # two changes without a question between them: one line
+        if records:
+            write_jsonl_atomically(self.transcript_path, records + [{"role": "divider", "content": reason, "time": now()}])
+        self.save()
+
     def full_history(self, limit: int = 500):
         if not self.transcript_path.exists():
             return list(self.data.get("history", []))

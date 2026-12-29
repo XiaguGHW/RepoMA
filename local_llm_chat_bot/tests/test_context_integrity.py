@@ -143,7 +143,7 @@ class ContextIntegrity(unittest.TestCase):
         self.assertTrue(w.ACTIVE["state"].data["source_binding"])
         self.post("/api/chat", {"question": "classify"})
 
-    def test_rule_changes_in_another_session_and_cache_revision_are_rejected(self):
+    def test_rule_changes_in_another_session_are_taken_over_with_the_same_materials(self):
         self.bg()
         self.post("/api/chat", {"question": "classify"})
         old_coverage = copy.deepcopy(w.load_coverage(w.ACTIVE["state"]))
@@ -151,14 +151,9 @@ class ContextIntegrity(unittest.TestCase):
         self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
         self.post("/api/codebook/lock", {})
         self.post("/api/session/open", {"name": "default"})
-        self.assertEqual(
-            self.client.get("/api/status").json()["context_issue"], "rules_changed"
-        )
-        for endpoint, body in self.model_endpoints():
-            self.blocked(endpoint, body)
-        self.post(
-            "/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]}
-        )
+        status = self.client.get("/api/status").json()
+        self.assertEqual(status["context_issue"], "")
+        self.assertEqual(status["bg_context"]["rule_profile_version"], w.load_codebook_profile()["version"])
         self.assertFalse(w.coverage_matches_current_selection(w.ACTIVE, old_coverage))
         with self.assertRaises(w.HTTPException):
             w.prepare_bg_dossier(w.ACTIVE, old_coverage)
@@ -274,7 +269,7 @@ class ContextIntegrity(unittest.TestCase):
         self.assertEqual(result.status_code, 409)
         self.assertEqual(self.snapshot(), before)
 
-    def test_relocked_rules_require_same_bg_reconfirmation_for_every_model_entry(self):
+    def test_relocked_rules_keep_the_materials_and_the_visible_chat(self):
         self.bg()
         self.post("/api/chat", {"question": "classify"})
         target = copy.deepcopy(w.ACTIVE["state"].data["selected_target"])
@@ -282,17 +277,19 @@ class ContextIntegrity(unittest.TestCase):
         draft["classes"][0]["name"] = "Reconfirmed fixture class"
         self.post("/api/codebook/edit", {"draft": draft, "confirmed": True,
                                          "profile_version": w.load_codebook_profile()["version"]})
-        self.post("/api/codebook/lock", {})
-        self.assertEqual(w.ACTIVE["state"].data["selected_target"], target)
-        self.assertEqual(
-            self.client.get("/api/status").json()["context_issue"], "rules_changed"
-        )
+        # Changed but not locked: no question may run with half-finished rules.
+        self.assertEqual(self.client.get("/api/status").json()["context_issue"], "rules_changed")
         for endpoint, body in self.model_endpoints():
             self.blocked(endpoint, body)
-        self.post(
-            "/api/target",
-            {"target": str(self.f.bg_a), "selected_paths": target["selected_paths"]},
-        )
+        self.post("/api/codebook/lock", {})
+        self.assertEqual(w.ACTIVE["state"].data["selected_target"], target)
+        self.assertEqual(self.client.get("/api/status").json()["context_issue"], "")
+        # The earlier turns stay in view above one line, but the model no longer gets them.
+        history = self.client.get("/api/history").json()["history"]
+        self.assertEqual([item["role"] for item in history], ["user", "assistant", "divider"])
+        self.assertEqual(history[-1]["content"], "divider.rules_updated")
+        self.assertEqual(history[1]["card"]["classification"]["label"], "Rotationseinheit")
+        self.assertEqual(w.ACTIVE["state"].data["history"], [])
         answer = self.post("/api/chat", {"question": "classify"})
         self.assertEqual(answer["classification"]["label"], "Reconfirmed fixture class")
         self.post(

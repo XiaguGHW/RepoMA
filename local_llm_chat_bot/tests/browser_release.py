@@ -363,7 +363,7 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(self.page.input_value("#language"), "en")
         self.completed(self.stage)
 
-    def test_rule_change_reconfirms_same_bg_and_pending_path_is_explicit(self):
+    def test_rule_change_keeps_the_same_bg_and_pending_path_is_explicit(self):
         self.language("en")
         self.page.select_option("#model", "gemini-2.5-pro")
         self.page.wait_for_function('lastStatusSnapshot.model === "gemini-2.5-pro"')
@@ -393,9 +393,8 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator("#ruleeditor").fill(json.dumps(draft))
         self.button("saveCodebookDraft()").click()
         self.page.wait_for_function('lastCodebookWorkspaceProfile?.status === "draft"')
-        self.lock_rules()
-        self.page.wait_for_function("document.getElementById('question').disabled")
-        self.assertIn("Confirm", self.page.locator("#contextguard").inner_text())
+        # Changed but not locked: questions wait, and the button beside the field leads to the lock.
+        self.page.wait_for_function("$('contextguard').textContent.includes('not locked yet')")
         count = len(self.f.calls)
         for endpoint, body in [
             ("/api/chat", {"question": "classify"}),
@@ -414,21 +413,11 @@ class BrowserRelease(unittest.TestCase):
                 409,
             )
         self.assertEqual(len(self.f.calls), count)
-        self.open_drawer("materials")
-        self.assertEqual(self.page.input_value("#contexttargetpath"), str(self.f.bg_a))
-        self.assertTrue(self.page.locator("input.tree-file").first.is_checked())
-        with self.page.expect_response(
-            lambda response: response.url.endswith("/api/target")
-        ) as response:
-            self.page.locator("#confirmmaterials").click()
-            self.accept_confirm_if_shown()
-        self.assertEqual(response.value.status, 200)
-        self.page.wait_for_function("!document.getElementById('question').disabled")
-        self.page.wait_for_function("$('scanbackdrop').classList.contains('open')")
-        self.page.evaluate("closeScanReport()")
-        self.close_drawer()
+        self.lock_rules()
+        self.page.wait_for_function("$('contextguard').hidden && document.querySelector('.chat-divider')")
+        self.assertIn("Rules updated", self.page.locator(".chat-divider").inner_text())
         self.ask("Classify this Baugruppe")
-        card = self.page.locator(".classification-card").filter(
+        card = self.page.locator(".classification-card:not(.earlier)").filter(
             has=self.page.get_by_role(
                 "heading",
                 name=self.page.evaluate("t('classification.title')"),
@@ -1548,6 +1537,7 @@ class BrowserRelease(unittest.TestCase):
                         self.assertLessEqual(box["y"] + box["height"], height, part)
                 self.assertGreater(page.eval_on_selector("#chat", "n => n.clientHeight"), 40)
         page.set_viewport_size({"width": 1440, "height": 900})
+        page.wait_for_timeout(200)
         # New text keeps the end in view, but does not pull the user away from what they read.
         page.evaluate("$('chat').scrollTop = 1e9; followChat(() => $('chat').lastChild.append('neu '.repeat(900)))")
         self.assertLess(page.evaluate("$('chat').scrollHeight - $('chat').scrollTop - $('chat').clientHeight"), 2)
@@ -1557,6 +1547,188 @@ class BrowserRelease(unittest.TestCase):
         page.evaluate("$('chat').scrollTop = 1e9; openRuleArea()")
         self.assertEqual(page.evaluate("$('chat').scrollTop"), 0)
         self.completed("fixed frame")
+
+    def slow_answers(self, seconds):
+        def slow(response, _prompt, system):
+            if "You are the Bosch Assembly Assistant" in system:
+                time.sleep(self.answer_delay)
+            return response
+        self.answer_delay = seconds
+        self.f.response_transform = slow
+
+    def test_materials_before_rules_and_result_survives_reload(self):
+        """The order of materials and rules does not matter, and a classification is still there after F5."""
+        page = self.page
+        self.language("en")
+        self.open_drawer("materials")
+        page.locator("#contexttargetpath").fill(str(self.f.bg_a))
+        page.locator("#contexttargetpath").press("Enter")
+        page.locator("input.tree-file").first.wait_for(state="attached")
+        page.locator("#confirmmaterials").click()
+        page.wait_for_function("$('scanbackdrop').classList.contains('open')")
+        page.evaluate("closeScanReport()")
+        self.close_drawer()
+        page.wait_for_function("$('chat').innerText.includes('is ready')")  # says what is prepared, also without rules
+        self.ask("What does the motor do?")
+        self.prepare_rules()
+        self.lock_rules()
+        page.wait_for_function("document.querySelector('.chat-divider') && $('classifybutton')")
+        self.assertIn("What does the motor do?", page.locator("#chat").inner_text())
+        self.assertTrue(page.locator("#contextguard").is_hidden())
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(OUTPUT / "order-rules-after-materials.png"))
+        page.locator("#classifybutton").click()
+        page.wait_for_function("!busy && document.querySelector('.result-card')")
+        label = page.locator(".result-card").inner_text()
+        page.reload()
+        page.wait_for_function("lastStatusSnapshot && document.querySelector('.result-card')")
+        self.assertEqual(page.locator(".result-card").inner_text(), label)
+        self.assertEqual(page.locator(".coverage-card").count(), 1)
+        self.assertEqual(page.locator(".chat-divider").count(), 1)
+        page.screenshot(path=str(OUTPUT / "result-after-reload.png"))
+        self.completed("materials before rules")
+
+    def test_reload_during_an_answer_restores_the_chat_and_the_question(self):
+        page = self.page
+        self.language("en")
+        self.ask("First question")
+        self.slow_answers(2.5)
+        page.locator("#question").fill("Second question")
+        page.keyboard.press("Enter")
+        page.wait_for_function("busy")
+        page.wait_for_timeout(300)
+        page.reload()
+        page.wait_for_function("typeof restoringWork !== 'undefined' && restoringWork && $('chat').innerText.includes('First question')")
+        page.screenshot(path=str(OUTPUT / "reload-during-answer.png"))
+        self.answer_delay = 0
+        page.wait_for_function("!restoringWork && $('question').value === 'Second question'", timeout=15000)
+        self.assertGreater(page.locator(".session-row").count(), 0)
+        self.assertEqual(page.locator("#startupnotice").count(), 0)
+        page.wait_for_function("$('setupmsg').textContent === t('workspace.opened')")
+        page.keyboard.press("Tab")
+        page.locator("#question").press("Enter")
+        page.wait_for_function("!busy && $('question').value === '' && $('chat').innerText.includes('Second question')")
+        self.assertEqual(page.locator("#chat .message.error").count(), 0)
+        self.completed("reload during an answer")
+
+    def test_reload_while_the_program_reads_files_opens_the_chat_afterwards(self):
+        page = self.page
+        self.ask("First question")
+        self.assertTrue(w.LOCK.acquire(timeout=5))
+        try:
+            page.reload()
+            page.wait_for_function("typeof restoringWork !== 'undefined' && restoringWork")
+        finally:
+            w.LOCK.release()
+        page.wait_for_function("!restoringWork && lastStatusSnapshot && $('chat').innerText.includes('First question')")
+        self.assertEqual(page.locator("#startupnotice").count(), 0)
+        self.completed("reload while busy")
+
+    def test_question_field_lines_ime_and_draft(self):
+        page = self.page
+        field = page.locator("#question")
+        field.fill("ni hao")
+        page.evaluate("$('question').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', isComposing: true, bubbles: true}))")
+        page.wait_for_timeout(200)
+        self.assertEqual(page.locator("#chat .message.user").count(), 0)  # Enter only picked a character
+        field.fill("one")
+        one_line = field.bounding_box()["height"]
+        page.keyboard.press("Shift+Enter")
+        page.keyboard.insert_text("two\nthree")
+        self.assertEqual(page.input_value("#question"), "one\ntwo\nthree")
+        self.assertGreater(field.bounding_box()["height"], one_line + 30)
+        field.fill("line\n" * 40)
+        self.assertLess(field.bounding_box()["height"], 160)
+        field.fill("draft of this chat")
+        page.reload()
+        page.wait_for_function("typeof lastStatusSnapshot !== 'undefined' && $('question').value === 'draft of this chat'")
+        page.evaluate("newSession()")
+        page.wait_for_function("$('question').value === ''")
+        page.evaluate("openSessionByName('default')")
+        page.wait_for_function("$('question').value === 'draft of this chat'")
+        self.completed("question field")
+
+    def test_every_chat_can_be_reached_and_busy_clicks_say_why(self):
+        page = self.page
+        self.language("en")
+        base = w.ACTIVE["state"].root.parent
+        for number in range(37):
+            (base / f"old_{number:02d}").mkdir()
+        page.reload()
+        page.wait_for_function("lastStatusSnapshot && document.querySelectorAll('.session-row').length >= 10 && !sessionLoading")
+        self.assertGreater(page.evaluate("$('sessionlist').scrollHeight - $('sessionlist').clientHeight"), 0)
+        for _ in range(8):
+            page.evaluate("$('sessionlist').scrollTop = 1e9")
+            page.wait_for_timeout(250)
+        self.assertEqual(page.locator(".session-row").count(), 38)
+        self.slow_answers(1.5)
+        page.locator("#question").fill("Slow question")
+        page.keyboard.press("Enter")
+        page.wait_for_function("busy")
+        self.assertTrue(page.locator("#cancelchat").is_visible())
+        self.assertFalse(self.button("chat()", "#composer").is_visible())
+        page.locator("#newsessionbutton").click()
+        self.assertIn("still being answered", page.locator("#notice-toast").inner_text())
+        page.screenshot(path=str(OUTPUT / "busy-notice.png"))
+        page.locator("#question").fill("Next question")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.input_value("#question"), "Next question")  # kept, not lost
+        page.wait_for_function("!busy", timeout=15000)
+        self.assertFalse(page.locator("#cancelchat").is_visible())
+        self.assertEqual(page.locator("#chat .message.user").count(), 1)
+        self.completed("chat list and busy notice")
+
+    def test_random_order_of_clicks_keeps_the_page_usable(self):
+        """Real users do not follow the intended order: click around at random and check the page after each round."""
+        import random
+        page, chance = self.page, random.Random(int(os.getenv("WORKBENCH_MONKEY_SEED") or 7))
+        self.slow_answers(0.2)
+        failed = []
+        page.on("response", lambda r: failed.append((r.status, r.url)) if r.status >= 500 else None)
+        page.route("**/api/pick/**", lambda route: route.fulfill(json={"path": ""}))
+        find = """() => {window.found = [...(document.querySelector('#appconfirm') || document).querySelectorAll('button,summary,select,.session-row,input[type=checkbox]')]
+            .filter(node => {if (node.disabled || node.closest('#batchframe')) return false; let r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+              if (!r.width || x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; let top = document.elementFromPoint(x, y); return top && node.contains(top)});
+            return found.map(node => node.id || node.getAttribute('onclick') || node.textContent.trim().slice(0, 30))}"""
+        steps = []
+        for number in range(int(os.getenv("WORKBENCH_MONKEY_STEPS") or 120)):
+            dice = chance.random()
+            if dice < .15:
+                steps.append("ask")
+                page.evaluate("text => {setQuestion(text); chat()}", f"Question {number}")
+            elif dice < .2:
+                steps.append("Escape")
+                page.keyboard.press("Escape")
+            elif dice < .23:
+                steps.append("reload")
+                page.reload()
+                page.wait_for_function("typeof restoringWork !== 'undefined' && lastStatusSnapshot")
+            elif dice < .3:
+                steps.append("paths")
+                page.evaluate("""([bg, rules]) => {let target = $('contexttargetpath'), book = $('contextcodebookpath');
+                    if (book && !book.disabled) {book.value = rules; contextSyncRule()} if (target) {target.value = bg; contextAutoLoadTarget()}}""",
+                              [str(chance.choice([self.f.bg_a, self.f.bg_b])), str(self.f.rules)])
+            else:
+                names = page.evaluate(find)
+                if not names:
+                    continue
+                index = chance.randrange(len(names))
+                steps.append(names[index])
+                page.evaluate("""([index, pick]) => {let node = found[index]; if (node.tagName !== 'SELECT') return node.click();
+                    let options = [...node.options].filter(option => option.value !== '__custom__'); if (!options.length) return;
+                    node.value = options[Math.floor(pick * options.length)].value; node.dispatchEvent(new Event('change', {bubbles: true}))}""",
+                              [index, chance.random()])
+            page.wait_for_timeout(chance.choice([20, 80, 250]))
+            if number % 20 == 19:
+                page.wait_for_function("!busy && !restoringWork && !codebookRunning()", timeout=20000)
+                page.wait_for_timeout(300)
+                state = page.evaluate("""() => {let review = $('chat').classList.contains('codebook-workspace'), issue = !!lastStatusSnapshot?.context_issue;
+                    return {composer: review || getComputedStyle($('composer')).display !== 'none', chat: $('chat').children.length > 0,
+                        stop: $('cancelchat').offsetParent === null, scroll: scrollY === 0, session: !!lastStatusSnapshot?.session_name,
+                        guard: !issue || review || !!$('contextguard').querySelector('button'), typing: !$('question').disabled}}""")
+                self.assertTrue(all(state.values()), (state, steps[-25:]))
+                self.assertEqual((failed, self.errors), ([], []), steps[-25:])
+        self.completed("random order")
 
     def test_export_asks_where_to_save_and_says_so(self):
         """Export chat: a Save-as window picks the file (cancel: nothing); without that window: download."""

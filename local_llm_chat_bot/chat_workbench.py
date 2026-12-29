@@ -506,9 +506,20 @@ def status_data(data: Session) -> dict[str, Any]:
         "data_folder": str(app_state_home()),
         "bg_context": state.data.get("bg_context"),
         "context_issue": context_issue(data),
+        "materials": material_summary(data),
+        "model_busy": MODEL_WORK_IN_PROGRESS.is_set(),
         "context_revision": state.data.get("context_revision", ""),
         "last_classification": last_classification_summary(state),
     }
+
+
+def material_summary(data: Session) -> dict[str, Any] | None:
+    """Name and file count of the confirmed materials (a folder, or one file)."""
+    state = data["state"]
+    target, ids = state.data.get("selected_target"), state.data.get("active_source_ids")
+    if not ids or not isinstance(target, dict) or not target.get("path"):
+        return None
+    return {"name": re.split(r"[\\/]", str(target["path"]).rstrip("\\/"))[-1], "count": len(ids)}
 
 
 def last_classification_summary(state: ProjectState) -> dict[str, Any] | None:
@@ -1250,6 +1261,9 @@ def write_session_export(data: Session) -> Path:
         "", f"## {copy('export.transcript')}", "",
     ]
     for item in transcript:
+        if item.get("role") == "divider":
+            lines.extend(["---", "", f"*{copy(str(item.get('content')))}*", ""])
+            continue
         role = copy('export.user') if item.get("role") == "user" else copy('export.assistant')
         timestamp = item.get("time", "")
         lines.extend([f"### {role} {timestamp}", "", str(item.get("content", "")), ""])
@@ -2356,7 +2370,9 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         ensure_current_sources(data)
         title_session_from_question(state, question)
         state.add_turn("user", question)
-        state.add_turn("assistant", action.get("answer", ""))
+        shown = {"classification": action.get("classification"), "scope": scope.payload,
+                 "coverage_summary": coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None}
+        state.add_turn("assistant", action.get("answer", ""), card=shown)  # the page shows the same result after a reload
         turn_token_usage = summarize_usage(usage_records)
         # An explanation turn must not overwrite the exportable classification.
         if bg_context and (action.get("classification") is not None or not state.data.get("last_bg_analysis")):
@@ -2621,6 +2637,57 @@ def reset_context(data: Session):
     state.save()
 
 
+def rules_changed(data: Session, issue="rules_changed"):
+    """The rules were edited, prepared again or removed.  A chat that did not use them just goes on;
+    one that did keeps its turns in view and waits for the new rules (removed rules: plain questions)."""
+    state = data["state"]
+    state.data["context_revision"] = uuid.uuid4().hex
+    if state.data.get("bg_context") or state.data.get("context_issue"):
+        state.start_new_part("divider." + issue)
+        state.data.pop("last_bg_analysis", None)
+        state.data.pop("bg_context", None)
+        coverage_path(state).unlink(missing_ok=True)
+        materials = state.data.get("selected_target") or state.data.get("active_source_ids")
+        state.data["context_issue"] = issue if materials and issue != "rules_removed" else ""
+    state.save()
+
+
+def reconnect_rules(data: Session) -> bool:
+    """Use the locked rules with the materials this chat already has, so the order of the two does not
+    matter.  False: nothing to connect (no materials, no valid locked rules, or the materials changed)."""
+    state, documents = data["state"], data["documents"]
+    if context_state_error(state.data) or state.data.get("context_issue", "") not in ("", "rules_changed", "rules_removed"):
+        return False
+    ids, target = list(state.data.get("active_source_ids") or []), state.data.get("selected_target")
+    if not ids or not target or (state.data.get("bg_context") and context_issue(data) != "rules_changed"):
+        return False
+    if state.data.get("source_binding") != source_binding(documents, ids):
+        return False
+    profile = load_codebook_profile()
+    path = Path(str(profile.get("source_path", "")))
+    try:
+        if (profile.get("status") != "locked" or not valid_rule_profile(profile.get("draft"))
+                or rule_id_conflicts(profile["draft"]) or not path.is_file() or file_digest(path) != profile.get("sha256")):
+            return False
+        codebook = documents.add(str(path))
+    except (OSError, ValueError) as exc:
+        logging.warning("Locked rules not connected to the materials: %s", exc)
+        return False
+    state.start_new_part("divider.rules_updated")
+    state.data.pop("last_bg_analysis", None)
+    coverage_path(state).unlink(missing_ok=True)
+    state.data.update({
+        "context_issue": "", "context_schema_version": 1, "context_revision": uuid.uuid4().hex,
+        "selected_target": {**target, "codebook_path": str(path)}, "selected_codebook_path": str(path),
+        "bg_context": {
+            "codebook_id": codebook["id"], "codebook_name": codebook["name"], "source_ids": ids, "folder": target["path"],
+            "locked_profile": copy.deepcopy(profile["draft"]), "codebook_path": str(path),
+            "codebook_sha256": profile["sha256"], "rule_profile_version": profile.get("version"),
+        }})
+    state.save()
+    return True
+
+
 def context_issue(data: Session):
     state = data["state"]
     if context_state_error(state.data):
@@ -2815,6 +2882,7 @@ def setup(request: Setup):
                          "llm": connector, "env_file": str(env_file), "env_explicit": explicit,
                          "pricing": PricingCatalog(price_file)}
             restore_context_binding(candidate)
+            reconnect_rules(candidate)
             state.scan()
             state.data["selected_model"] = model
             state.save()
@@ -2937,6 +3005,7 @@ def activate_local_session(data: Session, session_name: str) -> dict:
         data["state"] = state
         data["documents"] = LocalDocumentLibrary(state.root.parent / "documents.json")
         restore_context_binding(data)
+        reconnect_rules(data)
         data["model"] = canonical_model_id(state.data.get("selected_model") or data["model"])
         data["llm"] = LLMConnector(data["model"], data["llm"].api_key, session_id=state.data["session_id"])
         save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
@@ -3065,10 +3134,16 @@ def pin_session(request: SessionPinRequest):
 
 @app.get("/api/history")
 def history():
-    records = session()["state"].full_history()
+    state = session()["state"]
+    records = state.full_history()
+    last = state.data.get("last_bg_analysis") or {}  # a result from before cards were kept with the turn
+    for item in reversed(records):
+        if last.get("classification") and item.get("role") == "assistant" and item.get("content") == last.get("answer"):
+            item.setdefault("card", {"classification": last["classification"]})
+            break
     return {"history": [
         {"role": item.get("role", "assistant"), "content": str(item.get("content", "")),
-         **({"multi": item["multi"]} if isinstance(item.get("multi"), dict) else {})}
+         **{key: item[key] for key in ("multi", "card") if isinstance(item.get(key), dict)}}
         for item in records if isinstance(item, dict) and item.get("content")
     ]}
 
@@ -3511,14 +3586,6 @@ def codebook_prepare(request: CodebookPrepareRequest):
                                                       'failure': job.record.get('failure')})
 
 
-def rules_changed(data: Session, issue="rules_changed"):
-    reset_context(data)
-    state = data["state"]
-    state.data.pop("bg_context", None)
-    state.data["context_issue"] = issue if state.data.get("selected_target") or state.data.get("active_source_ids") else ""
-    state.save()
-
-
 @app.post("/api/codebook/edit")
 @context_mutation
 def codebook_edit(request: CodebookEditRequest):
@@ -3562,9 +3629,11 @@ def codebook_lock():
     profile["locked_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
     save_codebook_profile(profile)
     if ACTIVE:
-        rules_changed(ACTIVE)
+        if not reconnect_rules(ACTIVE):
+            rules_changed(ACTIVE)
         ACTIVE["state"].data["selected_codebook_path"] = str(path)
         ACTIVE["state"].save()
+        update_vector_index(ACTIVE)
     return profile
 
 
