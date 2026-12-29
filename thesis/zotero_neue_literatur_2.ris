@@ -39,3 +39,14 @@ SN  - 978-3-662-54624-6
 DO  - 10.1007/978-3-662-54624-6
 LA  - de
 ER  - 
+
+TY  - JOUR
+AU  - Demšar, Janez
+PY  - 2006
+TI  - Statistical Comparisons of Classifiers over Multiple Data Sets
+T2  - Journal of Machine Learning Research
+VL  - 7
+SP  - 1
+EP  - 30
+UR  - https://jmlr.org/papers/v7/demsar06a.html
+ER  - 
