@@ -7,10 +7,10 @@
 | # | 位置 | 修改 | 状态 |
 |---|---|---|---|
 | 3 | 图 E.1 | 用户用新版脚本 `scripts/19_annotation_time/boxplot_annotationszeit.py` 重画（命令见 `tools/commands.md` 25.12.） | 等用户 |
-| 25 | Gao et al. | DOI 和年份已对；标题有笔误 “scarcity-A case study on partcalssification” → “scarcity—A case study on part classification”（Zotero，然后 Refresh） | 用户做 |
+| 25 | Gao et al. | DOI 和年份已对；标题有笔误 “scarcity-A case study on partcalssification” → “scarcity—A case study on part classification”（Zotero，然后 Refresh） | 完成（29.12. 用户已改） |
 | 28 | 新引用 | 17 处已全部换成 Zotero（29.12. 20:54 的文件已检查：106 个字段，62 篇，正文和列表一致） | 完成 |
-| 29 | 2.1 最后一段 | “Han et al.(2019)” → 括号前加空格 | 用户做 |
-| 30 | 3.2 第 2 段 | “According to Fastabend, Zheng, et al. (2026c)” → “According to Fastabend et al. (2026c)” | 用户做 |
+| 29 | 2.1 最后一段 | “Han et al.(2019)” → 括号前加空格 | 完成（29.12. 用户已改） |
+| 30 | 3.2 第 2 段 | “According to Fastabend, Zheng, et al. (2026c)” → “According to Fastabend et al. (2026c)” | 完成（29.12. 用户已改） |
 | 31 | Dror et al. 2018 | 列表里显示 “presented at the Proceedings …”：Zotero 里把 Eintragsart 改为 Konferenz-Paper | 可选 |
 
 由用户完成：Zotero Refresh、Ctrl+A / F9。
