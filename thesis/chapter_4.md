@@ -17,9 +17,9 @@ A codebook was developed to support consistent classification (Appendix A). It d
 
 ### 4.1.1 Classes
 
-Following the concept of main function introduced in Section 2.1, the classification scheme comprises seven classes defined by the dominant main function, that is, the purpose for which the assembly exists in the process: six classes for handling functions and one for assemblies that fall outside them (Figure 4.1, Table 4.1). Apart from the gripper, the handling classes are mainly distinguished by the number of rotary (R) and translational (T) actuators that realize the motion sequence. N in Figure 4.1 denotes the number of assemblies initially assigned to each class in the dataset (Section 4.2).
+Following the concept of main function introduced in Section 2.1, the classification scheme comprises seven classes defined by the dominant main function, that is, the purpose for which the assembly exists in the process: six classes for handling functions and one for assemblies that fall outside them (Figure 4.1, Table 4.1). The system boundary is the assembly as a whole. Actuators that only serve auxiliary functions, such as clamping or locking, do not affect the class. Apart from the gripper, the handling classes are mainly distinguished by the number of rotary (R) and translational (T) actuators that realize the motion sequence. N in Figure 4.1 denotes the number of assemblies initially assigned to each class in the dataset (Section 4.2).
 
-按照 2.1 节引入的主功能概念，分类体系包含七个类别，按占主导的主功能定义，也就是该 BG 在工艺过程中存在的目的：六个类别对应搬运功能，一个类别用于不属于这些功能的 BG（图 4.1、表 4.1）。除夹爪外，各搬运类别主要按实现运动过程的旋转（R）和平移（T）执行器数量来区分。图 4.1 中的 N 表示数据集中初始归入各类别的 BG 数量（4.2 节）。
+按照 2.1 节引入的主功能概念，分类体系包含七个类别，按占主导的主功能定义，也就是该 BG 在工艺过程中存在的目的：六个类别对应搬运功能，一个类别用于不属于这些功能的 BG（图 4.1、表 4.1）。系统边界是整个 BG。只用于夹紧或锁止等辅助功能的执行器不影响类别。除夹爪外，各搬运类别主要按实现运动过程的旋转（R）和平移（T）执行器数量来区分。图 4.1 中的 N 表示数据集中初始归入各类别的 BG 数量（4.2 节）。
 
 *[Figure 4.1: Illustrations of the seven classes]*（图 4.1：七个类别的示意图）
 
