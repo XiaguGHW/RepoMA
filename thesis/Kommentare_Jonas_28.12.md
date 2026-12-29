@@ -256,9 +256,9 @@
   2. Wilcoxon 和 Kruskal-Wallis 比较的是秩，主要给出 p 值，不直接给出准确率的置信区间。
   3. bootstrap 不需要假设分布，而且准确率、Macro-F1 和两者之差都能用同一种方法算。
 - **怎么改**（29.12. 17:00 新版，短句、每个说法有出处；等确认）：接在 “… about 95 % of the resulting intervals would contain the true value.” 后面。
-  > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). Accuracies close to 100 % can violate this assumption: they cannot exceed 100 %, so their distribution is not symmetric. The Wilcoxon signed-rank test does not assume a normal distribution, but it compares two sets of results by ranking their differences (Demšar, 2006, pp. 7–8). It therefore does not directly provide an interval for a single accuracy. The bootstrap has neither of these limitations. It requires no particular distribution and provides intervals both for a single accuracy and for the difference between two accuracies (Efron & Tibshirani, 1993). If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods, which include the bootstrap, as the first choice. However, they also point out that the bootstrap is less effective for small test sets.
+  > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). This assumption may not hold for accuracy, which can only lie between 0 and 100 %: the closer it is to one of these limits, the less symmetric its distribution becomes. The Wilcoxon signed-rank test does not assume a normal distribution, but it compares two sets of results by ranking their differences (Demšar, 2006, pp. 7–8). It therefore does not directly provide an interval for a single accuracy. The bootstrap has neither of these limitations. It requires no particular distribution and provides intervals both for a single accuracy and for the difference between two accuracies (Efron & Tibshirani, 1993). If the distribution is unknown, Dror et al. (2018, p. 1388) recommend sampling-based methods, which include the bootstrap, as the first choice. However, they also point out that the bootstrap is less effective for small test sets.
   >
-  > 为此可以使用几种统计方法。t 检验和方差分析（ANOVA）假设数值服从正态分布（Demšar, 2006, S. 6, 10）。接近 100 % 的准确率可能不满足这个假设：准确率不可能超过 100 %，所以它的分布不对称。Wilcoxon 符号秩检验不假设正态分布，但它是通过给差值排序来比较两组结果的（Demšar, 2006, S. 7–8）。因此，它不直接给出单个准确率的区间。bootstrap 没有这两个限制。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间（Efron & Tibshirani, 1993）。如果分布未知，Dror et al. (2018, S. 1388) 建议首选基于抽样的方法，bootstrap 就属于这一类。不过他们也指出，测试集较小时 bootstrap 的效果较差。
+  > 为此可以使用几种统计方法。t 检验和方差分析（ANOVA）假设数值服从正态分布（Demšar, 2006, S. 6, 10）。准确率不一定满足这个假设，因为它只能在 0 到 100 % 之间：越接近其中一个边界，分布就越不对称。Wilcoxon 符号秩检验不假设正态分布，但它是通过给差值排序来比较两组结果的（Demšar, 2006, S. 7–8）。因此，它不直接给出单个准确率的区间。bootstrap 没有这两个限制。它不要求特定的分布，既能给出单个准确率的区间，也能给出两个准确率之差的区间（Efron & Tibshirani, 1993）。如果分布未知，Dror et al. (2018, S. 1388) 建议首选基于抽样的方法，bootstrap 就属于这一类。不过他们也指出，测试集较小时 bootstrap 的效果较差。
 
   然后**另起一段**，原文的句子只改开头：
   - 原文：The bootstrap can produce such intervals by repeatedly drawing …
@@ -267,7 +267,7 @@
 
   思路：什么是区间 → 可以怎么算 → 前两种方法各有什么问题 → bootstrap 避免了这两个问题 → 它具体怎么做。
 - **新文献**：Dror et al. (2018)，已在 `zotero_neue_literatur.ris`；Demšar (2006)，*Journal of Machine Learning Research* 7, 1–30，已加进 `zotero_neue_literatur_2.ris`。两篇的页码都已在全文核对（29.12.）。
-- **没有出处的一句**：“Accuracies close to 100 % can violate …” 是自己的推理，不是文献里的话，所以不引用。
+- **没有出处的一句**：“This assumption may not hold for accuracy …” 是自己的推理，不是文献里的话，所以不引用。
 - **答辩时的补充理由**：LLM 准确率是十次运行的平均，人工准确率是多名标注者的平均，不是简单的对 / 错；同一 BG 的结果互相不独立。bootstrap 按整个 BG 抽样，正好能处理（5.2 ④）。
 - **注意**：旧草稿说 bootstrap 也用于 Macro-F1，和 5.2 不符（宏指标不报告区间），已删。“Willis” 可能指 Wilcoxon、Kruskal-Wallis 或 Wilson 区间。
 - **回复**：Begründung und Alternativen ergänzt
