@@ -3,7 +3,7 @@
 - 来源：`MA_Duanni_Wang_v0.4_Fa.docx`，内容相当于 v1.1（27.12.）。他只读了第 1、2 章。这两章到 v1.4 没有变过，所以批注全部有效；在 **v1.4** 里也能看到（批注作者 Philipp Jonas Fastabend，日期 28.12.）。
 - 页码是论文页脚上的页码，在你的 Word 里可能差一页，请以章节和批注所在的句子为准。
 - 他用的缩写：**Q** = Quelle（缺出处）、**D** = Darstellung（图的呈现）、**S** = Struktur（顺序、结构）、**P** = Präzision（表述不够准确）。这是按上下文理解的，他没有写明。
-- “建议改法”里的英文是草稿，**除第 3、5、7–12、14、15 条外都还没有写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
+- “建议改法”里的英文是草稿，**除第 19 条外都已写进正文**，等你确认。标 ⚠ 的句子引用前要先核对原文。
 
 ## 总览
 
@@ -24,7 +24,7 @@
 | 13 | 第 6 页，2.4 末句 | 这样收尾很好 | 称赞 | 不用改 |
 | 14 | 第 7 页，2.5 第 1 段 | 先解释 agreement 和多人标注 | **补写** | ✅ 已写进 md，等下一版 Word |
 | 15 | 第 7 页，2.5 κ / α 段 | 补充多义时系数的局限 | 小改 | ✅ v1.5，已回复 |
-| 16 | 第 8 页，2.6 | 为什么用 bootstrap | **补写** | 待改 |
+| 16 | 第 8 页，2.6 | 为什么用 bootstrap | **补写** | ✅ 已写进 md，等下一版 Word |
 | 17 | 第 9 页，2.6 显著性水平 | 解释得好 | 称赞 | 不用改 |
 | 18 | 第 9 页，2.6 p 值 | 有意思的扩展 | 称赞 | 不用改 |
 | 19 | 第 10 页，2.7 第 2 段 | 文献和 ICED 草稿太像 | **补写** | 待改 |
@@ -256,7 +256,7 @@
   2. Kruskal-Wallis 要求样本组互相独立，而各分类器分类的是同一批 BG。
   3. Wilcoxon 适合成对结果，但不直接给出单个准确率的区间。
   4. bootstrap 不需要特定的分布，单个准确率和两个准确率之差都能算出区间。
-- **怎么改**（29.12. 17:10 新版，等确认）：接在 “… about 95 % of the resulting intervals would contain the true value.” 后面。
+- **怎么改**（29.12. 已写进 md）：接在 “… about 95 % of the resulting intervals would contain the true value.” 后面。
   > Several statistical methods could be used for this purpose. The t-test and analysis of variance (ANOVA) assume normally distributed values (Demšar, 2006, pp. 6, 10). This assumption may not hold for accuracy, which can only lie between 0 and 100 %: the closer it is to one of these limits, the less symmetric its distribution becomes. Rank-based tests do not require a normal distribution. The Kruskal–Wallis test compares several independent samples (Kruskal & Wallis, 1952). It is therefore not suitable when the classifiers are evaluated on the same items, because their results are then not independent. The Wilcoxon signed-rank test can be used when two classifiers are evaluated on the same items. It calculates the difference between the two results for each item and ranks these differences (Demšar, 2006, pp. 7–8). However, neither the Kruskal–Wallis test nor the Wilcoxon signed-rank test directly provides an interval for a single accuracy.
   >
   > An alternative is the bootstrap, which estimates the uncertainty of a value by repeatedly resampling the observed data (Efron & Tibshirani, 1993). It does not require a particular distribution and can provide intervals both for a single accuracy and for the difference between two accuracies. It is also used for a variety of tasks in natural language processing (Dror et al., 2018, p. 1388).
