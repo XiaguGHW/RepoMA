@@ -13,6 +13,8 @@
 | 30 | 3.2 第 2 段 | “According to Fastabend, Zheng, et al. (2026c)” → “According to Fastabend et al. (2026c)” | 用户做 |
 | 31 | Dror et al. 2018 | 列表里显示 “presented at the Proceedings …”：Zotero 里把 Eintragsart 改为 Konferenz-Paper | 可选 |
 
-由用户完成：AI 声明（与 Jonas 确认后）；Zotero Refresh、Ctrl+A / F9。
+由用户完成：Zotero Refresh、Ctrl+A / F9。
 待确认：6.3 “The author and the supervisor therefore compared the justifications …” 是否也适用于 28.12. 新归类的 9 个 BG（Jonas 尚未看过）。
 提交前问 Jonas：ICED 最终版里 382 / 213 / 169 是否有变。
+
+已确认（29.12.，用户告知）：文末 “Declaration on AI Assistance” 足够，正文不用另外标注；Erklärung 中 “weder vollständig noch in Teilen veröffentlicht” 可以照原文签（ICED 论文不影响）。
