@@ -15,3 +15,8 @@ Zotero 要补：会议论文集名称（Berg-Kirkpatrick 2012, Koehn 2004, Karhu
 
 ## 重画图的样式（28.12.，以 Jonas 论文的图为准，不再要 Folienmaster）
 Arial，尽量 12 pt（至少 10）；直角实心框，无边框；蓝 #00519E、深灰 #3E444C 配白字；底色 #EDEDED；细直角箭头 #787271；图中强调色橙；标题加粗，说明用正常字重；不用浅灰小字、圆角、浅蓝底框。
+
+## Zotero 批量处理（29.12.）
+- `zotero_neue_literatur.ris`：7 篇新文献，复制全部内容 → Zotero「文件 → 从剪贴板导入」。
+- `zotero_felder_ergaenzen.js`：给 14 个已有条目补会议论文集名称 / 出版地，并清除 Extra 里的 `[object Object]`；只填空字段。用模拟数据测试过，没有在真实 Zotero 里测试。
+- 出版地按出版社常用地点填写，Krippendorff 以书的版权页为准。

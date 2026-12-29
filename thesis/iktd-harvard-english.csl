@@ -316,7 +316,11 @@
           </choose>
         </group>
         <group delimiter=", " prefix=", ">
-          <text macro="event"/>
+          <choose>
+            <if variable="container-title" match="none">
+              <text macro="event"/>
+            </if>
+          </choose>
           <choose>
             <if type="article-journal" match="none">
               <text macro="publisher"/>
