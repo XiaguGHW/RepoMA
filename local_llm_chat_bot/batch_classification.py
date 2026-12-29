@@ -1013,7 +1013,7 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
             if on_locked:
                 on_locked("")
         if missing:
-            logging.warning("Run %d: %d Baugruppen still without a predicted label (sheet %s in %s)", run,
+            logging.warning("Run %d: %d assemblies still without a predicted label (sheet %s in %s)", run,
                             len(missing), MISSING_SHEET, path)
             for row in missing:
                 logging.warning("  SAP %s | %s | %s", clean_cell_text(row.get("SAP-Nummer")),
@@ -1028,7 +1028,7 @@ def run_batch(job: BatchJob, progress: Callable[[int, int, int], None] | None = 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Batch classification of Baugruppen (thesis scripts rebuilt).")
+    parser = argparse.ArgumentParser(description="Batch classification of assemblies (thesis scripts rebuilt).")
     parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--input-excel", type=Path, required=True)
     parser.add_argument("--sheet-name", default=DEFAULT_SHEET)
@@ -1077,10 +1077,10 @@ def main(argv: list[str] | None = None) -> int:
         api_key=os.environ.get("BOSCH_FARM_SUBSCRIPTION_KEY", "").strip())
 
     def show(run: int, done: int, total: int) -> None:
-        print(f"\rRun {run}/{job.runs}: {done}/{total} Baugruppen", end="", flush=True)
+        print(f"\rRun {run}/{job.runs}: {done}/{total} assemblies", end="", flush=True)
 
     def missing(run: int, path: Path, rows: list[dict[str, Any]]) -> None:
-        print(f"\nRun {run}: {len(rows)} Baugruppen still without a predicted label - please check "
+        print(f"\nRun {run}: {len(rows)} assemblies still without a predicted label - please check "
               f"(sheet {MISSING_SHEET} in {path.name}):")
         for row in rows:
             print(f"  SAP {clean_cell_text(row.get('SAP-Nummer'))} | {clean_cell_text(row.get('Data_Folder_Path'))}"

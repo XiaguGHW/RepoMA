@@ -21,14 +21,14 @@ EXAMPLES = (("0804AA0001", "AS0001", "Baugruppe Station 10", "Assembly station 1
 HELP: dict[str, dict[str, Any]] = {
     "en": dict(sheet="Help", classes="Classes:", column="Column", batch="Batch classification", gt="Reference labels", meaning="Meaning",
                needed="required", optional="optional", unused="not used", either="required (or Teamcenter)",
-               intro="Fill one row per Baugruppe on the first sheet and delete the two grey example rows. "
+               intro="Fill one row per assembly on the first sheet and delete the two grey example rows. "
                      "The same file is used as the list to classify and as reference labels. "
                      "Ground Truth is never sent to the model; leave it empty if you only want to classify.",
-               rows={"SAP-Nummer": "Identifies the Baugruppe; in text mode the program looks for <SAP>.txt.",
+               rows={"SAP-Nummer": "Identifies the assembly; in text mode the program looks for <SAP>.txt.",
                      "Teamcenter": "Used when the SAP number is empty.",
                      "Benennung (D)": "German name; sent to the model with the files. Shown in the reference-label editor.",
                      "Benennung (E)": "English name; sent to the model with the files.",
-                     "Data_Folder_Path": "Folder with the documents of this Baugruppe (PDF, images, text).",
+                     "Data_Folder_Path": "Folder with the documents of this assembly (PDF, images, text).",
                      "Ground Truth": "Correct class; choose it from the list.",
                      "Weitere zulässige Ground Truth": "Other classes that also count as correct, separated by commas."}),
     "de": dict(sheet="Hilfe", classes="Klassen:", column="Spalte", batch="Batch-Klassifikation", gt="Referenzlabels", meaning="Bedeutung",

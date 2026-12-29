@@ -1963,7 +1963,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.fill("#importpath", str(gt_file))
         self.page.click("#t_import_go")
         self.page.wait_for_function("document.getElementById('gtmsg').textContent.includes('R2')")
-        self.assertIn("6 Baugruppen", self.page.locator("#versioninfo").inner_text())
+        self.assertIn("6 assemblies", self.page.locator("#versioninfo").inner_text())
         self.assertTrue(self.page.locator("#versionscard").is_visible())
         self.completed("ground truth imported")
 
@@ -2237,7 +2237,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("document.getElementById('batchstatus').textContent.startsWith('Done')",
                                     timeout=30000)
         status = self.page.locator("#batchstatus").inner_text()
-        self.assertIn("Run 2/2: 3/3 Baugruppen", status)
+        self.assertIn("Run 2/2: 3/3 assemblies", status)
         self.assertIn(str(self.f.root / "BG3"), status)
         self.assertEqual({c[0] for c in FakeFarm.calls}, {"gemini-2.5-flash"})
         self.assertEqual(self.page.locator("#batchstatus button:has-text('Open result')").count(), 2)  # one per run
