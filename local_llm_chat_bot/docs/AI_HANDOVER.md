@@ -1,11 +1,12 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #110.
+State: 31 December 2026, `main` after PR #113.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
 `README.md` (configuration reference), `README_Bosch_Assembly_Assistant.md` (end-user guide),
-`docs/batch_classification_spec.md` (batch and evaluation decisions) and `TESTING.md` (test history).
+`docs/batch_classification_spec.md` (batch and evaluation decisions), `docs/test_checklist.md` (what the user
+has tested on the company PC) and `TESTING.md` (test history).
 Where they disagree, the code and this document (newer) win; fix the older file in the same PR.
 
 Contents
@@ -26,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#110)
+17. History (PRs #1–#113)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -194,7 +195,7 @@ RepoMA/
 | `tools/request_log_compare.py` | Prove refactors send identical requests |
 | `tools/eval_retrieval.py` + `retrieval_questions.json` | 60 questions to compare search changes (`--vectors` needs the Farm) |
 | `tools/fetch_tesseract.py` | Used by the package workflow: portable Tesseract 5.5.3 (deu, eng) into `ocr/` |
-| `docs/` | This file, `batch_classification_spec.md`, `SETUP_NEW_PC.md` (repo only), `temp_checks.md`, `proxy_407_commands.md` |
+| `docs/` | This file, `batch_classification_spec.md`, `SETUP_NEW_PC.md` (repo only), `temp_checks.md`, `test_checklist.md`, `proxy_407_commands.md` |
 | `ui_terminology.json`, `ui_copy_inventory.json`, `I18N_MIGRATION.md`, `ui_preview.html` | Historical i18n work material; not used at runtime |
 
 ---
@@ -582,8 +583,9 @@ straight to the open ones.
 
 Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
 help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
-so something between Farm and PC collects them, and every request has to finish within 30 s. Not checked: Claude,
-and who collects. Not verified: that Cntlm has no such limit (named in the message at the user's wish; the user expects
+and a direct test (`docs/temp_checks.md`, section 9) shows the same for Claude Haiku 5.5, with and without
+compression. So the Farm or something between it and the PC collects the answer, and with Px every request has to
+finish within 30 s. Not checked: who collects. Not verified: that Cntlm has no such limit (named in the message at the user's wish; the user expects
 that `idle` cannot be changed by colleagues, so the message does not mention it).
 
 ---
@@ -843,7 +845,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#110)
+## 17. History (PRs #1–#113)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -877,9 +879,11 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #103 any order, nothing lost. #104 titles, answers, messages. #105 blank line. #106 du.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
   #109 this document up to date. #110 launcher text for starting without Px.
+  #111 test checklist in the repository.
 - #112 model page: header rows repeated inside a table are no models; Mistral/Codestral on #2 are left out
   (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
   ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
+- #113 connections cut by the local proxy after 30 s of silence: own message, rules in smaller steps (7.5).
 
 ---
 
@@ -893,12 +897,17 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - Chat behaviour of #102–#107 with real models. Effect of the batch changes (#96, #97) on accuracy.
 - Evaluation numbers vs. the thesis on the company PC (`docs/temp_checks.md`, section 0).
 
-The user keeps a test checklist and three user guides (EN, DE, ZH) as Claude documents outside the
-repository. Remind the user of them when the UI changes: steps and screenshots are in there. Ask which
-of the points above have been tested in the meantime.
+The full list with what is already tested is `docs/test_checklist.md` (Chinese). Tick an item with the date
+when the user reports it, and add items for new changes in the same PR. The user may have ticked more in
+their own copy (a Claude document): ask.
+
+Three user guides (EN, DE, ZH) are Claude documents outside the repository. Remind the user of them when
+the UI changes: steps and screenshots are in there.
 
 ### Open
-- Streaming: answers appear only at the end. Waiting for the user's result of `docs/temp_checks.md`, section 9.
+- Streaming: answers appear only at the end, for Gemini and Claude (tested 2026-12-31, `docs/temp_checks.md`,
+  section 9). Not compression, and other request headers do not help. Open: whether the Farm or a proxy collects
+  the answer; ask the Farm team.
 - Real German questions from colleagues → `tools/retrieval_questions.json`, once the user sends them.
 - After good test results: hide the search switch, vectors as the default.
 - If small details are often missed: shorter excerpts (about 1000 characters), measured first.
