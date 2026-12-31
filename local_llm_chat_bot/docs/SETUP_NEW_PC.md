@@ -17,7 +17,7 @@ Deutsch · English · 中文 – gleicher Inhalt / same content / 内容相同.
    `BOSCH_FARM_SUBSCRIPTION_KEY=...`. Den Schlüssel nicht per Mail oder Chat
    weitergeben.
 4. **`Bosch_Assembly_Assistant.bat` doppelklicken.** Das Fenster
-   - prüft, ob Px läuft (sonst: R = erneut prüfen, C = ohne Px weiter, Q = beenden),
+   - prüft, ob Px läuft (sonst: R = erneut prüfen, C = ohne Px öffnen (Modelle nicht erreichbar), Q = beenden),
    - sucht ein Python mit den Paketen (auch Anaconda/conda, ohne `conda activate`),
    - bietet sonst an, im Ordner eine eigene Umgebung `.venv` anzulegen:
      **Y** drücken; die Pakete werden über Px installiert (einige Minuten),
@@ -59,7 +59,7 @@ double-click `Bosch_Assembly_Assistant.bat` → press **Y** the first time.
 3. **Put `.env` into the unzipped folder** with the Farm key:
    `BOSCH_FARM_SUBSCRIPTION_KEY=...`. Do not send the key by mail or chat.
 4. **Double-click `Bosch_Assembly_Assistant.bat`.** The window
-   - checks that Px runs (otherwise: R = check again, C = continue without Px, Q = quit),
+   - checks that Px runs (otherwise: R = check again, C = open without Px (models not reachable), Q = quit),
    - looks for a Python with the packages (also Anaconda/conda, no `conda activate`),
    - otherwise offers to create a private environment `.venv` in the folder:
      press **Y**; the packages are installed through Px (a few minutes),
@@ -100,7 +100,7 @@ If `conda create` fails (default channel blocked):
 3. **把 `.env` 放进解压后的文件夹**，里面写 Farm 密钥：
    `BOSCH_FARM_SUBSCRIPTION_KEY=...`。不要通过邮件或聊天发送密钥。
 4. **双击 `Bosch_Assembly_Assistant.bat`。** 窗口会：
-   - 检查 Px 是否在运行（没运行时：R = 重新检查，C = 不用 Px 继续，Q = 退出）；
+   - 检查 Px 是否在运行（没运行时：R = 重新检查，C = 不用 Px 打开（连不上模型），Q = 退出）；
    - 查找装好软件包的 Python（也包括 Anaconda / conda 环境，不需要 `conda activate`）；
    - 找不到时询问是否在文件夹里新建独立环境 `.venv`：按 **Y**，软件包会通过 Px 安装（约几分钟）；
    - 启动程序并自动打开浏览器。

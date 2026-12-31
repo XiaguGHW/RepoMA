@@ -55,7 +55,7 @@ Double-clicking again while it runs only opens the page.
 Before that it checks that Px (RB Local Proxy Manager, 127.0.0.1:3128) runs:
 without it the Bosch proxy refuses Python (error 407) for Farm requests and
 package downloads. If Px is missing it asks: R = check again after starting
-RB Local Proxy Manager, C = continue without Px, Q = quit. No check when
+RB Local Proxy Manager, C = open without Px (models not reachable), Q = quit. No check when
 `WORKBENCH_PROXY` is set in `.env`. The window messages are German, English or
 Chinese (the program's language, else the Windows language;
 `launcher_messages.txt`).
