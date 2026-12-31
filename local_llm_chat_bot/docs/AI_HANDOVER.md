@@ -160,7 +160,7 @@ RepoMA/
 | `workbench_model_calls.py` | `accounted_model_call` (usage ledger, stop, size limit, key redaction) |
 | `workbench_schemas.py` | JSON schema of answers (`answer_schema`), `WORKBENCH_STRUCTURED_OUTPUT` |
 | `workbench_classification.py` | Evidence manifest, `validate_classification`, repair prompt, **citation label canonicalisation** |
-| `workbench_rules.py` | Codebook parsing (pages/blocks, prompts, budgets) |
+| `workbench_rules.py` | Rule text as numbered passages, rule profile, failure reasons |
 | `workbench_materials.py` | Material tree, document kinds, reading plan for long files |
 | `local_document_library.py` | Text extraction (PDF, DOCX, XLSX, TXT, images), chunks, lexical retrieval |
 | `request_runtime.py` | Time limits, cancellation, answer-only JSON preview |
@@ -300,10 +300,16 @@ The client can poll `/api/chat/task/{id}` and cancel with `/api/chat/cancel`.
 
 ### 5.3 Rule preparation (Codebook)
 
-`/api/codebook/prepare` → background job: each page/block parsed by the model (cached notes in
-`codebook_note_cache`, visuals in `codebook_visual_cache`), merged into a rule profile (sections
-when too long), user edits (`/api/codebook/edit`) and **locks** (`/api/codebook/lock`). Locked
-profile = class names, rule ids, pages; enums in the answer schema.
+Since #114 as in the batch: the program reads the **original text** (`rule_documents.convert`, with OCR of pictures),
+the model only lists the classes (`rule_files.detect_classes`, one short request). A picture without readable
+text (flow chart) is described by the model once; one that cannot be read is named on the page, the rest is still
+usable. `workbench_rules.rule_passages` numbers the text without changing it: `S3-2` = page 3, passage 2 (PDF),
+`A12` (Word/TXT); at most 150 passages, because the IDs are allowed values in the answer schema. The profile keeps
+its old shape (`classes`, `global_rules` = the passages, `rules_text: "original"`), so checks, citations, editing
+and older locked profiles work unchanged. Before #114 the model rewrote every page and merged the notes (3+ long
+requests, minutes, cut by Px with GPT-5.5); the user asked for the batch way after seeing 6 s there.
+User edits (`/api/codebook/edit`) and **locks** (`/api/codebook/lock`). Locked profile = class names, passage IDs,
+pages; enums in the answer schema.
 
 ### 5.4 Batch & evaluation
 
@@ -576,9 +582,7 @@ send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_
 use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
 (`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
 more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
-thinking, so all rows of a run stay comparable. Rule preparation continues in smaller steps
-(`SMALLER_STEPS_HELP`): a unit in halves, the merge in sections; finished sections are kept, and a retry goes
-straight to the open ones.
+thinking, so all rows of a run stay comparable.
 
 Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
 help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
@@ -625,8 +629,8 @@ Security model: bound to 127.0.0.1; `WORKBENCH_ALLOW_TEST_HOST` only for tests; 
 
 `workbench_settings.json` (workspace, session, model, language), `python_path.txt` (launcher),
 `logs/assistant.log`, session folders (history, transcript with `multi` turns, usage aggregate incl.
-`by_model`, last BG analysis), codebook profile/job + `codebook_note_cache/`,
-`codebook_visual_cache/`, `material_selections`, `material_cache/` (pre-read), `bg_dossier_cache/`,
+`by_model`, last BG analysis), codebook profile/job, `rule_documents/`, `rule_classes/`,
+`material_selections`, `material_cache/` (pre-read), `bg_dossier_cache/`,
 `model_tests.json`, `evaluation/ground_truth/*.json`, `evaluation/results/<time>_<version>/`,
 `evaluation/draws/`, `rule_classes/`, `rule_versions/`, `vectors/`. JSON written atomically with `format_version`; migrations in
 `workbench_state_files.py` — add one when a format changes; never edit files in place. The user tests
@@ -880,6 +884,9 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #112 model page: header rows repeated inside a table are no models; Mistral/Codestral on #2 are left out
   (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
   ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
+- #113 connections cut by the local proxy get their own message; GPT is sent once more with less thinking.
+- #114 chat rules: original text in numbered passages instead of a rewritten version (5.3). GPT streams were refused
+  above about 2500 tokens, because the raw bytes (about 400 per token) were limited to 1 MB (`STREAM_RAW_FACTOR`).
 
 ---
 
@@ -941,7 +948,7 @@ of the points above have been tested in the meantime.
 | BG / Baugruppe | mechanical assembly to classify |
 | HBG | Hauptbaugruppe (main assembly), used in older scripts |
 | Codebook | rule document defining the classes |
-| Rule profile | the model-parsed, user-locked form of the Codebook in the chat |
+| Rule profile | the original rule text in numbered passages plus the classes, locked by the user in the chat |
 | Rule file | batch input: thesis prompt (P1–P4) or a codebook file |
 | R1 / R2 / R3 | ground-truth versions (R3 = "Referenz final") |
 | Allowed / accepted label set | classes accepted for an ambiguous BG |

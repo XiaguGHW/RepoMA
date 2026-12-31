@@ -154,20 +154,10 @@ class FixtureEnvironment:
                 else:
                     prompt='\n'.join(p.get('text','') for c in body.get('contents',[]) for p in c.get('parts',[]))
                     system='\n'.join(p.get('text','') for p in body.get('system_instruction',{}).get('parts',[]))
-                if 'one section per request' in system:
-                    cls=PROFILE['classes'][0]
-                    if 'SECTION outline' in prompt:
-                        text=json.dumps({'classes':[{'name':cls['name']}]})
-                    elif 'SECTION class' in prompt:
-                        text=json.dumps(cls)
-                    elif 'SECTION general' in prompt:
-                        text=json.dumps({'global_rules':[],'uncertainties':[]})
-                    else:
-                        text=json.dumps({'table_rules':[]})
-                elif 'consolidate page-by-page' in system:
-                    text=json.dumps(PROFILE)
-                elif 'transcribe exactly one' in system:
-                    text=json.dumps({'page':1,'definitions':['Rotationseinheit: rotates objects']})
+                if 'list the classes they define' in system:
+                    text=json.dumps({'classes':[{'name':cls['name'],'quote':''} for cls in PROFILE['classes']],'none_class':None})
+                elif 'classification codebook (a flow chart' in system:
+                    text='Dreht das Objekt -> Rotationseinheit'
                 elif 'You are the Bosch Assembly Assistant' in system:
                     if 'TEST_EMPTY' in prompt:
                         text=''
@@ -178,6 +168,7 @@ class FixtureEnvironment:
                         profile_match=re.search(r'primary rule source\): (\{[^\n]+\})',prompt)
                         profile=json.loads(profile_match.group(1)) if profile_match else PROFILE
                         cls=profile['classes'][0]
+                        rule=(cls['decision_rules'] or profile['global_rules'])[0]
                         reference_match=re.search(r'Classification reference manifest: (\{[^\n]+\})',prompt)
                         references=json.loads(reference_match.group(1)) if reference_match else {}
                         bg_labels=references.get('bg_labels', labels[:1])
@@ -186,8 +177,8 @@ class FixtureEnvironment:
                         answer={'en':'The fixture rotates the object.\n\n| Part | Function |\n|---|---|\n| Motor | Rotation |',
                                 'de':'Die Testbaugruppe dreht das Objekt.', 'zh':'测试装配体使对象旋转。'}[language]
                         classification={'label':'Rotation' if 'TEST_UNKNOWN' in prompt else cls['name'], 'confidence':'high',
-                            'alternative_label':'','codebook_rule_ids':[cls['decision_rules'][0]['id']],
-                            'codebook_rule_pages':[] if references.get('codebook_source_kind')=='nonpaged' else [1],
+                            'alternative_label':'','codebook_rule_ids':[rule['id']],
+                            'codebook_rule_pages':[] if references.get('codebook_source_kind')=='nonpaged' else (rule['pages'] or [1]),
                             'codebook_rule_refs':rule_labels[:1],
                             'evidence_labels':bg_labels[:1], 'bg_evidence_pages':bg_labels[:1], 'uncertainties':[]}
                         # AUTO and EXPLANATION MODE: like a real model, classify only when the

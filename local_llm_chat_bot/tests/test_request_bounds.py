@@ -115,7 +115,7 @@ class ApiBounds(unittest.TestCase):
         before = len(self.f.calls)
         profile = self.post("/api/codebook/prepare", {"path": str(rules)})
         self.assertEqual(profile["status"], "draft")
-        self.assertGreaterEqual(len(self.f.calls) - before, 9)  # >= 8 section calls + merge
+        self.assertEqual(len(self.f.calls) - before, 1)  # the program reads the text, the model lists the classes
         self.post("/api/codebook/lock", {})
         for index in range(6):
             (self.f.bg_a / f"part_{index}.txt").write_text(f"FIXTURE part {index} rotates.", encoding="utf-8")

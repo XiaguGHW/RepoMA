@@ -55,7 +55,7 @@ class ResponseRounds(unittest.TestCase):
                 "label": "Rotationseinheit",
                 "confidence": "high",
                 "alternative_label": "",
-                "codebook_rule_ids": ["rotation-1"],
+                "codebook_rule_ids": ["A1"],
                 "codebook_rule_pages": [],
                 "codebook_rule_refs": [rules["chunks"][0]["label"]],
                 "evidence_labels": [source["chunks"][0]["label"]],

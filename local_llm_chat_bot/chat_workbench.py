@@ -64,16 +64,13 @@ try:
                                        require_model_success)
     # Re-exported for tests and diagnostics scripts.
     from workbench_model_calls import accounted_model_call, connector_failure  # noqa: F401
-    from workbench_structured import Attempt, CallTask, StructuredCallError, call_model_text, structured_call
+    from workbench_structured import Attempt, CallTask, StructuredCallError, call_model_text
     from workbench_schemas import answer_schema, structured_output_enabled
-    from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_JSON_REPAIR_SYSTEM,
-                                 CODEBOOK_MERGE_SYSTEM, CODEBOOK_PAGE_SYSTEM, CODEBOOK_RECOMMENDED_MODEL,
-                                 CODEBOOK_SECTION_SYSTEM, CodebookParseBudget, CodebookPrepareError,
-                                 classify_model_failure, codebook_notes_text, codebook_piece_request,
-                                 codebook_text_units, codebook_unit_key, codebook_unit_label, json_error_detail,
-                                 load_codebook_note_cache, local_timestamp, namespace_duplicate_rule_ids,
-                                 nonpaged_references, parse_codebook_note, rule_id_conflicts, split_codebook_piece,
-                                 with_blocks)
+    from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_RECOMMENDED_MODEL,
+                                 CodebookPrepareError, classify_model_failure, local_timestamp,
+                                 original_rules_draft, rule_id_conflicts, rule_passages, with_blocks)
+    import rule_documents
+    import rule_files
     from workbench_materials import (BG_DOSSIER_CACHE_VERSION, BG_DOSSIER_FORMAT, BG_DOSSIER_RETRY_TOKENS,
                                      BG_DOSSIER_SHORTEN, BG_DOSSIER_TOKENS, MATERIAL_GROUP_FORMAT,
                                      MATERIAL_GROUP_NOTE_VERSION, MATERIAL_GROUP_TOKENS, MATERIAL_KIND_LINE,
@@ -688,9 +685,6 @@ def require_unique_rule_ids(draft: dict | None, status: int = 400) -> None:
         raise HTTPException(status, ui_message(ACTIVE, 'rules.duplicate_ids', ids=", ".join(conflicts[:20])))
 
 
-CODEBOOK_BUDGET = CodebookParseBudget()
-
-
 def model_text(data: Session, connector: Any, task: CallTask, context: UIMessage, *,
                usage_records: list | None = None,
                before_attempt: Callable[[Attempt, int], None] | None = None) -> str:
@@ -703,31 +697,6 @@ def model_text(data: Session, connector: Any, task: CallTask, context: UIMessage
         raise model_request_failed(failed.failure, context) from None
 
 
-def parse_codebook_draft_with_repair(connector: LLMConnector, raw: str, *, data: Session, usage_records=None,
-                                     on_call=None, output_tokens: int | None = None) -> tuple[dict, dict | None]:
-    """Parse the final Codebook JSON, making one syntax-only repair attempt if needed."""
-    try:
-        return parse_codebook_draft(raw), None
-    except (ValueError, json.JSONDecodeError) as initial_error:
-        if isinstance(initial_error, UIValidationError) and initial_error.ui_message.message_key != 'rules.model_json':
-            raise  # Structurally valid JSON without usable classes: a syntax repair cannot help.
-        repair_prompt = (
-            "The candidate Codebook JSON below could not be parsed. Repair its JSON syntax only; "
-            "do not summarize, add, omit, translate, or change any factual content.\n"
-            f"Parser error: {initial_error}\n\n--- CANDIDATE JSON ---\n{raw}"
-        )
-        tokens = output_tokens or CODEBOOK_BUDGET.repair_output_tokens
-        task = CallTask(CODEBOOK_JSON_REPAIR_SYSTEM, repair_prompt, (Attempt(tokens),))
-        repaired = model_text(data, connector, task, ui_message(data, 'model.context_codebook_repair'),
-                              usage_records=usage_records,
-                              before_attempt=(lambda _attempt, _number: on_call()) if on_call else None)
-        repair_usage = connector.get_last_token_usage() or {}
-        try:
-            return parse_codebook_draft(repaired), repair_usage
-        except (ValueError, json.JSONDecodeError) as repair_error:
-            raise UIValidationError(ui_message(data, 'rules.repair_invalid', detail=error_copy(repair_error, data))) from initial_error
-
-
 # ---------------------------------------------------------------------------
 # Observable Codebook preparation
 #
@@ -735,7 +704,7 @@ def parse_codebook_draft_with_repair(connector: LLMConnector, raw: str, *, data:
 # log, final result or classified failure).  The record lives in memory while
 # the job runs and is mirrored to AI_Bot_State/codebook_task.json, so a page
 # reload or a restarted program can show the latest final state.  The rule
-# profile itself is written only after every unit, the merge and validation
+# profile itself is written only after reading, the class list and validation
 # succeeded; a failed or cancelled attempt never replaces existing rules.
 # ---------------------------------------------------------------------------
 CODEBOOK_JOB_GUARD = threading.Lock()
@@ -751,7 +720,6 @@ class CodebookJob:
 
     def __init__(self, path: Path, file_type: str, model: str, request_id: str = "", previous: dict | None = None):
         self.calls = 0
-        self.call_limit = CODEBOOK_BUDGET.max_total_calls
         self.usages: list[dict] = []
         try:
             size = path.stat().st_size
@@ -764,10 +732,6 @@ class CodebookJob:
             "model": model, "unit_kind": "page" if file_type == "pdf" else "block",
             "progress": {}, "units_total": None, "started_at": now, "updated_at": now, "finished_at": None,
             "result": None, "failure": None, "log": [], "calls": 0,
-            "budget": {"unit_output_tokens": CODEBOOK_BUDGET.unit_output_tokens,
-                       "max_attempts_per_unit": CODEBOOK_BUDGET.max_attempts_per_unit,
-                       "max_calls_per_unit": CODEBOOK_BUDGET.max_calls_per_unit,
-                       "max_total_calls": CODEBOOK_BUDGET.max_total_calls},
             "previous_profile": previous,
         }
         self.event("reading", "rulejob.log.started", name=path.name, type=file_type.upper(), model=model)
@@ -796,8 +760,6 @@ class CodebookJob:
             self.publish()
 
     def count_call(self) -> None:
-        if self.calls >= self.call_limit:
-            raise CodebookPrepareError("call_limit", self.record["stage"], params={"limit": self.call_limit})
         self.calls += 1
         self.publish()  # The page shows the call count while the request is in flight.
 
@@ -874,224 +836,6 @@ def load_codebook_job() -> dict | None:
     return record
 
 
-# Failures where the same content in smaller requests can succeed: the answer was too long, or it took so
-# long that the local proxy closed the silent connection (Px: 30 s for the whole answer, see AI_HANDOVER 7.5).
-SMALLER_STEPS_HELP = ("output_limit", "proxy_idle")
-
-
-def parse_codebook_unit(job: CodebookJob, data: Session, connector: LLMConnector, unit: dict,
-                        total: int, file_type: str) -> list[dict]:
-    """Parse one unit within CODEBOOK_BUDGET; returns complete JSON notes only."""
-    budget = CODEBOOK_BUDGET
-    reference = {key: unit[key] for key in ("kind", "number", "first", "last") if key in unit}
-    tried = {"levels": 0}
-
-    def attempts() -> int:
-        return tried["levels"]
-
-    def request(piece: dict, tokens: int) -> tuple[dict | None, tuple[str, dict, str] | None]:
-        files, prompt, source = codebook_piece_request(unit, piece, total, file_type)
-        # One attempt per piece: after an output-limit stop, run() splits the piece instead.
-        task = CallTask(CODEBOOK_PAGE_SYSTEM, prompt, (Attempt(tokens),), files=files)
-        try:
-            raw = call_model_text(data, connector, task, usage_records=job.usages,
-                                  before_attempt=lambda _attempt, _number: job.count_call())
-        except StructuredCallError as failed:
-            return None, (failed.reason, failed.params, failed.technical)
-        note = parse_codebook_note(raw)
-        if note is None:
-            if not str(raw).strip():
-                raise CodebookPrepareError("invalid_json", "parsing", unit=reference, technical=str(raw)[:800])
-            # The response is complete (its stop reason was checked) but not
-            # valid JSON.  A page note is only input to the merge, so its text
-            # is passed on as is instead of failing the whole Codebook or
-            # paying for the page again.  The final profile is still validated
-            # strictly, and the page is flagged for review before locking.
-            note = {"unparsed_note": str(raw).strip()[:20000]}
-            job.record.setdefault("unparsed_units", []).append(dict(reference, detail=json_error_detail(raw)[:600]))
-            job.event("parsing", "rulejob.log.note_unparsed", level="warning", unit=codebook_unit_label(reference))
-        note["source"] = source
-        return note, None
-
-    def run(piece: dict, level: int) -> list[dict]:
-        tried["levels"] = max(tried["levels"], level + 1)
-        note, failure = request(piece, budget.unit_output_tokens if level == 0 else budget.part_output_tokens)
-        if note is not None:
-            return [note]
-        reason, params, technical = failure or ("model_error", {}, "")
-        if reason not in SMALLER_STEPS_HELP:
-            raise CodebookPrepareError(reason, "parsing", unit=reference, technical=technical, params=params)
-        parts = split_codebook_piece(piece, budget.min_split_chars) if level < budget.max_split_depth else None
-        if parts:
-            job.event("parsing", "rulejob.log.retry_split_idle" if reason == "proxy_idle" else "rulejob.log.retry_split", level="warning", unit=codebook_unit_label(reference),
-                      attempt=level + 2, limit=budget.max_attempts_per_unit)
-            return [note for part in parts for note in run(part, level + 1)]
-        # Already at the full ceiling and split once (or not splittable): stop.
-        raise CodebookPrepareError(reason, "parsing", unit=reference, attempts=attempts(),
-                                   technical=technical, params=params)
-
-    if unit["kind"] == "page":
-        piece = {"native": unit["native_text"], "ocr": unit["ocr_text"], "part": (1, 1)}
-    else:
-        piece = {"chunks": unit["chunks"], "part": (1, 1)}
-    return run(piece, 0)
-
-
-def merge_codebook_notes(job: CodebookJob, data: Session, connector: LLMConnector,
-                         notes: list[list[dict]], nonpaged: bool,
-                         cache: tuple[dict, Path] | None = None) -> str:
-    """Merge every unit's notes into profile JSON.
-
-    One request first; on an output-limit stop, or when the local proxy closed
-    the silent connection, the profile is merged section by section (see CodebookParseBudget) instead of asking for ever longer
-    single responses.
-    """
-    budget = CODEBOOK_BUDGET
-    notes_text = codebook_notes_text(notes, nonpaged)
-    prompt = (f"Consolidate every Codebook {'text-block' if nonpaged else 'page'} note below. "
-              "All classes, tables and boundary rules must be retained.")
-    if nonpaged:
-        prompt += (" This Codebook has no physical pages: cite the supplied block numbers in \"blocks\" and "
-                   "\"evidence_blocks\" and leave \"pages\" and \"evidence_pages\" empty.")
-    prompt += "\n\n" + notes_text
-    task = CallTask(CODEBOOK_MERGE_SYSTEM, prompt, CallTask.ladder(*budget.merge_output_tokens))
-    # Sections saved by an earlier try: one request was not enough then, continue with the open sections.
-    if cache and any(str(key).startswith("section:") for key in cache[0]):
-        return json.dumps(merge_codebook_sections(job, data, connector, notes_text, cache), ensure_ascii=False)
-    reason = ""
-    try:
-        return call_model_text(data, connector, task, usage_records=job.usages,
-                               before_attempt=lambda _attempt, _number: job.count_call())
-    except StructuredCallError as failed:
-        reason = failed.reason
-        if reason not in SMALLER_STEPS_HELP:
-            raise CodebookPrepareError(reason, "merging", technical=failed.technical, params=failed.params)
-    job.event("merging", "rulejob.log.merge_sectioned_idle" if reason == "proxy_idle" else "rulejob.log.merge_sectioned",
-              tokens=budget.section_output_tokens[0])
-    return json.dumps(merge_codebook_sections(job, data, connector, notes_text, cache), ensure_ascii=False)
-
-
-def parse_section(raw: str) -> dict:
-    result = parse_codebook_note(raw)
-    if result is None:
-        raise ValueError("section response is not a JSON object")
-    return result
-
-
-class SectionCache:
-    """Merge sections that succeeded before (same notes, request and model) are
-    reused, so a retry after a dropped connection pays only for the rest."""
-
-    def __init__(self, cache: tuple[dict, Path], job: "CodebookJob", label: UIMessage):
-        self.entries, self.path, self.job, self.label = cache[0], cache[1], job, label
-
-    def get(self, key: str) -> dict | None:
-        stored = self.entries.get(key)
-        if isinstance(stored, list) and stored:
-            self.job.event("merging", "rulejob.log.section_reused", section=self.label)
-            return dict(stored[0])
-        return None
-
-    def put(self, key: str, value: dict) -> None:
-        self.entries[key] = [value]
-        try:
-            write_json_atomically(self.path, self.entries)
-        except OSError:
-            pass
-
-
-def merge_codebook_sections(job: CodebookJob, data: Session, connector: LLMConnector, notes_text: str,
-                            cache: tuple[dict, Path] | None = None) -> dict:
-    """Outline, one request per class, general rules and table rules; assembled locally.
-
-    The notes travel in the system prompt so Claude's prompt cache serves the
-    repeated input; each section is one request with the normal ceiling.
-    """
-    budget = CODEBOOK_BUDGET
-    system = CODEBOOK_SECTION_SYSTEM + notes_text
-
-    def section(label: UIMessage, request: str, current: int | None, total: int | None) -> dict:
-        # A section that succeeded before (same notes, request and model) is
-        # reused, so a retry after a dropped connection pays only for the rest.
-        key = "section:" + hashlib.sha256(f"{system}\0{request}".encode("utf-8")).hexdigest()[:24]
-
-        def before_attempt(_attempt: Attempt, number: int) -> None:
-            if number == 1:
-                if total is None:
-                    job.event("merging", "rulejob.log.merge_outline", progress={}, section=label)
-                else:
-                    job.event("merging", "rulejob.log.merge_section", progress={"current": current, "total": total},
-                              current=current, total=total, section=label)
-            job.count_call()
-
-        task = CallTask(system, request, CallTask.ladder(*budget.section_output_tokens))
-        try:
-            return structured_call(data, connector, task, parse_section, usage_records=job.usages,
-                                   before_attempt=before_attempt,
-                                   cache=SectionCache(cache, job, label) if cache else None, cache_key=key)
-        except StructuredCallError as failed:
-            if failed.reason == "invalid":
-                raise CodebookPrepareError("invalid_json", "merging", technical=failed.raw[:800])
-            if failed.reason == "output_limit":
-                raise CodebookPrepareError("section_output_limit", "merging", attempts=failed.attempts,
-                                           technical=failed.technical, params={"section": label})
-            raise CodebookPrepareError(failed.reason, "merging", technical=failed.technical, params=failed.params)
-
-    outline = section(UIMessage("rulejob.section.outline", "zh"),
-                      'SECTION outline. Return {"classes":[{"name":"exact official class name"}]} listing every '
-                      'classification class defined in the notes, in Codebook order. Names only.', None, None)
-    names: list[str] = []
-    for item in outline.get("classes", []) if isinstance(outline.get("classes"), list) else []:
-        name = str((item.get("name") if isinstance(item, dict) else item) or "").strip()
-        if name and name.casefold() not in {known.casefold() for known in names}:
-            names.append(name)
-    if not names:
-        raise CodebookPrepareError("no_rules", "merging", technical="The class outline contains no class",
-                                   params={"detail": UIMessage("rules.classes_empty", "zh")})
-    if len(names) > budget.max_merge_classes:
-        raise CodebookPrepareError("call_limit", "merging", params={"limit": budget.max_merge_classes},
-                                   technical=f"{len(names)} classes exceed max_merge_classes")
-    total = len(names) + 2
-    classes = []
-    for index, name in enumerate(names, start=1):
-        key = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-") or "class"
-        result = section(UIMessage("rulejob.section.class", "zh", name=name),
-                         f'SECTION class. Return {{"name":{json.dumps(name, ensure_ascii=False)},"definition":"...",'
-                         f'"decision_rules":[{{"id":"{key}-rule-1","text":"...","pages":[1]}}],'
-                         f'"boundaries":[{{"id":"{key}-boundary-1","text":"...","pages":[1]}}],"evidence_pages":[1]}} '
-                         f'for the class {json.dumps(name, ensure_ascii=False)} only, with every decision rule and '
-                         'boundary/exclusion rule that applies to it.', index, total)
-        result["name"] = name  # The outline fixes the exact official name.
-        classes.append(result)
-    general = section(UIMessage("rulejob.section.general", "zh"),
-                      'SECTION general. Return {"global_rules":[{"id":"global-1","text":"...","pages":[1]}],'
-                      '"uncertainties":["..."]} with rules that apply to all classes (procedure, counting, required '
-                      'fields) and the uncertainties noted. Do not repeat class-specific rules.', total - 1, total)
-    tables = section(UIMessage("rulejob.section.tables", "zh"),
-                     'SECTION tables. Return {"table_rules":[{"id":"table-1","text":"meaning of the table rule",'
-                     '"pages":[1],"table":{"columns":["..."],"rows":[["..."]]}}]} for the decision tables. Keep only '
-                     'classification-relevant rows with short cells; return {"table_rules":[]} if there are none.',
-                     total, total)
-    return {"classes": classes,
-            "global_rules": general.get("global_rules", []) if isinstance(general.get("global_rules"), list) else [],
-            "table_rules": tables.get("table_rules", []) if isinstance(tables.get("table_rules"), list) else [],
-            "uncertainties": general.get("uncertainties", []) if isinstance(general.get("uncertainties"), list) else []}
-
-
-# Completed page/block notes are kept per file content, model and parsing
-# prompt, so a retry after a failed merge or a dropped connection does not
-# pay for pages that already succeeded.  Notes are complete JSON only.
-CODEBOOK_NOTES_VERSION = hashlib.sha256(json.dumps([
-    CODEBOOK_PAGE_SYSTEM, CODEBOOK_BUDGET.unit_output_tokens, CODEBOOK_BUDGET.part_output_tokens,
-    CODEBOOK_BUDGET.max_split_depth, CODEBOOK_BUDGET.min_split_chars,
-]).encode("utf-8")).hexdigest()[:12]
-
-
-def codebook_note_cache_path(file_sha: str, model: str) -> Path:
-    identity = hashlib.sha256(f"{model}\0{CODEBOOK_NOTES_VERSION}".encode("utf-8")).hexdigest()[:12]
-    return app_state_home() / "codebook_note_cache" / f"{file_sha[:20]}_{identity}.json"
-
-
 def read_codebook_source(data: Session, path: Path, file_type: str, job: CodebookJob) -> tuple[bytes, str | None, dict]:
     """The rule file's bytes, its text encoding (TXT) and its extracted document."""
     encoding = None
@@ -1117,129 +861,101 @@ def read_codebook_source(data: Session, path: Path, file_type: str, job: Codeboo
     return raw_bytes, encoding, document
 
 
-def codebook_units_of(data: Session, path: Path, file_type: str, document: dict, encoding: str | None,
-                      job: CodebookJob) -> tuple[list[dict], list[dict], dict]:
-    """(page records, units to parse, OCR status): pages of a PDF, text blocks otherwise."""
-    records: list[dict] = []
-    if file_type == "pdf":
-        ocr_runtime = data["documents"].ocr_runtime_status()
-
-        def extracted(current: int, total: int) -> None:
-            check_request(data)
-            job.event("extracting", "rulejob.stage.extracting_pdf_page", progress={"current": current, "total": total},
-                      current=current, total=total)
-        try:
-            records = data["documents"].codebook_page_records(path, app_state_home() / "codebook_visual_cache",
-                                                              progress=extracted)
-        except (RequestCancelled, RequestTimedOut):
-            raise
-        except Exception as exc:
-            raise CodebookPrepareError("unreadable", "extracting", technical=f"{type(exc).__name__}: {exc}") from exc
-        if not records:
-            raise CodebookPrepareError("empty_file", "extracting")
-        units = [{"kind": "page", "number": record["page"], "page_type": record["page_type"],
-                  "native_text": record["native_text"], "ocr_text": record["ocr_text"],
-                  "ocr_status": record["ocr_status"], "image_path": record["image_path"]} for record in records]
-    else:
-        ocr_runtime = {"available": False, "status": f"not applicable to {file_type.upper()}"}
-        units = codebook_text_units(document.get("chunks", []))
-        if not units:
-            raise CodebookPrepareError("empty_file", "extracting")
-        if encoding:
-            job.event("extracting", "rulejob.log.txt_decoded", encoding=encoding, blocks=len(document.get("chunks", [])))
-    return records, units, ocr_runtime
+RULE_ANSWER_TOKENS = 8192   # a ceiling for the class list or one picture, not a charge
+MAX_RULE_PICTURES = 20      # pictures without readable text that the model describes
 
 
-def parse_codebook_units(job: CodebookJob, data: Session, connector: LLMConnector, units: list[dict], file_type: str,
-                         note_cache_path: Path) -> tuple[list[list[dict]], int, dict]:
-    """Notes of every unit (cached units are reused); (notes, reused units, note cache)."""
-    nonpaged = file_type != "pdf"
-    notes: list[list[dict]] = []
-    note_cache = load_codebook_note_cache(note_cache_path)
-    job.event("parsing", "rulejob.log.cache_status", reusable=sum(codebook_unit_key(unit) in note_cache for unit in units),
-              total=len(units), file=note_cache_path.name)
-    reused_units = 0
-    for index, unit in enumerate(units, start=1):
-        if nonpaged:
-            job.event("parsing", "rulejob.stage.parsing_blocks", current=index, total=len(units),
-                      first=unit["first"], last=unit["last"],
-                      progress={"current": index, "total": len(units), "first": unit["first"], "last": unit["last"],
-                                "blocks": unit["blocks_total"]})
-        else:
-            job.event("parsing", "rulejob.stage.parsing_page", current=unit["number"], total=len(units),
-                      progress={"current": unit["number"], "total": len(units)})
-        key = codebook_unit_key(unit)
-        if key in note_cache:
-            reused_units += 1
-            if any("unparsed_note" in note for note in note_cache[key]):
-                job.record.setdefault("unparsed_units", []).append(
-                    {name: unit[name] for name in ("kind", "number", "first", "last") if name in unit})
-            job.event("parsing", "rulejob.log.unit_reused", unit=codebook_unit_label(
-                {name: unit[name] for name in ("kind", "number", "first", "last") if name in unit}))
-            notes.append(note_cache[key])
-            continue
-        unit_notes = parse_codebook_unit(job, data, connector, unit, len(units), file_type)
-        notes.append(unit_notes)
-        note_cache[key] = unit_notes
-        try:
-            write_json_atomically(note_cache_path, note_cache)
-        except OSError:
-            pass  # Reuse is an optimisation only.
-    return notes, reused_units, note_cache
+def rule_request(data: Session, connector: LLMConnector, job: CodebookJob, system: str, question: str,
+                 files: list[str] | None = None) -> str:
+    task = CallTask(system, question, (Attempt(RULE_ANSWER_TOKENS),), files=files or [])
+    return call_model_text(data, connector, task, usage_records=job.usages,
+                           before_attempt=lambda _attempt, _number: job.count_call()).strip()
 
 
-def codebook_draft(job: CodebookJob, data: Session, connector: LLMConnector, merged: str) -> dict:
-    """The merged notes as a validated draft (one JSON syntax repair at most)."""
+def original_rule_text(data: Session, connector: LLMConnector, path: Path, job: CodebookJob) -> tuple[str, list[dict]]:
+    """The rule text as the batch reads it, with the text of its pictures; and the pictures nobody could read.
+
+    A picture without readable text (a flow chart) is described by the model, once per picture and model."""
+    cache = app_state_home() / "rule_documents"
+    library = data["documents"]
+    ocr = library._ocr_page_image if library.ocr_runtime_status().get("available") else None
     try:
-        draft, _ = parse_codebook_draft_with_repair(connector, merged, data=data, usage_records=job.usages,
-                                                    on_call=job.count_call)
-    except UIValidationError as exc:
-        key = exc.ui_message.message_key
-        if key in {"rules.classes_required", "rules.classes_empty", "rules.class_definitions"}:
-            raise CodebookPrepareError("no_rules", "merging", technical=str(exc), params={"detail": exc.ui_message}) from exc
-        raise CodebookPrepareError("invalid_json", "merging", technical=str(exc)) from exc
-    except UIRequestError as exc:
-        reason, params = classify_model_failure(exc)
-        raise CodebookPrepareError("invalid_json" if reason == "output_limit" else reason, "merging",
-                                   technical=str(exc), params=params) from exc
-    return draft
+        converted = rule_documents.convert(path, cache, ocr)
+    except ValueError as exc:
+        raise CodebookPrepareError("empty_file", "extracting", technical=str(exc)) from exc
+    except Exception as exc:
+        raise CodebookPrepareError("unreadable", "extracting", technical=f"{type(exc).__name__}: {exc}") from exc
+    text, unread = converted["text"].lstrip("\ufeff"), []
+    pictures = [item for item in converted["pictures"] if item["state"] in ("describe", "no_ocr")]
+    for index, item in enumerate(pictures, start=1):
+        check_request(data)
+        description = ""
+        if index <= MAX_RULE_PICTURES:
+            job.event("extracting", "rulejob.stage.picture", current=index, total=len(pictures))
+            file = rule_documents.picture_file(path, cache, item["id"])
+            saved = file.with_name(f"description_{item['id']}_{hashlib.sha256(connector.model_name.encode()).hexdigest()[:10]}.txt")
+            try:
+                description = saved.read_text(encoding="utf-8") if saved.is_file() else rule_request(
+                    data, connector, job, rule_documents.DESCRIBE_SYSTEM, rule_documents.DESCRIBE_QUESTION, [str(file)])
+                if description:
+                    saved.write_text(description, encoding="utf-8")
+            except StructuredCallError as failed:  # the text is still usable; the page names the picture
+                logging.warning("Rule picture %s not described: %s", item["id"], failed)
+        if description:
+            text = text.replace(rule_documents.picture_marker(item),
+                                rule_documents.picture_marker({**item, "state": "described", "description": description}))
+        else:
+            unread.append({"id": item["id"], "page": item.get("page")})
+    if not re.sub(r"(?m)^(--- Seite \d+ ---|\[.* – (nicht gelesen|kein Text erkannt).*\])$", "", text).strip():
+        raise CodebookPrepareError("empty_file", "extracting")
+    return text, unread
 
 
 def prepare_codebook_profile(data: Session, path: Path, model: str, job: CodebookJob | None = None) -> dict:
-    """Read, parse, merge and validate a Codebook into an unsaved draft profile."""
+    """An unsaved draft profile: the original rule text in numbered passages, and the classes it defines.
+
+    As in the batch: the program reads the text, the model only lists the classes (one short request)."""
     file_type = CODEBOOK_FILE_TYPES.get(path.suffix.lower())
     if not file_type:
         raise CodebookPrepareError("unreadable", "reading", technical=f"Unsupported rule file type {path.suffix}")
     job = job or CodebookJob(path, file_type, model, data.get("operation_id", ""))
-    raw_bytes, encoding, document = read_codebook_source(data, path, file_type, job)
     connector = LLMConnector(model, data["llm"].api_key, session_id=f"codebook_{os.urandom(6).hex()}")
-    records, units, ocr_runtime = codebook_units_of(data, path, file_type, document, encoding, job)
-    nonpaged = file_type != "pdf"
-    job.record["units_total"] = len(units)
-    job.call_limit = CODEBOOK_BUDGET.call_limit(len(units))
-    note_cache_path = codebook_note_cache_path(hashlib.sha256(raw_bytes).hexdigest(), model)
-    notes, reused_units, note_cache = parse_codebook_units(job, data, connector, units, file_type, note_cache_path)
-    job.event("merging", "rulejob.stage.merging", progress={})
-    merged = merge_codebook_notes(job, data, connector, notes, nonpaged, (note_cache, note_cache_path))
-    draft = codebook_draft(job, data, connector, merged)
-    if nonpaged:
-        nonpaged_references(draft)
-    rule_id_renames = namespace_duplicate_rule_ids(draft)
-    usage = summarize_usage(job.usages)
-    chunk_count = len(document.get("chunks", []))
+    # Same file prepared again on purpose: ask again instead of showing the saved class list.
+    again = load_codebook_profile().get("sha256") == file_digest(path)
+    _raw_bytes, encoding, document = read_codebook_source(data, path, file_type, job)
+    text, unread = original_rule_text(data, connector, path, job)
+    check_request(data)
+    paged = file_type == "pdf"
+    job.event("parsing", "rulejob.stage.classes", progress={})
+    try:
+        found = rule_files.detect_classes(text, lambda system, question: rule_request(data, connector, job, system, question),
+                                          app_state_home() / "rule_classes", refresh=again)
+    except StructuredCallError as failed:
+        raise CodebookPrepareError(failed.reason, "parsing", technical=failed.technical, params=failed.params) from failed
+    except ValueError as exc:
+        if "No classes found" in str(exc):
+            raise CodebookPrepareError("no_rules", "parsing", technical=str(exc),
+                                       params={"detail": UIMessage("rules.classes_empty", "zh")}) from exc
+        raise CodebookPrepareError("invalid_json", "parsing", technical=str(exc)) from exc
+    passages = rule_passages(text, paged, [item["name"] for item in found["classes"]])
+    if encoding:
+        job.event("parsing", "rulejob.log.txt_decoded", encoding=encoding, blocks=len(passages))
+    job.record["units_total"] = len(passages)
+    draft = parse_codebook_draft(json.dumps(original_rules_draft(passages, found["classes"])))
+    pages = {page for item in passages for page in item["pages"]}
     return {"status": "draft", "source_path": str(path), "source_name": path.name, "sha256": file_digest(path),
-            "source_type": file_type, "unit_kind": "block" if nonpaged else "page",
+            "source_type": file_type, "unit_kind": "page" if paged else "block", "rules_text": "original",
             "source_encoding": encoding,
             "prepared_at": local_timestamp(), "parser_model": connector.last_response_model or model,
             "requested_model": model,
-            "page_count": len(records) or chunk_count, "block_count": chunk_count if nonpaged else None,
-            "page_groups": len(units), "usage": usage, "draft": draft, "document_id": document["id"],
-            "parse_calls": job.calls, "reused_units": reused_units,
-            "unparsed_units": [{key: item[key] for key in ("kind", "number", "first", "last") if key in item}
-                               for item in job.record.get("unparsed_units", [])],
-            "page_records": [{key: record[key] for key in ("page", "page_type", "ocr_status", "embedded_image_count")} for record in records],
-            "page_transcriptions": [json.dumps(unit_notes, ensure_ascii=False) for unit_notes in notes],
-            "ocr_runtime": ocr_runtime, "rule_id_renames": rule_id_renames}
+            "page_count": max(pages, default=0) if paged else len(passages),
+            "block_count": None if paged else len(passages), "page_groups": len(passages),
+            "usage": summarize_usage(job.usages), "draft": draft, "document_id": document["id"],
+            "parse_calls": job.calls, "unread_pictures": unread,
+            "classes_not_in_text": [item["name"] for item in found["classes"] if not item["in_text"]],
+            "tokens": rule_files.estimated_tokens(text),
+            "ocr_runtime": data["documents"].ocr_runtime_status() if file_type != "txt"
+            else {"available": False, "status": "not applicable to TXT"}}
 
 
 def run_codebook_job(data: Session, job: CodebookJob, path: Path, model: str) -> dict:
@@ -3594,10 +3310,7 @@ def codebook_task_status():
     profile = load_codebook_profile()
     default = (task or {}).get("model") or profile.get("requested_model") or ""
     return {"task": task, "running": bool(task and task.get("state") == "running"),
-            "default_model": default, "recommended_model": CODEBOOK_RECOMMENDED_MODEL,
-            "budget": {"unit_output_tokens": CODEBOOK_BUDGET.unit_output_tokens,
-                       "max_attempts_per_unit": CODEBOOK_BUDGET.max_attempts_per_unit,
-                       "max_total_calls": CODEBOOK_BUDGET.max_total_calls}}
+            "default_model": default, "recommended_model": CODEBOOK_RECOMMENDED_MODEL}
 
 
 @app.post("/api/codebook/prepare")

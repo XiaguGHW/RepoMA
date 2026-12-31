@@ -139,7 +139,8 @@ class RequestBounds(unittest.TestCase):
                     timeout=.1 if mode == 'timeout' else 2,
                     max_response_chars=262144 if mode == 'timeout' else 1024))
                 started = time.monotonic()
-                with patch('llm_connector_with_prompt_caching.OpenAI', side_effect=client):
+                with patch('llm_connector_with_prompt_caching.OpenAI', side_effect=client), \
+                        patch('llm_connector_with_prompt_caching.STREAM_RAW_FACTOR', 4):
                     with self.assertRaises(RequestTimedOut if mode == 'timeout' else ResponseLimitExceeded):
                         connector.ask_about_files([], 'test', stream=True)
                 self.assertLess(time.monotonic() - started, .5)

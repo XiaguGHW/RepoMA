@@ -331,6 +331,10 @@ def reading_hints(data: Session, selected: list[dict]) -> dict[str, Any]:
         for word in re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", str(item.get("name", ""))):
             rule_terms.add(word.casefold())
         texts = [str(item.get("definition", ""))] + [str(rule.get("text", "")) for rule in item.get("decision_rules", []) if isinstance(rule, dict)]
+        # Original rule text: the passages that name the class.
+        name = str(item.get("name", "")).casefold()
+        texts += [str(rule.get("text", "")) for rule in profile.get("global_rules", [])
+                  if isinstance(rule, dict) and name and name in str(rule.get("text", "")).casefold()]
         for word in re.findall(r"[A-Za-zÄÖÜäöüß]{8,}", " ".join(texts)):
             rule_terms.add(word.casefold())
     rule_terms -= _RULE_STOPWORDS
