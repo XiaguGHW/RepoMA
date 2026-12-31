@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #115.
+State: 31 December 2026, `main` after PR #116.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#115)
+17. History (PRs #1–#116)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -305,7 +305,12 @@ Since #114 as in the batch: the program reads the **original text** (`rule_docum
 the model only lists the classes (`rule_files.detect_classes`, one short request). A picture without readable
 text (flow chart) is described by the model once; one that cannot be read is named on the page, the rest is still
 usable. `workbench_rules.rule_passages` numbers the text without changing it: `S3-2` = page 3, passage 2 (PDF),
-`A12` (Word/TXT); at most 150 passages, because the IDs are allowed values in the answer schema. The profile keeps
+`A12` (Word/TXT); at most 150 passages, because the IDs are allowed values in the answer schema. Since #116
+`class_owners` finds the section of each class (a line that opens with the class name, also after "Klasse 2:" or a
+number, up to the next class or chapter heading): one passage up to about 1000 characters, longer ones cut at line
+ends, every part with `"class": name` (shown under the ID, sent to the model). When in doubt no label: class lists,
+table rows, sentences like "6.1 Greifer als Endeffektor", and after 3000 characters. A heading without a number after
+the last class is not recognised, so up to 3000 characters after it can carry that class. The profile keeps
 its old shape (`classes`, `global_rules` = the passages, `rules_text: "original"`), so checks, citations, editing
 and older locked profiles work unchanged. Before #114 the model rewrote every page and merged the notes (3+ long
 requests, minutes, cut by Px with GPT-5.5); the user asked for the batch way after seeing 6 s there.
@@ -860,7 +865,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#115)
+## 17. History (PRs #1–#116)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -904,6 +909,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   were limited to 1 MB (`STREAM_RAW_FACTOR`).
 - #115 after a timeout of the local proxy one more request with less thinking, with a note (7.5); no refused
   format requests for Claude Sonnet/Opus 5.5.
+- #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
 
 ---
 

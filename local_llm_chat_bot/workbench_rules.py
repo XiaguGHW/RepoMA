@@ -166,9 +166,12 @@ def split_text_in_half(text: str) -> tuple[str, str]:
 # -- original text as numbered passages ------------------------------------------------------
 
 PASSAGE_CHARS = 280    # short enough to cite, long enough to keep a rule together
+CLASS_CHARS = 1000     # the definition of one class stays in one passage up to this length
 MAX_PASSAGES = 150     # every passage ID is an allowed value in the answer schema
 _PAGE_HEAD = re.compile(r"^--- Seite (\d+) ---$")
 _HEADING = re.compile(r"^(#{1,6}\s|\d+(\.\d+)*\.?\s+[A-ZÄÖÜ]|[A-Z][.)]\s)")
+_CLASS_WORD = re.compile(r"(Klasse|Class|Kategorie|Category|类别)\s*\w{1,3}\b", re.I)
+_BULLETS = ("•", "-", "–", "*", "·", "▪", "o ", "\uf0b7")
 
 
 def text_pages(text: str) -> list[tuple[int | None, list[str]]]:
@@ -183,42 +186,123 @@ def text_pages(text: str) -> list[tuple[int | None, list[str]]]:
     return [(page, lines) for page, lines in pages if any(line.strip() for line in lines)]
 
 
+def class_owners(lines: list[str], names: list[str]) -> list[tuple[str, bool]]:
+    """For each line: the class whose section it stands in ("" = none), and whether the section starts here.
+
+    A section starts at a line that opens with a class name, also after "Klasse 2:" or a number, and ends
+    at the next class or chapter heading.  When in doubt a line has no class: a wrong one would mislead."""
+    owners = [("", False)] * len(lines)
+    names = sorted({name.strip() for name in names if name.strip()}, key=len, reverse=True)
+    if not names:
+        return owners
+    title = re.compile(r"(?:#{1,6}\s+)?(?P<number>\d+(?:\.\d+)*\.?\s+)?(?P<word>(?:Klasse|Class|Kategorie|Category|类别)\s*\w{1,3}\s*[:.)–-]?\s*)?"
+                       r"(?P<name>" + "|".join(r"\s+".join(map(re.escape, name.split())) for name in names)
+                       + r")(?![\w-])(?P<rest>.*)", re.I)
+    known = {" ".join(name.split()).casefold(): name for name in names}
+
+    def read(index: int) -> tuple[str, str, str] | None:
+        """(class, chapter number, rest of the line) of a class title."""
+        line = lines[index].strip()
+        if index in split:
+            line += " " + lines[split[index]].strip()
+        found = None if " | " in line else title.fullmatch(line)  # table rows are no titles
+        if not found:
+            return None
+        rest = found["rest"]
+        # "6.1 Greifer als Endeffektor", "Klasse 2 Gantry liegt vor, wenn ...": a sentence about the class
+        if re.match(r"\s+[a-zäöüß]{2}", rest) or (rest.strip() and not found["word"] and not re.match(r"\s*[:(–—\t]|\s+-\s|\s{2}", rest)):
+            return None
+        return known[" ".join(found["name"].split()).casefold()], (found["number"] or "").strip().rstrip("."), rest.strip(" :\t")
+
+    filled = [index for index, line in enumerate(lines) if line.strip()]
+    # A PDF can put "Klasse 2:" and "Gantry" on two lines.
+    split = {index: after for index, after in zip(filled, filled[1:]) if re.fullmatch(_CLASS_WORD.pattern + r"\s*[:.)–-]?", lines[index].strip(), re.I)}
+    filled = [index for index in filled if index not in split.values()]
+    titles = {index: found for index in filled if (found := read(index))}
+    following = dict(zip(filled, filled[1:]))
+    for first, second in following.items():  # "5.2 Gantry" and below it "Gantry: ...": one section
+        if first in titles and second in titles and titles[first][0] == titles[second][0]:
+            del titles[second]
+    listed = {index for pair in following.items() if set(pair) <= titles.keys() for index in pair}  # titles without a body
+    owner, number, paragraph, length, item = "", "", False, 0, (0, False)
+    previous = ""
+    for index in filled:
+        line = lines[index].strip()
+        if index in titles:
+            owner, number, rest = titles[index]
+            paragraph = (len(rest) >= 40 or rest.endswith((".", "!", "?"))) and (index in listed or not _HEADING.match(line) and not _CLASS_WORD.match(line))
+            if index in listed and not paragraph:
+                owner = ""  # an overview of the classes, not their definitions
+            length, item = len(line), (0, False)
+            owners[index] = (owner, bool(owner))
+        elif owner:
+            heading = _HEADING.match(line)
+            counted = re.match(r"(\d+)(\.?)\s", line)
+            if counted and (int(counted[1]), bool(counted[2])) in ((1, True), (item[0] + 1, item[1])) and (item[0] or counted[1] == "1"):
+                heading, item = None, (int(counted[1]), bool(counted[2]))  # a numbered list inside the section
+            elif heading and number and line.lstrip("# ").startswith(number + "."):
+                heading = None  # 5.2.1 below 5.2
+            # "Greifer: hält ein Objekt." is one paragraph; what follows it can be about anything.
+            ended = paragraph and (not lines[index - 1].strip() or previous.endswith((".", "!", "?"))) and not line.startswith(_BULLETS)
+            length += len(line) + 1
+            if heading or ended or length > 3 * CLASS_CHARS:
+                owner = ""
+            owners[index] = (owner, False)
+        previous = line
+    for index in range(1, len(lines)):
+        if not lines[index].strip() or index in split.values():
+            owners[index] = (owners[index - 1][0], False)
+    return owners
+
+
 def rule_passages(text: str, paged: bool, names: list[str] | None = None) -> list[dict[str, Any]]:
     """The rule text in reading order as passages with an ID: S3-2 (page 3) or A12 (no pages).
 
-    Nothing is reworded, left out or reordered.  A passage ends at a heading, before a line
-    that starts with a class name (``names``), or at a line end;
-    long rules get longer passages, so that their number stays limited."""
-    size = PASSAGE_CHARS
+    Nothing is reworded, left out or reordered.  The section of a class (``names``) is a passage of
+    its own, marked with "class"; a long one is cut at line ends and every part is marked.
+    Elsewhere a passage ends at a heading, before a line that starts with a class name, or at a line end.
+    Long rules get longer passages, so that their number stays limited."""
+    pages = text_pages(text) if paged else [(None, text.splitlines())]
+    owners = class_owners([line for _page, lines in pages for line in lines], names or [])
     starts = [name.strip().casefold() for name in names or [] if name.strip()]
-    passages = _passages(text, paged, size, starts)
+    size, class_size = PASSAGE_CHARS, CLASS_CHARS
+    passages = _passages(pages, size, class_size, starts, owners)
     while len(passages) > MAX_PASSAGES and size < len(text):
-        size *= 2
-        passages = _passages(text, paged, size, starts)
+        size, class_size = size * 2, max(class_size, size * 2)
+        passages = _passages(pages, size, class_size, starts, owners)
     return passages
 
 
-def _passages(text: str, paged: bool, size: int, starts: list[str]) -> list[dict[str, Any]]:
+def _passages(pages: list[tuple[int | None, list[str]]], size: int, class_size: int, starts: list[str],
+              owners: list[tuple[str, bool]]) -> list[dict[str, Any]]:
     passages: list[dict[str, Any]] = []
-    for page, lines in text_pages(text) if paged else [(None, text.splitlines())]:
-        parts: list[str] = []
+    position = 0
+    for page, lines in pages:
+        parts: list[tuple[str, str]] = []
         current: list[str] = []
-        length = 0
+        length, inside = 0, ""
         for line in lines:
+            owner, opens = owners[position]
+            position += 1
             closed = not line.strip() or (bool(current) and current[-1].rstrip().endswith((".", ":", ";", "!", "?", "]")))
-            begins = _HEADING.match(line.strip()) or line.strip().casefold().startswith(tuple(starts))
-            if current and ((length >= size and closed) or length >= 2 * size or (length >= size // 4 and begins)):
-                parts.append("\n".join(current).strip("\n"))
+            closed = closed or bool(inside and line.strip().startswith(_BULLETS))
+            begins = not owner and (_HEADING.match(line.strip()) or line.strip().casefold().startswith(tuple(starts)))
+            limit = class_size if inside else size
+            if current and (opens or owner != inside or (length >= limit and closed) or length >= 2 * limit
+                            or (length >= size // 4 and begins)):
+                parts.append(("\n".join(current).strip("\n"), inside))
                 current, length = [], 0
+            inside = owner
             current.append(line.rstrip())
             length += len(line) + 1
-        parts.append("\n".join(current).strip("\n"))
-        for number, part in enumerate((part for part in parts if part.strip()), start=1):
-            if page is not None:
-                passages.append({"id": f"S{page}-{number}", "text": part, "pages": [page]})
-            else:
-                count = len(passages) + 1
-                passages.append({"id": f"A{count}", "text": part, "pages": [], "blocks": [count]})
+        parts.append(("\n".join(current).strip("\n"), inside))
+        for number, (part, owner) in enumerate((item for item in parts if item[0].strip()), start=1):
+            count = len(passages) + 1
+            passage: dict[str, Any] = ({"id": f"S{page}-{number}", "text": part, "pages": [page]} if page is not None
+                                       else {"id": f"A{count}", "text": part, "pages": [], "blocks": [count]})
+            if owner:
+                passage["class"] = owner
+            passages.append(passage)
     return passages
 
 
@@ -230,10 +314,12 @@ def original_rules_draft(passages: list[dict[str, Any]], classes: list[dict[str,
     for found in classes:
         name, quote = str(found["name"]).strip(), str(found.get("quote") or "").strip()
         wanted = [class_key(value) for value in (quote, name) if value]
-        source = next((item for value in wanted for text, item in keyed if value in text), None)
+        sources = [item for item in passages if item.get("class") == name]
+        if not sources:
+            sources = [item for value in wanted for text, item in keyed if value in text][:1]
         record = {"name": name, "definition": quote or name, "decision_rules": [], "boundaries": [],
-                  "evidence_pages": list(source["pages"]) if source else []}
-        if source and "blocks" in source:
-            record["evidence_blocks"] = list(source["blocks"])
+                  "evidence_pages": sorted({page for item in sources for page in item["pages"]})}
+        if sources and "blocks" in sources[0]:
+            record["evidence_blocks"] = [block for item in sources for block in item["blocks"]]
         draft_classes.append(record)
     return {"classes": draft_classes, "global_rules": passages, "table_rules": [], "uncertainties": []}
