@@ -438,3 +438,34 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 
 - `format` 是 `200`：可以换成这种方式。`400`：不接受，后面是原因。
 - `format + fast` 的用时和 `output tokens` 比 `format` 小：快速设置有用。
+
+结果（2026-12-31）：`format` 和 `format + fast` 都是 400：Farm 的组织策略不允许 Claude 用 `structured_outputs`。
+不带格式时两个模型都能用（3.4–7.1 s）。所以程序对这两个模型不再要求固定格式，只在提示词里写 JSON 说明（#115）。
+
+## 13. Sonnet 5.5 和 Opus 5.5 接不接受快速设置（用 #115 之后的压缩包）
+
+用程序自己的连接代码，标准和快速各发一次，共 4 个短请求，不发公司资料。在**新的**程序文件夹里（有 `.env`）
+打开 PowerShell，开着 Px，整段复制：
+
+```powershell
+@'
+import logging, time
+from pathlib import Path
+from dotenv import load_dotenv
+from llm_connector_with_prompt_caching import LLMConnector
+from workbench_startup import FarmEnvironment
+logging.disable(logging.WARNING)
+ask = "A servo motor drives a ball screw that moves a carriage. Linear unit or rotary unit? Answer in one sentence."
+with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
+    for name in ("claude-sonnet-5-5", "claude-opus-5-5"):
+        for fast in (False, True):
+            c, seen, start = LLMConnector(name, key), [], time.monotonic()
+            c.slow_models = {name} if fast else set()
+            answer = c.ask_about_files([], ask, stream=True, event_handler=lambda kind, text: seen.append(kind))
+            print("%-18s %-6s | %s | %.1fs | %s" % (name, "fast" if fast else "normal",
+                  "accepted" if c.last_status is None and not answer.startswith(("Error", "HTTP")) else "REFUSED %s" % c.last_status,
+                  time.monotonic() - start, " ".join(answer.split())[:90]), flush=True)
+'@ | & "$env:USERPROFILE\.conda\envs\thesis\python.exe" -
+```
+
+把 4 行输出拍下来。`fast` 那行是 `accepted`：可以用。`REFUSED 400`：不接受，超时后就只显示提示，不会有重试的回答。

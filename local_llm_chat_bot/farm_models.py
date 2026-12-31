@@ -18,6 +18,7 @@ glm/qwen, gpt/o1/o3/llama/deepseek) or written by hand as ``<endpoint>:<id>`` wi
 from __future__ import annotations
 
 import json
+import re
 import logging
 from datetime import date
 from dataclasses import dataclass
@@ -163,6 +164,40 @@ def _entry(model: dict[str, Any], group: str) -> FarmModel | None:
     if not request:
         request = f"{publisher}/{path_id}" if endpoint == "vertex-openai" and publisher else path_id
     return FarmModel(model_id, endpoint, path_id, request, publisher, str(model.get("label") or model_id), group)
+
+
+def fast_setting(model: FarmModel) -> dict[str, Any]:
+    """The request fields that make this model think as little as it can; {} when that gains nothing.
+
+    Measured per model through the Farm on 2026-12-31 (docs/temp_checks.md, sections 11 and 12).  Left out
+    on purpose: Claude models that already answer without thinking first, Flash-Lite (minimal by default),
+    Gemini 4 Hydrogen, DeepSeek and Qwen (not faster)."""
+    name = model.id.split(":")[-1].split("/")[-1]
+    if model.family == "claude":
+        if name.startswith("claude-sonnet-5-5"):
+            return {"thinking": {"type": "between_tools"}}
+        return {"output_config": {"effort": "low"}} if refuses_forced_tool(model) else {}
+    if model.family == "gemini":
+        if "hydrogen" in name or "lite" in name:
+            return {}
+        if name.startswith("gemini-2.5-pro"):
+            return {"thinkingConfig": {"thinkingBudget": 128}}
+        if name.startswith(("gemini-3.5-flash", "gemini-3.6-flash")):
+            return {"thinkingConfig": {"thinkingLevel": "MINIMAL"}}
+        return {"thinkingConfig": {"thinkingLevel": "LOW"}} if name.startswith(("gemini-3", "gemini-4")) else {}
+    if name.startswith(("gpt-5", "gpt-6-sol", "gpt-6-luna")):
+        return {"reasoning_effort": "none"}
+    if name.startswith(("gpt-6", "o1", "o3")):  # these refuse "none"
+        return {"reasoning_effort": "low"}
+    if name.startswith("glm-5.3-flash"):
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+    return {}
+
+
+def refuses_forced_tool(model: FarmModel) -> bool:
+    """Claude models that answer a forced tool call (our way to ask for a fixed format) with HTTP 400."""
+    return model.family == "claude" and re.search(
+        r"claude-(opus|sonnet)-5-[56]|claude-(fable|mythos)-5-[12]", model.id) is not None
 
 
 def listed_models(path: Path = TABLE) -> list[FarmModel]:

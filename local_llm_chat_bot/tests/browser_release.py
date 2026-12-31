@@ -2334,6 +2334,59 @@ class BrowserRelease(unittest.TestCase):
         self.assertIn("What moves?", self.page.locator("#chat").inner_text())
         self.completed("failed question, refused model change, conversation kept")
 
+    def test_timeout_is_shown_while_repeating_and_noted_under_the_answer(self):
+        from llm_connector_with_prompt_caching import LLMConnector
+        from request_runtime import proxy_idle_text
+        original, go_on = LLMConnector._call_claude, threading.Event()
+        self.addCleanup(go_on.set)
+
+        def slow_unless_fast(connector, *args, **kwargs):
+            if connector._fast:
+                go_on.wait(20)
+                return original(connector, *args, **kwargs)
+            connector.last_status = None
+            connector._begin_usage_attempt()
+            return proxy_idle_text(31)
+
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.language("de")
+        with patch.object(LLMConnector, "_call_claude", slow_unless_fast):
+            self.page.evaluate("chat({question:'classify',models:['gemini-2.5-pro','claude-sonnet-5-5'],requireClassification:true});0")
+            self.page.locator(".mm-progress-row.retrying").wait_for()
+            self.assertIn("Zeitüberschreitung", self.page.locator(".mm-progress-row.retrying").inner_text())
+            self.page.screenshot(path=str(OUTPUT / "timeout-multi-retry.png"))
+            go_on.set()
+            self.page.wait_for_function("!busy")
+            block = self.page.locator(".multi-result").last
+            if block.locator(".mm-tabs").count():
+                block.locator(".mm-tabs button").nth(1).click()
+            self.assertEqual(self.page.locator(".multi-result .fast-note").count(), 1)
+            self.page.screenshot(path=str(OUTPUT / "timeout-multi-done.png"))
+            # One model (the materials are read first): the waiting card says it, then a note is under
+            # the answer, also after a reload.
+            self.page.select_option("#model", "claude-sonnet-5-5")
+            self.page.wait_for_function("lastStatusSnapshot.model==='claude-sonnet-5-5'")
+            self.page.evaluate("chat({question:'classify',requireClassification:true})")
+            self.page.wait_for_function("!busy")
+            self.assertEqual(self.page.locator("#chat .fast-note").count(), 2)
+            w.ACTIVE["llm"].slow_models.clear()
+            go_on.clear()
+            self.page.evaluate("chat({question:'classify',requireClassification:true});0")
+            self.page.wait_for_function("document.querySelector('.processing-card:not(.done) [data-process-text]')?.textContent.includes('Zeitüberschreitung')")
+            self.page.screenshot(path=str(OUTPUT / "timeout-single-retry.png"))
+            go_on.set()
+            self.page.wait_for_function("!busy")
+            self.assertEqual(self.page.locator("#chat .fast-note").count(), 3)
+            self.assertIn("kürzer nachgedacht", self.page.locator("#chat .fast-note").last.inner_text())
+            self.page.screenshot(path=str(OUTPUT / "timeout-single-done.png"))
+            self.page.evaluate("loadHistory()")
+            self.page.wait_for_function("document.querySelectorAll('#chat .fast-note').length===3")
+            self.language("en")
+            self.assertIn("less time thinking", self.page.locator("#chat .fast-note").last.inner_text())
+        self.completed("timeout repeated with less thinking")
+
     def test_batch_page_escape_and_locked_file_note(self):
         self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")
         self.page.wait_for_function("window.evaluationReady")

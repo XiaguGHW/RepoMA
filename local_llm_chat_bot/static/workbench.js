@@ -915,7 +915,9 @@ function markOldRules(card){if(card.querySelector('.old-rules'))return;let tag=d
 // Above this line: turns the model no longer sees, because the rules changed.
 function dividerLine(key){for(let node of $('chat').children){node.classList.add('earlier');if(node.classList.contains('result-card'))markOldRules(node)}let line=document.createElement('div');line.className='chat-divider';line.textContent=t(key);$('chat').append(registerUI(line,'message',{message_key:key}))}
 // An answer with its result card, the same right away and after a reload.
-function showAnswer(x,requestTag){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);showRich(message(''),x.answer);if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary)}
+// Under an answer given with less thinking, because the model had run into the time limit of the local proxy.
+function fastNote(){let note=document.createElement('div');note.className='fast-note';setUIMessage(note,{message_key:'answer.fast_note'},'muted');return note}
+function showAnswer(x,requestTag){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);showRich(message(''),x.answer);if(x.fast)$('chat').append(fastNote());if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary)}
 async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setupError=e.uiMessage?.message_key||'';setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');if(!restoringWork||setupError!=='error.busy')showStartupNotice(detail);return false}}
 async function openLegacySession(){if(!$('session').value)return;await setup()}
 async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){
@@ -1171,7 +1173,7 @@ async function testMultiModels(){if(!multiModels.length){setUIMessage($('modelms
   setUIMessage($('modelmsg'),{text:t('multi.test_summary',{ok:multiModels.length-failed.length,total:multiModels.length})+(failed.length?' · '+t('multi.test_failed',{models:failed.join(', ')}):'')},failed.length?'error':'ok')}
 function updateMultiProgress(card,event){let box=card.querySelector('.mm-progress');if(!box){box=document.createElement('div');box.className='mm-progress';card.append(box)}
   let row=[...box.children].find(r=>r.dataset.model===event.model);if(!row){row=document.createElement('div');row.dataset.model=event.model;box.append(row)}
-  row.className='mm-progress-row '+event.state;row.innerHTML='<span class="mm-dot"></span><b>'+esc(event.model)+'</b> <span class="muted">'+esc(event.state==='running'?t('multi.running'):event.state==='failed'?t('multi.failed'):t('multi.done',{s:event.seconds}))+'</span>'}
+  row.className='mm-progress-row '+event.state;row.innerHTML='<span class="mm-dot"></span><b>'+esc(event.model)+'</b> <span class="muted">'+esc(event.state==='running'?t('multi.running'):event.state==='retrying'?t('multi.retrying'):event.state==='failed'?t('multi.failed'):t('multi.done',{s:event.seconds}))+'</span>'}
 function multiUsageLine(r){let u=r.usage||{};return esc(r.model)+' · '+t('multi.seconds',{s:r.seconds})+' · Token '+usageNumber(u.input)+' / '+usageNumber(u.output)+' · '+usageCost(u)}
 function multiBlock(payload){let box=document.createElement('section');box.className='multi-result message assistant';let results=payload.results||[],isClass=payload.kind==='classification';
   let html='<b>'+esc(t(isClass?'multi.title_class':'multi.title_answer'))+'</b>';
@@ -1185,7 +1187,7 @@ function multiBlock(payload){let box=document.createElement('section');box.class
   box.innerHTML=html;let panels=box.querySelector('.mm-panels');
   results.forEach((r,i)=>{let p=document.createElement('div');p.className='mm-panel';p.dataset.i=i;if(!columns&&i)p.hidden=true;
     p.innerHTML='<div class="muted mm-meta">'+multiUsageLine(r)+'</div>';
-    if(r.ok){let a=document.createElement('div');a.className='mm-answer';showRich(a,r.answer);p.append(a);if(r.classification)p.append(classificationCard(r.classification))}
+    if(r.ok){let a=document.createElement('div');a.className='mm-answer';showRich(a,r.answer);p.append(a);if(r.fast)p.append(fastNote());if(r.classification)p.append(classificationCard(r.classification))}
     else{let e=document.createElement('div');e.className='error';e.textContent=r.error_message?uiCopy(r.error_message):(r.error||t('multi.failed'));p.append(e)}
     let actions=document.createElement('div');actions.className='row mm-actions';
     if(!r.ok){let b=document.createElement('button');b.className='ghost';b.textContent=t('multi.retry');b.onclick=()=>retryMultiModel(payload,r.requested_model||r.model);actions.append(b)}
