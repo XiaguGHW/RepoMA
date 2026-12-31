@@ -438,3 +438,6 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 
 - `format` 是 `200`：可以换成这种方式。`400`：不接受，后面是原因。
 - `format + fast` 的用时和 `output tokens` 比 `format` 小：快速设置有用。
+
+结果（2026-12-31）：`format` 和 `format + fast` 都是 400：Farm 的组织策略不允许 Claude 用 `structured_outputs`。
+不带格式时两个模型都能用（3.4–7.1 s）。所以程序对这两个模型不再要求固定格式，只在提示词里写 JSON 说明（#115）。
