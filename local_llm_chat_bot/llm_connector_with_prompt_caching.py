@@ -20,7 +20,8 @@ from urllib.parse import urlsplit
 import farm_models
 
 import requests
-from request_runtime import RequestControl, RequestStopped, ResponseLimitExceeded
+import request_runtime
+from request_runtime import RequestControl, RequestStopped, ResponseLimitExceeded, proxy_idle_seconds, proxy_idle_text
 from workbench_i18n import UIMessage
 from release_safety import PROMPT_CACHE_BREAK
 
@@ -71,6 +72,7 @@ def farm_streaming_enabled(env: "dict[str, str] | None" = None) -> bool:
 
 
 SCHEMA_TOOL = "submit_result"
+OPENAI_EFFORT_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3")  # take reasoning_effort
 SCHEMA_REFUSED = {400, 422}  # The provider rejected the request before generating anything.
 
 
@@ -217,6 +219,30 @@ def local_proxy_hint(what: str) -> None:
                         "WORKBENCH_PROXY=direct in .env.", what, farm_proxy() or system_proxy_url())
 
 
+CONNECTION_CLOSED = ("Connection aborted", "ConnectionResetError", "ConnectionAbortedError", "RemoteDisconnected",
+                     "RemoteProtocolError", "ReadError", "IncompleteRead", "InvalidChunkLength", "EOF occurred")
+NOT_IDLE = ("NewConnectionError", "ConnectError", "Timeout")  # never connected, or our own time limit
+
+
+def closed_by_idle_proxy(exc: BaseException, silence: float) -> bool:
+    """A local proxy (Px) closed an established connection after ``silence`` seconds without data."""
+    if silence < request_runtime.PROXY_IDLE_SECONDS or not active_proxy_is_local():
+        return False
+    closed = False
+    seen: BaseException | None = exc
+    for _ in range(6):
+        if seen is None:
+            break
+        if any(name in type(seen).__name__ for name in NOT_IDLE):
+            return False
+        text = f"{seen!r} {seen}"
+        if any(name in text for name in NOT_IDLE[:2]):
+            return False
+        closed = closed or any(sign in text for sign in CONNECTION_CLOSED)
+        seen = seen.__cause__ or seen.__context__
+    return closed
+
+
 def proxy_auth_refused(exc: BaseException) -> bool:
     seen: BaseException | None = exc
     for _ in range(6):  # requests/httpx/openai wrap the proxy error a few levels deep
@@ -346,7 +372,18 @@ class LLMConnector:
         self._control.check()
         self.last_usage = None
         self.last_response_model = None
+        self._last_data = time.monotonic()
+        self._answer_started = False
         self.usage_attempts.append({"usage": {}, "model": self.model_name})
+
+    def _closed_while_silent(self, exc: BaseException) -> str:
+        """The error text when a local proxy closed the connection because nothing arrived, else ''."""
+        silence = time.monotonic() - self._last_data
+        if not closed_by_idle_proxy(exc, silence):
+            return ""
+        logging.error("Farm %s: the local proxy closed the connection after %.0f s without data (Px: setting 'idle', "
+                      "30 s by default). Not sent again unchanged.", self.model_name, silence)
+        return proxy_idle_text(silence)
 
     def _record_usage(self, usage) -> None:
         """Store raw provider usage plus a common input/output/total schema."""
@@ -497,17 +534,27 @@ class LLMConnector:
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config, *,
                      stream=False, event_handler=None, thinking="auto", schema=None):
         self._proxy_switched = False
-        call = lambda: self._call_openai_once(file_paths, user_prompt, system_prompt, generation_config,  # noqa: E731
-                                              stream=stream, event_handler=event_handler, thinking=thinking,
-                                              schema=schema)
+        call = lambda effort="": self._call_openai_once(  # noqa: E731
+            file_paths, user_prompt, system_prompt, generation_config, stream=stream, event_handler=event_handler,
+            thinking=thinking, schema=schema, effort=effort)
         answer = call()
         if self._proxy_switched:
             self._proxy_switched = False
             answer = call()
+        # GPT sends nothing while it thinks.  The same request would be cut again, one with less thinking
+        # may finish in time.  Never after text was shown already.
+        if (proxy_idle_seconds(answer) and not self._answer_started and self._control.policy.attempts > 1
+                and self.model_name.lower().startswith(OPENAI_EFFORT_PREFIXES)):
+            logging.warning("Farm %s: sending once more with less thinking (reasoning_effort=low)", self.model_name)
+            if event_handler:
+                event_handler("notice", UIMessage('notice.proxy_idle_retry'))
+            second = call("low")
+            if not second.startswith("Error: ") or proxy_idle_seconds(second):
+                return second
         return answer
 
     def _call_openai_once(self, file_paths, user_prompt, system_prompt, generation_config, *,
-                          stream=False, event_handler=None, thinking="auto", schema=None):
+                          stream=False, event_handler=None, thinking="auto", schema=None, effort=""):
         if not _OPENAI_AVAILABLE:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
@@ -534,6 +581,7 @@ class LLMConnector:
         reasoning = name.startswith(("gpt-5", "gpt-6", "o1", "o3", "deepseek-r1"))
         tokens = int(config.get("maxOutputTokens", 8192))
         control = self._control
+        connector = self
 
         def bound_response(response):
             original = response.stream
@@ -544,6 +592,7 @@ class LLMConnector:
                     size = 0
                     for chunk in original:
                         control.check()
+                        connector._last_data = time.monotonic()
                         size += len(chunk)
                         if size > control.policy.max_response_chars * 4:
                             control.cancel('limit')
@@ -565,6 +614,8 @@ class LLMConnector:
                   "timeout": transport.Timeout(read, connect=connect),
                   "extra_query": {"api-version": "2024-08-01-preview"} if self._farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = tokens
+        if effort:
+            kwargs["reasoning_effort"] = effort
         if config.get("temperature") is not None and not reasoning:
             kwargs["temperature"] = config["temperature"]
         if thinking not in {"auto", "enabled", "disabled"}:
@@ -656,6 +707,7 @@ class LLMConnector:
                     thoughts.append(thought)
                     emit("reasoning", thought)
                 if content_delta:
+                    self._answer_started = True
                     texts.append(content_delta)
                     emit("content", content_delta)
             self.last_reasoning = "".join(thoughts)
@@ -678,6 +730,9 @@ class LLMConnector:
             status = getattr(exc, "status_code", None)
             self.last_status = status if isinstance(status, int) else None
             self._control.check()
+            idle = self._closed_while_silent(exc)
+            if idle:
+                return idle
             logging.error("Farm %s (OpenAI-compatible) failed: %s: %s", self.model_name, type(exc).__name__,
                           safe_error(exc, self.api_key))
             return "Error: " + safe_error(exc, self.api_key)
@@ -738,6 +793,7 @@ class LLMConnector:
         data: list[bytes] = []
         for chunk in chunks:
             self._control.check()
+            self._last_data = time.monotonic()
             size += len(chunk)
             if size > self._control.policy.max_response_chars * 4:
                 raise ResponseLimitExceeded('Provider response exceeds the configured size limit')
@@ -1029,6 +1085,9 @@ class LLMConnector:
                 if switch_to_local_proxy(exc):
                     self._proxy_switched = True
                     return f"Error: {type(exc).__name__} (proxy authentication)"
+                idle = self._closed_while_silent(exc)
+                if idle:  # the same request would be cut (and may be billed) again
+                    return idle
                 logging.warning("Farm %s %s: attempt %d/%d failed: %s: %s", self.model_name, endpoint, attempt, attempts,
                                 type(exc).__name__, exc)
                 self._control.check()
@@ -1060,6 +1119,9 @@ class LLMConnector:
             except RequestStopped:
                 raise
             except Exception as exc:
+                idle = self._closed_while_silent(exc)  # closed while waiting for the next part of a stream
+                if idle:
+                    return idle
                 logging.error("Farm %s %s: unexpected error: %s: %s", self.model_name, endpoint, type(exc).__name__, exc)
                 return f"Error: invalid provider response ({type(exc).__name__})"
             finally:

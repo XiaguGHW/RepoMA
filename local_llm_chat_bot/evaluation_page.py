@@ -72,6 +72,7 @@ def msg(name: str, /, **params: Any) -> UIMessage:
 # Messages of evaluation.py / batch_classification.py / rule_files.py stay English (the thesis
 # scripts and the command line use them); the page shows the known ones in the reader's language.
 _ENGINE_MESSAGES: list[tuple[re.Pattern[str], str, tuple[str, ...]]] = [
+    (re.compile(r"(?s).*no data for (\d+) s, closed by the local proxy.*"), "proxy_idle", ("seconds",)),
     (re.compile(r"Sheet '(.+)' not found\. Available: (.*)"), "sheet_missing", ("sheet", "sheets")),
     (re.compile(r"Column '(.+)' is missing\. Available: (.*)"), "column_missing", ("column", "columns")),
     (re.compile(r"No rows found for processing\."), "no_rows", ()),
