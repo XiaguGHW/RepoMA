@@ -14,9 +14,9 @@ zh.px_missing_2=没有 Px，公司代理会拒绝 Python：Bosch Farm 请求和�
 de.px_missing_3=Bitte RB Local Proxy Manager starten und dann R drücken.
 en.px_missing_3=Please start RB Local Proxy Manager, then press R.
 zh.px_missing_3=请先启动 RB Local Proxy Manager，然后按 R。
-de.px_choice=R = erneut prüfen, C = ohne Px fortfahren, Q = beenden
-en.px_choice=R = check again, C = continue without Px, Q = quit
-zh.px_choice=R = 重新检查，C = 不用 Px 继续，Q = 退出
+de.px_choice=R = erneut prüfen, C = ohne Px öffnen (Modelle nicht erreichbar), Q = beenden
+en.px_choice=R = check again, C = open without Px (models not reachable), Q = quit
+zh.px_choice=R = 重新检查，C = 不用 Px 打开（连不上模型），Q = 退出
 de.using=Verwendetes Python:
 en.using=Using Python:
 zh.using=使用的 Python：
