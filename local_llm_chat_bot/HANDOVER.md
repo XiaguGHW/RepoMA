@@ -1,6 +1,7 @@
 # Bosch Assembly Assistant — developer handover
 
-State: December 2026, `main` after PR #33. For users, see
+State: 31 December 2026, `main` after PR #110. **An AI assistant reads `docs/AI_HANDOVER.md` first**: it
+has the working rules, all features, open work and the history. For users, see
 `README_Bosch_Assembly_Assistant.md`; for configuration details, `README.md`;
 for test history, `TESTING.md`. This file is for whoever continues the code.
 
@@ -40,7 +41,13 @@ One classification goes through these stages:
 | `workbench_rules.py` | Codebook parsing helpers, budgets (`CodebookParseBudget`), failure classification |
 | `workbench_materials.py` | Material tree, document kinds, reading plan of long files |
 | `workbench_classification.py` | Classification evidence, validation, repair prompt |
-| `local_document_library.py` | Text extraction (PDF, DOCX, XLSX, …), chunks, lexical retrieval |
+| `local_document_library.py` | Text extraction (PDF, DOCX, XLSX, …), excerpts, search |
+| `lexical_search.py`, `vector_search.py` | BM25 ranking; optional embedding vectors from the Farm (off by default) |
+| `batch_classification.py`, `batch_requests.py`, `pdf_compress.py` | Batch classification |
+| `rule_files.py`, `rule_documents.py` | Rule files of the batch: text, pictures, versions, classes |
+| `evaluation.py`, `evaluation_page.py`, `excel_template.py` | Evaluation, batch & evaluation page, Excel template |
+| `farm_models.py`, `model_page.py` | Model table; models from a saved Model Endpoint Reference page |
+| `page_presence.py` | Closes the program after its last page |
 | `request_runtime.py` | Time limits, cancellation, answer-only JSON preview |
 | `workbench_tasks.py` | Model slot: one model task at a time, stoppable by ID |
 | `workbench_session.py` | `Session` type of `chat_workbench.ACTIVE` |
@@ -97,7 +104,7 @@ chats, older replies) remain valid and show their evidence list instead.
 
 Batch classification: `batch_classification.py` (rows, discovery, prompts,
 reduction stages, parsing, Sheet1, runs, resume, CLI) and `batch_requests.py`
-(requests identical to the thesis connector). It does not use the Workbench
+(built from the thesis connector, deliberately improved since 2026-12-22, see the end of the spec). It does not use the Workbench
 call layer on purpose. Spec, quirks and decisions:
 `docs/batch_classification_spec.md`. Tests: `tests/test_batch_classification.py`
 (mock Farm; PDF cases need PyMuPDF).
@@ -170,8 +177,8 @@ read or change unrelated state stay available while a model task runs
 
 ```bash
 cd local_llm_chat_bot
-python -m unittest discover -s tests -p 'test_*.py'   # ~390 tests, mock Farm, no credentials
-python tests/browser_release.py                        # 28 Playwright tests (Chromium)
+python -m unittest discover -s tests -p 'test_*.py'   # ~620 tests, mock Farm, no credentials
+python tests/browser_release.py                        # 54 Playwright tests (Chromium)
 python -m ruff check .
 python -m mypy                                         # must report no issues
 ```
@@ -220,16 +227,7 @@ mypy silently skips them) and, if the program needs them, to
 
 ## 10. Open work
 
-- **Batch classification** in the program: one shared module for the three
-  research input modes (PDF, text, image) that sends exactly the requests of
-  the research scripts and writes the same result Excel columns, so the
-  evaluation scripts in `../scripts/` work unchanged. Planned; waiting for the
-  current script versions and prompt files.
-- Farm verification of the two switches (model test with both on), then
-  decide whether to enable them by default.
-- Split the long functions `call_model` (~260 lines), `prepare_coverage`
-  (~210), `chat_stream`, `prepare_codebook_profile` (~120 each), proving
-  unchanged requests with `tools/request_log_compare.py`.
+- Untested on the real Farm and planned items: `docs/AI_HANDOVER.md`, section 18.
 - Optional long-term memory across chats (after the thesis evaluation, behind
   a switch that is off during evaluation).
 
