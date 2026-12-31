@@ -115,7 +115,7 @@ These rules were stated by the user and apply to every session.
    go straight into `local_llm_chat_bot/docs/temp_checks.md` **on `main`, no branch, no PR**.
 6. Never show the `.env` subscription key; mask proxy passwords in anything you write.
 7. Deleting branches through the API is not allowed (403) — leave merged branches.
-   The repository is **public**: no keys, no company data, no saved Docupedia pages and no names of
+   The repository is private since 31 December 2026 (it was public before). Still: no keys, no company data, no saved Docupedia pages and no names of
    people in files, commits or pull requests.
 8. Before building larger UI changes: explain the plan in a few lines, wait for "可以/开始".
    After building: send screenshots (rendered with Playwright against a fake server, section 14.5),
@@ -860,6 +860,9 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #103 any order, nothing lost. #104 titles, answers, messages. #105 blank line. #106 du.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
   #109 this document up to date. #110 launcher text for starting without Px.
+- #112 model page: header rows repeated inside a table are no models; Mistral/Codestral on #2 are left out
+  (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
+  ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
 
 ---
 
