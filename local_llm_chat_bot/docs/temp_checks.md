@@ -266,3 +266,14 @@ $folders | ForEach-Object { Join-Path $_ "px.ini" } | Where-Object { Test-Path $
 
 - 显示 `idle = 30`，或者什么都没有（用默认值 30）：就是这个原因。
 - 显示更大的数：原因在别处，把 a) 的输出拍下来。
+
+c) 文字是陆续到的，还是最后一次到齐（先用 Gemini 或 Claude 在聊天里问过至少一个问题）：
+
+```powershell
+Get-Content "AI_Bot_State\logs\assistant.log" -Encoding UTF8 | Select-String "stream: " | Select-Object -Last 10 | ForEach-Object { $_.Line }
+```
+
+- `first after` 明显小于 `last after`：陆续到，Px 不会断开。
+- 两个数几乎一样：最后一次到齐，等待超过 30 秒就会断。
+
+结果（2026-12-31）：b) 已确认 `C:\Program Files\Px\px.ini` 里是 `idle = 30`。
