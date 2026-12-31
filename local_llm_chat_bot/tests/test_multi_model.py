@@ -8,9 +8,23 @@ sys.path[:0] = [str(APP), str(APP / "tests")]
 
 import json  # noqa: E402
 import unittest  # noqa: E402
+from unittest.mock import patch  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 import chat_workbench as w  # noqa: E402
 from fixture_support import FixtureEnvironment  # noqa: E402
+from llm_connector_with_prompt_caching import LLMConnector  # noqa: E402
+from request_runtime import proxy_idle_text  # noqa: E402
+
+CLAUDE_CALL = LLMConnector._call_claude
+
+
+def slow_unless_fast(connector, *args, **kwargs):
+    """Claude runs into the proxy's time limit unless it is asked with less thinking."""
+    if connector._fast:
+        return CLAUDE_CALL(connector, *args, **kwargs)
+    connector.last_status = None
+    connector._begin_usage_attempt()
+    return proxy_idle_text(31)
 
 
 class MultiModel(unittest.TestCase):
@@ -68,6 +82,31 @@ class MultiModel(unittest.TestCase):
         response = self.client.post('/api/chat/stream', json={'question': 'x', 'models': ['a', 'b', 'c', 'd', 'e']})
         self.assertEqual(response.status_code, 422)
         self.assertFalse(w.MODEL_WORK_IN_PROGRESS.is_set())
+
+    def test_timeout_is_repeated_with_less_thinking_and_said_so(self):
+        with patch.object(LLMConnector, '_call_claude', slow_unless_fast):
+            body = {'question': 'classify', 'require_classification': True, 'models': ['gemini-2.5-pro', 'claude-sonnet-5-5']}
+            events = self.stream(body)
+            states = [e['state'] for e in events if e['type'] == 'model_status' and e['model'] == 'claude-sonnet-5-5']
+            self.assertEqual(states, ['running', 'retrying', 'done'])
+            results = next(e['data'] for e in events if e['type'] == 'result')['multi']['results']
+            self.assertEqual([r.get('fast', False) for r in results], [False, True])
+            self.assertEqual(results[1]['classification']['label'], 'Rotationseinheit')
+            # Later in the same chat this model is asked with less thinking at once, also as the single model.
+            events = self.stream(body)
+            self.assertNotIn('retrying', [e.get('state') for e in events])
+            self.post('/api/model', {'model': 'claude-sonnet-5-5'})
+            events = self.stream({'question': 'classify', 'require_classification': True})
+            result = next(e['data'] for e in events if e['type'] == 'result')
+            self.assertTrue(result['fast'])
+            self.assertNotIn('progress.timeout_retry', json.dumps(events))
+            self.assertTrue(self.client.get('/api/history').json()['history'][-1]['card']['fast'])  # after a reload
+            # A new chat starts with the normal setting again.
+            self.post('/api/session/new', {})
+            events = self.stream({'question': 'Explain a gripper', 'require_classification': False})
+            self.assertIn('progress.timeout_retry', json.dumps(events))
+        self.assertNotIn('fast', next(e['data'] for e in self.stream({'question': 'Explain', 'models': ['gemini-2.5-pro']})
+                                      if e['type'] == 'result')['multi']['results'][0])
 
 
 if __name__ == '__main__':

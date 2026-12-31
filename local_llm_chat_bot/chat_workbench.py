@@ -1952,6 +1952,18 @@ def prepare_turn_material(data: Session, scope: TurnScope, report, notices: list
     return TurnMaterial(coverage, coverage_summaries, dossier, auto_prepared)
 
 
+SLOW_MODELS: dict[str, set[str]] = {}  # per chat, until the program ends
+
+
+def chat_connector(data: Session, model: str, suffix: str = "") -> Any:
+    """A connector of this chat: a model that once ran into the proxy's time limit here is
+    asked with less thinking at once, whichever connector noticed it."""
+    session_id = data["state"].data["session_id"]
+    connector = LLMConnector(model, data["llm"].api_key, session_id=session_id + suffix)
+    connector.slow_models = SLOW_MODELS.setdefault(session_id, set())
+    return connector
+
+
 class AnswerRequests:
     """Answer requests of one turn: the streamed answer preview, progress, and
     one shortened retry after an output-limit stop."""
@@ -1967,6 +1979,10 @@ class AnswerRequests:
         data = self.data
         self.events(kind, text)
         check_request(data)
+        if kind == "retry":
+            self.report("model", localize_message(text, data.get("language", "zh")), 90)
+        if kind in ("retry", "fast"):
+            return
         if kind == "content":
             delta = self.preview.feed(text)
             if delta and data.get("answer_events"):
@@ -2047,11 +2063,14 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
     bg_context, focus = scope.bg_context, scope.focus
     evidence, visuals, visual_report = gather_turn_evidence(data, question, scope, report)
     reasoning: list[str] = []
+    fast: dict[str, bool] = {}  # {"fast": True} when the answer was given with less thinking
     notices = visual_report_notices(data, visual_report)
 
     def events(kind: str, text: str):
         if kind == "reasoning":
             reasoning.append(text)
+        elif kind == "fast":
+            fast["fast"] = True
         elif kind == "notice":
             notices.append(localize_message(text, data.get("language", "zh")))
 
@@ -2097,7 +2116,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
                 "turn_usage": turn_usage, "model_response": llm.last_response_model or data["model"],
                 "turn_cost": turn_usage["cost_usd"],
                 "classification": classification, "coverage_summary": coverage_summary,
-                "scope": scope.payload,
+                "scope": scope.payload, **fast,
                 "usage": status_data(data)}
 
     try:
@@ -2121,7 +2140,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
             ensure_current_sources(data)
             title_session_from_question(state, question)
             state.add_turn("user", question)
-            state.add_turn("assistant", answer)
+            state.add_turn("assistant", answer, **({"card": {**fast}} if fast else {}))
         return result(answer, None, False, summarize_usage(usage_records),
                       coverage_summary_for_answer(coverage) if classification_required and not focus else None)
     # The answer schema is {answer, classification}; any other field a model
@@ -2130,7 +2149,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         ensure_current_sources(data)
         title_session_from_question(state, question)
         state.add_turn("user", question)
-        shown = {"classification": action.get("classification"), "scope": scope.payload,
+        shown = {"classification": action.get("classification"), "scope": scope.payload, **fast,
                  "coverage_summary": coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None}
         state.add_turn("assistant", action.get("answer", ""), card=shown)  # the page shows the same result after a reload
         turn_token_usage = summarize_usage(usage_records)
@@ -2192,16 +2211,21 @@ def call_multi(data: Session, question: str, models: list[str], progress=None, m
     def answer_with(index: int, model: str) -> dict[str, Any]:
         notices: list = []
         usage_records: list[dict] = []
+        fast: dict[str, bool] = {}
         started = time.monotonic()
 
         def events(kind: str, text: str) -> None:
             check_request(data)
-            if kind == "notice":
+            if kind == "retry" and model_event:
+                model_event({"type": "model_status", "model": model, "state": "retrying"})
+            elif kind == "fast":
+                fast["fast"] = True
+            elif kind == "notice":
                 notices.append(localize_message(text, data.get("language", "zh")))
 
         if model_event:
             model_event({"type": "model_status", "model": model, "state": "running"})
-        connector = LLMConnector(model, llm.api_key, session_id=f"{state.data['session_id']}-multi-{index}")
+        connector = chat_connector(data, model, f"-multi-{index}")
         try:
             task = CallTask(SYSTEM, prompt, (Attempt(ANSWER_OUTPUT_TOKENS),
                                              Attempt(ANSWER_RETRY_OUTPUT_TOKENS, ANSWER_SHORTEN_INSTRUCTION)),
@@ -2229,7 +2253,7 @@ def call_multi(data: Session, question: str, models: list[str], progress=None, m
                 answer, classification = raw.strip() or str(ui_message(data, "model.empty")), None
             check_answer_size(data, answer)
             result = {"model": connector.last_response_model or model, "requested_model": model, "ok": True,
-                      "answer": answer, "classification": classification}
+                      "answer": answer, "classification": classification, **fast}
         except RequestStopped:
             raise
         except Exception as exc:
@@ -2638,6 +2662,7 @@ def setup(request: Setup):
             language = normalize_language(request.language)
             model = canonical_model_id(request.model)
             connector = LLMConnector(model, key, session_id=state.data["session_id"])
+            connector.slow_models = SLOW_MODELS.setdefault(state.data["session_id"], set())
             candidate: Session = {"state": state, "documents": documents, "model": model, "language": language,
                          "llm": connector, "env_file": str(env_file), "env_explicit": explicit,
                          "pricing": PricingCatalog(price_file)}
@@ -2743,7 +2768,7 @@ def switch_model(request: ModelSwitchRequest):
         reject_context_change_while_processing()
         data = session()
         try:
-            data["llm"] = LLMConnector(model, data["llm"].api_key, session_id=data["state"].data["session_id"])
+            data["llm"] = chat_connector(data, model)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         if data["model"] != model:
@@ -2767,7 +2792,7 @@ def activate_local_session(data: Session, session_name: str) -> dict:
         restore_context_binding(data)
         reconnect_rules(data)
         data["model"] = canonical_model_id(state.data.get("selected_model") or data["model"])
-        data["llm"] = LLMConnector(data["model"], data["llm"].api_key, session_id=state.data["session_id"])
+        data["llm"] = chat_connector(data, data["model"])
         save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
         update_vector_index(data)
         return status_data(data)

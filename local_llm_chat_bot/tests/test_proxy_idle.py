@@ -16,6 +16,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import batch_classification as bc  # noqa: E402
 import evaluation_page  # noqa: E402
+import farm_models  # noqa: E402
 import llm_connector_with_prompt_caching as chat  # noqa: E402
 import request_runtime  # noqa: E402
 from batch_requests import BatchConnector  # noqa: E402
@@ -25,13 +26,17 @@ from workbench_rules import CodebookPrepareError, classify_model_failure  # noqa
 
 ANSWER = {"id": "x", "object": "chat.completion", "created": 1, "model": "gpt-5.5",
           "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "done"}}],
-          "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}
+          "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
+          # The same answer in the shapes of Claude and Gemini.
+          "content": [{"type": "text", "text": "done"}], "stop_reason": "end_turn",
+          "candidates": [{"content": {"parts": [{"text": "done"}]}, "finishReason": "STOP"}]}
 
 
 class IdleProxy:
     """HTTP proxy that closes silent connections; ``answers(body)`` decides which requests are answered."""
 
-    def __init__(self, silence=0.5, answers=lambda _body: False, first_bytes=b""):
+    def __init__(self, silence=0.5, answers=lambda _body: False, first_bytes=b"", refuses=lambda _body: False):
+        self.refuses = refuses
         self.silence, self.answers, self.first_bytes, self.bodies = silence, answers, first_bytes, []
 
     def __enter__(self):
@@ -41,9 +46,9 @@ class IdleProxy:
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.bodies.append(body)
-                if outer.answers(body):
-                    data = json.dumps(ANSWER).encode()
-                    self.send_response(200)
+                if outer.answers(body) or outer.refuses(body):
+                    data = json.dumps({"error": "refused"} if outer.refuses(body) else ANSWER).encode()
+                    self.send_response(400 if outer.refuses(body) else 200)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(data)))
                     self.end_headers()
@@ -84,8 +89,8 @@ class ProxyIdle(unittest.TestCase):
         connector.request_control = RequestControl(RequestPolicy(attempts=3, backoff=0))
         return connector
 
-    def test_claude_and_gemini_are_not_sent_again(self):
-        for model in ("claude-haiku-5-5", "gemini-3.5-flash"):
+    def test_models_without_a_faster_setting_are_not_sent_again(self):
+        for model in ("claude-haiku-5-5", "claude-opus-4-8", "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
             for stream in (False, True):
                 with self.subTest(model=model, stream=stream), IdleProxy() as proxy:
                     answer = self.chat(model).ask_about_files([], "question", stream=stream)
@@ -98,23 +103,72 @@ class ProxyIdle(unittest.TestCase):
         self.assertIn("closed by the local proxy", answer)
         self.assertEqual(len(proxy.bodies), 1)
 
-    def test_gpt_is_sent_once_more_with_less_thinking(self):
-        seen = []
-        with IdleProxy(answers=lambda body: body.get("reasoning_effort") == "low") as proxy, \
-                patch.object(chat, "proxy_idle_text", lambda _seconds: proxy_idle_text(30)):
-            connector = self.chat("gpt-5.5-2026-04-24")
-            answer = connector.ask_about_files([], "question", event_handler=lambda kind, text: seen.append((kind, text)))
-        self.assertEqual(answer, "done")
-        self.assertEqual([body.get("reasoning_effort") for body in proxy.bodies], [None, "low"])
-        self.assertEqual([text.message_key for kind, text in seen if kind == "notice"], ["notice.proxy_idle_retry"])
-        self.assertEqual(len(connector.usage_attempts), 2)  # both requests are in the ledger
+    def test_fast_setting_per_model(self):
+        for model, expected in {
+                "gpt-5.5-2026-04-24": {"reasoning_effort": "none"}, "gpt-5.6-sol-2026-07-09": {"reasoning_effort": "none"},
+                "gpt-6-luna-2026-09-22": {"reasoning_effort": "none"}, "gpt-6-astra-2026-09-03": {"reasoning_effort": "low"},
+                "gpt-6.1-sol": {"reasoning_effort": "low"}, "gpt-4.1": {},
+                "claude-sonnet-5-5": {"thinking": {"type": "between_tools"}},
+                "claude-opus-5-5": {"output_config": {"effort": "low"}}, "claude-opus-5": {}, "claude-sonnet-4-6": {},
+                "gemini-4-carbon": {"thinkingConfig": {"thinkingLevel": "LOW"}},
+                "gemini-3.7-flash": {"thinkingConfig": {"thinkingLevel": "LOW"}},
+                "gemini-3.5-flash": {"thinkingConfig": {"thinkingLevel": "MINIMAL"}},
+                "gemini-4-hydrogen": {}, "glm-5.3-flash": {"chat_template_kwargs": {"enable_thinking": False}},
+                "deepseek-v4.1-flash": {}, "llama-3.3-70b-instruct": {}}.items():
+            with self.subTest(model=model):
+                self.assertEqual(farm_models.fast_setting(farm_models.resolve(model)), expected)
 
-    def test_gpt_cut_twice_and_other_models_stop(self):
+    def test_sent_once_more_with_less_thinking_then_at_once(self):
+        cases = {"gpt-5.5-2026-04-24": lambda body: body.get("reasoning_effort") == "none",
+                 "glm-5.3-flash": lambda body: body.get("chat_template_kwargs") == {"enable_thinking": False},
+                 "claude-sonnet-5-5": lambda body: body.get("thinking") == {"type": "between_tools"},
+                 "claude-opus-5-5": lambda body: body.get("output_config") == {"effort": "low"},
+                 "gemini-4-carbon": lambda body: "thinkingConfig" in body.get("generationConfig", {})}
+        for model, fast in cases.items():
+            seen = []
+            with self.subTest(model=model), IdleProxy(answers=fast) as proxy, \
+                    patch.object(chat, "proxy_idle_text", lambda _seconds: proxy_idle_text(30)):
+                connector = self.chat(model)
+
+                def ask(target):
+                    return target.ask_about_files([], "question", generation_config={"maxOutputTokens": 50},
+                                                  event_handler=lambda kind, _text: seen.append(kind))
+                self.assertEqual(ask(connector), "done")
+                self.assertEqual([fast(body) for body in proxy.bodies], [False, True])
+                self.assertEqual([kind for kind in seen if kind in ("retry", "fast")], ["retry", "fast"])
+                self.assertEqual(len(connector.usage_attempts), 2)  # both requests are in the ledger
+                # The same chat asks this model with less thinking at once, also through another connector.
+                again = self.chat(model)
+                again.slow_models = connector.slow_models
+                self.assertEqual(ask(again), "done")
+                self.assertEqual([fast(body) for body in proxy.bodies], [False, True, True])
+                self.assertEqual([kind for kind in seen if kind in ("retry", "fast")], ["retry", "fast", "fast"])
+                self.assertTrue(all(body.get("max_tokens", body.get("max_completion_tokens", 50)) == 50 for body in proxy.bodies))
+
+    def test_cut_twice_and_models_without_the_setting_stop(self):
         with patch.object(chat, "proxy_idle_text", lambda _seconds: proxy_idle_text(30)):
-            for model, requests_sent in (("gpt-5.5-2026-04-24", 2), ("gpt-4.1", 1)):
+            for model, requests_sent in (("gpt-5.5-2026-04-24", 2), ("gemini-4-neon", 2), ("gpt-4.1", 1)):
+                seen = []
                 with self.subTest(model=model), IdleProxy() as proxy:
-                    self.assertEqual(proxy_idle_seconds(self.chat(model).ask_about_files([], "question")), 30)
+                    answer = self.chat(model).ask_about_files([], "question", event_handler=lambda kind, _t: seen.append(kind))
+                    self.assertEqual(proxy_idle_seconds(answer), 30)
                     self.assertEqual(len(proxy.bodies), requests_sent)
+                    self.assertNotIn("fast", seen)
+
+    def test_a_refused_setting_keeps_the_timeout_message(self):
+        with IdleProxy(refuses=lambda body: "thinking" in body) as proxy, \
+                patch.object(chat, "proxy_idle_text", lambda _seconds: proxy_idle_text(30)):
+            connector = self.chat("claude-sonnet-5-5")
+            self.assertIn("closed by the local proxy", connector.ask_about_files([], "question"))
+        self.assertEqual(len(proxy.bodies), 2)
+        self.assertEqual(connector.slow_models, set())
+
+    def test_claude_models_without_forced_tools_get_no_schema(self):
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+        for model, forced in (("claude-sonnet-5-5", False), ("claude-opus-5-5", False), ("claude-haiku-5-5", True)):
+            with self.subTest(model=model), IdleProxy(answers=lambda _body: True) as proxy:
+                self.chat(model).ask_about_files([], "question", response_schema=schema)
+                self.assertEqual(["tool_choice" in body for body in proxy.bodies], [forced])
 
     def test_a_quick_break_or_another_proxy_is_an_ordinary_connection_error(self):
         with IdleProxy(silence=0) as proxy:

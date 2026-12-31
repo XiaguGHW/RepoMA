@@ -75,7 +75,6 @@ SCHEMA_TOOL = "submit_result"
 # Raw bytes of a stream per allowed character: GPT wraps every token in about 400 bytes of JSON, so a
 # normal long answer was refused as "too large".  The text itself has its own limit.
 STREAM_RAW_FACTOR = 64
-OPENAI_EFFORT_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3")  # take reasoning_effort
 SCHEMA_REFUSED = {400, 422}  # The provider rejected the request before generating anything.
 
 
@@ -307,6 +306,9 @@ class LLMConnector:
         self._proxy_switched = False  # This call switched to the local Px proxy and is sent once more.
         self._schema_rejected = False  # This model/endpoint refused a response schema once.
         self._eager_rejected = False  # Claude endpoint refused eager_input_streaming once.
+        # Models that ran into the proxy's time limit; the chat shares one set between its connectors.
+        self.slow_models: set[str] = set()
+        self._fast: dict[str, Any] = {}  # request fields of the attempt that is running now
         self.last_status: int | None = None  # HTTP status of the last refused request
         self._farm = farm_models.resolve(model_name)  # endpoint, path and request name (farm_models.json)
         self._family = self._farm.family
@@ -323,7 +325,13 @@ class LLMConnector:
         """``response_schema`` (optional JSON Schema subset) asks for the provider's
         native structured output.  If the endpoint refuses it (HTTP 400/422, so
         nothing was generated), the request is sent once more without it, and
-        later requests of this connector skip it."""
+        later requests of this connector skip it.
+
+        A local proxy closes a connection that stays silent for 30 s, and models
+        send nothing while they think.  Such a request is sent once more with as
+        little thinking as the model allows; from then on this model is asked that
+        way at once (``slow_models``).  Events: "retry", and "fast" for an answer
+        given with less thinking."""
         self.last_usage = None
         self.last_reasoning = ""
         self.last_response_model = None
@@ -333,6 +341,8 @@ class LLMConnector:
         if self._family != "claude":  # Only Claude needs an explicit cache mark.
             user_prompt = user_prompt.replace(PROMPT_CACHE_BREAK, "\n\n")
         schema = response_schema if response_schema and not self._schema_rejected else None
+        if farm_models.refuses_forced_tool(self._farm):
+            schema = None  # Refused every time; the prompt describes the same JSON.
 
         # Gemini/Claude stream only when WORKBENCH_FARM_STREAMING is on and this
         # connector's endpoint has not refused streaming before.
@@ -350,15 +360,39 @@ class LLMConnector:
 
         if stream and event_handler and self._family != "openai" and not farm_stream:
             event_handler("notice", UIMessage('notice.nonstream'))
-        answer = send(schema)
-        if schema and self.last_status in SCHEMA_REFUSED:
-            logging.warning("Response schema refused by %s (HTTP %s); sending without it", self.model_name, self.last_status)
-            answer = send(None)
-            if self.last_status not in SCHEMA_REFUSED:  # The schema, not the request, was the problem.
-                self._schema_rejected = True
+        def request() -> str:
+            answer = send(schema)
+            if schema and self.last_status in SCHEMA_REFUSED:
+                logging.warning("Response schema refused by %s (HTTP %s); sending without it", self.model_name, self.last_status)
+                answer = send(None)
+                if self.last_status not in SCHEMA_REFUSED:  # The schema, not the request, was the problem.
+                    self._schema_rejected = True
+                    if event_handler:
+                        event_handler("notice", UIMessage('notice.schema_fallback'))
+            return answer
+
+        fast = farm_models.fast_setting(self._farm)
+        self._fast = fast if self.model_name in self.slow_models else {}
+        try:
+            answer = request()
+            # Never after text was shown already.
+            if (fast and not self._fast and proxy_idle_seconds(answer) and not self._answer_started
+                    and self._control.policy.attempts > 1):
+                logging.warning("Farm %s: sending once more with less thinking (%s)", self.model_name, fast)
                 if event_handler:
-                    event_handler("notice", UIMessage('notice.schema_fallback'))
-        return answer
+                    event_handler("retry", UIMessage('progress.timeout_retry'))
+                self._fast = fast
+                second = request()
+                if self.last_status in SCHEMA_REFUSED:  # The Farm does not take this setting.
+                    self._fast = {}
+                else:
+                    self.slow_models.add(self.model_name)
+                    answer = second
+            if self._fast and event_handler and not answer.startswith(("Error", "HTTP error", "(no text content")):
+                event_handler("fast", UIMessage('answer.fast_note'))
+            return answer
+        finally:
+            self._fast = {}
 
     def ask_about_files(self, file_paths: list, question: str, system_prompt: str | None = None,
                         generation_config: dict | None = None, *, stream: bool = False,
@@ -439,8 +473,8 @@ class LLMConnector:
         if schema:
             generation_config = {**(generation_config or {}), "responseMimeType": "application/json",
                                  "responseSchema": gemini_schema(schema)}
-        if generation_config:
-            payload["generationConfig"] = generation_config
+        if generation_config or self._fast:
+            payload["generationConfig"] = {**(generation_config or {}), **self._fast}
         if stream:
             return self._stream_or_complete(f"{model_url}:streamGenerateContent?alt=sse", payload, url, payload, headers,
                                             self._extract_gemini_text, self._gemini_stream, event_handler)
@@ -497,6 +531,7 @@ class LLMConnector:
                            "input_schema": schema}
             payload["tools"] = [result_tool]
             payload["tool_choice"] = {"type": "tool", "name": SCHEMA_TOOL}
+        payload.update(self._fast)
         if stream:
             stream_url = f"{model_url}:streamRawPredict"
             if schema and not self._eager_rejected:
@@ -537,27 +572,17 @@ class LLMConnector:
     def _call_openai(self, file_paths, user_prompt, system_prompt, generation_config, *,
                      stream=False, event_handler=None, thinking="auto", schema=None):
         self._proxy_switched = False
-        call = lambda effort="": self._call_openai_once(  # noqa: E731
+        call = lambda: self._call_openai_once(  # noqa: E731
             file_paths, user_prompt, system_prompt, generation_config, stream=stream, event_handler=event_handler,
-            thinking=thinking, schema=schema, effort=effort)
+            thinking=thinking, schema=schema)
         answer = call()
         if self._proxy_switched:
             self._proxy_switched = False
             answer = call()
-        # GPT sends nothing while it thinks.  The same request would be cut again, one with less thinking
-        # may finish in time.  Never after text was shown already.
-        if (proxy_idle_seconds(answer) and not self._answer_started and self._control.policy.attempts > 1
-                and self.model_name.lower().startswith(OPENAI_EFFORT_PREFIXES)):
-            logging.warning("Farm %s: sending once more with less thinking (reasoning_effort=low)", self.model_name)
-            if event_handler:
-                event_handler("notice", UIMessage('notice.proxy_idle_retry'))
-            second = call("low")
-            if not second.startswith("Error: ") or proxy_idle_seconds(second):
-                return second
         return answer
 
     def _call_openai_once(self, file_paths, user_prompt, system_prompt, generation_config, *,
-                          stream=False, event_handler=None, thinking="auto", schema=None, effort=""):
+                          stream=False, event_handler=None, thinking="auto", schema=None):
         if not _OPENAI_AVAILABLE:
             return "Error: openai package must be installed — run: pip install openai"
         name = self.model_name.lower()
@@ -617,8 +642,6 @@ class LLMConnector:
                   "timeout": transport.Timeout(read, connect=connect),
                   "extra_query": {"api-version": "2024-08-01-preview"} if self._farm.wants_api_version else {}}
         kwargs["max_completion_tokens" if reasoning else "max_tokens"] = tokens
-        if effort:
-            kwargs["reasoning_effort"] = effort
         if config.get("temperature") is not None and not reasoning:
             kwargs["temperature"] = config["temperature"]
         if thinking not in {"auto", "enabled", "disabled"}:
@@ -628,6 +651,10 @@ class LLMConnector:
         # send it when explicitly requested; auto preserves deployment defaults.
         if name.startswith("deepseek") and thinking != "auto":
             kwargs["extra_body"] = {"thinking": {"type": thinking}}
+        if "reasoning_effort" in self._fast:
+            kwargs.update(self._fast)
+        elif self._fast:  # not a field of the OpenAI SDK
+            kwargs["extra_body"] = {**kwargs.get("extra_body", {}), **self._fast}
         if name.startswith("deepseek") and thinking != "disabled":
             kwargs.pop("temperature", None)
         if schema:
@@ -753,6 +780,7 @@ class LLMConnector:
         def emit(kind: str, text: str) -> None:
             self._control.check()
             if kind == "content" and text:
+                self._answer_started = True
                 now = time.monotonic() - started
                 seen["pieces"] += 1
                 seen["first"] = now if seen["first"] < 0 else seen["first"]

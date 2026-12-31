@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #114.
+State: 31 December 2026, `main` after PR #115.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#114)
+17. History (PRs #1–#115)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -581,9 +581,20 @@ PAC-configured PCs show no proxy to Python. Diagnosis commands: `docs/temp_check
 Px closes a tunnel on which nothing arrives for 30 s (its setting `idle`). Models that think first (GPT-5.x)
 send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_by_idle_proxy`: local proxy in
 use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
-(`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
-more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
+(`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The batch never lowers the
 thinking, so all rows of a run stay comparable.
+
+Since #115 the chat (also several models, pre-reading and the class list) sends such a request **once more with as
+little thinking as the model allows** and says so: `progress.timeout_retry` while waiting, `answer.fast_note` under
+the answer (stored as `card.fast` / `multi.results[].fast`). No button, by the user's decision: colleagues would not
+understand "standard / fast". From then on this chat asks that model with the fast setting at once
+(`SLOW_MODELS`, until the program ends). The settings are in `farm_models.fast_setting`, measured for all 43 models
+(`docs/temp_checks.md`, section 11). Models where it gains nothing are not sent again. A refused setting (400)
+keeps the first error.
+
+Claude Sonnet/Opus 5.5 and newer refuse a forced tool call (400), and the Farm's organization policy forbids
+`structured_outputs` for Claude (section 12): `refuses_forced_tool` → these models get no schema, only the JSON
+description in the prompt. Before #115 two refused requests were sent first. Do not work around the policy.
 
 Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
 help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
@@ -849,7 +860,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#114)
+## 17. History (PRs #1–#115)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -891,12 +902,16 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #114 chat rules: original text in numbered passages instead of a rewritten version (5.3); replaces the smaller
   steps of #113. GPT streams were refused above about 2500 tokens, because the raw bytes (about 400 per token)
   were limited to 1 MB (`STREAM_RAW_FACTOR`).
+- #115 after a timeout of the local proxy one more request with less thinking, with a note (7.5); no refused
+  format requests for Claude Sonnet/Opus 5.5.
 
 ---
 
 ## 18. Open work, unverified items, ideas
 
 ### Not yet verified on the company PC / real Farm (all tests use a mock Farm)
+- The repeated request of #115 with real materials; `between_tools` (Sonnet 5.5) and `effort: low` (Opus 5.5) were
+  only tested together with a refused format.
 - GPT models in batch after #101 (for example GPT 5.5), including class extraction.
 - Embedding models, and the effect of vectors on real questions and drawings; the new cutting (#108) on real
   parts lists.
