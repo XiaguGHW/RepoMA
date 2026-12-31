@@ -370,7 +370,8 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 - `fast -`：这个模型默认就不思考，或没有这个设置。
 - `ConnectionError 30s` 左右：被 Px 断开。
 
-第一次结果（2026-12-31，43 个模型里的前 38 个）：所有 GPT-5 和 GPT-6 型号以及 DeepSeek-V4-Pro 都接受快速设置；GPT-5 用标准设置
+结果（2026-12-31，菜单里全部 43 个模型，各测一次）：GLM-5.3-Flash 从 22.7 s 到 8.4 s；DeepSeek-V4.1-Flash（16.3 / 16.5 s）、
+DeepSeek-V4-Flash（2.6 / 4.2 s）和 Qwen3.8-27B（2.5 / 7.5 s）接受设置，但没有变快；Llama 3.3 标准设置 1.0 s。所有 GPT-5 和 GPT-6 型号以及 DeepSeek-V4-Pro 都接受快速设置；GPT-5 用标准设置
 30.2 s 断开，快速 6.4 s；GPT-5.5 从 18.0 s 到 8.9 s，GPT-5.6 Sol 从 8.9 s 到 3.0 s；Gemini 4 Carbon 和 Neon 用标准设置
 30.2 s 断开，用快速设置 7.3 s 和 12.5 s；Gemini 4 Hydrogen 反过来（21.2 s，快速 30.2 s 断开）。Haiku 5.5、Opus 5、
 Sonnet 5 用快速设置没有变快。Sonnet 5.5 和 Opus 5.5 不接受强制工具（`tool_choice`，400），见第 12 节。
