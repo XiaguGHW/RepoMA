@@ -289,3 +289,83 @@ Get-Content "AI_Bot_State\logs\assistant.log" -Encoding UTF8 | Select-String "st
 - 两个数几乎一样：最后一次到齐，等待超过 30 秒就会断。
 
 结果（2026-12-31）：b) 已确认 `C:\Program Files\Px\px.ini` 里是 `idle = 30`。
+
+## 11. 每个模型的快速设置（少思考）Farm 接不接受
+
+用来准备“超时后自动用快速设置重试”。对菜单里的每个模型，用标准设置和快速设置各发一个很短的请求，
+只发一道小算术题，不发任何公司资料。约 70 个请求，会花少量费用，几分钟跑完。输出里没有密钥。
+
+在程序文件夹里（有 `.env` 和两个 .html 的那个）打开 PowerShell，开着 Px，整段复制：
+
+```powershell
+@'
+import time, requests
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from dotenv import load_dotenv
+import farm_models
+import llm_connector_with_prompt_caching as farm
+from workbench_startup import FarmEnvironment
+ask = ("A machine has 7 stations. Station k needs 3k+2 seconds; stations 2, 4 and 6 can run in parallel "
+       "with the station after them. Find the shortest cycle time and explain it in at most 60 words.")
+tool = {"name": "submit_result", "description": "Return the result.", "input_schema": {
+    "type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}}
+def fast(m):
+    n = m.id
+    if m.family == "claude":
+        if "sonnet-5-5" in n: return {"thinking": {"type": "between_tools"}}
+        if any(x in n for x in ("opus-5-5", "opus-5-6", "sonnet-5-6")): return {"output_config": {"effort": "low"}}
+        if any(x in n for x in ("haiku-5", "opus-5", "sonnet-5")): return {"thinking": {"type": "disabled"}}
+        return None
+    if m.family == "gemini":
+        if "2.5" in n: return {"thinkingConfig": {"thinkingBudget": 128}}
+        low = any(x in n for x in ("gemini-4", "3.7", "3.8", "pro"))
+        return {"thinkingConfig": {"thinkingLevel": "LOW" if low else "MINIMAL"}}
+    if n.startswith("gpt-"):
+        return {"reasoning_effort": "low" if any(x in n for x in ("astra", "gpt-6.1", "gpt-6.2")) else "none"}
+    if "deepseek" in n: return {"thinking": {"type": "disabled"}}
+    if n.startswith(("glm", "qwen")): return {"chat_template_kwargs": {"enable_thinking": False}}
+    return None
+def send(m, extra):
+    base = farm.farm_base_url().rstrip("/")
+    head = {"genaiplatform-farm-subscription-key": key}
+    if m.family == "claude":
+        url = base + "/google/v1/publishers/anthropic/models/" + m.path_id + ":rawPredict"
+        head = {"Authorization": "Bearer " + key}
+        body = {"anthropic_version": "vertex-2023-10-16", "max_tokens": 4000, "tools": [tool],
+                "tool_choice": {"type": "tool", "name": "submit_result"},
+                "messages": [{"role": "user", "content": ask}], **extra}
+    elif m.family == "gemini":
+        url = base + "/google/v1/publishers/google/models/" + m.path_id + ":generateContent"
+        body = {"contents": [{"role": "user", "parts": [{"text": ask}]}], "generationConfig": extra}
+    else:
+        url = m.openai_base_url(base) + "/chat/completions"
+        if m.wants_api_version: url += "?api-version=2024-08-01-preview"
+        body = {"model": m.request_model, "messages": [{"role": "user", "content": ask}], **extra}
+        body["max_completion_tokens" if m.id.startswith("gpt-") else "max_tokens"] = 4000
+    start = time.monotonic()
+    try:
+        r = requests.post(url, headers=head, json=body, timeout=(15, 120), proxies=farm.requests_proxies())
+        text = "%d %5.1fs" % (r.status_code, time.monotonic() - start)
+        return text if r.status_code == 200 else text + " " + " ".join(r.text.split())[:150].replace(key, "***")
+    except Exception as error:
+        return "%s %.1fs" % (type(error).__name__, time.monotonic() - start)
+def test(m):
+    f = fast(m)
+    return m.id, send(m, {}), "-" if f is None else send(m, f)
+with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
+    ids = {x["id"] for g in farm_models.menu() for x in g["models"]}
+    models = [m for m in farm_models.listed_models() if m.id in ids]
+    print("models in the menu:", len(models))
+    with ThreadPoolExecutor(4) as pool:
+        for name, normal, quick in pool.map(test, models):
+            print("%-30s normal %s | fast %s" % (name, normal, quick), flush=True)
+'@ | & "$env:USERPROFILE\.conda\envs\thesis\python.exe" -
+```
+
+把全部输出拍下来（第一行是菜单里的模型数量）。
+
+- `normal`：标准设置；`fast`：快速设置。`200` = 接受，后面是用时。
+- `fast 400 ...`：Farm 或模型不接受这个设置，后面是原因。
+- `fast -`：这个模型默认就不思考，或没有这个设置。
+- `ConnectionError 30s` 左右：被 Px 断开。
