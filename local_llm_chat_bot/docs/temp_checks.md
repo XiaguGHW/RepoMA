@@ -241,6 +241,18 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 - `first` 和 `last` 几乎一样：Farm 或代理攒到最后才一次发出来。
 - 只有 `identity` 那行是逐段的：是压缩造成的，程序里可以改。
 
+结果（2026-12-31，公司电脑，开着 Px）：4 个请求都是 HTTP 200，内容都在最后一次到齐。
+
+| 模型 | Accept-Encoding | 压缩 | 段数 | 第一段 | 最后一段 |
+|---|---|---|---|---|---|
+| Gemini 3.5 Flash | gzip, deflate | 无 | 2 | 10.2 s | 10.2 s |
+| Gemini 3.5 Flash | identity | 无 | 2 | 5.4 s | 5.4 s |
+| Claude Haiku 5.5 | gzip, deflate | gzip | 1 | 5.0 s | 5.0 s |
+| Claude Haiku 5.5 | identity | 无 | 4 | 5.2 s | 5.2 s |
+
+不是压缩造成的，换请求头没有用。是 Farm 还是中间的代理攒着，还不知道。
+a) 只有启动时的 “Farm streaming on”，没有提问记录。
+
 ## 10. GPT 处理规则文件时约 30 秒后断开（Px 的空闲时限）
 
 Px 默认在连接 30 秒没有任何数据时断开（设置名 `idle`，默认 30）。GPT-5.5 思考时不发数据，
