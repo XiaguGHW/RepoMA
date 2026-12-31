@@ -98,7 +98,8 @@ class RuleRemoval(Base):
         self.assertEqual(titles()["default"], "BG_A")
         self.post("/api/chat", {"question": "classify"})
         self.assertEqual(titles()["default"], "BG_A · Rotationseinheit")
-        self.post("/api/target", target)
+        (self.f.bg_a / "more.txt").write_text("FIXTURE more facts.", encoding="utf-8")
+        self.post("/api/target", {**target, "selected_paths": ["facts.txt", "more.txt"]})  # the old result no longer counts
         self.post("/api/session/new", {})
         self.post("/api/target", target)
         twins = titles()

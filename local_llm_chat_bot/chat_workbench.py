@@ -2908,8 +2908,7 @@ def create_session():
     with LOCK:
         reject_context_change_while_processing()
         data = session()
-        stamp = datetime.now().astimezone().strftime("chat_%Y%m%d_%H%M%S")
-        return activate_local_session(data, stamp)
+        return activate_local_session(data, new_chat_name(data["state"]))
 
 
 @app.post("/api/session/pin")
@@ -3157,10 +3156,23 @@ def restore_state_file(path: Path, original: bytes | None):
             temporary.unlink(missing_ok=True)
 
 
+def new_chat_name(state: ProjectState) -> str:
+    """A free name for a new chat; two chats can start within one second."""
+    stamp = datetime.now().astimezone().strftime("chat_%Y%m%d_%H%M%S")
+    name, number = stamp, 2
+    while (state.root.parent / name).exists():
+        name, number = f"{stamp}_{number}", number + 1
+    return name
+
+
 @app.post("/api/target")
 @context_mutation
 def analyze_target(request: TargetRequest):
-    """Prepare against a private index copy, then commit or restore all bindings."""
+    """Prepare against a private index copy, then commit or restore all bindings.
+
+    A conversation never disappears: other materials than the ones this chat is about open a new
+    chat; another choice of files in the same folder continues below a line in this one.
+    """
     reject_context_change_while_processing()
     data = session()
     if not request.target.strip():
@@ -3211,7 +3223,14 @@ def analyze_target(request: TargetRequest):
 
     state = data["state"]
     old_state, old_index = state.data, documents.data
-    candidate = copy.deepcopy(old_state)
+    previous = str((old_state.get("selected_target") or {}).get("path") or "")
+    talked = any(item.get("role") != "divider" for item in state.full_history())
+    new_chat = talked and bool(previous) and previous != str(target)
+    if new_chat:
+        state = protect_configuration(ProjectState(app_state_home(), state.workspace, new_chat_name(state)),
+                                      data.get("env_file"))
+        state.data["selected_model"] = data["model"]
+    candidate = copy.deepcopy(state.data)
     candidate.update({
         "history": [], "summary": "", "context_issue": "", "context_schema_version": 1,
         "context_revision": uuid.uuid4().hex,
@@ -3233,36 +3252,49 @@ def analyze_target(request: TargetRequest):
         }
         candidate["selected_codebook_path"] = str(codebook_path)
     candidate["source_binding"] = source_binding(staged, candidate["active_source_ids"])
+    unchanged = talked and not new_chat and not old_state.get("context_issue") and all(
+        candidate.get(key) == old_state.get(key) for key in ("source_binding", "selected_target", "bg_context"))
+    if unchanged:  # The same files and rules confirmed again: the conversation simply goes on.
+        candidate = copy.deepcopy(old_state)
     problem = context_state_error(candidate)
     if problem:
+        if new_chat:
+            shutil.rmtree(state.root, ignore_errors=True)
         raise HTTPException(409, ui_message(ACTIVE, "error.binding", detail=problem))
 
     paths = [state.path, documents.path, material_selections_path(), state.transcript_path, coverage_path(state)]
     originals = {path: path.read_bytes() if path.exists() else None for path in paths}
-    archive = state.root / "archives" / (uuid.uuid4().hex + ".jsonl")
     staged_state = copy.copy(state)
     staged_state.data = candidate
     try:
         staged._defer_save = False
         staged._save()
+        if talked and not new_chat and not unchanged:
+            candidate["history"] = old_state.get("history", [])  # a chat from before full records were kept
+            staged_state.start_new_part("divider.materials_changed")
         staged_state.save()
         if target.is_dir():
             save_material_selection(target, selected)
-        if state.transcript_path.exists():
-            archive.parent.mkdir(exist_ok=True)
-            state.transcript_path.replace(archive)
-        coverage_path(state).unlink(missing_ok=True)
+        if not unchanged:
+            coverage_path(state).unlink(missing_ok=True)
     except Exception:
-        state.data, documents.data = old_state, old_index
+        if not new_chat:
+            state.data = old_state
+        documents.data = old_index
         for path, original in originals.items():
             restore_state_file(path, original)
-        archive.unlink(missing_ok=True)
+        if new_chat:
+            shutil.rmtree(state.root, ignore_errors=True)
         raise
     state.data, documents.data = candidate, staged.data
+    if new_chat:
+        data["state"] = state
+        data["llm"] = chat_connector(data, data["model"])
+        save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
     update_vector_index(data, retry=True)
     return {"sources": len(sources), "skipped": skipped[:10], "skipped_count": len(skipped), "target_kind": target_kind,
             "files": [scan_report_file(item, reading_hints(data, sources)) for item in sources],
-            "classification": bool(codebook_path), "status": status_data(data)}
+            "classification": bool(codebook_path), "new_chat": new_chat, "status": status_data(data)}
 
 
 def scan_report_file(item: dict, hints: dict | None = None) -> dict:

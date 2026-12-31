@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #116.
+State: 31 December 2026, `main` after PR #117.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#116)
+17. History (PRs #1–#117)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -462,6 +462,11 @@ start when it listens.
 
 ### 6.13 Chat behaviour since #102
 
+- New materials never remove the conversation (#117, `analyze_target`). Another folder or file than the one the
+  chat is about: a new chat opens and the old one stays complete in the list. Other files of the same folder, or
+  the first materials after general questions: the chat goes on below a line (`divider.materials_changed`). The same
+  files confirmed again: nothing changes. No dialog, by the user's decision. Before, the turns were moved to
+  `archives/` of the chat folder, and the warning was missing when only the classify button had been used.
 - Only the conversation scrolls; top bar, chat header, side bars and question field stay in view (#102).
 - Any order works (#103): rules locked after the materials are connected to them (`rules_changed()`,
   `reconnect_rules()`); `start_new_part()` in `code_chat_agent.py` keeps earlier turns visible above a
@@ -865,7 +870,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#116)
+## 17. History (PRs #1–#117)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -910,6 +915,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #115 after a timeout of the local proxy one more request with less thinking, with a note (7.5); no refused
   format requests for Claude Sonnet/Opus 5.5.
 - #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
+- #117 new materials never remove the conversation: another folder opens a new chat (6.13).
 
 ---
 
