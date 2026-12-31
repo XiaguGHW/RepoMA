@@ -240,3 +240,52 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 - `first` 和 `last` 差几秒、`pieces` 很多：Farm 是逐段发的。
 - `first` 和 `last` 几乎一样：Farm 或代理攒到最后才一次发出来。
 - 只有 `identity` 那行是逐段的：是压缩造成的，程序里可以改。
+
+结果（2026-12-31，公司电脑，开着 Px）：4 个请求都是 HTTP 200，内容都在最后一次到齐。
+
+| 模型 | Accept-Encoding | 压缩 | 段数 | 第一段 | 最后一段 |
+|---|---|---|---|---|---|
+| Gemini 3.5 Flash | gzip, deflate | 无 | 2 | 10.2 s | 10.2 s |
+| Gemini 3.5 Flash | identity | 无 | 2 | 5.4 s | 5.4 s |
+| Claude Haiku 5.5 | gzip, deflate | gzip | 1 | 5.0 s | 5.0 s |
+| Claude Haiku 5.5 | identity | 无 | 4 | 5.2 s | 5.2 s |
+
+不是压缩造成的，换请求头没有用。是 Farm 还是中间的代理攒着，还不知道。
+a) 只有启动时的 “Farm streaming on”，没有提问记录。
+
+## 10. GPT 处理规则文件时约 30 秒后断开（Px 的空闲时限）
+
+Px 默认在连接 30 秒没有任何数据时断开（设置名 `idle`，默认 30）。GPT-5.5 思考时不发数据，
+超过 30 秒就会显示 “Bosch Farm ist nicht erreichbar / Connection error”。
+
+在程序文件夹里打开 PowerShell。下面的命令只读，不改任何东西，输出里没有密钥。
+
+a) 失败的请求各用了多久（看 `failed` 那行和它前面几行的时间）：
+
+```powershell
+Get-Content "AI_Bot_State\logs\assistant.log" -Encoding UTF8 | Select-String "gpt-|Connection|ProtocolError|RemoteProtocol" | Select-Object -Last 15 | ForEach-Object { $_.Line }
+```
+
+b) 3128 端口上是哪个程序，以及它的 `idle` 设置：
+
+```powershell
+$p = Get-NetTCPConnection -LocalPort 3128 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Get-Process -Id $_.OwningProcess }
+$p | Select-Object ProcessName, Path | Format-List
+"PX_IDLE: " + $env:PX_IDLE
+$folders = @("$env:APPDATA\px", "$env:USERPROFILE"); if ($p.Path) { $folders += Split-Path $p.Path }
+$folders | ForEach-Object { Join-Path $_ "px.ini" } | Where-Object { Test-Path $_ } | ForEach-Object { "== $_"; Select-String -Path $_ -Pattern "^\s*idle" | ForEach-Object { $_.Line } }
+```
+
+- 显示 `idle = 30`，或者什么都没有（用默认值 30）：就是这个原因。
+- 显示更大的数：原因在别处，把 a) 的输出拍下来。
+
+c) 文字是陆续到的，还是最后一次到齐（先用 Gemini 或 Claude 在聊天里问过至少一个问题）：
+
+```powershell
+Get-Content "AI_Bot_State\logs\assistant.log" -Encoding UTF8 | Select-String "stream: " | Select-Object -Last 10 | ForEach-Object { $_.Line }
+```
+
+- `first after` 明显小于 `last after`：陆续到，Px 不会断开。
+- 两个数几乎一样：最后一次到齐，等待超过 30 秒就会断。
+
+结果（2026-12-31）：b) 已确认 `C:\Program Files\Px\px.ini` 里是 `idle = 30`。

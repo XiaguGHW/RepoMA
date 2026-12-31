@@ -9,6 +9,23 @@ import threading
 import time
 
 
+# A local proxy such as Px closes a connection on which nothing arrives for a while (Px: 30 s by
+# default).  Models that think before they answer send nothing until they are done.
+PROXY_IDLE_SECONDS = 28.0
+_PROXY_IDLE = re.compile(r"no data for (\d+) s, closed by the local proxy")
+
+
+def proxy_idle_text(seconds: float) -> str:
+    """What the connectors return when a local proxy closed a silent connection."""
+    return f"Error: no data for {int(seconds)} s, closed by the local proxy"
+
+
+def proxy_idle_seconds(text: object) -> int:
+    """The seconds named in such a text, else 0."""
+    found = _PROXY_IDLE.search(str(text or ""))
+    return int(found[1]) if found else 0
+
+
 class RequestStopped(RuntimeError):
     pass
 

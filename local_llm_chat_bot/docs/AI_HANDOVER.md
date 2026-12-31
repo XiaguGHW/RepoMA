@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #111.
+State: 31 December 2026, `main` after PR #113.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#111)
+17. History (PRs #1–#113)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -116,7 +116,7 @@ These rules were stated by the user and apply to every session.
    go straight into `local_llm_chat_bot/docs/temp_checks.md` **on `main`, no branch, no PR**.
 6. Never show the `.env` subscription key; mask proxy passwords in anything you write.
 7. Deleting branches through the API is not allowed (403) — leave merged branches.
-   The repository is **public**: no keys, no company data, no saved Docupedia pages and no names of
+   The repository is private since 31 December 2026 (it was public before). Still: no keys, no company data, no saved Docupedia pages and no names of
    people in files, commits or pull requests.
 8. Before building larger UI changes: explain the plan in a few lines, wait for "可以/开始".
    After building: send screenshots (rendered with Playwright against a fake server, section 14.5),
@@ -570,6 +570,24 @@ A 407 later still switches to Px (`switch_to_local_proxy`). Bosch PCs: Windows s
 PAC-configured PCs show no proxy to Python. Diagnosis commands: `docs/temp_checks.md`,
 `docs/proxy_407_commands.md`.
 
+### 7.5 Silent connections cut by the local proxy (PR #113)
+
+Px closes a tunnel on which nothing arrives for 30 s (its setting `idle`). Models that think first (GPT-5.x)
+send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_by_idle_proxy`: local proxy in
+use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
+(`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
+more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
+thinking, so all rows of a run stay comparable. Rule preparation continues in smaller steps
+(`SMALLER_STEPS_HELP`): a unit in halves, the merge in sections; finished sections are kept, and a retry goes
+straight to the open ones.
+
+Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
+help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
+and a direct test (`docs/temp_checks.md`, section 9) shows the same for Claude Haiku 5.5, with and without
+compression. So the Farm or something between it and the PC collects the answer, and with Px every request has to
+finish within 30 s. Not checked: who collects. Not verified: that Cntlm has no such limit (named in the message at the user's wish; the user expects
+that `idle` cannot be changed by colleagues, so the message does not mention it).
+
 ---
 
 ## 8. HTTP API
@@ -827,7 +845,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#111)
+## 17. History (PRs #1–#113)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -862,6 +880,10 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
   #109 this document up to date. #110 launcher text for starting without Px.
   #111 test checklist in the repository.
+- #112 model page: header rows repeated inside a table are no models; Mistral/Codestral on #2 are left out
+  (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
+  ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
+- #113 connections cut by the local proxy after 30 s of silence: own message, rules in smaller steps (7.5).
 
 ---
 
@@ -883,7 +905,9 @@ Three user guides (EN, DE, ZH) are Claude documents outside the repository. Remi
 the UI changes: steps and screenshots are in there.
 
 ### Open
-- Streaming: answers appear only at the end. Waiting for the user's result of `docs/temp_checks.md`, section 9.
+- Streaming: answers appear only at the end, for Gemini and Claude (tested 2026-12-31, `docs/temp_checks.md`,
+  section 9). Not compression, and other request headers do not help. Open: whether the Farm or a proxy collects
+  the answer; ask the Farm team.
 - Real German questions from colleagues → `tools/retrieval_questions.json`, once the user sends them.
 - After good test results: hide the search switch, vectors as the default.
 - If small details are often missed: shorter excerpts (about 1000 characters), measured first.

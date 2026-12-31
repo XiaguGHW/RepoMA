@@ -46,6 +46,7 @@ from typing import Any
 import pdf_compress
 import rule_files
 from batch_requests import CLAUDE_RAW_PDF_LIMIT_MB, BatchConnector
+from request_runtime import proxy_idle_seconds
 
 APP_DIR = Path(__file__).resolve().parent
 MODES = ("pdf", "image", "text")
@@ -872,6 +873,9 @@ def result_file_status(path: Path) -> dict[str, Any]:
     without_files = sum(1 for row in rows if no_files(row))
     return {"path": str(path), "name": path.name, "rows": len(rows), "missing": missing, "no_files": without_files,
             "unanswerable": unlabelled - missing - without_files,
+            # seconds without data after which the local proxy closed the connection (0: did not happen)
+            "proxy_idle": max((proxy_idle_seconds(row.get("Processing_Status")) for row in rows
+                               if not clean_cell_text(row.get("Predicted_Label"))), default=0),
             "model": max(models, key=lambda name: models[name]) if models else ""}
 
 

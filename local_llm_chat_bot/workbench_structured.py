@@ -65,7 +65,7 @@ class StructuredCallError(Exception):
 
     reason: "output_limit" (every step stopped at its ceiling), a connector
     reason from classify_model_failure ("empty", "http", "timeout",
-    "connect_timeout", "proxy", "network", "model_error"), "invalid" (the
+    "connect_timeout", "proxy", "proxy_idle", "network", "model_error"), "invalid" (the
     response could not be parsed and no repair was allowed) or
     "invalid_after_repair".
     """
@@ -121,7 +121,8 @@ def call_model_text(data: Session, connector: Any, task: CallTask, *, usage_reco
         reason, params = classify_model_failure(failure)
         if reason == "output_limit" and number < len(task.attempts):
             continue
-        raise StructuredCallError(reason, params=params, technical=str(failure), attempts=number,
+        raise StructuredCallError(reason, params=params, technical=str(raw if reason == "proxy_idle" else failure),
+                                  attempts=number,
                                   raw=str(raw or ""), failure=failure)
     raise AssertionError("unreachable")  # the loop returns or raises
 

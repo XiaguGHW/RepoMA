@@ -29,12 +29,15 @@ from typing import Any
 import requests
 
 import farm_models
-from llm_connector_with_prompt_caching import farm_base_url, local_proxy_hint, openai_http_client, requests_proxies, switch_to_local_proxy
+from llm_connector_with_prompt_caching import (closed_by_idle_proxy, farm_base_url, local_proxy_hint, openai_http_client,
+                                               requests_proxies, switch_to_local_proxy)
+from request_runtime import proxy_idle_text
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".webp")
 MIME_MAP = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 HTTP_TIMEOUT_SECONDS = 300
 MAX_ATTEMPTS = 4
+OPENAI_ATTEMPTS = 3
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 IMAGE_MAX_SIDE = 2048
 IMAGE_JPEG_QUALITY = 85
@@ -95,6 +98,21 @@ def closed_while_sending(exc: BaseException) -> bool:
             return True
         current = current.__cause__ or current.__context__
     return False
+
+
+def openai_retry_wait(exc: BaseException, attempt: int) -> float | None:
+    """Seconds to wait before sending again, or None.  Same cases and number as the OpenAI SDK, which
+    did this itself before; here a connection closed by the local proxy can be told apart first."""
+    status = getattr(exc, "status_code", None)
+    passing = type(exc).__name__ in ("APIConnectionError", "APITimeoutError") or (
+        isinstance(status, int) and (status in (408, 409, 429) or status >= 500))
+    if not passing or attempt >= OPENAI_ATTEMPTS:
+        return None
+    try:
+        asked = float(getattr(exc, "response").headers.get("retry-after", ""))
+    except (AttributeError, TypeError, ValueError):
+        asked = 0.0
+    return asked if 0 < asked <= 60 else float(2 ** (attempt - 1))
 
 
 def too_large_text(size: int, reason: str) -> str:
@@ -388,12 +406,14 @@ class BatchConnector:
         self.temperature_left_out = temperature is not None and not takes_temperature(name)
         if temperature is not None and not self.temperature_left_out:
             kwargs["temperature"] = temperature
-        for _ in range(3):  # again only after switching to the local Px proxy or without the temperature
+        attempt = 1
+        while True:  # again after switching to the local Px proxy, without the temperature, or after a passing error
             extra: dict[str, Any] = {}
             http_client = openai_http_client()
             if http_client is not None:  # this program picks the proxy (or none); else the SDK default
                 extra["http_client"] = http_client
-            client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, **extra)
+            client = OpenAI(api_key="dummy-key", base_url=base_url, default_headers=headers, max_retries=0, **extra)
+            started = time.monotonic()
             try:
                 result = client.chat.completions.create(**kwargs)
                 usage = getattr(result, "usage", None)
@@ -425,11 +445,21 @@ class BatchConnector:
                 if type(exc).__name__ == "APIConnectionError" and size > LARGE_REQUEST_BYTES and closed_while_sending(exc):
                     self._refused = self._refused_size = True
                     return too_large_text(size, "refused: the connection was closed while sending")
+                silence = time.monotonic() - started
+                if closed_by_idle_proxy(exc, silence):  # the same request would be cut (and may be billed) again
+                    logging.error("%s: the local proxy closed the connection after %.0f s without data", self.model_name, silence)
+                    return proxy_idle_text(silence)
+                wait = openai_retry_wait(exc, attempt)
+                if wait is not None:
+                    logging.warning("%s: %s (attempt %d/%d); retrying in %.0f s", self.model_name,
+                                    type(exc).__name__, attempt, OPENAI_ATTEMPTS, wait)
+                    time.sleep(wait)
+                    attempt += 1
+                    continue
                 logging.error("%s failed: %s", self.model_name, exc)
                 return f"Error: {exc}"
             finally:
                 client.close()
-        return "Error: proxy authentication"
 
     # -- HTTP ---------------------------------------------------------------
     def _http_post(self, url: str, headers: dict[str, str], payload: dict[str, Any], extractor) -> str:
@@ -439,6 +469,7 @@ class BatchConnector:
             return too_large_text(size, "not sent: a smaller one was refused as too large")
         attempt = 1
         while attempt <= MAX_ATTEMPTS:
+            started = time.monotonic()
             try:
                 response = requests.post(url, headers=headers, data=body, timeout=HTTP_TIMEOUT_SECONDS,
                                          proxies=_proxies())
@@ -450,6 +481,10 @@ class BatchConnector:
                     logging.warning("%s: connection closed twice with %.1f MB; trying fewer pages", self.model_name,
                                     size / 1024 / 1024)
                     return too_large_text(size, "refused: the connection was closed while sending")
+                silence = time.monotonic() - started
+                if size <= LARGE_REQUEST_BYTES and closed_by_idle_proxy(exc, silence):
+                    logging.error("%s: the local proxy closed the connection after %.0f s without data", self.model_name, silence)
+                    return proxy_idle_text(silence)  # the same request would be cut (and may be billed) again
                 if attempt < MAX_ATTEMPTS:
                     logging.warning("%s: %s (attempt %d/%d); retrying in %d s", self.model_name,
                                     type(exc).__name__, attempt, MAX_ATTEMPTS, 2 ** attempt)

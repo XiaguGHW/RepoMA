@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from release_safety import normalize_usage, redact_secrets
-from request_runtime import RequestCancelled, ResponseLimitExceeded
+from request_runtime import RequestCancelled, ResponseLimitExceeded, proxy_idle_seconds
 from workbench_i18n import UIMessage, localize_message
 from workbench_messages import UIRequestError, redact_value
 from workbench_session import Session
@@ -28,6 +28,8 @@ def connector_failure(raw: Any) -> str | None:
     if not text:
         return UIMessage("model.empty")
     normalized = text.casefold()
+    if normalized.startswith("error:") and proxy_idle_seconds(text):
+        return UIMessage("model.proxy_idle", seconds=proxy_idle_seconds(text))
     if normalized.startswith(("error:", "http error", "error after ")):
         return text
     if normalized.startswith("(no text content"):
