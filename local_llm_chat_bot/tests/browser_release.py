@@ -1138,8 +1138,7 @@ class BrowserRelease(unittest.TestCase):
         self.addCleanup(gate.set)
 
         def slow(response, prompt, system):
-            if "transcribe exactly one" in system:
-                gate.wait(.7)
+            gate.wait(4)
             return response
         self.f.response_transform = slow
         self.open_drawer("rules")
@@ -1147,18 +1146,18 @@ class BrowserRelease(unittest.TestCase):
         self.rule_model("gemini-2.5-pro")
         self.assertEqual(self.page.locator("#rulemodelhint").inner_text(), "This run will use: gemini-2.5-pro")
         self.button("contextSyncRule();prepareCodebook()").click()
-        self.page.wait_for_function("document.getElementById('rulejobpanel')?.innerText.includes('Parsing page')")
+        self.page.wait_for_function("document.getElementById('rulejobpanel')?.innerText.includes('Finding the classes the rules define')")
         panel = self.page.locator("#rulejobpanel").inner_text()
-        for text in ["Preparing", "gemini-2.5-pro", "Codebook 3 pages.pdf", " of 3", "Parse rules", "Elapsed"]:
+        for text in ["Preparing", "gemini-2.5-pro", "Codebook 3 pages.pdf", "Find classes", "Elapsed"]:
             self.assertIn(text, panel)
         self.assertNotIn("%", panel)  # no invented percentage
         # While running only what the user follows: no start time, file type or call count rows.
         self.assertEqual(self.page.locator("#rulejobpanel dl").count(), 0)
-        self.assertIn("Parse rules", self.page.locator("#rulejobpanel .rulejob-steps li.current").inner_text())
+        self.assertIn("Find classes", self.page.locator("#rulejobpanel .rulejob-steps li.current").inner_text())
         self.assertEqual(self.page.locator("#rulejobpanel .rulejob-steps li.done").count(), 1)
         # Switching the GUI language during the job is immediate (the language
         # save must not wait for the job's lock) and redraws the live panel.
-        for language, fragment in [("de", "Seite"), ("zh", "页"), ("en", "Parsing page")]:
+        for language, fragment in [("de", "Die Klassen aus den Regeln"), ("zh", "正在找出"), ("en", "Finding the classes the rules")]:
             started = time.monotonic()
             self.language(language)
             self.assertLess(time.monotonic() - started, 3, language)
@@ -1169,7 +1168,7 @@ class BrowserRelease(unittest.TestCase):
         for selector in ["#ruleview", "#rulereplace", "#ruledelete"]:  # only for prepared rules
             self.assertEqual(self.page.locator(selector).count(), 0, selector)
         self.close_drawer()
-        self.page.wait_for_function("/^Preparing: page [123] of 3$/.test(document.getElementById('context-rule-summary').innerText)")
+        self.page.wait_for_function("/^Preparing: Finding the classes$/.test(document.getElementById('context-rule-summary').innerText)")
         # A reload while the job runs resumes the same server-side status.
         self.page.reload()
         self.page.wait_for_function("lastCodebookTask && ['running','succeeded'].includes(lastCodebookTask.state)")
@@ -1194,7 +1193,7 @@ class BrowserRelease(unittest.TestCase):
         self.page.wait_for_function("lastCodebookTask?.state === 'succeeded' && lastCodebookProfile?.status === 'locked'")
         self.assertEqual(dialogs, [])
 
-    def test_rule_page_three_max_tokens_is_explained_and_retry_recovers(self):
+    def test_class_list_too_long_is_explained_and_retry_recovers(self):
         # Locked rules make the path, picker and parser model read-only (replacing
         # them deletes the old set first), so this starts without prepared rules.
         # That a failed new preparation keeps old locked rules in effect is
@@ -1202,18 +1201,17 @@ class BrowserRelease(unittest.TestCase):
         self.language("en")
         self.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
         dialogs = self.record_dialogs()
-        long_text = "Page three table: " + " ".join(f"Rule{index} Rotationseinheit Drehung" for index in range(260))
-        path = self.make_pdf("Codebook_Baugruppenklassifikation_v2_3.pdf", ["Rotationseinheit.", "Gantry.", long_text])
+        path = self.make_pdf("Codebook_Baugruppenklassifikation_v2_3.pdf", ["Rotationseinheit.", "Gantry."])
 
-        def page_three(response, prompt, system):
-            if "Codebook page 3 of 3" in prompt:
+        def too_long(response, prompt, system):
+            if "list the classes" in system:
                 response["candidates"][0]["finishReason"] = "MAX_TOKENS"
             return response
-        self.f.response_transform = page_three
+        self.f.response_transform = too_long
         self.start_rules(path, "claude-haiku-5-5")
         self.page.wait_for_function("lastCodebookTask?.state === 'failed'", timeout=20000)
         panel = self.page.locator("#rulejobpanel").inner_text()
-        for text in ["Preparation failed", "Page 3 is too long", "after 2 attempts", "Parsing the rules",
+        for text in ["Preparation failed", "answer was too long", "Finding the classes",
                      "claude-haiku-5-5"]:
             self.assertIn(text, panel)
         self.assertTrue(self.page.locator("#rulejobretry").is_enabled())
@@ -1221,23 +1219,22 @@ class BrowserRelease(unittest.TestCase):
         self.assertNotIn("incomplete Claude response", panel.split(self.page.evaluate("t('rulejob.details.title')"))[0])
         self.page.locator("#rulejobdetails summary").click()
         self.assertIn("incomplete Claude response (max_tokens)", self.page.locator("#rulejobdetails").inner_text())
-        self.assertIn("retrying in smaller parts", self.page.locator(".rulejob-log").inner_text())
         self.assertEqual(self.page.locator("#rulejobdiagnostics").count(), 0)  # log only, no diagnostics dump
         self.close_drawer()
-        expected = ("Preparation failed: Page 3: output limit reached\n"
+        expected = ("Preparation failed: Finding the classes: answer too long\n"
                     "No locked rules are available for classification")
         self.assertEqual(self.card(), expected)
         clipped = self.page.eval_on_selector("#context-rule-summary", "n=>n.scrollHeight>n.clientHeight+1||getComputedStyle(n).webkitLineClamp!=='none'")
         self.assertFalse(clipped, "rule card text is clipped")
-        for language, fragment in [("zh", "第 3 页输出长度不足"), ("de", "Seite 3: Ausgabelimit erreicht")]:
+        for language, fragment in [("zh", "找出类别：回答太长"), ("de", "Klassen ermitteln: Antwort zu lang")]:
             self.language(language)
             self.assertIn(fragment, self.card())
             if language == "de":
                 self.assertNotRegex(self.card(), r"[一-鿿]")
         self.open_drawer("rules")
-        self.assertIn("Seite 3 ist zu lang", self.page.locator("#rulejobpanel").inner_text())
+        self.assertIn("war zu lang und ist unvollständig", self.page.locator("#rulejobpanel").inner_text())
         self.language("zh")
-        self.assertIn("第 3 页内容过长，已尝试 2 次仍无法完成", self.page.locator("#rulejobpanel").inner_text())
+        self.assertIn("找出类别：模型的回答太长", self.page.locator("#rulejobpanel").inner_text())
         self.language("en")
         # Retry from the failure panel; the new draft can then be locked.
         self.f.response_transform = None
@@ -1467,7 +1464,7 @@ class BrowserRelease(unittest.TestCase):
                         encoding="utf-16")
         self.prepare_rules(path=path)
         workspace = self.page.locator(".codebook-workspace").inner_text()
-        self.assertIn(self.page.evaluate("t('rulews.evidence_blocks')"), workspace)
+        self.assertIn(self.page.evaluate("t('rulews.evidence_passages')"), workspace)
         self.assertNotIn(self.page.evaluate("t('rulews.evidence_pages')"), workspace)
         self.assertIn("OCR: für TXT nicht anwendbar", workspace)
         self.open_drawer("rules")
@@ -1487,10 +1484,9 @@ class BrowserRelease(unittest.TestCase):
         document.save(path)
         gate = threading.Event()
         self.addCleanup(gate.set)
-        self.f.response_transform = lambda response, prompt, system: (gate.wait(.5), response)[1]
+        self.f.response_transform = lambda response, prompt, system: (gate.wait(3), response)[1]
         self.start_rules(path, "gemini-2.5-pro")
-        self.page.wait_for_function("document.getElementById('rulejobpanel')?.innerText.includes('Parsing text blocks')")
-        self.assertRegex(self.page.locator("#rulejobpanel").inner_text(), r"group \d of \d")
+        self.page.wait_for_function("document.getElementById('rulejobpanel')?.innerText.includes('Finding the classes the rules define')")
         self.page.locator("#rulejobstop").click()
         self.page.wait_for_function("lastCodebookTask?.state === 'cancelled'", timeout=15000)
         panel = self.page.locator("#rulejobpanel").inner_text()
@@ -1502,20 +1498,24 @@ class BrowserRelease(unittest.TestCase):
         self.assertEqual(w.load_codebook_profile(), {})
         self.assertFalse(w.MODEL_WORK_IN_PROGRESS.is_set())
 
-    def test_malformed_page_note_is_flagged_in_the_rules_workspace(self):
+    def test_original_rules_are_shown_with_passage_numbers_and_open_points(self):
         self.language("en")
-        path = self.make_pdf("Codebook flagged.pdf", ["Rotationseinheit: rotation-1.", "Gantry."])
+        path = self.make_pdf("Codebook original.pdf", ["1 Rotationseinheit\nRotationseinheit: rotation-1.", "Gantry."])
 
-        def page_two_malformed(response, prompt, system):
-            if "transcribe exactly one" in system and "Codebook page 2 of 2" in prompt:
-                response["candidates"][0]["content"]["parts"][0]["text"] = '{"source":"page 2","definitions":["a "b""]}'
+        def classes(response, prompt, system):
+            if "list the classes" in system:
+                response["candidates"][0]["content"]["parts"][0]["text"] = json.dumps({"classes": [
+                    {"name": "Rotationseinheit", "quote": "Rotationseinheit: rotation-1."}, {"name": "Schwenker", "quote": ""}]})
             return response
-        self.f.response_transform = page_two_malformed
+        self.f.response_transform = classes
         self.prepare_rules(path=path)
-        expected = self.page.evaluate("t('rulews.unparsed_units',{units:t('rulejob.unit.page',{number:2})})")
-        self.assertIn(expected, self.page.locator(".codebook-workspace").inner_text())
+        workspace = self.page.locator(".codebook-workspace").inner_text()
+        for text in ["Original rule text", "[S1-1]", "[S2-1]", "Gantry.", "In the text: Rotationseinheit: rotation-1."]:
+            self.assertIn(text, workspace)
+        self.assertNotIn(self.page.evaluate("t('rulews.global_rules')"), workspace)
         self.language("de")
-        self.assertIn("Seite 2", self.page.locator(".codebook-workspace .card.error").inner_text())
+        self.assertIn("Schwenker", self.page.locator(".codebook-workspace .card.error").inner_text())
+        self.assertIn("Originaltext der Regeln", self.page.locator(".codebook-workspace").inner_text())
 
     def test_light_and_dark_theme_switch_and_persist(self):
         """Light is the default; dark is chosen in the picker and kept after a reload and on the batch page."""

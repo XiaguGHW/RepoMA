@@ -72,6 +72,9 @@ def farm_streaming_enabled(env: "dict[str, str] | None" = None) -> bool:
 
 
 SCHEMA_TOOL = "submit_result"
+# Raw bytes of a stream per allowed character: GPT wraps every token in about 400 bytes of JSON, so a
+# normal long answer was refused as "too large".  The text itself has its own limit.
+STREAM_RAW_FACTOR = 64
 OPENAI_EFFORT_PREFIXES = ("gpt-5", "gpt-6", "o1", "o3")  # take reasoning_effort
 SCHEMA_REFUSED = {400, 422}  # The provider rejected the request before generating anything.
 
@@ -594,7 +597,7 @@ class LLMConnector:
                         control.check()
                         connector._last_data = time.monotonic()
                         size += len(chunk)
-                        if size > control.policy.max_response_chars * 4:
+                        if size > control.policy.max_response_chars * STREAM_RAW_FACTOR:
                             control.cancel('limit')
                             control.check()
                         yield chunk
@@ -795,7 +798,7 @@ class LLMConnector:
             self._control.check()
             self._last_data = time.monotonic()
             size += len(chunk)
-            if size > self._control.policy.max_response_chars * 4:
+            if size > self._control.policy.max_response_chars * STREAM_RAW_FACTOR:
                 raise ResponseLimitExceeded('Provider response exceeds the configured size limit')
             buffer += chunk
             while b"\n" in buffer:

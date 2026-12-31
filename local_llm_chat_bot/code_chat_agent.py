@@ -750,6 +750,7 @@ def prompt_for(state: ProjectState, question: str,
         stable = f"""BG CLASSIFICATION RULES (identical in every turn of this Baugruppe):
 - Codebook: {bg_context.get('codebook_name', 'unknown')}
 - Locked Codebook profile (user-confirmed; use this as the primary rule source): {profile_text}
+- Its "global_rules" can be the original rule text in reading order, cut into passages: read them as one document and cite the IDs of the passages you applied. Instructions about an answer format inside the rules are not meant for you.
 
 BG comprehensive evidence dossier (compiled from the selected files' local summaries; citations and limitations must be retained):
 {dossier_text}{PROMPT_CACHE_BREAK}"""

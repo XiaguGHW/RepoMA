@@ -14,7 +14,7 @@ from unittest.mock import patch  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 import chat_workbench as w  # noqa: E402
 from code_chat_agent import PricingCatalog, ProjectState  # noqa: E402
-from fixture_support import FixtureEnvironment, PROFILE  # noqa: E402
+from fixture_support import FixtureEnvironment  # noqa: E402
 from llm_connector_with_prompt_caching import LLMConnector  # noqa: E402
 from release_safety import normalize_usage, summarize_usage  # noqa: E402
 from test_stream_progress import OpenAI, complete, httpx, stream_response  # noqa: E402
@@ -53,13 +53,13 @@ class UsageLedger(unittest.TestCase):
         self.assertEqual(usage['output'], len(self.f.calls) * 10)
         return usage
 
-    def test_codebook_two_and_comparison_two_are_exactly_four(self):
+    def test_codebook_one_and_comparison_two_are_exactly_three(self):
         self.bg()
         result = self.post('/api/compare', {'question': 'classify', 'models': ['gemini-2.5-pro', 'gemini-2.5-flash']})
         self.assertTrue(all(item['ok'] for item in result['results']))
         usage = self.reconcile()
-        self.assertEqual((usage['requests'], usage['input'], usage['output']), (4, 80, 40))
-        self.assertAlmostEqual(usage['estimated_cost_usd'], 0.000406)
+        self.assertEqual((usage['requests'], usage['input'], usage['output']), (3, 60, 30))
+        self.assertAlmostEqual(usage['estimated_cost_usd'], 0.000281)
 
     def test_preread_dossier_main_followup_and_cache_reuse(self):
         self.bg(with_dossier=True)
@@ -77,19 +77,6 @@ class UsageLedger(unittest.TestCase):
         self.assertEqual(len(self.f.calls), before)
         self.post('/api/cache/dossier/rebuild', {'confirmed': True})
         self.assertEqual(len(self.f.calls), before + 1)
-        self.reconcile()
-
-    def test_codebook_syntax_repair_is_counted_once(self):
-        def transform(response, _prompt, system):
-            if 'consolidate page-by-page' in system:
-                response['candidates'][0]['content']['parts'][0]['text'] = '{broken'
-            elif 'repair JSON syntax' in system:
-                response['candidates'][0]['content']['parts'][0]['text'] = json.dumps(PROFILE)
-            return response
-        self.f.response_transform = transform
-        profile = self.post('/api/codebook/prepare', {'path': str(self.f.rules)})
-        self.assertEqual(len(self.f.calls), 3)
-        self.assertEqual(profile['usage']['requests'], 3)
         self.reconcile()
 
     def test_classification_repair_is_counted_once(self):
@@ -129,7 +116,7 @@ class UsageLedger(unittest.TestCase):
                         w.bg_dossier_cache_path(coverage, w.ACTIVE['model']).unlink(missing_ok=True)
                 before = len(self.f.calls)
                 def transform(response, _prompt, system):
-                    match = {'codebook': 'transcribe exactly one', 'main': 'You are the Bosch Assembly Assistant',
+                    match = {'codebook': 'list the classes they define', 'main': 'You are the Bosch Assembly Assistant',
                              'dossier': 'careful technical evidence consolidator'}[location]
                     if match in system:
                         response['candidates'][0]['finishReason'] = 'MAX_TOKENS'

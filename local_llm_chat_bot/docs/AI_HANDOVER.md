@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #113.
+State: 31 December 2026, `main` after PR #114.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#113)
+17. History (PRs #1–#114)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -161,7 +161,7 @@ RepoMA/
 | `workbench_model_calls.py` | `accounted_model_call` (usage ledger, stop, size limit, key redaction) |
 | `workbench_schemas.py` | JSON schema of answers (`answer_schema`), `WORKBENCH_STRUCTURED_OUTPUT` |
 | `workbench_classification.py` | Evidence manifest, `validate_classification`, repair prompt, **citation label canonicalisation** |
-| `workbench_rules.py` | Codebook parsing (pages/blocks, prompts, budgets) |
+| `workbench_rules.py` | Rule text as numbered passages, rule profile, failure reasons |
 | `workbench_materials.py` | Material tree, document kinds, reading plan for long files |
 | `local_document_library.py` | Text extraction (PDF, DOCX, XLSX, TXT, images), chunks, lexical retrieval |
 | `request_runtime.py` | Time limits, cancellation, answer-only JSON preview |
@@ -301,10 +301,16 @@ The client can poll `/api/chat/task/{id}` and cancel with `/api/chat/cancel`.
 
 ### 5.3 Rule preparation (Codebook)
 
-`/api/codebook/prepare` → background job: each page/block parsed by the model (cached notes in
-`codebook_note_cache`, visuals in `codebook_visual_cache`), merged into a rule profile (sections
-when too long), user edits (`/api/codebook/edit`) and **locks** (`/api/codebook/lock`). Locked
-profile = class names, rule ids, pages; enums in the answer schema.
+Since #114 as in the batch: the program reads the **original text** (`rule_documents.convert`, with OCR of pictures),
+the model only lists the classes (`rule_files.detect_classes`, one short request). A picture without readable
+text (flow chart) is described by the model once; one that cannot be read is named on the page, the rest is still
+usable. `workbench_rules.rule_passages` numbers the text without changing it: `S3-2` = page 3, passage 2 (PDF),
+`A12` (Word/TXT); at most 150 passages, because the IDs are allowed values in the answer schema. The profile keeps
+its old shape (`classes`, `global_rules` = the passages, `rules_text: "original"`), so checks, citations, editing
+and older locked profiles work unchanged. Before #114 the model rewrote every page and merged the notes (3+ long
+requests, minutes, cut by Px with GPT-5.5); the user asked for the batch way after seeing 6 s there.
+User edits (`/api/codebook/edit`) and **locks** (`/api/codebook/lock`). Locked profile = class names, passage IDs,
+pages; enums in the answer schema.
 
 ### 5.4 Batch & evaluation
 
@@ -577,9 +583,7 @@ send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_
 use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
 (`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
 more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
-thinking, so all rows of a run stay comparable. Rule preparation continues in smaller steps
-(`SMALLER_STEPS_HELP`): a unit in halves, the merge in sections; finished sections are kept, and a retry goes
-straight to the open ones.
+thinking, so all rows of a run stay comparable.
 
 Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
 help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
@@ -627,8 +631,8 @@ Security model: bound to 127.0.0.1; `WORKBENCH_ALLOW_TEST_HOST` only for tests; 
 
 `workbench_settings.json` (workspace, session, model, language), `python_path.txt` (launcher),
 `logs/assistant.log`, session folders (history, transcript with `multi` turns, usage aggregate incl.
-`by_model`, last BG analysis), codebook profile/job + `codebook_note_cache/`,
-`codebook_visual_cache/`, `material_selections`, `material_cache/` (pre-read), `bg_dossier_cache/`,
+`by_model`, last BG analysis), codebook profile/job, `rule_documents/`, `rule_classes/`,
+`material_selections`, `material_cache/` (pre-read), `bg_dossier_cache/`,
 `model_tests.json`, `evaluation/ground_truth/*.json`, `evaluation/results/<time>_<version>/`,
 `evaluation/draws/`, `rule_classes/`, `rule_versions/`, `vectors/`. JSON written atomically with `format_version`; migrations in
 `workbench_state_files.py` — add one when a format changes; never edit files in place. The user tests
@@ -845,7 +849,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#113)
+## 17. History (PRs #1–#114)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -884,6 +888,9 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
   ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
 - #113 connections cut by the local proxy after 30 s of silence: own message, rules in smaller steps (7.5).
+- #114 chat rules: original text in numbered passages instead of a rewritten version (5.3); replaces the smaller
+  steps of #113. GPT streams were refused above about 2500 tokens, because the raw bytes (about 400 per token)
+  were limited to 1 MB (`STREAM_RAW_FACTOR`).
 
 ---
 
@@ -894,6 +901,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - Embedding models, and the effect of vectors on real questions and drawings; the new cutting (#108) on real
   parts lists.
 - Temperature 0 on Claude Opus/Sonnet 4.6. "Open result" and Excel locks on Windows.
+- Chat rules of #114 (original text, class list by the model, descriptions of flow charts) and GPT answers above
+  2500 tokens with a real model; the message for a connection cut by Px (#113): no request was slow enough yet.
 - Chat behaviour of #102–#107 with real models. Effect of the batch changes (#96, #97) on accuracy.
 - Evaluation numbers vs. the thesis on the company PC (`docs/temp_checks.md`, section 0).
 
@@ -950,7 +959,7 @@ the UI changes: steps and screenshots are in there.
 | BG / Baugruppe | mechanical assembly to classify |
 | HBG | Hauptbaugruppe (main assembly), used in older scripts |
 | Codebook | rule document defining the classes |
-| Rule profile | the model-parsed, user-locked form of the Codebook in the chat |
+| Rule profile | the original rule text in numbered passages plus the classes, locked by the user in the chat |
 | Rule file | batch input: thesis prompt (P1–P4) or a codebook file |
 | R1 / R2 / R3 | ground-truth versions (R3 = "Referenz final") |
 | Allowed / accepted label set | classes accepted for an ambiguous BG |

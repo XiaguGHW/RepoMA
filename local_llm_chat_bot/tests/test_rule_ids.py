@@ -69,25 +69,6 @@ class RuleIds(unittest.TestCase):
         self.assertEqual(response.json()["message_key"], "rules.duplicate_ids")
         self.assertEqual(w.load_codebook_profile()["status"], "draft")
 
-    def test_model_merged_duplicates_are_renamed_then_classification_works(self):
-        duplicated = self.duplicate_draft()
-
-        def merge(response, prompt, system):
-            if "consolidate page-by-page" in system:
-                response["candidates"][0]["content"]["parts"][0]["text"] = json.dumps(duplicated)
-            return response
-        self.f.response_transform = merge
-        profile = self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
-        self.f.response_transform = None
-        ids = all_ids(profile["draft"])
-        self.assertEqual(len(ids), len(set(ids)), ids)
-        self.assertIn("rotation-1", ids)  # the first use keeps its ID
-        self.assertEqual(profile["rule_id_renames"], [{"from": "rotation-1", "to": "gantry:rotation-1"}])
-        self.post("/api/codebook/lock", {})
-        self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})
-        result = self.post("/api/chat", {"question": "Classify this Baugruppe"})
-        self.assertEqual(result["classification"]["codebook_rule_ids"], ["rotation-1"])
-
     def test_previously_locked_duplicates_stop_before_any_model_call(self):
         self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
         self.post("/api/codebook/lock", {})

@@ -48,8 +48,23 @@ class SseParsing(unittest.TestCase):
         self.assertEqual(self.events(b'data: {"a"', b':1}\r\n\r\n: comment\r\nevent: x\r\ndata: [1,\ndata: 2]\n\ndata: {"z":0}'),
                          ['{"a":1}', '[1,\n2]', '{"z":0}'])
 
+    def test_a_long_gpt_answer_is_not_refused_for_its_wrapping(self):
+        """Every GPT token comes in about 400 bytes of JSON: 8000 tokens are 3 MB for 40 000 characters."""
+        from test_stream_progress import OpenAI, httpx as sdk_httpx
+        event = {"id": "x" * 40, "object": "chat.completion.chunk", "created": 1, "model": "gpt-5.5", "note": "x" * 250,
+                 "choices": [{"index": 0, "delta": {"content": "Wort "}, "finish_reason": None}]}
+        last = {**event, "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
+        body = "".join(f"data: {json.dumps(item)}\n\n" for item in [event] * 8000 + [last]) + "data: [DONE]\n\n"
+        self.assertGreater(len(body), 3_000_000)
+        transport = sdk_httpx.MockTransport(lambda _request: sdk_httpx.Response(
+            200, headers={"content-type": "text/event-stream"}, content=body.encode()))
+        with patch.object(connector, "OpenAI", side_effect=lambda **kwargs: OpenAI(
+                **{**kwargs, "http_client": sdk_httpx.Client(transport=transport, trust_env=False)})):
+            answer = connector.LLMConnector("gpt-5.5-2026-04-24", "offline-test-only").ask_about_files([], "q", stream=True)
+        self.assertEqual(len(answer.split()), 8000)
+
     def test_byte_limit_applies_while_reading(self):
-        with self.assertRaises(ResponseLimitExceeded):
+        with patch.object(connector, "STREAM_RAW_FACTOR", 4), self.assertRaises(ResponseLimitExceeded):
             self.events(b"data: " + b"x" * 50, b"x" * 50, limit=20)
 
 
