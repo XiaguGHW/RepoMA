@@ -232,6 +232,66 @@ class CodebookPreparation(unittest.TestCase):
         paged = workbench_rules.rule_passages("--- Seite 1 ---\nA.\n\n--- Seite 2 ---\n\n--- Seite 3 ---\nB.", True)
         self.assertEqual([(item["id"], item["pages"]) for item in paged], [("S1-1", [1]), ("S3-1", [3])])
 
+    # 2b. A class definition is one passage and carries the class name
+    NAMES = ["Lineareinheit", "Gantry", "Greifer", "Kombinierte Einheit"]
+
+    def sections(self, text, paged=False, names=None):
+        passages = workbench_rules.rule_passages(text, paged, names or self.NAMES)
+        lines = [line.rstrip() for line in text.splitlines() if line.strip() and not line.startswith("--- Seite")]
+        self.assertEqual([line for item in passages for line in item["text"].splitlines() if line.strip()], lines)
+        return [(item.get("class", ""), item["text"]) for item in passages]
+
+    def test_each_class_section_is_a_passage_of_its_own(self):
+        text = ("3 Übersicht\nKlasse 1: Lineareinheit\nKlasse 2: Gantry\nKlasse 3: Greifer\nKlasse 4: Kombinierte Einheit\n"
+                "4 Entscheidung\nalle Fragen JA → KLASSE 2 Gantry\nmindestens eines NEIN → KLASSE 4 Kombinierte Einheit\n"
+                "5  Klassendefinitionen\nDie Tabelle in Abschnitt 4 entscheidet.\n"
+                "Klasse 1:  Lineareinheit\tR = 0 · T = 1\nHauptfunktion. Transport in einer Richtung.\n• Führung oder Schlitten\n"
+                "Klasse 2:  Gantry\tR = 0 · T ≥ 2 · Gantry-Test bestanden\nHauptfunktion. Arbeitsraum.\n1. Beidseitig geführt\n2. Großer Bauraum\n"
+                "Klasse 3:  Greifer\tR = 0 · T = 0\nHauptfunktion. Greifen.\n"
+                "Klasse 4:  Kombinierte Einheit T ≥ 1 · R + T ≥ 2 · kein Gantry\nHauptfunktion. Umsetzen.\n"
+                "6 Grenzfälle\n6.1 Greifer als Endeffektor\nWird der Greifer bewegt, entscheiden R und T.")
+        found = self.sections(text)
+        self.assertEqual([name for name, _text in found if name], self.NAMES)
+        by_name = dict(found)
+        self.assertTrue(by_name["Lineareinheit"].endswith("Schlitten"))
+        self.assertTrue(by_name["Gantry"].startswith("Klasse 2:") and by_name["Gantry"].endswith("Großer Bauraum"))
+        self.assertTrue(by_name["Kombinierte Einheit"].endswith("Umsetzen."))
+        self.assertTrue(found[-1][0] == "" and found[-1][1].startswith("6 Grenzfälle"))
+
+    def test_other_class_headings_and_text_without_headings(self):
+        numbered = self.sections("5 Klassen\n5.1 Gantry\nPortal.\n5.1.1 Merkmale\nBrücke.\n5.2 Greifer\nBacken.\n6 Ablauf\nLesen.")
+        self.assertEqual([name for name, _text in numbered], ["", "Gantry", "Greifer", ""])
+        self.assertIn("Brücke.", numbered[1][1])
+        plain = self.sections("Gantry: bewegt in zwei Achsen.\nGreifer: hält ein Objekt.\nImmer zuerst die Stückliste lesen.")
+        self.assertEqual([name for name, _text in plain], ["Gantry", "Greifer", ""])
+        prose = self.sections("Gantry liegt vor, wenn zwei Achsen da sind.\nKlasse 2 Gantry gilt nur mit Portal.\nGreifer | Backen | R = 0")
+        self.assertEqual({name for name, _text in prose}, {""})
+
+    def test_long_class_section_is_cut_and_every_part_is_marked(self):
+        points = "\n".join(f"• Merkmal {n} " + "Wort " * 20 for n in range(15))
+        found = self.sections(f"--- Seite 1 ---\nKlasse 1:\nGreifer\nHält.\n\n--- Seite 2 ---\n{points}\n2 Ablauf\nLesen.", paged=True)
+        self.assertEqual([name for name, _text in found], ["Greifer", "Greifer", "Greifer", ""])
+        self.assertTrue(found[0][1].startswith("Klasse 1:\nGreifer"))
+        self.assertTrue(found[2][1].startswith("•"))
+
+    def test_class_of_a_passage_survives_editing_and_is_sent_to_the_model(self):
+        path = self.f.root / "Klassen.txt"
+        path.write_text("1 Klassen\nKlasse 1: Greifer\nHält ein Objekt.\nKlasse 2: Gantry\nPortal mit zwei Achsen.\n2 Ablauf\nLesen.", encoding="utf-8")
+        self.classes_answer([{"name": "Greifer", "quote": ""}, {"name": "Gantry", "quote": "Portal mit zwei Achsen."}])
+        profile = self.post("/api/codebook/prepare", {"path": str(path)})
+        marks = [item.get("class") for item in profile["draft"]["global_rules"]]
+        self.assertEqual(marks, [None, "Greifer", "Gantry", None])
+        self.assertEqual([item["evidence_blocks"] for item in profile["draft"]["classes"]], [[2], [3]])
+        version = self.client.get("/api/codebook").json()["version"]
+        edited = self.post("/api/codebook/edit", {"draft": profile["draft"], "confirmed": True, "profile_version": version})
+        self.assertEqual([item.get("class") for item in edited["draft"]["global_rules"]], marks)
+        self.post("/api/codebook/lock", {})
+        self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})
+        before = len(self.f.calls)
+        self.post("/api/chat", {"question": "Classify this Baugruppe"})
+        prompt = json.dumps([call["body"] for call in self.f.calls[before:]], ensure_ascii=False).replace("\\", "")
+        self.assertIn('"class": "Gantry"', prompt)
+
     # 3. TXT: common encodings, upper-case suffix, local reading only
     def test_txt_rule_files_decode_common_encodings_locally(self):
         cases = [("utf-8", "utf-8", ".txt"), ("utf-8-sig", "utf-8-sig", ".TXT"),

@@ -674,6 +674,8 @@ def parse_codebook_draft(raw: str) -> dict:
                                            "pages": [int(page) for page in (value.get("pages") or []) if str(page).isdigit()],
                                            "table": value.get("table") if isinstance(value.get("table"), dict) else None},
                                           value.get("blocks")))
+                if str(value.get("class") or "").casefold() in seen_names:  # passage from the section of this class
+                    result[-1]["class"] = str(value["class"])
         return result
     return {"classes": classes, "global_rules": profile_rules(draft.get("global_rules", []), "global"),
             "table_rules": profile_rules(draft.get("table_rules", []), "table"), "uncertainties": draft.get("uncertainties", [])}
