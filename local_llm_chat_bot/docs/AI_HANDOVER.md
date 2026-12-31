@@ -576,9 +576,15 @@ send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_
 use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
 (`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
 more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
-thinking, so all rows of a run stay comparable. Found from the times in the user's log photo (30 s) and the Px
-source; whether `idle` can be changed on Bosch PCs and whether Cntlm has no such limit is **not verified**
-(`docs/temp_checks.md`, section 10). The message names Cntlm at the user's wish.
+thinking, so all rows of a run stay comparable. Rule preparation continues in smaller steps
+(`SMALLER_STEPS_HELP`): a unit in halves, the merge in sections; finished sections are kept, and a retry goes
+straight to the open ones.
+
+Confirmed on the company PC on 2026-12-31: `C:\Program Files\Px\px.ini` has `idle = 30`. Streaming does **not**
+help: Gemini's text pieces all arrive within 0.3 s at the end (146 pieces, first after 16.4 s, last after 16.7 s),
+so something between Farm and PC collects them, and every request has to finish within 30 s. Not checked: Claude,
+and who collects. Not verified: that Cntlm has no such limit (named in the message at the user's wish; the user expects
+that `idle` cannot be changed by colleagues, so the message does not mention it).
 
 ---
 

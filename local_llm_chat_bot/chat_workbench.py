@@ -874,6 +874,11 @@ def load_codebook_job() -> dict | None:
     return record
 
 
+# Failures where the same content in smaller requests can succeed: the answer was too long, or it took so
+# long that the local proxy closed the silent connection (Px: 30 s for the whole answer, see AI_HANDOVER 7.5).
+SMALLER_STEPS_HELP = ("output_limit", "proxy_idle")
+
+
 def parse_codebook_unit(job: CodebookJob, data: Session, connector: LLMConnector, unit: dict,
                         total: int, file_type: str) -> list[dict]:
     """Parse one unit within CODEBOOK_BUDGET; returns complete JSON notes only."""
@@ -914,11 +919,11 @@ def parse_codebook_unit(job: CodebookJob, data: Session, connector: LLMConnector
         if note is not None:
             return [note]
         reason, params, technical = failure or ("model_error", {}, "")
-        if reason != "output_limit":
+        if reason not in SMALLER_STEPS_HELP:
             raise CodebookPrepareError(reason, "parsing", unit=reference, technical=technical, params=params)
         parts = split_codebook_piece(piece, budget.min_split_chars) if level < budget.max_split_depth else None
         if parts:
-            job.event("parsing", "rulejob.log.retry_split", level="warning", unit=codebook_unit_label(reference),
+            job.event("parsing", "rulejob.log.retry_split_idle" if reason == "proxy_idle" else "rulejob.log.retry_split", level="warning", unit=codebook_unit_label(reference),
                       attempt=level + 2, limit=budget.max_attempts_per_unit)
             return [note for part in parts for note in run(part, level + 1)]
         # Already at the full ceiling and split once (or not splittable): stop.
@@ -937,8 +942,8 @@ def merge_codebook_notes(job: CodebookJob, data: Session, connector: LLMConnecto
                          cache: tuple[dict, Path] | None = None) -> str:
     """Merge every unit's notes into profile JSON.
 
-    One request first; on an output-limit stop the profile is merged section
-    by section (see CodebookParseBudget) instead of asking for ever longer
+    One request first; on an output-limit stop, or when the local proxy closed
+    the silent connection, the profile is merged section by section (see CodebookParseBudget) instead of asking for ever longer
     single responses.
     """
     budget = CODEBOOK_BUDGET
@@ -950,13 +955,19 @@ def merge_codebook_notes(job: CodebookJob, data: Session, connector: LLMConnecto
                    "\"evidence_blocks\" and leave \"pages\" and \"evidence_pages\" empty.")
     prompt += "\n\n" + notes_text
     task = CallTask(CODEBOOK_MERGE_SYSTEM, prompt, CallTask.ladder(*budget.merge_output_tokens))
+    # Sections saved by an earlier try: one request was not enough then, continue with the open sections.
+    if cache and any(str(key).startswith("section:") for key in cache[0]):
+        return json.dumps(merge_codebook_sections(job, data, connector, notes_text, cache), ensure_ascii=False)
+    reason = ""
     try:
         return call_model_text(data, connector, task, usage_records=job.usages,
                                before_attempt=lambda _attempt, _number: job.count_call())
     except StructuredCallError as failed:
-        if failed.reason != "output_limit":
-            raise CodebookPrepareError(failed.reason, "merging", technical=failed.technical, params=failed.params)
-    job.event("merging", "rulejob.log.merge_sectioned", tokens=budget.section_output_tokens[0])
+        reason = failed.reason
+        if reason not in SMALLER_STEPS_HELP:
+            raise CodebookPrepareError(reason, "merging", technical=failed.technical, params=failed.params)
+    job.event("merging", "rulejob.log.merge_sectioned_idle" if reason == "proxy_idle" else "rulejob.log.merge_sectioned",
+              tokens=budget.section_output_tokens[0])
     return json.dumps(merge_codebook_sections(job, data, connector, notes_text, cache), ensure_ascii=False)
 
 

@@ -275,6 +275,62 @@ class CodebookPreparation(unittest.TestCase):
                     if entry["message"]["message_key"] == "rulejob.log.merge_section"]
         self.assertEqual([(item["current"], item["total"]) for item in progress], [(1, 3), (2, 3), (3, 3)])
 
+    def cut_by_proxy(self, cut):
+        """Model calls for which ``cut(system, prompt)`` is true end as if the local proxy closed them."""
+        real, sent = w.call_model_text, []
+
+        def call(data, connector, task, **options):
+            sent.append((task.system, task.prompt))
+            if cut(task.system, task.prompt):
+                raise w.StructuredCallError("proxy_idle", params={"seconds": 30},
+                                            technical="Error: no data for 30 s, closed by the local proxy")
+            return real(data, connector, task, **options)
+        return patch.object(w, "call_model_text", call), sent
+
+    def test_merge_cut_by_the_proxy_continues_in_sections_and_resumes_there(self):
+        path = make_pdf(self.f.root / "Codebook Px.pdf", [RULE_TEXT, "Gantry."])
+        patched, _sent = self.cut_by_proxy(lambda system, _prompt: "consolidate page-by-page" in system)
+
+        def tables_fail(response, prompt, system):
+            if "SECTION tables" in prompt:
+                response["candidates"][0]["finishReason"] = "SAFETY"
+            return response
+        self.f.response_transform = tables_fail
+        with patched:
+            response = self.client.post("/api/codebook/prepare", json={"path": str(path), "model": CLAUDE})
+        self.assertEqual(response.status_code, 400, response.text)
+        self.assertIn("rulejob.log.merge_sectioned_idle", self.keys(self.task()))
+        self.f.response_transform = None
+        before = len(self.f.calls)
+        profile = self.post("/api/codebook/prepare", {"path": str(path), "model": CLAUDE})
+        self.assertEqual(profile["draft"]["classes"][0]["name"], "Rotationseinheit")
+        again = [json.dumps(call["body"]["messages"]) for call in self.f.calls[before:]]
+        self.assertEqual(len(again), 1)  # neither the pages, nor the single merge, nor the finished sections
+        self.assertIn("SECTION tables", again[0])
+
+    def test_unit_cut_by_the_proxy_is_read_in_halves(self):
+        path = make_pdf(self.f.root / "Codebook Px Seite.pdf", [long_page("Seite eins"), "Gantry."])
+        patched, sent = self.cut_by_proxy(lambda _system, prompt: "Codebook page 1 of 2" in prompt and "art 1/2" not in prompt
+                                          and "art 2/2" not in prompt)
+        with patched:
+            profile = self.post("/api/codebook/prepare", {"path": str(path), "model": CLAUDE})
+        self.assertEqual(len([1 for _system, prompt in sent if "Codebook page 1 of 2" in prompt]), 3)
+        self.assertEqual([note["source"] for note in json.loads(profile["page_transcriptions"][0])],
+                         ["page 1 part 1/2", "page 1 part 2/2"])
+        self.assertIn("rulejob.log.retry_split_idle", self.keys(self.task()))
+
+    def test_unit_cut_again_fails_with_the_proxy_message(self):
+        patched, sent = self.cut_by_proxy(lambda _system, prompt: "Codebook page 1" in prompt)
+        path = make_pdf(self.f.root / "Codebook Px zweimal.pdf", [long_page("Seite eins"), "Gantry."])
+        with patched:
+            response = self.client.post("/api/codebook/prepare", json={"path": str(path), "model": CLAUDE})
+        self.assertEqual(response.status_code, 400, response.text)
+        failure = self.task()["failure"]
+        self.assertEqual((failure["reason"], len(sent)), ("proxy_idle", 2))
+        self.assertIn("no data for 30 seconds", self.english(failure["message"]))
+        self.assertEqual(w.load_codebook_profile(), {})
+        self.assert_closed()
+
     def test_section_output_limit_fails_with_section_name_and_saves_nothing(self):
         def class_too_long(response, prompt, system):
             if "consolidate page-by-page" in system or "SECTION class" in prompt:
