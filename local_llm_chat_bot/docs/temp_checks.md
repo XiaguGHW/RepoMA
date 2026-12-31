@@ -369,3 +369,70 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 - `fast 400 ...`：Farm 或模型不接受这个设置，后面是原因。
 - `fast -`：这个模型默认就不思考，或没有这个设置。
 - `ConnectionError 30s` 左右：被 Px 断开。
+
+第一次结果（2026-12-31，43 个模型里的前 24 个）：GPT-5.6 和 GPT-6 都接受快速设置；Gemini 4 Carbon 和 Neon 用标准设置
+30.2 s 断开，用快速设置 7.3 s 和 12.5 s；Gemini 4 Hydrogen 反过来（21.2 s，快速 30.2 s 断开）。Haiku 5.5、Opus 5、
+Sonnet 5 用快速设置没有变快。Sonnet 5.5 和 Opus 5.5 不接受强制工具（`tool_choice`，400），见第 12 节。
+
+## 12. Sonnet 5.5 和 Opus 5.5：换一种方式要求固定格式
+
+这两个模型不接受程序现在用的“强制工具”。这里试官方的另一种方式（`output_config.format`），每种发两次，
+共 12 个短请求，约 2 分钟。只发一个编造的装配体，不发公司资料。输出里没有密钥。
+
+等第 11 节跑完后，在同一个文件夹的 PowerShell 里整段复制：
+
+```powershell
+@'
+import time, requests
+from pathlib import Path
+from dotenv import load_dotenv
+import llm_connector_with_prompt_caching as farm
+from workbench_schemas import answer_schema
+from workbench_startup import FarmEnvironment
+names = ["Linear unit", "Rotary unit", "Gripper"]
+schema = answer_schema({"classes": [{"name": n} for n in names]}, classification_required=True)
+def close(node):
+    if isinstance(node, dict):
+        if "properties" in node: node["additionalProperties"] = False
+        for value in list(node.values()): close(value)
+    elif isinstance(node, list):
+        for value in node: close(value)
+close(schema)
+ask = ("Classify this invented assembly as Linear unit, Rotary unit or Gripper: a servo motor drives a ball screw; "
+       "a carriage moves 400 mm on two rails; two small pneumatic jaws are mounted on the carriage. "
+       "Answer as JSON with the fields answer and classification (label, confidence, reasons). Keep it short.")
+form = {"format": {"type": "json_schema", "schema": schema}}
+def cases(name):
+    less = {"thinking": {"type": "between_tools"}} if "sonnet" in name else {}
+    low = {} if less else {"effort": "low"}
+    yield "as now, no format", {}
+    yield "format", {"output_config": form}
+    yield "format + fast", {**less, "output_config": {**form, **low}}
+with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
+    base = farm.farm_base_url().rstrip("/") + "/google/v1/publishers/anthropic/models/"
+    for name in ("claude-sonnet-5-5", "claude-opus-5-5"):
+        for label, extra in cases(name):
+            for turn in (1, 2):
+                start = time.monotonic()
+                try:
+                    r = requests.post(base + name + ":rawPredict", headers={"Authorization": "Bearer " + key},
+                                      json={"anthropic_version": "vertex-2023-10-16", "max_tokens": 8192,
+                                            "messages": [{"role": "user", "content": ask}], **extra},
+                                      timeout=(15, 120), proxies=farm.requests_proxies())
+                    info = "%d %5.1fs" % (r.status_code, time.monotonic() - start)
+                    if r.status_code == 200:
+                        d = r.json()
+                        info += " | output tokens %s | %s | %s" % (d.get("usage", {}).get("output_tokens"), d.get("stop_reason"),
+                                                                  "+".join(b.get("type", "?") for b in d.get("content", [])))
+                    else:
+                        info += " " + " ".join(r.text.split())[:220].replace(key, "***")
+                except Exception as error:
+                    info = "%s %.1fs" % (type(error).__name__, time.monotonic() - start)
+                print("%-18s %-18s %d: %s" % (name, label, turn, info), flush=True)
+'@ | & "$env:USERPROFILE\.conda\envs\thesis\python.exe" -
+```
+
+把 12 行输出拍下来。
+
+- `format` 是 `200`：可以换成这种方式。`400`：不接受，后面是原因。
+- `format + fast` 的用时和 `output tokens` 比 `format` 小：快速设置有用。
