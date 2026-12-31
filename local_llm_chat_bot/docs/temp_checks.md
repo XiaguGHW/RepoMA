@@ -240,3 +240,29 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 - `first` 和 `last` 差几秒、`pieces` 很多：Farm 是逐段发的。
 - `first` 和 `last` 几乎一样：Farm 或代理攒到最后才一次发出来。
 - 只有 `identity` 那行是逐段的：是压缩造成的，程序里可以改。
+
+## 10. GPT 处理规则文件时约 30 秒后断开（Px 的空闲时限）
+
+Px 默认在连接 30 秒没有任何数据时断开（设置名 `idle`，默认 30）。GPT-5.5 思考时不发数据，
+超过 30 秒就会显示 “Bosch Farm ist nicht erreichbar / Connection error”。
+
+在程序文件夹里打开 PowerShell。下面的命令只读，不改任何东西，输出里没有密钥。
+
+a) 失败的请求各用了多久（看 `failed` 那行和它前面几行的时间）：
+
+```powershell
+Get-Content "AI_Bot_State\logs\assistant.log" -Encoding UTF8 | Select-String "gpt-|Connection|ProtocolError|RemoteProtocol" | Select-Object -Last 15 | ForEach-Object { $_.Line }
+```
+
+b) 3128 端口上是哪个程序，以及它的 `idle` 设置：
+
+```powershell
+$p = Get-NetTCPConnection -LocalPort 3128 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { Get-Process -Id $_.OwningProcess }
+$p | Select-Object ProcessName, Path | Format-List
+"PX_IDLE: " + $env:PX_IDLE
+$folders = @("$env:APPDATA\px", "$env:USERPROFILE"); if ($p.Path) { $folders += Split-Path $p.Path }
+$folders | ForEach-Object { Join-Path $_ "px.ini" } | Where-Object { Test-Path $_ } | ForEach-Object { "== $_"; Select-String -Path $_ -Pattern "^\s*idle" | ForEach-Object { $_.Line } }
+```
+
+- 显示 `idle = 30`，或者什么都没有（用默认值 30）：就是这个原因。
+- 显示更大的数：原因在别处，把 a) 的输出拍下来。
