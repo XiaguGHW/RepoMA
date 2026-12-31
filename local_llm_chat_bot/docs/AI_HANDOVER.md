@@ -1,11 +1,12 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #110.
+State: 31 December 2026, `main` after PR #111.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
 `README.md` (configuration reference), `README_Bosch_Assembly_Assistant.md` (end-user guide),
-`docs/batch_classification_spec.md` (batch and evaluation decisions) and `TESTING.md` (test history).
+`docs/batch_classification_spec.md` (batch and evaluation decisions), `docs/test_checklist.md` (what the user
+has tested on the company PC) and `TESTING.md` (test history).
 Where they disagree, the code and this document (newer) win; fix the older file in the same PR.
 
 Contents
@@ -26,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#110)
+17. History (PRs #1–#111)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -194,7 +195,7 @@ RepoMA/
 | `tools/request_log_compare.py` | Prove refactors send identical requests |
 | `tools/eval_retrieval.py` + `retrieval_questions.json` | 60 questions to compare search changes (`--vectors` needs the Farm) |
 | `tools/fetch_tesseract.py` | Used by the package workflow: portable Tesseract 5.5.3 (deu, eng) into `ocr/` |
-| `docs/` | This file, `batch_classification_spec.md`, `SETUP_NEW_PC.md` (repo only), `temp_checks.md`, `proxy_407_commands.md` |
+| `docs/` | This file, `batch_classification_spec.md`, `SETUP_NEW_PC.md` (repo only), `temp_checks.md`, `test_checklist.md`, `proxy_407_commands.md` |
 | `ui_terminology.json`, `ui_copy_inventory.json`, `I18N_MIGRATION.md`, `ui_preview.html` | Historical i18n work material; not used at runtime |
 
 ---
@@ -826,7 +827,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#110)
+## 17. History (PRs #1–#111)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -860,6 +861,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #103 any order, nothing lost. #104 titles, answers, messages. #105 blank line. #106 du.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
   #109 this document up to date. #110 launcher text for starting without Px.
+  #111 test checklist in the repository.
 
 ---
 
@@ -873,9 +875,12 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - Chat behaviour of #102–#107 with real models. Effect of the batch changes (#96, #97) on accuracy.
 - Evaluation numbers vs. the thesis on the company PC (`docs/temp_checks.md`, section 0).
 
-The user keeps a test checklist and three user guides (EN, DE, ZH) as Claude documents outside the
-repository. Remind the user of them when the UI changes: steps and screenshots are in there. Ask which
-of the points above have been tested in the meantime.
+The full list with what is already tested is `docs/test_checklist.md` (Chinese). Tick an item with the date
+when the user reports it, and add items for new changes in the same PR. The user may have ticked more in
+their own copy (a Claude document): ask.
+
+Three user guides (EN, DE, ZH) are Claude documents outside the repository. Remind the user of them when
+the UI changes: steps and screenshots are in there.
 
 ### Open
 - Streaming: answers appear only at the end. Waiting for the user's result of `docs/temp_checks.md`, section 9.
