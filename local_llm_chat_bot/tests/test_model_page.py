@@ -107,6 +107,24 @@ class ModelPage(unittest.TestCase):
         self.assertEqual((models["glm-5.2"]["endpoint"], models["glm-5.2"]["group"]), ("vllm", "open"))
         self.assertNotIn("deepseek-v4-flash", models)  # same model on #1 and #6: #1 wins, one menu entry
 
+    def test_header_rows_inside_a_table_and_mistral_are_no_models(self):
+        header = ('<tr><th>Creator</th><th>Model</th><th>Publisher <code>{publisher}</code></th>'
+                  '<th>Model ID <code>{model_id}</code></th><th>Provider Documentation</th><th>Retirement Date</th></tr>')
+        last = "<tr><td>Gemini Embedding 2</td>"
+        self.assertIn(last, PAGE)
+        before, after = PAGE.split(last)
+        row, rest = after.split("</tr>", 1)
+        html = (before + last + row + "</tr>" + header
+                + '<tr><td rowspan="2">Mistral AI</td><td>Codestral 2</td><td>mistralai</td><td>codestral-2</td><td>Docs</td><td>N/A</td></tr>'
+                + '<tr><td>Mistral Small 3.1 (25.03)</td><td>mistralai</td><td>mistral-small-2503</td><td>Docs</td><td>N/A</td></tr>'
+                + header.replace("<th>Creator</th><th>Model</th>", "<th>Model</th><th>Creator</th>")
+                + '<tr><td>Gemini 4 Neon</td><td>Google</td><td>google</td><td>gemini-4-neon</td><td>Docs</td><td>N/A</td></tr>'
+                + rest)
+        models, _ = self.models(html)
+        self.assertEqual(set(models) - set(self.models()[0]), {"gemini-4-neon"})
+        self.assertEqual(models["gemini-4-neon"]["label"], "Gemini 4 Neon")
+        self.assertNotIn("Model", [m["label"] for m in models.values()])
+
     def test_retirement_dates_as_written_on_the_page(self):
         today = date(2026, 12, 20)
         for text in ("No retirement date announced", "N/A", "October 13, 2027 or later", "July 21, 2027 or later",

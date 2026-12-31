@@ -10,7 +10,8 @@ connectors speak: #1 Azure OpenAI (azure), #2 Vertex AI (vertex), #3 Vertex AI
 OpenAI-compatible (vertex-openai) and #6 vLLM (vllm).  Skipped are the
 availability matrix (no ID column), #4 and #5, everything under "Retired",
 models past their retirement date and models that are not chat models
-(embeddings, speech, images, OCR).  A model (by its name) on several endpoints
+(embeddings, speech, images, OCR), header rows repeated inside a table, and
+models of other publishers on #2 (Mistral: no request format here).  A model (by its name) on several endpoints
 is taken from the first of #2, #1, #6, #3.
 """
 from __future__ import annotations
@@ -187,6 +188,11 @@ def parse_endpoint_html(html: str, today: date | None = None) -> tuple[list[dict
         if number not in ENDPOINTS:
             continue
         for row in body:
+            repeated = _columns(row)
+            if "id" in repeated and "label" in repeated:
+                columns = repeated  # a header row in the middle of the table, not a model
+                continue
+
             def cell(key: str) -> str:
                 index = columns.get(key)
                 return row[index] if index is not None and index < len(row) else ""
@@ -204,6 +210,8 @@ def parse_endpoint_html(html: str, today: date | None = None) -> tuple[list[dict
             publisher = _compact(cell("publisher")).lower()
             request = _compact(cell("request"))
             if endpoint == "vertex":
+                if publisher and publisher not in ("google", "anthropic"):
+                    continue  # e.g. Mistral: the connectors have no request format for it
                 entry["publisher"] = publisher or ("anthropic" if "claude" in path_id.lower() else "google")
             elif endpoint == "vertex-openai":
                 entry["model"] = request or f"google/{path_id}"
