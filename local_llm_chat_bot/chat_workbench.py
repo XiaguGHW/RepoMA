@@ -1861,7 +1861,7 @@ class FileGroupReader:
         try:
             return self.call(text, label, images)
         except StructuredCallError as failed:
-            if not images or failed.reason in {"output_limit", "timeout"}:
+            if not images or failed.reason in {"output_limit", "timeout", "proxy_idle"}:
                 raise
         # A model or endpoint that refuses pictures still gets the text.
         self.visual_fallback = True

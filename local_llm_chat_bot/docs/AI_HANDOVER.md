@@ -569,6 +569,17 @@ A 407 later still switches to Px (`switch_to_local_proxy`). Bosch PCs: Windows s
 PAC-configured PCs show no proxy to Python. Diagnosis commands: `docs/temp_checks.md`,
 `docs/proxy_407_commands.md`.
 
+### 7.5 Silent connections cut by the local proxy (PR #113)
+
+Px closes a tunnel on which nothing arrives for 30 s (its setting `idle`). Models that think first (GPT-5.x)
+send nothing meanwhile, so a long answer ended as "Farm not reachable". `closed_by_idle_proxy`: local proxy in
+use, connection was up, at least 28 s of silence (`request_runtime.PROXY_IDLE_SECONDS`) → its own message
+(`model.proxy_idle`, `rulejob.reason.proxy_idle`, `eval_page.proxy_idle`, `b_proxy_idle`). The chat sends GPT once
+more with `reasoning_effort=low`; nothing else is sent again (it may be billed). The batch never lowers the
+thinking, so all rows of a run stay comparable. Found from the times in the user's log photo (30 s) and the Px
+source; whether `idle` can be changed on Bosch PCs and whether Cntlm has no such limit is **not verified**
+(`docs/temp_checks.md`, section 10). The message names Cntlm at the user's wish.
+
 ---
 
 ## 8. HTTP API

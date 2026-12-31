@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from release_safety import safe_error
+from request_runtime import proxy_idle_seconds
 from workbench_i18n import UIMessage
 
 
@@ -199,7 +200,7 @@ CODEBOOK_JOB_LOG_LIMIT = 200
 CODEBOOK_FAILURE_REASONS = {
     "output_limit", "timeout", "network", "http", "invalid_json", "empty", "model_error",
     "cancelled", "call_limit", "no_rules", "empty_file", "encoding", "binary", "unreadable", "interrupted", "internal",
-    "proxy", "section_output_limit", "connect_timeout",
+    "proxy", "section_output_limit", "connect_timeout", "proxy_idle",
 }
 
 
@@ -249,10 +250,23 @@ def re_placeholders(key: str) -> set[str]:
     return set(re.findall(r"\{(\w+)\}", runtime_messages()["zh"][key]))
 
 
+def proxy_idle_message_seconds(failure: Any) -> int:
+    """Seconds of a "closed by the local proxy" failure: connector text, page message or an error around one."""
+    message = getattr(failure, "ui_message", failure)
+    while isinstance(message, UIMessage):
+        if message.message_key == "model.proxy_idle":
+            return int(message.params.get("seconds") or 0)
+        message = message.params.get("detail")
+    return proxy_idle_seconds(message)
+
+
 def classify_model_failure(failure: Any) -> tuple[str, dict[str, Any]]:
     """Map a connector failure text to a stable reason code."""
     if isinstance(failure, UIMessage) and failure.message_key in {"model.empty", "model.empty_endpoint"}:
         return "empty", {}
+    idle = proxy_idle_message_seconds(failure)
+    if idle:
+        return "proxy_idle", {"seconds": idle}
     text = str(failure or "").casefold()
     if "max_tokens" in text or "(length)" in text or "max tokens" in text:
         return "output_limit", {}

@@ -609,7 +609,7 @@ class CodebookPreparation(unittest.TestCase):
         for reason in sorted(workbench_rules.CODEBOOK_FAILURE_REASONS):
             for unit in [None, {"kind": "page", "number": 3}, {"kind": "blocks", "first": 4, "last": 6}]:
                 error = w.CodebookPrepareError(reason, "parsing", unit=unit, attempts=4,
-                                               params={"status": "503", "limit": 9, "detail": UIMessage("rules.classes_empty"),
+                                               params={"status": "503", "seconds": 30, "limit": 9, "detail": UIMessage("rules.classes_empty"),
                                                        "section": UIMessage("rulejob.section.class", name="Gantry")})
                 for message in error.messages():
                     for language in ["zh", "en", "de"]:
