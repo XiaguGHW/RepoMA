@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #108 (package commit `dd27046`).
+State: 31 December 2026, `main` after PR #110.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -26,7 +26,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#108)
+17. History (PRs #1–#110)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -223,7 +223,8 @@ Steps:
 
 1. Language for messages: GUI language from `AI_Bot_State/workbench_settings.json`, else Windows UI
    language; texts from `launcher_messages.txt` (keys `de.x=`, `en.x=`, `zh.x=`, UTF-8, `chcp 65001`).
-2. Px check (TCP 127.0.0.1:3128 via PowerShell). Missing → choice R(etry)/C(ontinue)/Q(uit).
+2. Px check (TCP 127.0.0.1:3128 via PowerShell). Missing → choice R(etry) / C (open without Px: models are not reachable, but old
+   chats, reference labels and evaluation work) / Q(uit).
    Skipped when `.env` has `WORKBENCH_PROXY=` (its value becomes `PIP_PROXY`).
 3. Find Python that imports `fastapi, uvicorn, fitz`: `WORKBENCH_PYTHON` → remembered path
    (`AI_Bot_State/python_path.txt`) → `.venv` here/above → `where python` → conda envs from
@@ -825,7 +826,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#108)
+## 17. History (PRs #1–#110)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -858,6 +859,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #99 temperature asked once. #100 classes only in the rule window. #101 no httpx import. #102 fixed bars.
   #103 any order, nothing lost. #104 titles, answers, messages. #105 blank line. #106 du.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
+  #109 this document up to date. #110 launcher text for starting without Px.
 
 ---
 
