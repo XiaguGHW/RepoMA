@@ -96,14 +96,15 @@ def load_table(path: Path = TABLE) -> dict[str, Any]:
 
 def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
     """The menus follow a saved Model Endpoint Reference page: table models that are not on it get
-    ``off_page`` (hidden from the menus), page models the table lacks are added."""
+    ``off_page`` (hidden from the menus), page models the table lacks are added. The ID counts, not the
+    name: a model retired on one endpoint can go on under another ID on another endpoint."""
     import model_page
     source: dict[str, Any] = {"kind": "bundled"}
     page = model_page.find_endpoint_page(folder)
     if page is None:
         return {**data, "page_source": source}
     try:
-        models, updated = model_page.parse_endpoint_html(page.read_text(encoding="utf-8", errors="replace"))
+        models, updated, page_ids = model_page.parse_endpoint_page(page.read_text(encoding="utf-8", errors="replace"))
     except Exception as exc:  # a broken page must never break the menus
         logging.warning("Model page %s is unreadable: %s", page.name, exc)
         return {**data, "page_source": {"kind": "bundled", "page_error": f"{page.name}: {type(exc).__name__}"}}
@@ -111,19 +112,20 @@ def merge_endpoint_page(data: dict[str, Any], folder: Path) -> dict[str, Any]:
         return {**data, "page_source": {"kind": "bundled", "page_error": f"{page.name}: 0 models"}}
     groups = [dict(group, models=list(group.get("models", []))) for group in data.get("groups", [])
               if isinstance(group, dict)]
-    listed = {str(m.get("id") or "").strip().lower() for g in groups for m in g["models"] if isinstance(m, dict)}
-    names = {str(m.get("label") or "").strip().casefold() for g in groups for m in g["models"] if isinstance(m, dict)}
-    page_ids = {m["id"] for m in models}
-    page_names = {m["label"].casefold() for m in models}
+    listed: set[str] = set()
+    names: set[str] = set()
     hidden = 0
     for group in groups:
         kept = []
         for model in group["models"]:
             if isinstance(model, dict):
-                on_page = (str(model.get("id") or "").strip().lower() in page_ids
-                           or str(model.get("label") or "").strip().casefold() in page_names)
+                model_id = str(model.get("id") or "").strip().lower()
+                on_page = model_id in page_ids
                 model = {key: value for key, value in model.items() if key != "off_page"}
-                if not on_page:
+                if on_page:
+                    listed.add(model_id)
+                    names.add(str(model.get("label") or "").strip().casefold())
+                else:
                     model["off_page"] = True
                     hidden += 1
             kept.append(model)

@@ -171,11 +171,18 @@ def page_date(text: str) -> str:
 
 def parse_endpoint_html(html: str, today: date | None = None) -> tuple[list[dict[str, Any]], str]:
     """Models of the page as farm_models.json entries (with 'group'), and the page's update date."""
+    models, updated, _ids = parse_endpoint_page(html, today)
+    return models, updated
+
+
+def parse_endpoint_page(html: str, today: date | None = None) -> tuple[list[dict[str, Any]], str, set[str]]:
+    """As parse_endpoint_html, plus every model ID in use on the page (one model can have several)."""
     today = today or date.today()
     parser = _Page()
     parser.feed(html)
     parser.close()
     found: dict[str, tuple[int, dict[str, Any]]] = {}
+    ids: set[str] = set()
     for table in parser.tables:
         if table["retired"] or len(table["rows"]) < 2:
             continue
@@ -220,12 +227,13 @@ def parse_endpoint_html(html: str, today: date | None = None) -> tuple[list[dict
             entry["group"] = GROUPS.get(creator.split()[0] if creator else "", "open")
             if endpoint == "vertex":
                 entry["group"] = "anthropic" if entry["publisher"] == "anthropic" else "google"
+            ids.add(entry["id"])
             key = label.casefold()  # the same model can have another ID on another endpoint
             known = found.get(key)
             if known is None or PRIORITY.index(number) < PRIORITY.index(known[0]):
                 found[key] = (number, entry)
     models = [entry for _number, entry in found.values()]
-    return models, page_date(" ".join(parser.text) + " " + html[:200_000])
+    return models, page_date(" ".join(parser.text) + " " + html[:200_000]), ids
 
 
 def find_endpoint_page(folder: Path) -> Path | None:

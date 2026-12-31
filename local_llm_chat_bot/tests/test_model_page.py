@@ -125,6 +125,30 @@ class ModelPage(unittest.TestCase):
         self.assertEqual(models["gemini-4-neon"]["label"], "Gemini 4 Neon")
         self.assertNotIn("Model", [m["label"] for m in models.values()])
 
+    def test_a_model_retired_on_one_endpoint_uses_its_id_on_the_other(self):
+        """DeepSeek-V4-Flash: retired on #6 (2026-12-14), still in use on #1 under another ID."""
+        folder = Path(tempfile.mkdtemp())
+        table = folder / "farm_models.json"
+        table.write_text(json.dumps({"groups": [{"group": "open", "label": "Open models", "models": [
+            {"id": "deepseek-v4-flash", "label": "DeepSeek-V4-Flash", "endpoint": "vllm",
+             "model": "DeepSeek-V4-Flash-0731"}]}]}), encoding="utf-8")
+
+        def flash():
+            return [m["id"] for g in farm_models.menu(table) for m in g["models"] if m["label"] == "DeepSeek-V4-Flash"]
+        page = folder / "Model Endpoint Reference.html"
+        page.write_text(PAGE, encoding="utf-8")
+        self.assertEqual(flash(), ["deepseek-v4-flash"])  # in use on both: the table's entry stays, once
+        section = PAGE.index("Available Models on Endpoint #6")
+        old = "<td><code>DeepSeek-V4-Flash-0731</code></td><td>MSP</td></tr>"
+        self.assertIn(old, PAGE[section:])
+        tail = PAGE[section:].replace("<th>Provider Documentation</th></tr>",
+                                      "<th>Provider Documentation</th><th>Retirement Date</th></tr>", 1)
+        page.write_text(PAGE[:section] + tail.replace(old, old[:-5] + "<td>2026-01-14</td></tr>"), encoding="utf-8")
+        os.utime(page, (page.stat().st_atime, page.stat().st_mtime + 5))
+        self.assertEqual(flash(), ["deepseek-v4-flash-2026-04-23"])
+        entry = farm_models.resolve("deepseek-v4-flash-2026-04-23", table)
+        self.assertEqual((entry.endpoint, entry.path_id), ("azure", "deepseek-v4-flash-2026-04-23"))
+
     def test_retirement_dates_as_written_on_the_page(self):
         today = date(2026, 12, 20)
         for text in ("No retirement date announced", "N/A", "October 13, 2027 or later", "July 21, 2027 or later",
@@ -160,7 +184,7 @@ class ModelPage(unittest.TestCase):
         data = farm_models.load_table(table)
         self.assertEqual(data["page_source"]["kind"], "page")
         self.assertEqual(data["page_source"]["date"], "2026-12-09")
-        self.assertEqual(data["page_source"]["added"], data["page_source"]["models"] - 3)  # by ID or by name
+        self.assertEqual(data["page_source"]["added"], data["page_source"]["models"] - 2)  # by ID
         self.assertEqual(farm_models.resolve("claude-opus-5-5", table).label, "Claude Opus 5.5 (thesis)")
         self.assertEqual(farm_models.resolve("glm-5.2", table).request_model, "GLM-5.2-own")  # listed stays
         glm = farm_models.resolve("glm-5.3-flash", table)
@@ -170,14 +194,15 @@ class ModelPage(unittest.TestCase):
         flash = farm_models.resolve("gemini-3.5-flash-lite", table)
         self.assertEqual(flash.openai_base_url("https://farm/api"),
                          "https://farm/api/google/v1/endpoints/gemini-3.5-flash-lite/openapi")
-        self.assertEqual(data["page_source"]["hidden"], 1)
+        self.assertEqual(data["page_source"]["hidden"], 2)
         menu = {g["group"]: [m["id"] for m in g["models"]] for g in farm_models.menu(table)}
         self.assertNotIn("gemini-2.5-pro", menu["google"])  # not on the page: hidden from the menus
         old = farm_models.resolve("gemini-2.5-pro", table)  # ... but a typed ID still works
         self.assertEqual((old.endpoint, old.publisher), ("vertex", "google"))
         self.assertIn("gpt-6-luna-2026-09-22", menu["openai"])  # a new group from the page
         self.assertEqual(menu["anthropic"][0], "claude-opus-5-5")
-        self.assertNotIn("qwen3.8-27b", menu["open"])  # listed under another ID: no second entry
+        self.assertIn("qwen3.8-27b", menu["open"])  # the page's ID replaces ...
+        self.assertNotIn("qwen-own", menu["open"])  # ... one that is not on the page: still one entry
         # A broken or foreign page leaves the table as it is.
         page.write_text("<html>Available Models on Endpoint #1 model id</html>", encoding="utf-8")
         os.utime(page, (page.stat().st_atime, page.stat().st_mtime + 5))

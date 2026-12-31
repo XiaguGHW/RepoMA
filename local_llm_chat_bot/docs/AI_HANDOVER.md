@@ -861,7 +861,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   #107 file list closes on outside click. #108 excerpts cut at rows and sentences.
   #109 this document up to date. #110 launcher text for starting without Px.
 - #112 model page: header rows repeated inside a table are no models; Mistral/Codestral on #2 are left out
-  (the connectors only speak the Gemini and Claude formats there).
+  (the connectors only speak the Gemini and Claude formats there). A table entry stays in the menu only if its
+  ID is in use on the page; DeepSeek-V4-Flash retired on #6 (2026-12-14, HTTP 500) and now runs on #1.
 
 ---
 
