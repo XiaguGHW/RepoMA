@@ -1464,7 +1464,7 @@ class BrowserRelease(unittest.TestCase):
                         encoding="utf-16")
         self.prepare_rules(path=path)
         workspace = self.page.locator(".codebook-workspace").inner_text()
-        self.assertIn(self.page.evaluate("t('rulews.evidence_blocks')"), workspace)
+        self.assertIn(self.page.evaluate("t('rulews.evidence_passages')"), workspace)
         self.assertNotIn(self.page.evaluate("t('rulews.evidence_pages')"), workspace)
         self.assertIn("OCR: für TXT nicht anwendbar", workspace)
         self.open_drawer("rules")
