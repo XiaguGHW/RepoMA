@@ -113,6 +113,17 @@ def check_name(name: str) -> str:
     return name
 
 
+def default_version_name(stem: str) -> str:
+    """Version name from a file name: any file name works, also a long result file's. At most 50 characters
+    (room for "_v2"); a long name keeps its start and its end, where result files have their time."""
+    for letter, plain in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue"), ("ß", "ss")):
+        stem = stem.replace(letter, plain)
+    name = re.sub(r"[^A-Za-z0-9 _.\-]+", "_", stem).strip(" _.-")
+    if len(name) > 50:
+        name = name[:30] + name[-20:]
+    return name or "Labels"
+
+
 def version_path(name: str) -> Path:
     return folder("ground_truth") / f"{check_name(name)}.json"
 
@@ -226,7 +237,7 @@ def import_version(request: ImportRequest) -> dict[str, Any]:
     source = Path(request.path.strip().strip('"')).expanduser()
     if not source.is_file() or source.suffix.lower() not in (".md", ".xlsx", ".xlsm"):
         raise HTTPException(400, msg("gt_file_type", file=str(source)))
-    name = check_name(request.name or ev.gt_name_from_path(source))
+    name = check_name(request.name.strip() or default_version_name(ev.gt_name_from_path(source)))
     path = version_path(name)
     if path.exists():
         raise HTTPException(409, msg("version_exists", name=name))

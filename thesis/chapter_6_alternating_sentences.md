@@ -23,9 +23,9 @@ Disagreement between the annotators had two different causes. In regime E2, the 
 
 标注者之间的分歧有两种不同的原因。在 E2 中，规则只得出一个类别，但部分参与者选了别的类别。这是应用规则的问题，而不是规则本身的问题；复核也相应地把大多数人工错误归因于规则用错（5.7 节）。受影响最大的是 Combined unit。在最终参考的 25 个单义 BG 中，有 21 个参与者意见不一致，而复核确认只有一个类别成立（歧义区间 E2）。只有 4 个 BG 获得了所有标注者一致的分类（歧义区间 E1）。相比之下，23 个单义机器人全部分类一致。一个可能的原因是，Combined unit 要求正确识别所有执行器，还要排除 Gantry。
 
-Participants also disagreed in regime M, where the review confirmed that more than one class was admissible. This applies to 27 of the 185 assemblies in the final reference. For 17 of these assemblies, Combined unit is an admissible class, most commonly alongside Robot. A robot arm with a vertical stroke at its end, for example, can be regarded as a Robot or as a Combined unit. Such disagreements do not signal errors and would persist even with annotator training, since resolving them would require more precise rules for the class boundaries.
+Participants also disagreed in regime M, where the review confirmed that more than one class was admissible. This applies to 27 of the 185 assemblies in the final reference. For 17 of these assemblies, Combined unit is an admissible class, most commonly alongside Linear unit or Robot (five assemblies each). A robot arm with a vertical stroke at its end, for example, can be regarded as a Robot or as a Combined unit. Such disagreements do not signal errors and would persist even with annotator training, since resolving them would require more precise rules for the class boundaries.
 
-在歧义区间 M 中，参与者的意见同样不一致，但复核确认有不止一个类别成立。最终参考的 185 个 BG 中有 27 个属于这种情况。其中 17 个的允许类别包含 Combined unit，最常见的是与 Robot 同时成立。例如末端带垂直行程的机械臂，既可以看作 Robot，也可以看作 Combined unit。这种分歧不代表错误，培训标注者也消除不了，需要的是更精确的类别边界规则。
+在歧义区间 M 中，参与者的意见同样不一致，但复核确认有不止一个类别成立。最终参考的 185 个 BG 中有 27 个属于这种情况。其中 17 个的允许类别包含 Combined unit，最常见的是与 Linear unit 或 Robot 同时成立（各 5 个）。例如末端带垂直行程的机械臂，既可以看作 Robot，也可以看作 Combined unit。这种分歧不代表错误，培训标注者也消除不了，需要的是更精确的类别边界规则。
 
 In answer to RQ1, a codebook with countable criteria allows most assemblies to be classified consistently. For the roughly 15 % of assemblies that remain ambiguous, recording several allowed classes is more appropriate than assigning a single label.
 

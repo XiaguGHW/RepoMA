@@ -10,12 +10,12 @@
 
 ### A. 评估结果和论文对得上吗（最重要，约 10 分钟）
 
-1. "基准标签"页：导入论文用的 R1（`thesis/R1.md` 或 Experiment_Dataset.xlsx）。
-   导入后提示里应写着排除了多少行（prompt_engineering = yes）。
-2. "评估"页：基准标签选 R1，"添加文件夹…"选一组论文已经跑完的结果
+1. "基准标签"页：导入最终参考 R3（`thesis/R3.md`；论文第 5 章的数字都基于 R3，不是 R1）。
+   共 199 个 BG，应写着排除了 14 个（Label-Konfiguration = yes），剩下 185 个。
+2. "评估"页：基准标签选 R3，"添加文件夹…"选一组论文已经跑完的结果
    （例如一个模型 + P3 + image 的 10 次运行），点"开始评估"。
-3. 把总览里的"全部 / 无歧义 / 有歧义"正确率和 95% 置信区间，与论文里的表格
-   （或 `evaluate_r1.py` 生成的 Excel）对比，应该完全一样。
+3. 把总览里的"全部 / 无歧义 / 有歧义"正确率和 95% 置信区间，与 `thesis/Ergebnisse_Wiederhollaeufe_R3.md`
+   （论文表 5.4 和图 5.2）对比，应该完全一样。
 4. 再把主数据集（115 个 BG）和补充数据集（70 个 BG）的结果一起加进来评估：
    总览应出现"全部数据集""数据集 1""数据集 2"三行，"置信区间按数据集分别抽样"
    旁边**不应**出现"只有一个数据集"的提示。
@@ -505,3 +505,110 @@ for line in (home / "logs" / "assistant.log").read_text(encoding="utf-8", errors
 ```
 
 把输出拍下来（最后约 40 行，加上第一行 `rules locked at`）。
+
+## 15. 手动复制更新后：哪些文件还没换、有没有复制漏
+
+只读，不发送任何东西，不改文件。对照的是 2027-01-01 22:32 的压缩包（#127 之后）。
+换行方式（CRLF/LF）和文件末尾的空行不影响结果。
+在程序文件夹（有 `chat_workbench.py` 的那个）里打开 PowerShell，整段复制：
+
+```powershell
+@'
+import hashlib
+from pathlib import Path
+want = """
+9141b8af47 Bosch_Assembly_Assistant.bat
+155350da25 README_Bosch_Assembly_Assistant.md
+dcde8e209e batch_classification.py
+a4ef993a2d batch_requests.py
+5f84054752 chat_workbench.py
+72662609b1 code_chat_agent.py
+9afa16eddf evaluation.py
+0ad3ac8ab0 evaluation_page.py
+4586361316 excel_template.py
+2d3916b754 farm_models.json
+02fe94dc60 farm_models.py
+2557b8100c launcher_messages.txt
+4bd5f3a42b lexical_search.py
+219e5da9b1 llm_connector_with_prompt_caching.py
+b792664075 local_document_library.py
+e7ce7d0744 model_page.py
+e9caab6770 model_pricing.json
+b30a798323 page_presence.py
+525541edb1 pdf_compress.py
+3981af4f60 price_page.py
+a9d55fb34f release_safety.py
+fa4b99c814 request_runtime.py
+5e1087cd14 requirements.txt
+ee0b8208ee rule_documents.py
+e4d62430a9 rule_files.py
+e6873d2099 static/evaluation.html
+adb9d68656 static/workbench.css
+84f8e2ba92 static/workbench.html
+4a8f1b253e static/workbench.js
+6fcb66ff8a vector_search.py
+370921e640 workbench_classification.py
+832c0efd59 workbench_frontend.py
+bbb2d83958 workbench_i18n.json
+68262763b0 workbench_i18n.py
+dc62a3a8f8 workbench_logging.py
+d83c0114d5 workbench_materials.py
+de9a9943f1 workbench_messages.py
+02a6d55aea workbench_model_calls.py
+075e4d86ae workbench_models.py
+cca570182c workbench_rules.py
+7bb45d88c5 workbench_schemas.py
+68745f18c8 workbench_session.py
+9edca4391e workbench_startup.py
+fcd0032799 workbench_state_files.py
+996b953a34 workbench_structured.py
+a74cfa6a22 workbench_tasks.py
+"""
+bad = 0
+for line in want.split("\n"):
+    if not line: continue
+    code, name = line.split(" ", 1)
+    p = Path(name)
+    if not p.exists(): print("MISSING ", name); bad += 1; continue
+    data = p.read_bytes()
+    if data[:3] == b"\xef\xbb\xbf": data = data[3:]
+    data = data.replace(b"\r\n", b"\n").rstrip()
+    if hashlib.sha256(data).hexdigest()[:10] != code: print("REPLACE ", name); bad += 1
+print("ALL FILES OK" if not bad else "%d files to replace" % bad)
+'@ | & "$env:USERPROFILE\.conda\envs\thesis\python.exe" -
+```
+
+先跑一次：`REPLACE` 是内容不同、要换的文件，`MISSING` 是缺少的文件。
+全部换完再跑一次：应只显示 `ALL FILES OK`，然后才启动程序。
+
+## 16. 新的文件夹结构：在最外层生成启动文件
+
+先准备好：新文件夹（例如 `BAA_neu`）里有 `program`，它是原来程序文件夹的完整副本。
+在 `BAA_neu` 里打开 PowerShell（不是在 `program` 里），整段粘贴。它只新建一个 `.bat`，不改其他文件。
+
+```powershell
+& {
+if (-not (Test-Path .\program\Bosch_Assembly_Assistant.bat)) { "STOP: folder 'program' not found here" }
+elseif (Test-Path .\Bosch_Assembly_Assistant.bat) { "STOP: start file already exists" }
+else {
+@'
+@echo off
+rem Starts the Bosch Assembly Assistant.
+rem All program files are in the folder "program" next to this file.
+if exist "%~dp0program\Bosch_Assembly_Assistant.bat" goto start
+echo.
+echo   Der Ordner "program" fehlt. Bitte die ZIP-Datei zuerst vollstaendig entpacken.
+echo   The folder "program" is missing. Please extract the ZIP file completely first.
+echo.
+pause
+exit /b 1
+:start
+call "%~dp0program\Bosch_Assembly_Assistant.bat" %*
+exit /b %errorlevel%
+'@ -split "`r?`n" | Set-Content -Encoding ascii .\Bosch_Assembly_Assistant.bat
+"OK: start file created"
+}
+}
+```
+
+显示 `OK: start file created` 后，双击 `BAA_neu` 里的 `Bosch_Assembly_Assistant.bat`。

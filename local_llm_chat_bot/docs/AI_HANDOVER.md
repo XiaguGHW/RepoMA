@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #122.
+State: 1 January 2027, `main` after PR #127.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#122)
+17. History (PRs #1–#127)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -638,7 +638,7 @@ Main app (`chat_workbench.py`):
 | `GET /api/models` | Grouped model menu |
 | `POST /api/model-test`, `GET /api/model-tests` | Connection test, last results |
 | `GET /api/sessions`, `POST /api/session/{open,new,rename,delete,pin}`, `GET /api/history`, `GET /api/session/context` | Chats |
-| `GET /api/pick/{kind}` | Native file/folder picker (Windows dialog on the server side) |
+| `GET /api/pick/{kind}` | Native picker (Windows dialog on the server side): `file`, `folder`, `save`; `files` = several Excel files, answers `paths` |
 | `GET /api/documents`, `POST /api/document`, `POST /api/bg`, `DELETE /api/bg`, `POST /api/target`, `GET /api/target-tree`, `GET /api/scan/report` | Materials / BG selection / scan report |
 | `GET/POST /api/codebook…`, `DELETE /api/codebook` | Rule preparation, edit, lock, job state |
 | `GET/POST /api/coverage`, `GET /api/cache/audit`, `POST /api/cache/{file/rebuild,dossier/rebuild,clear}` | Pre-read cache |
@@ -884,7 +884,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#122)
+## 17. History (PRs #1–#127)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -936,6 +936,10 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #120 a reload keeps the chat and the answer; other chats can be read meanwhile; new rules change an old chat only
   with the next question (6.13).
 - #122 CI: one run per pull request in two parallel jobs instead of two full runs; none for docs/ alone (14.1).
+- #125 importing reference labels works with any file name (long result file, umlauts): the version name is
+  shortened and cleaned automatically.
+- #127 evaluation: two buttons (folder, files) instead of three; several files at once; a pasted path is added with
+  Enter or when checking / evaluating.
 
 ---
 
@@ -951,7 +955,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - Chat rules of #114 (original text, class list by the model, descriptions of flow charts) and GPT answers above
   2500 tokens with a real model; the message for a connection cut by Px (#113): no request was slow enough yet.
 - Chat behaviour of #102–#107 with real models. Effect of the batch changes (#96, #97) on accuracy.
-- Evaluation numbers vs. the thesis on the company PC (`docs/temp_checks.md`, section 0).
+- Evaluation numbers vs. the thesis: confirmed on the company PC on 2027-01-01 for Gemini 2.5 Pro (10 runs, R3, 185 and
+  115 BGs; accuracy, SD, BCa intervals, macro values equal). The other models are not compared there yet.
 
 The full list with what is already tested is `docs/test_checklist.md` (Chinese). Tick an item with the date
 when the user reports it, and add items for new changes in the same PR. The user ticks items in the Claude
