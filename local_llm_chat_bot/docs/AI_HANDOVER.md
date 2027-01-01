@@ -922,8 +922,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 ## 18. Open work, unverified items, ideas
 
 ### Not yet verified on the company PC / real Farm (all tests use a mock Farm)
-- The repeated request of #115 with real materials; `between_tools` (Sonnet 5.5) and `effort: low` (Opus 5.5) were
-  only tested together with a refused format.
+- #115 in the single-model chat. Confirmed on 2027-01-01 with a BG of 17 files and two models: GPT-5.6 Sol was cut,
+  repeated and answered (56 s in total), Sonnet 5.5 answered in 17 s; the Farm accepts the settings of both Claude 5.5 models.
 - GPT models in batch after #101 (for example GPT 5.5), including class extraction.
 - Embedding models, and the effect of vectors on real questions and drawings; the new cutting (#108) on real
   parts lists.
