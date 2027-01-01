@@ -110,13 +110,6 @@ class BrowserRelease(unittest.TestCase):
     def button(self, handler, root=""):
         return self.page.locator(f'{root} button[onclick="{handler}"]')
 
-    def accept_confirm_if_shown(self):
-        """Re-confirming materials with an existing conversation asks first."""
-        try:
-            self.page.locator("#appconfirmok").click(timeout=1500)
-        except Exception:
-            pass
-
     def close_drawer(self):
         self.button("dismissContextDrawer()", ".context-drawer-head").click()
 
@@ -189,7 +182,6 @@ class BrowserRelease(unittest.TestCase):
         )
         self.page.locator("input.tree-file").first.wait_for(state="attached")
         self.page.locator("#confirmmaterials").click()
-        self.accept_confirm_if_shown()
         self.page.wait_for_function(
             "(path)=>lastStatusSnapshot.bg_context?.folder===path", arg=str(folder)
         )
@@ -262,15 +254,23 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator("input.tree-file").first.wait_for(state="attached")
         self.assertEqual(self.page.input_value("#retrievalmode"), "bm25")
         self.page.locator("#confirmmaterials").click()
-        self.accept_confirm_if_shown()
         self.materials_done()
         self.assertEqual(self.page.locator("#retrievalchip").count(), 0)
         self.open_drawer("materials")
         self.f.embedding_gate = threading.Event()
         self.addCleanup(self.f.embedding_gate.set)
+        # A reply from before the choice that arrives late must not undo it.
+        late = []
+        self.page.route("**/api/retrieval", lambda route: (late.append(route) if route.request.method == "GET" and not late
+                                                           else route.continue_()))
+        self.page.evaluate("void loadRetrieval()")
+        self.page.wait_for_timeout(200)
         self.page.select_option("#retrievalmode", "hybrid")
         self.page.wait_for_function("retrieval.state === 'preparing'")
-        self.assertIn("vorbereitet", self.page.locator("#retrievalstate").inner_text())
+        late[0].fulfill(json={"mode": "bm25", "state": "off"})
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.input_value("#retrievalmode"), "hybrid")
+        self.page.wait_for_function("$('retrievalstate').textContent.includes('vorbereitet')")
         self.f.embedding_gate.set()
         self.page.wait_for_function("retrieval.state === 'ready'")
         for language in ["zh", "en", "de"]:
@@ -1755,7 +1755,9 @@ class BrowserRelease(unittest.TestCase):
         page.locator("#confirmmaterials").click()
         page.wait_for_function("lastStatusSnapshot.materials?.name === 'BG_B'")
         page.wait_for_timeout(500)
-        self.assertEqual(page.evaluate(title), "Mein Name")
+        # Another folder is a new chat with its own title.
+        self.assertEqual(page.evaluate(title), "BG_B")
+        self.assertIn("Mein Name", page.locator("#sessionlist, .session-row").all_inner_texts())
         self.completed("titles, format, side cards")
 
     def test_progress_and_ready_rules_and_missing_folder_are_told(self):
@@ -2386,6 +2388,41 @@ class BrowserRelease(unittest.TestCase):
             self.language("en")
             self.assertIn("less time thinking", self.page.locator("#chat .fast-note").last.inner_text())
         self.completed("timeout repeated with less thinking")
+
+    def test_new_materials_never_remove_the_conversation(self):
+        (self.f.bg_a / "more.txt").write_text("FIXTURE more facts.", encoding="utf-8")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.language("de")
+        # Classified with the button only: no typed question.
+        self.page.locator("#classifybutton").click()
+        self.page.locator("#chat .result-card").first.wait_for()
+        self.page.wait_for_function("!busy")
+        old = self.page.evaluate("lastStatusSnapshot.session_name")
+        self.select_bg(self.f.bg_b)
+        self.assertIn("Neuer Chat für BG_B", self.page.locator("#notice-toast").inner_text())
+        self.assertNotEqual(self.page.evaluate("lastStatusSnapshot.session_name"), old)
+        self.assertEqual(self.page.locator("#chat .result-card").count(), 0)
+        row = self.page.locator(f'.session-row[data-name="{old}"]')
+        self.assertIn("BG_A", row.inner_text())
+        self.page.screenshot(path=str(OUTPUT / "materials-new-chat.png"))
+        self.page.evaluate("(name)=>openSessionByName(name)", old)
+        self.page.locator("#chat .result-card").first.wait_for()
+        self.assertEqual(self.page.evaluate("lastStatusSnapshot.bg_context.folder"), str(self.f.bg_a))
+        # Other files of the same folder: the same chat goes on below a line.
+        self.open_drawer("materials")
+        box = self.page.locator('input.tree-file[data-path$="more.txt"]')
+        box.wait_for(state="attached")
+        box.evaluate("node=>node.click()")
+        self.page.locator("#confirmmaterials").click()
+        self.page.locator("#chat .chat-divider").wait_for()
+        self.assertIn("Unterlagen geändert", self.page.locator("#chat .chat-divider").inner_text())
+        self.assertEqual(self.page.locator("#chat .result-card .old-rules").inner_text(), "Nach alten Unterlagen")
+        self.assertEqual(self.page.evaluate("lastStatusSnapshot.session_name"), old)
+        self.materials_done()
+        self.page.screenshot(path=str(OUTPUT / "materials-same-chat.png"))
+        self.completed("new materials keep the conversation")
 
     def test_batch_page_escape_and_locked_file_note(self):
         self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")

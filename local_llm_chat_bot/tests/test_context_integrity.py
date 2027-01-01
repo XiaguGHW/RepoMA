@@ -86,9 +86,7 @@ class ContextIntegrity(unittest.TestCase):
                 str(path): path.read_bytes() if path.exists() else None
                 for path in paths
             },
-            "archives": sorted(
-                str(path) for path in (state.root / "archives").glob("*")
-            ),
+            "chats": sorted(path.name for path in state.root.parent.iterdir() if path.is_dir()),
         }
 
     def test_corrupt_nested_states_preserve_history_usage_and_quarantine(self):
@@ -194,22 +192,29 @@ class ContextIntegrity(unittest.TestCase):
     def test_failed_target_prepare_and_commit_preserve_every_active_record(self):
         self.bg()
         self.post("/api/chat", {"question": "classify"})
-        body = {"target": str(self.f.bg_b), "selected_paths": ["facts.txt"]}
+        # Another folder (a new chat) and another choice of files in the same folder (this chat goes on).
+        (self.f.bg_a / "more.txt").write_text("FIXTURE more facts.", encoding="utf-8")
+        for folder, paths in ((self.f.bg_b, ["facts.txt"]), (self.f.bg_a, ["facts.txt", "more.txt"])):
+            self.fail_everywhere(folder, {"target": str(folder), "selected_paths": paths})
+
+    def fail_everywhere(self, folder, body):
         for location in (
             "parse",
             "permission",
             "state_save",
             "index_save",
             "selection_save",
-            "archive",
+            "transcript",
         ):
-            with self.subTest(location=location):
+            if location == "transcript" and folder == self.f.bg_b:
+                continue  # a new chat writes no transcript
+            with self.subTest(location=location, folder=folder.name):
                 before = self.snapshot()
                 if location in ("parse", "permission"):
                     real_add = LocalDocumentLibrary.add
 
                     def fail_add(library, path):
-                        if Path(path).parent == self.f.bg_b:
+                        if Path(path).parent == folder:
                             raise (
                                 ValueError("bad parser")
                                 if location == "parse"
@@ -220,7 +225,7 @@ class ContextIntegrity(unittest.TestCase):
                     fault = patch.object(LocalDocumentLibrary, "add", fail_add)
                 elif location == "state_save":
                     fault = patch.object(
-                        w.ACTIVE["state"],
+                        ProjectState,
                         "save",
                         side_effect=OSError("cannot save state"),
                     )
@@ -240,21 +245,62 @@ class ContextIntegrity(unittest.TestCase):
                         side_effect=OSError("cannot save selection"),
                     )
                 else:
-                    real_replace = Path.replace
-
-                    def fail_archive(path, target):
-                        if path == w.ACTIVE["state"].transcript_path:
-                            raise PermissionError("archive locked")
-                        return real_replace(path, target)
-
-                    fault = patch.object(Path, "replace", fail_archive)
+                    fault = patch("code_chat_agent.write_jsonl_atomically", side_effect=PermissionError("locked"))
                 with fault:
                     result = self.client.post("/api/target", json=body)
                 self.assertNotEqual(result.status_code, 200)
                 self.assertEqual(self.snapshot(), before)
-        result = self.post("/api/target", body)
-        self.assertEqual(result["sources"], 1)
-        self.assertEqual(w.ACTIVE["state"].data["history"], [])
+
+    def test_another_folder_opens_a_new_chat_and_the_old_one_stays_complete(self):
+        self.bg()
+        self.post("/api/chat", {"question": "classify"})
+        old = w.ACTIVE["state"]
+        before, transcript = copy.deepcopy(old.data), old.transcript_path.read_bytes()
+        result = self.post("/api/target", {"target": str(self.f.bg_b), "selected_paths": ["facts.txt"]})
+        self.assertTrue(result["new_chat"])
+        self.assertNotEqual(w.ACTIVE["state"].root, old.root)
+        self.assertEqual(w.ACTIVE["state"].data["selected_target"]["path"], str(self.f.bg_b))
+        self.assertEqual(self.client.get("/api/history").json()["history"], [])
+        self.assertEqual(w.ACTIVE["llm"].session_id, w.ACTIVE["state"].data["session_id"])
+        self.assertEqual(w.load_workbench_settings()["session"], w.ACTIVE["state"].root.name)
+        self.post("/api/chat", {"question": "classify"})
+        # Back to the first chat: every turn, its materials and its result are still there.
+        self.assertEqual(old.transcript_path.read_bytes(), transcript)
+        status = self.post("/api/session/open", {"name": old.root.name})
+        self.assertFalse(status["context_issue"])
+        for key in ("history", "selected_target", "bg_context", "last_bg_analysis"):
+            self.assertEqual(w.ACTIVE["state"].data[key], before[key], key)
+        self.assertEqual(len(self.client.get("/api/history").json()["history"]), 2)
+        self.post("/api/chat", {"question": "And why?"})
+
+    def test_other_files_of_the_same_folder_continue_below_a_line(self):
+        self.bg()
+        self.post("/api/chat", {"question": "classify"})
+        root = w.ACTIVE["state"].root
+        body = {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]}
+        # Confirming the same files again changes nothing at all.
+        revision = w.ACTIVE["state"].data["context_revision"]
+        self.assertFalse(self.post("/api/target", body)["new_chat"])
+        self.assertEqual([item["role"] for item in self.client.get("/api/history").json()["history"]], ["user", "assistant"])
+        self.assertEqual(len(w.ACTIVE["state"].data["history"]), 2)
+        self.assertEqual(w.ACTIVE["state"].data["context_revision"], revision)
+        (self.f.bg_a / "more.txt").write_text("FIXTURE more facts.", encoding="utf-8")
+        result = self.post("/api/target", {**body, "selected_paths": ["facts.txt", "more.txt"]})
+        self.assertFalse(result["new_chat"])
+        self.assertEqual(w.ACTIVE["state"].root, root)
+        history = self.client.get("/api/history").json()["history"]
+        self.assertEqual([item["role"] for item in history], ["user", "assistant", "divider"])
+        self.assertEqual(history[-1]["content"], "divider.materials_changed")
+        self.assertEqual(w.ACTIVE["state"].data["history"], [])  # not sent to the model any more
+        self.assertNotIn("last_bg_analysis", w.ACTIVE["state"].data)
+        self.post("/api/chat", {"question": "classify"})
+        self.assertEqual(len(self.client.get("/api/history").json()["history"]), 5)
+
+    def test_a_chat_without_materials_keeps_its_questions(self):
+        self.post("/api/chat", {"question": "What can you do?"})
+        self.assertFalse(self.post("/api/target", {"target": str(self.f.bg_a), "selected_paths": ["facts.txt"]})["new_chat"])
+        self.assertEqual([item["role"] for item in self.client.get("/api/history").json()["history"]],
+                         ["user", "assistant", "divider"])
 
     def test_changed_rule_rejected_before_any_target_mutation(self):
         self.bg()
