@@ -508,9 +508,9 @@ for line in (home / "logs" / "assistant.log").read_text(encoding="utf-8", errors
 
 ## 15. 手动复制更新后：哪些文件还没换、有没有复制漏
 
-只读，不发送任何东西，不改文件。对照的是 2027-01-01 22:32 的压缩包（#127 之后）。
+只读，不发送任何东西，不改文件。对照的是 2027-01-01 23:23 的压缩包（#128 之后，程序文件和 22:32 的相同）。
 换行方式（CRLF/LF）和文件末尾的空行不影响结果。
-在程序文件夹（有 `chat_workbench.py` 的那个）里打开 PowerShell，整段复制：
+在 `program` 文件夹（有 `chat_workbench.py` 的那个）里打开 PowerShell，整段复制：
 
 ```powershell
 @'
