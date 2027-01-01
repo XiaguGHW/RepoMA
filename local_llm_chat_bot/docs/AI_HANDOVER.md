@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 1 January 2027, `main` after PR #127.
+State: 1 January 2027, `main` after PR #128.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#127)
+17. History (PRs #1–#128)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -188,7 +188,8 @@ RepoMA/
 | `price_page.py`, `model_pricing.json` | Prices (saved Docupedia pricing page or bundled file) |
 | `release_safety.py` | Redaction, usage normalisation, safe errors |
 | `Bosch_Assembly_Assistant.bat`, `launcher_messages.txt` | Windows launcher (ASCII, CRLF) and its zh/en/de messages (UTF-8) |
-| `PACKAGE_MANIFEST.txt` | Exactly the files of the zip, sorted |
+| `PACKAGE_MANIFEST.txt` | Exactly the files of the zip's `program/` folder, sorted |
+| `package/Bosch_Assembly_Assistant.bat` | Start file on the zip's top level; only calls `program\Bosch_Assembly_Assistant.bat` |
 | `pyproject.toml` | ruff + mypy config; **new modules must be added to `[tool.mypy] files`** |
 | `requirements.txt` / `requirements-dev.txt` | Runtime (fastapi, uvicorn, pydantic, python-dotenv, requests, httpx, openai, PyMuPDF, python-docx, openpyxl, Pillow, numpy, …) / dev (pandas, playwright, ruff, mypy, …) |
 | `tests/` | ~70 test modules + `browser_release.py` (Playwright) + `fixture_support.py` (mock Farm) |
@@ -205,8 +206,10 @@ RepoMA/
 ### 4.1 Start
 
 The user/colleague unpacks the zip anywhere (often a OneDrive or `Documents\Python_Projects` path,
-may contain spaces, umlauts, Chinese), puts their own `.env` next to the `.bat`, double-clicks the
-`.bat`. Setup for a new PC: `docs/SETUP_NEW_PC.md` (de/en/zh; kept out of the zip on purpose until the
+may contain spaces, umlauts, Chinese). Since #128 the top level holds only a start file, everything else is
+in `program/` (the repository itself stays flat). They put their own `.env` and the saved Pricing / Model
+Endpoint Reference pages into `program/` and double-click the start file. `AI_Bot_State` and `outputs` also
+lie in `program/`. Setup for a new PC: `docs/SETUP_NEW_PC.md` (de/en/zh; kept out of the zip on purpose until the
 user releases it).
 
 `.env` (never committed, never shown):
@@ -834,7 +837,8 @@ gh api -X POST repos/XiaguGHW/RepoMA/actions/workflows/package_local_llm_chat_bo
 # wait for the newest run of that workflow to complete (success), then:
 git checkout main && git fetch origin && git reset --hard origin/main
 rm -rf /tmp/zchk && mkdir /tmp/zchk && cd /tmp/zchk && unzip -q ~/RepoMA/Bosch_Assembly_Assistant.zip
-cd Bosch_Assembly_Assistant && python3 - <<'EOF'
+ls Bosch_Assembly_Assistant   # expect only: Bosch_Assembly_Assistant.bat  program
+cd Bosch_Assembly_Assistant/program && python3 - <<'EOF'
 from pathlib import Path
 repo = Path("~/RepoMA/local_llm_chat_bot").expanduser()
 manifest = [l.strip() for l in (repo / "PACKAGE_MANIFEST.txt").read_text().splitlines()
@@ -884,7 +888,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#127)
+## 17. History (PRs #1–#128)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -940,6 +944,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   shortened and cleaned automatically.
 - #127 evaluation: two buttons (folder, files) instead of three; several files at once; a pasted path is added with
   Enter or when checking / evaluating.
+- #128 package layout: the zip's top level holds only the start file, all program files are in `program/`.
 
 ---
 

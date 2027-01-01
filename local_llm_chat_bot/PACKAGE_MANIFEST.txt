@@ -1,5 +1,5 @@
-# Files shipped in Bosch_Assembly_Assistant.zip (inside a Bosch_Assembly_Assistant/
-# folder): only what the program needs to run. Terminal/Excel tools, tests,
+# Files shipped in Bosch_Assembly_Assistant.zip, in Bosch_Assembly_Assistant/program/;
+# above them lies only the start file package/Bosch_Assembly_Assistant.bat. Only what the program needs to run. Terminal/Excel tools, tests,
 # design and translation inventories stay in the repository. One relative
 # path per line, sorted. Do not add tests, runtime state, caches, or .env files.
 # The packaging workflow also adds ocr/ (portable Tesseract, tools/fetch_tesseract.py).

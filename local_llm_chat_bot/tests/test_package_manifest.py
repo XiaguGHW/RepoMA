@@ -82,6 +82,16 @@ class PackageManifest(unittest.TestCase):
         self.assertIn("PACKAGE_MANIFEST.txt", workflow)
         self.assertNotIn("zip -qr local_llm_chat_bot.zip local_llm_chat_bot", workflow)
 
+    def test_start_file_lies_alone_above_the_program_folder(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("cp local_llm_chat_bot/package/Bosch_Assembly_Assistant.bat Bosch_Assembly_Assistant/\n", workflow)
+        self.assertIn('"Bosch_Assembly_Assistant/program/$path"', workflow)
+        data = (APP / "package" / "Bosch_Assembly_Assistant.bat").read_bytes()
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))  # cmd needs CRLF
+        text = data.decode("ascii")
+        self.assertIn('call "%~dp0program\\Bosch_Assembly_Assistant.bat" %*', text)
+        self.assertIn("Bosch_Assembly_Assistant.bat", package_files())  # the launcher it calls
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
