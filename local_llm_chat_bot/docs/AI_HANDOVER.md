@@ -968,8 +968,9 @@ when the user reports it, and add items for new changes in the same PR. The user
 document "BAA 测试清单" (https://claude.ai/artifact/C47agRXHJituj8K43jMteG); the repository file follows it, so
 compare both before working with the list. New items always go into both (user decision, 1 January 2027).
 
-Three user guides (EN, DE, ZH) are Claude documents outside the repository. Remind the user of them when
-the UI changes: steps and screenshots are in there.
+Three user guides (EN, DE, ZH) are Claude documents; `docs/guides/` holds a copy with pictures (1 January
+2027), made so that the user can copy the rendered page into Word (`docs/guides/README.md`). When the UI
+changes, update both, text and screenshots. Keep the pictures at `width="600"` (fits A4 in Word).
 
 ### Open
 - Streaming: answers appear only at the end, for Gemini and Claude (tested 2026-12-31, `docs/temp_checks.md`,
