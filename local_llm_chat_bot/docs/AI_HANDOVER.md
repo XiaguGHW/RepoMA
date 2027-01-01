@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #125.
+State: 1 January 2027, `main` after PR #127.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#125)
+17. History (PRs #1–#127)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -884,7 +884,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#125)
+## 17. History (PRs #1–#127)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -938,6 +938,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #122 CI: one run per pull request in two parallel jobs instead of two full runs; none for docs/ alone (14.1).
 - #125 importing reference labels works with any file name (long result file, umlauts): the version name is
   shortened and cleaned automatically.
+- #127 evaluation: two buttons (folder, files) instead of three; several files at once; a pasted path is added with
+  Enter or when checking / evaluating.
 
 ---
 
