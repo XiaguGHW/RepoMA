@@ -508,7 +508,7 @@ for line in (home / "logs" / "assistant.log").read_text(encoding="utf-8", errors
 
 ## 15. 手动复制更新后：哪些文件还没换、有没有复制漏
 
-只读，不发送任何东西，不改文件。对照的是 2027-01-01 11:18 的压缩包（#119 之后）。
+只读，不发送任何东西，不改文件。对照的是 2027-01-01 15:55 的压缩包（#125 之后）。
 换行方式（CRLF/LF）和文件末尾的空行不影响结果。
 在程序文件夹（有 `chat_workbench.py` 的那个）里打开 PowerShell，整段复制：
 
@@ -524,7 +524,7 @@ a4ef993a2d batch_requests.py
 a063515ef2 chat_workbench.py
 72662609b1 code_chat_agent.py
 9afa16eddf evaluation.py
-335bf997a8 evaluation_page.py
+0ad3ac8ab0 evaluation_page.py
 4586361316 excel_template.py
 2d3916b754 farm_models.json
 02fe94dc60 farm_models.py
@@ -542,7 +542,7 @@ fa4b99c814 request_runtime.py
 5e1087cd14 requirements.txt
 ee0b8208ee rule_documents.py
 e4d62430a9 rule_files.py
-5e46cbd52f static/evaluation.html
+5451a543ed static/evaluation.html
 adb9d68656 static/workbench.css
 84f8e2ba92 static/workbench.html
 4a8f1b253e static/workbench.js
