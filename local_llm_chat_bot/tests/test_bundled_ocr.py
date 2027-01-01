@@ -43,7 +43,7 @@ class BundledOcr(unittest.TestCase):
         self.assertEqual(script.count('"8'), 2)  # both language files pinned
         self.assertIn("bee9e3434bd94fd65387d9be28cd467a41f61b1275383b55b0f59a1331270ae4", script)
         workflow = (ROOT.parent / ".github" / "workflows" / "package_local_llm_chat_bot.yml").read_text(encoding="utf-8")
-        self.assertIn("tools/fetch_tesseract.py Bosch_Assembly_Assistant/ocr", workflow)
+        self.assertIn("tools/fetch_tesseract.py Bosch_Assembly_Assistant/program/ocr", workflow)
         self.assertIn("ocr/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
 
 
