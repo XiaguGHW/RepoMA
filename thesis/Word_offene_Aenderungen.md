@@ -20,4 +20,4 @@
 
 v1.7（29.12. 22:30，`patch_v17.py`，底稿为用户 22:20 的文件）：第 6 章全部换成 `chapter_6_alternating_sentences.md`（42 段，以后以它为准，`chapter_6.md` 为旧版）；表 5.6 注释缩短；图 4.4 用词改简单；图 6.2 和 E.1 由用户换好；图恢复完整分辨率；Gao 标题笔误在 Word 里已改，**Zotero 里还要改**（part calssification → part classification），否则 Refresh 后会回来。
 
-01.01.2027（用户直接在 Word 里改，v1.7 之后）：缩写表加 PDF、RQ；1.2 CAD 写全称；5.2 four/quarter → five/fifth；AI 声明改写；附录 A 的 Umsetzeinheit → Kombinierte Einheit、删版本说明、加说明句（`appendix_A.md`）。待用户确认：6.1.1 “most commonly alongside Linear unit or Robot (five assemblies each)”。
+01.01.2027（用户直接在 Word 里改，v1.7 之后）：缩写表加 PDF、RQ；1.2 CAD 写全称；5.2 four/quarter → five/fifth；AI 声明改写；附录 A 的 Umsetzeinheit → Kombinierte Einheit、删版本说明、加说明句（`appendix_A.md`）。6.1.1 “most commonly alongside Linear unit or Robot (five assemblies each)”、4.1 “the LLMs follow”、ICED 2027 条目加 “submitted” 已改。5.8 GPT-5.5 reasoning 一句：md 已加，Word 由用户决定。

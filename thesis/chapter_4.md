@@ -9,7 +9,7 @@ The evaluation of the LLM-based classification requires a reliable reference. Th
 
 ## 4.1 Classification Scheme and Codebook
 
-A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature, such as grippers, linear, swivelling and rotary units, gantry units and industrial robots (Hesse & Malisa, 2024). The development of the codebook is also described in Fastabend et al. (2027). Workshop participants and the LLM follow the same classification rules set out in the codebook.
+A codebook was developed to support consistent classification (Appendix A). It defines the classes, the criteria for assigning an assembly to a class and the procedure for borderline cases. The class definitions are based on existing taxonomies in the company and on distinctions between handling devices in the literature, such as grippers, linear, swivelling and rotary units, gantry units and industrial robots (Hesse & Malisa, 2024). The development of the codebook is also described in Fastabend et al. (2027). Workshop participants and the LLMs follow the same classification rules set out in the codebook.
 
 为支持一致的分类，编写了一份 Codebook（附录 A）。它定义了各类别、把 BG 归入某一类别的判据，以及边界情况的处理方法。类别定义的依据是公司内部已有的分类，以及文献中对搬运设备的区分，例如夹爪、直线单元、摆动和旋转单元、门架单元以及工业机器人（Hesse & Malisa, 2024）。Codebook 的制定过程也见 Fastabend et al. (2027)。研讨会参与者和 LLM 遵循 Codebook 中相同的分类规则。
 
