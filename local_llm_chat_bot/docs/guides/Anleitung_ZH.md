@@ -221,6 +221,7 @@ Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zu
 | --- | --- |
 | *测试连接* 报 407（需要代理认证） | 打开 RB Local Proxy Manager，点 Execute，然后重启程序。在没有代理的网络里，在 `.env` 里加一行 `WORKBENCH_PROXY=direct` |
 | *测试连接* 报 502、504 或超时 | 检查 VPN 或公司网络；稍后再试 |
+| RB Local Proxy Manager 开着，*测试连接* 仍然失败 | 在 `.env` 里删掉 `WORKBENCH_PROXY=http://127.0.0.1:3128` 前面的 `#` 和空格（没有这一行就加上，不带 `#`），保存后重启程序 |
 | 提示缺少 Farm 密钥 | 检查 `.env` 是否在 `program` 文件夹里，并且包含 `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
 | 浏览器页面空白或连不上 | 黑色命令行窗口被关掉了：重新双击 `Bosch_Assembly_Assistant.bat` |
 | 结果文件无法补跑或读取 | 先在 Excel 里关掉它；Excel 会锁住打开的文件 |
