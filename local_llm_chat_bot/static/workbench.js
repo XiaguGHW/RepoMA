@@ -171,6 +171,73 @@ async function attachToEndingWork(){
     while(!await setup()&&setupError==='error.busy');
   }finally{restoringWork=false}
 }
+// Each browser tab remembers its own chat: a reload opens that one, whatever another tab did meanwhile.
+function rememberedChat(){try{return sessionStorage.getItem('workbench.chat')||''}catch(e){return ''}}
+function rememberChat(name){if(name)try{sessionStorage.setItem('workbench.chat',name)}catch(e){}}
+// ---- An answer that goes on without this page reading it: after a reload, or while another chat is shown.
+// It is written into the chat it was asked in; the page only waits for it and never changes the chat.
+let followed=null;
+function shownChat(){return lastStatusSnapshot?.session_name||''}
+function answeringChat(){return activeChat?activeChat.chat:followed?followed.session:''}
+async function attachToRunningAnswer(chatName){
+  let run;try{run=await api('/api/chat/running')}catch{return false}
+  if(!run.running)return false;
+  let s=await api('/api/status');
+  if(chatName&&chatName!==s.session_name)try{s=await api('/api/session/open',{method:'POST',body:JSON.stringify({name:chatName})})}catch(e){notify({message_key:'session.gone'},'info')}
+  renderStatus(s);await restoreSessionContext();followAnswer(run);
+  await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);
+  setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true;
+}
+function followAnswer(run){
+  followed={...run,since:Date.now()-1000*(run.seconds||0),card:null,stopping:false};
+  syncComposer();markAnsweringChat();waitForAnswer(followed);
+}
+// The question and the waiting card, at the end of the chat they belong to.
+function showFollowed(){
+  let run=followed;if(!run||run.session!==shownChat())return;
+  $('chat').querySelector('[data-empty-chat]')?.remove();
+  if(isClassifyRequest(run.question))classifyRequestTag();else message(run.question,'user');
+  run.card=processingCard(run.since);updateFollowed(run);
+}
+function updateFollowed(run){
+  if(!run.card?.isConnected)return;
+  followChat(()=>{if(run.progress)updateProcessing(run.card,run.progress);for(let item of run.models||[])updateMultiProgress(run.card,item)});
+}
+async function waitForAnswer(run){
+  let misses=0,status=null;
+  while(followed===run){
+    await new Promise(resolve=>setTimeout(resolve,500));
+    try{
+      let now=await api('/api/chat/running');misses=0;
+      if(now.running&&now.request_id===run.request_id){run.progress=now.progress;run.models=now.models;updateFollowed(run);continue}
+      status=await api('/api/chat/task/'+encodeURIComponent(run.request_id)).catch(()=>null);
+      if(status&&!status.done)continue;
+      break;
+    }catch{if(++misses>=20)break}
+  }
+  if(followed!==run)return;
+  followed=null;forgetPending();syncComposer();markAnsweringChat();
+  let here=run.session===shownChat(),failed=status?.error;
+  if(failed&&!isClassifyRequest(run.question))keepQuestion(run);
+  if(here){await loadHistory();if(failed){message(uiCopy(failed.code==='failed'?failed:{message_key:'stream.'+failed.code,params:{detail:failed}}),'assistant error')}}
+  else notify({message_key:failed?'answer.failed_elsewhere':'answer.ready_elsewhere',params:{name:run.title||run.session}},failed?'error':'info');
+  try{let s=await api('/api/status');if(s.session_name===shownChat())renderStatus(s)}catch{}  // else: a click is just opening another chat
+  loadSessions(true);
+}
+// A question without an answer goes back into the input box of its chat, unless something is typed there.
+function keepQuestion(run){try{let key='workbench.draft.'+run.session;if(!localStorage.getItem(key))localStorage.setItem(key,run.question)}catch(e){}}
+// Another chat is opened while the answer is written here: stop reading it, not writing it.
+function letAnswerGoOn(){
+  let task=activeChat;if(!task)return;
+  task.handedOver=true;activeChat=null;busy=false;
+  followAnswer({request_id:task.id,session:task.chat,title:chatTitleOf(task.chat),question:task.question,classify:task.classify,
+    seconds:(Date.now()-task.since)/1000,progress:task.progress,models:[]});
+  task.controller.abort();
+}
+function chatTitleOf(name){let item=lastSessionRows.find(row=>row.name===name);return item?(item.title_key?t(item.title_key):item.title):name}
+function markAnsweringChat(){let name=answeringChat();document.querySelectorAll('.session-row').forEach(row=>{
+  let on=row.dataset.name===name,mark=row.querySelector('.session-busy');
+  if(on&&!mark){mark=document.createElement('span');mark.className='session-busy';mark.title=t('session.answering');row.prepend(mark)}else if(!on)mark?.remove()})}
 async function attachToRunningRulePreparation(){
   try{
     let job=await api('/api/codebook/task');if(!job.running||!job.task)return false;
@@ -193,10 +260,12 @@ async function restoreLastWorkspace(){
     uiLanguage=['zh','en','de'].includes(s.language)?s.language:'de';$('language').value=uiLanguage;applyLanguage();tellBatchFrame({type:'lang',value:uiLanguage});rerenderLanguageSensitiveUI();
     // No workspace to choose: the server opens the automatic session folder.
     setSelectedModel(s.model||'claude-haiku-5-5');
-    $('session').innerHTML='<option>'+ esc(s.session||'default') +'</option>';
+    let chatName=rememberedChat();$('session').innerHTML='<option>'+ esc(chatName||s.session||'default') +'</option>';
     setUIMessage($('setupmsg'),{message_key:'workspace.restoring'});
     if(await attachToRunningRulePreparation())return;
+    if(await attachToRunningAnswer(chatName))return;
     if(!await setup())await attachToEndingWork();
+    if(chatName&&lastStatusSnapshot&&lastStatusSnapshot.session_name!==chatName)notify({message_key:'session.gone'},'info');
     restorePending();
   }catch{
     setUIMessage($('setupmsg'),{message_key:'workspace.restore_failed'});
@@ -391,7 +460,7 @@ function renderScopeBar(){
 const SCOPE_ICONS={all:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3l1.4 1.6H13c.6 0 1 .4 1 1v6c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>',file:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.5"/></svg>',one:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.4 3.4" stroke-linecap="round"/></svg>',caret:'<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>'};
 const CLASSIFY_ICON='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.2"/></svg>';
 // Search method: BM25 alone, or merged with vectors that are calculated in the background.
-let retrieval=null,retrievalTimer=null;
+let retrieval=null,retrievalTimer=null,retrievalAsked=0;  // a late reply must not undo a newer choice
 function retrievalChipHtml(){
   let key={preparing:'retrieval.chip_preparing',failed:'retrieval.chip_failed'}[retrieval.state]||'retrieval.chip';
   return '<button type="button" id="retrievalchip" class="scope-chip" title="'+escAttr(t('retrieval.label'))+'" onclick="openContextDrawer(\'materials\')"><span>'+esc(t(key,{...retrieval,total:retrieval.total||'…'}))+'</span></button>';
@@ -409,9 +478,10 @@ function showRetrieval(x){
   if(host)host.innerHTML='<span class="'+(x.state==='failed'?'error':x.state==='ready'?'ok':'')+'">'+esc(retrievalStateCopy(x))+'</span>';
   renderScopeBar();
 }
-async function loadRetrieval(){try{showRetrieval(await api('/api/retrieval'))}catch{}}
+async function loadRetrieval(){let asked=++retrievalAsked;try{let x=await api('/api/retrieval');if(asked===retrievalAsked)showRetrieval(x)}catch{}}
 async function changeRetrieval(mode){
-  try{showRetrieval(await api('/api/retrieval',{method:'POST',body:JSON.stringify({mode})}))}
+  let asked=++retrievalAsked;
+  try{let x=await api('/api/retrieval',{method:'POST',body:JSON.stringify({mode})});if(asked===retrievalAsked)showRetrieval(x);else loadRetrieval()}
   catch(e){if(retrieval)showRetrieval(retrieval);if($('retrievalstate'))setUIMessage($('retrievalstate'),e.uiMessage||{text:e.message},'error')}
 }
 function retrievalFieldHtml(){
@@ -486,9 +556,9 @@ window.addEventListener('resize',()=>fitQuestion());
 function setQuestion(text){$('question').value=text;questionChanged()}
 function restoreDraft(){let text='';try{text=localStorage.getItem(draftKey())||''}catch(e){}$('question').value=text;fitQuestion()}
 function moveDraft(from,to){try{let key='workbench.draft.',text=localStorage.getItem(key+from);localStorage.removeItem(key+from);if(to&&text)localStorage.setItem(key+to,text)}catch(e){}}
-function syncComposer(){$('composer').classList.toggle('working',busy||!!activeOperation)}  // while working: Stop instead of Send
+function syncComposer(){let here=!!followed&&followed.session===shownChat();if(here)$('cancelchat').disabled=followed.stopping;$('composer').classList.toggle('working',busy||!!activeOperation||here)}  // while working: Stop instead of Send
 // Something still runs: say so where the user looks, instead of doing nothing.
-function blockedByWork(){let key=restoringWork?'busy.after_reload':codebookRunning()?'busy.rules':busy||activeOperation?'busy.answer':'';if(key)notify({message_key:key},'info');return !!key}
+function blockedByWork(){let key=restoringWork?'busy.after_reload':codebookRunning()?'busy.rules':busy||activeOperation?'busy.answer':followed?(followed.session===shownChat()?'busy.answer':'busy.other_chat'):'';if(key)notify({message_key:key},'info');return !!key}
 // The question on its way. A reload stops the answer; the question then comes back into the field.
 let historyLength=0,restoringWork=false;
 function rememberPending(question){try{sessionStorage.setItem('workbench.pending',JSON.stringify({session:lastStatusSnapshot?.session_name,question,length:historyLength}))}catch(e){}}
@@ -551,7 +621,8 @@ function contextGuard(){
 function renderContextGuard(){
   let guard=contextGuard(),issue=!!guard,host=$('contextguard');
   if(!host&&$('composer')){host=document.createElement('div');host.id='contextguard';$('composer').before(host)}
-  if(host){host.hidden=!issue||codebookRunning();host.innerHTML=issue?'<span>'+esc(t(guard[0]))+'</span><button type="button" onclick="'+escAttr(guard[2])+'">'+esc(t(guard[1]))+'</button>':''}
+  let updated=!issue&&!!lastStatusSnapshot?.rules_updated;
+  if(host){host.classList.toggle('info',updated);host.hidden=!(issue||updated)||codebookRunning();host.innerHTML=updated?'<span>'+esc(t('guard.rules_updated'))+'</span>':issue?'<span>'+esc(t(guard[0]))+'</span><button type="button" onclick="'+escAttr(guard[2])+'">'+esc(t(guard[1]))+'</button>':''}
   renderScopeBar();
   document.querySelectorAll('button[onclick="compareModels()"]').forEach(button=>button.disabled=issue);
   let draft=$('contextcodebookpath')?.value.trim(),prepared=lastCodebookProfile?.source_path||'';
@@ -846,19 +917,21 @@ let sessionOffset=0,sessionHasMore=false,sessionLoading=false,currentSessionName
 function initSessionSidebar(){if($('sessionpanel'))return;let left=document.querySelector('.shell > .side');if(!left)return;let style=document.createElement('style');style.textContent='.side.left{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}.left-content{overflow:auto;min-height:0;padding-right:2px}.session-panel{border-top:1px solid var(--c-334155);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;min-height:155px;max-height:42vh}.session-new{width:100%;margin-bottom:8px;text-align:left}.session-list{overflow:auto;min-height:0}.session-row{display:flex;align-items:center;gap:4px;border-radius:7px;margin:2px 0;padding:6px 5px;cursor:pointer;color:var(--c-dbeafe)}.session-row:hover,.session-row.active{background:var(--c-263244)}.session-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.session-more{visibility:hidden;width:25px;padding:2px 3px;background:transparent;color:var(--c-cbd5e1)}.session-row:hover .session-more,.session-row.active .session-more{visibility:visible}.session-pin{font-size:10px;color:var(--c-7ccdc7)}.session-loading{text-align:center;padding:8px;color:var(--c-94a3b8)}.session-menu{position:fixed;z-index:100;min-width:130px;padding:5px;background:var(--c-1e293b);border:1px solid var(--c-475569);border-radius:8px;box-shadow:0 12px 30px var(--c-0-0-0-4)}.session-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--c-e5e7eb);padding:7px 9px}.session-menu button:hover{background:var(--c-334155)}.session-menu button.delete{color:var(--c-ff8a8b)}';document.head.append(style);left.classList.add('left');let content=document.createElement('div');content.className='left-content';while(left.firstChild)content.append(left.firstChild);left.append(content);let old=$('session')?.closest('.field');if(old)old.style.display='none';let panel=document.createElement('section');panel.id='sessionpanel';panel.className='session-panel';panel.innerHTML='<button id="newsessionbutton" class="ghost session-new" onclick="newSession()"></button><div id="sessionlist" class="session-list"></div>';left.append(panel);localizeSessionChrome();$('sessionlist').addEventListener('scroll',()=>{let el=$('sessionlist');if(sessionHasMore&&!sessionLoading&&el.scrollTop+el.clientHeight>=el.scrollHeight-18)loadSessions(false)});document.addEventListener('click',event=>{if(!event.target.closest('.session-more')&&!event.target.closest('#sessionmenu'))closeSessionMenu()})}
 function localizeSessionChrome(){setI18nText($('newsessionbutton'),'session.new')}
 function closeSessionMenu(){$('sessionmenu')?.remove()}
-async function loadSessions(reset=true){if(sessionLoading)return;if(reset){sessionOffset=0;sessionHasMore=false;renderSessionRows([],true)}sessionLoading=true;try{let x=await api('/api/sessions?offset='+sessionOffset+'&limit=10');currentSessionName=x.current;let items=x.sessions;renderSessionRows(items,!reset);sessionOffset+=items.length;sessionHasMore=!!x.has_more}catch(e){$('sessionmsg').textContent=e.message}finally{sessionLoading=false;$('sessionloading')?.remove()}
+async function loadSessions(reset=true){if(sessionLoading)return;if(reset){sessionOffset=0;sessionHasMore=false;renderSessionRows([],true)}sessionLoading=true;try{let x=await api('/api/sessions?offset='+sessionOffset+'&limit=10');currentSessionName=x.current;showChatName(x);let items=x.sessions;renderSessionRows(items,!reset);markAnsweringChat();sessionOffset+=items.length;sessionHasMore=!!x.has_more}catch(e){$('sessionmsg').textContent=e.message}finally{sessionLoading=false;$('sessionloading')?.remove()}
   let list=$('sessionlist');if(sessionHasMore&&list.clientHeight&&list.scrollHeight<=list.clientHeight+18)await loadSessions(false)}  // room left: the list could not be scrolled to load more
 async function restoreSessionTree(target,paths){$('treestatus').textContent=rt('session.restoring');let x=await api('/api/target-tree?target='+encodeURIComponent(target));savedTargetSelection=new Set(paths||[]);treeRestoreNote=rt('session.restored');let host=$('targettree');host.classList.remove('muted');host.innerHTML='';host.append(makeTreeNode(x.tree));refreshAllFolderStates()}
 async function restoreSessionContext(){try{let x=await api('/api/session/context');setSelectedModel(x.model);let target=x.target||{};$('targetpath').value=target.path||'';$('codebook').value=x.codebook_path||'';if(target.path&&target.kind==='文件夹'){await restoreSessionTree(target.path,target.selected_paths)}else{clearTargetTree()}materialDraftDirty=false;await loadCodebookStatus();loadDocs();loadCoverage()}catch(e){console.warn('Could not restore session context',e);setUIMessage($('treestatus'),[{message_key:'session.restore_failed'},{text:e.message}],'error')}}
 // The title of the open chat follows its materials and result; the rest of the list stays where it is.
+function showChatName(x){let node=$('chatname');if(node)node.textContent=x.current_title_key?t(x.current_title_key):x.current_title||''}
 async function refreshChatTitle(){
   try{
-    let x=await api('/api/sessions?offset=0&limit=20'),index=lastSessionRows.findIndex(item=>item.name===x.current),row=[...document.querySelectorAll('.session-row')].find(node=>node.dataset.name===x.current);
+    let x=await api('/api/sessions?offset=0&limit=20'),index=lastSessionRows.findIndex(item=>item.name===x.current),row=[...document.querySelectorAll('.session-row')].find(node=>node.dataset.name===x.current);showChatName(x);
     let now=x.sessions.find(item=>item.name===x.current);if(!now)return;if(index<0||!row){await loadSessions(true);return}
     lastSessionRows[index]=now;row.querySelector('.session-title').textContent=now.title_key?t(now.title_key):now.title;
   }catch(e){}
 }
-async function openSessionByName(name){if(blockedByWork()||!await allowRuleDraftTransition())return;try{closeSessionMenu();let s=await api('/api/session/open',{method:'POST',body:JSON.stringify({name})});renderStatus(s);await restoreSessionContext();await loadHistory();await loadSessions(true)}catch(e){notify(e.uiMessage||{text:e.message},'error')}}
+// Other chats can be looked at while an answer is written; every other work has to end first.
+async function openSessionByName(name){if(!activeChat&&!followed&&blockedByWork()||activeChat?.stopping||!await allowRuleDraftTransition())return;if(name===shownChat()&&(activeChat||followed))return;try{closeSessionMenu();letAnswerGoOn();let s=await api('/api/session/open',{method:'POST',body:JSON.stringify({name})});renderStatus(s);syncComposer();await restoreSessionContext();await loadHistory();await loadSessions(true)}catch(e){notify(e.uiMessage||{text:e.message},'error')}}
 async function newSession(){if(blockedByWork()||!await allowRuleDraftTransition())return;try{let s=await api('/api/session/new',{method:'POST'});renderStatus(s);$('targetpath').value='';$('codebook').value='';clearTargetTree();forgetMaterialResults();await loadHistory();await loadSessions(true);loadDocs();loadCodebookStatus();loadCoverage()}catch(e){notify(e.uiMessage||{text:e.message},'error')}}
 async function renameSession(name,title=name){let value=await appPrompt(t('session.rename_prompt'),title);if(!value?.trim())return;try{let s=await api('/api/session/rename',{method:'POST',body:JSON.stringify({name:value.trim(),source:name})});moveDraft(name,name===currentSessionName?s.session_name:value.trim());renderStatus(s);await loadSessions(true)}catch(e){appNotice(e.message)}}
 async function pinSession(item){try{await api('/api/session/pin',{method:'POST',body:JSON.stringify({name:item.name,pinned:!item.pinned})});await loadSessions(true)}catch(e){appNotice(e.message)}}
@@ -870,7 +943,7 @@ async function loadHistory(){
   try{
     let x=await api('/api/history');if(ruleEditState||busy||generation!==chatGeneration)return;
     $('chat').innerHTML='';historyLength=x.history.length;restoreDraft();
-    if(!x.history.length){renderEmptyChat();return}
+    if(!x.history.length){renderEmptyChat();showFollowed();return}
     let tag=null;
     for(let item of x.history){
       if(item.role==='divider')dividerLine(item.content);
@@ -878,6 +951,7 @@ async function loadHistory(){
       else if(item.multi)$('chat').append(multiBlock(item.multi));
       else showAnswer({answer:item.content,...item.card},tag);
     }
+    showFollowed();
     $('chat').scrollTop=1e9;
   }catch{}
 }
@@ -910,14 +984,15 @@ function showRich(node,text){
   node.append(registerUI(button,'copy',null));return node}
 function confidenceCopy(value){let key={high:'classification.confidence_high',medium:'classification.confidence_medium',low:'classification.confidence_low'}[String(value||'').toLowerCase()];return key?t(key):String(value||'')}
 // Results above the line were made with other rules.
-function markOldRules(card){if(card.querySelector('.old-rules'))return;let tag=document.createElement('span');tag.className='old-rules';tag.textContent=t('classification.old_rules');card.querySelector('.card-head')?.append(tag)}
+// "old rules" or "old materials": decided by the first line below the result, kept in data-old.
+function markOldRules(card,key){if(key)card.dataset.old=card.dataset.old||key;if(card.querySelector('.old-rules'))return;let tag=document.createElement('span');tag.className='old-rules';tag.textContent=t(card.dataset.old||'classification.old_rules');card.querySelector('.card-head')?.append(tag)}
 // Above this line: turns the model no longer sees, because the rules changed.
-function dividerLine(key){for(let node of $('chat').children){node.classList.add('earlier');if(node.classList.contains('result-card'))markOldRules(node)}let line=document.createElement('div');line.className='chat-divider';line.textContent=t(key);$('chat').append(registerUI(line,'message',{message_key:key}))}
+function dividerLine(key){for(let node of $('chat').children){node.classList.add('earlier');if(node.classList.contains('result-card'))markOldRules(node,key==='divider.materials_changed'?'classification.old_materials':'classification.old_rules')}let line=document.createElement('div');line.className='chat-divider';line.textContent=t(key);$('chat').append(registerUI(line,'message',{message_key:key}))}
 // An answer with its result card, the same right away and after a reload.
 // Under an answer given with less thinking, because the model had run into the time limit of the local proxy.
 function fastNote(){let note=document.createElement('div');note.className='fast-note';setUIMessage(note,{message_key:'answer.fast_note'},'muted');return note}
 function showAnswer(x,requestTag){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);showRich(message(''),x.answer);if(x.fast)$('chat').append(fastNote());if(x.classification)$('chat').append(classificationCard(x.classification));let summary=coverageSummaryCard(x.coverage_summary);if(summary)$('chat').append(summary)}
-async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setupError=e.uiMessage?.message_key||'';setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');if(!restoringWork||setupError!=='error.busy')showStartupNotice(detail);return false}}
+async function setup(){if(!await allowRuleDraftTransition())return false;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/setup',{method:'POST',body:JSON.stringify({workspace:'',state_dir:'',env_file:'',model:model,session:$('session').value.trim()||'default',remembered:!!rememberedChat()&&$('session').value.trim()===rememberedChat(),language:uiLanguage})});if($('workspace'))$('workspace').value=s.workspace||'';renderStatus(s);await restoreSessionContext();await Promise.all([loadDocs(),loadSessions(),loadHistory(),loadCodebookStatus()]);setUIMessage($('setupmsg'),{message_key:'workspace.opened'});refreshAppChrome();$('startupnotice')?.remove();return true}catch(e){let detail=e.uiMessage||{text:e.message};setupError=e.uiMessage?.message_key||'';setUIMessage($('setupmsg'),detail,'error');setUIMessage($('contextworkspacemsg'),detail,'error');if(!restoringWork||setupError!=='error.busy')showStartupNotice(detail);return false}}
 async function openLegacySession(){if(!$('session').value)return;await setup()}
 async function switchModel(){if(!await allowRuleDraftTransition())return;try{let model=selectedModel();if(!model)throw Error(t('model.id_required'));let s=await api('/api/model',{method:'POST',body:JSON.stringify({model})});renderStatus(s);clearResultPanels();await loadHistory();setUIMessage($('modelmsg'),[{message_key:'model.switched_prefix'},{text:model},{message_key:'model.context_unchanged'}],'ok')}catch(e){
   // Refused while a task runs: the menu shows the model that is really in use.
@@ -1010,7 +1085,7 @@ function renderCacheAuditForLanguage(x){
 function renderCoverageReport(x){lastCoverageReport=x;return renderCoverageReportForLanguage(x)}
 function renderScanDrawer(x){return renderScanDrawerForLanguage(x)}
 function renderCacheAudit(x){lastCacheAudit=x;return renderCacheAuditForLanguage(x)}
-function renderStatus(s){lastStatusSnapshot=s;let result=renderStatusForLanguage(s);renderScopeBar();refreshReadyCards();refreshEmptyChat();return result}
+function renderStatus(s){lastStatusSnapshot=s;rememberChat(s?.session_name);let result=renderStatusForLanguage(s);renderScopeBar();refreshReadyCards();refreshEmptyChat();return result}
 function renderUsageDetail(u,model){if(u)lastUsageSnapshot={usage:u,model};return renderUsageDetailForLanguage(u,model)}
 let lastSourcesSnapshot=null;
 function renderEvidenceSources(sources,dfcEvidence){lastSourcesSnapshot={sources,dfc:dfcEvidence};return renderEvidenceSourcesForLanguage(sources,dfcEvidence)}
@@ -1098,8 +1173,9 @@ function makeTreeNode(...args){return makeTreeNodeForLanguage(...args)}
 function loadTargetTree(...args){return loadTargetTreeForLanguage(...args)}
 function ensureMaterialFlow(){createMaterialFlow();localizeMaterialFlowControls()}
 function selectedTargetPaths(){return [...$('targettree').querySelectorAll('input.tree-file:checked')].map(x=>x.dataset.path)}
-async function analyzeTarget(){if(!await allowRuleDraftTransition())return;if($('contexttargetpath'))contextSyncTarget();if($('chat').querySelector('.message.user')&&!await appConfirm(t('materials.replace_confirm')))return;let confirm=$('confirmmaterials');if(confirm){confirm.disabled=true;confirm.dataset.scanning='1';confirm.textContent=rt('scan.reading')}try{let target=$('targetpath').value.trim();let selected=selectedTargetPaths();if($('targettree').querySelector('.tree-file')&&!selected.length)throw Error(t('materials.selection_required'));setUIMessage($('bgstatus'),{message_key:'materials.scan_started',params:{count:selected.length||1}});let x=await api('/api/target',{method:'POST',body:JSON.stringify({target,codebook:$('codebook').value,selected_paths:selected})});scannedSelection=selected.slice().sort().join('|');materialDraftDirty=false;clearResultPanels();await loadHistory();renderStatus(x.status);setUIMessage($('bgstatus'),[{message_key:'materials.scan_done'},{message_key:x.classification?'materials.confirmed_bg':'materials.confirmed_normal',params:{kind:tr(x.target_kind),count:x.sources}}],'ok');renderScanReport(x);setUIMessage($('coveragestatus'),{message_key:'material.updated'});loadDocs();refreshChatTitle();
-  if(x.skipped_count)openScanReport();else{closeContextDrawer();let name=x.status.materials?.name||'';notify({message_key:x.sources===1?'materials.confirmed_one':'materials.confirmed_many',params:{name,count:x.sources}})}  // the report opens by itself only when a file could not be read
+async function analyzeTarget(){if(!await allowRuleDraftTransition())return;if($('contexttargetpath'))contextSyncTarget();let confirm=$('confirmmaterials');if(confirm){confirm.disabled=true;confirm.dataset.scanning='1';confirm.textContent=rt('scan.reading')}try{let target=$('targetpath').value.trim();let selected=selectedTargetPaths();if($('targettree').querySelector('.tree-file')&&!selected.length)throw Error(t('materials.selection_required'));setUIMessage($('bgstatus'),{message_key:'materials.scan_started',params:{count:selected.length||1}});let x=await api('/api/target',{method:'POST',body:JSON.stringify({target,codebook:$('codebook').value,selected_paths:selected})});scannedSelection=selected.slice().sort().join('|');materialDraftDirty=false;clearResultPanels();if(x.new_chat)renderStatus(x.status);await loadHistory();renderStatus(x.status);if(x.new_chat)await loadSessions(true);setUIMessage($('bgstatus'),[{message_key:'materials.scan_done'},{message_key:x.classification?'materials.confirmed_bg':'materials.confirmed_normal',params:{kind:tr(x.target_kind),count:x.sources}}],'ok');renderScanReport(x);setUIMessage($('coveragestatus'),{message_key:'material.updated'});loadDocs();refreshChatTitle();
+  let name=x.status.materials?.name||'';if(x.new_chat)notify({message_key:'materials.new_chat',params:{name}});
+  if(x.skipped_count)openScanReport();else{closeContextDrawer();if(!x.new_chat)notify({message_key:x.sources===1?'materials.confirmed_one':'materials.confirmed_many',params:{name,count:x.sources}})}  // the report opens by itself only when a file could not be read
 }catch(e){setUIMessage($('bgstatus'),e.uiMessage||{text:e.message},'error')}finally{if(confirm){delete confirm.dataset.scanning;confirm.textContent=t('materials.confirm_selected')}updateMaterialFlowButtons()}}
 async function prepareCoverage(full=false){if(busy){setUIMessage($('coveragestatus'),{message_key:'coverage.busy'},'error');return}busy=true;let readAll=$('contextreadall');if(readAll)readAll.disabled=true;let operation=beginOperation();setUIMessage($('coveragestatus'),{message_key:full?'coverage.preparing_full':'coverage.preparing'});try{let x=await api('/api/coverage',{method:'POST',body:JSON.stringify({full,request_id:operation.id})});renderCoverageReport(x);renderStatus(await api('/api/status'))}catch(e){setUIMessage($('coveragestatus'),{message_key:'error.operation_failed',params:{detail:e.uiMessage||{text:e.message}}},'error')}finally{endOperation(operation);busy=false;if(readAll)readAll.disabled=false}}
 async function clearBg(){if(!await allowRuleDraftTransition())return;try{renderStatus(await api('/api/bg',{method:'DELETE'}));setUIMessage($('bgstatus'),{message_key:'bg.exited'})}catch(e){$('bgstatus').textContent=e.message}}
@@ -1122,8 +1198,8 @@ function renderComparisonForLanguage(record){
   let grid=box.querySelector('.comparison-grid');for(let r of x.results||[]){let card=document.createElement('article');card.className='card';if(!r.ok){card.innerHTML='<b>'+esc(r.requested_model)+'</b><p class="error">'+t('compare.request_failed')+'</p><div class="muted">'+esc(r.error_message?uiCopy(r.error_message):r.error||t('compare.unknown_error'))+'</div>';grid.append(card);continue}let u=r.usage||{},cost=usageCost(u),classification=r.classification?'<div class="chip">'+t('classification.verified')+''+P('：')+''+esc(r.classification.label)+' · '+esc(confidenceCopy(r.classification.confidence))+'</div>':'';card.innerHTML='<b>'+esc(r.model_response)+'</b>'+(r.model_response!==r.requested_model?'<div class="muted">'+t('compare.requested_model')+''+P('：')+''+esc(r.requested_model)+'</div>':'')+'<div class="muted ok">'+t('compare.success')+' · Token '+usageNumber(u.input)+' / '+usageNumber(u.output)+' · '+cost+'</div>'+classification+'<hr><div class="answer"></div>'+(r.notices?.length?'<div class="muted">'+(r.notice_messages||r.notices).map(value=>esc(uiCopy(value))).join('<br>')+'</div>':'');card.querySelector('.answer').textContent=r.answer;grid.append(card)}$('chat').append(box);
 }
 async function compareModels(){if(busy)return;if(lastStatusSnapshot?.context_issue){uiMessageNode({message_key:'context.reconfirm'});return;}if(materialDraftDirty){uiMessageNode({message_key:'materials.reconfirm'});return;}let q=$('question').value.trim()||lastQuestion;if(!q){setUIMessage($('comparestatus'),{message_key:'compare.question_required'},'error');return}let models=selectedCompareModels();if(models.length<2||models.length>4||new Set(models).size!==models.length){setUIMessage($('comparestatus'),{message_key:'compare.models_required'},'error');return}busy=true;lastQuestion=q;let operation=beginOperation();setUIMessage($('comparestatus'),{message_key:'compare.running',params:{count:models.length}});let wait=uiMessageNode({message_key:'compare.in_progress',params:{models:models.join(' · ')}});try{let x=await api('/api/compare',{method:'POST',body:JSON.stringify({question:q,models,request_id:operation.id})});wait.remove();lastComparison={question:q,data:x};renderComparisonForLanguage(lastComparison);renderStatus(x.usage);setUIMessage($('comparestatus'),{message_key:'compare.complete'},'ok')}catch(e){wait.uiData={message_key:'error.operation_failed',params:{detail:e.uiMessage||{text:e.message}}};wait.textContent=uiCopy(wait.uiData);wait.classList.add('error');setUIMessage($('comparestatus'),e.uiMessage||{text:e.message},'error')}finally{endOperation(operation);busy=false;$('chat').scrollTop=1e9}}
-function processingCard(){let card=document.createElement('section');card.className='message assistant processing-card';card.innerHTML='<b data-process-title>'+rt('model.processing')+'</b><span class="muted" data-process-time></span><div class="muted" data-process-text>'+rt('model.connecting')+'</div><div class="process-track"><div data-process-bar style="height:100%;width:4%;background:var(--c-2ea7a0);transition:width .25s ease"></div></div>';$('chat').append(card);$('chat').scrollTop=1e9;
-  let started=Date.now(),clock=setInterval(()=>{if(!card.isConnected||card.classList.contains('done')||card.classList.contains('ended'))return clearInterval(clock);card.dataset.seconds=Math.round((Date.now()-started)/1000);showProcessingTime(card)},500);
+function processingCard(since=0){let card=document.createElement('section');card.className='message assistant processing-card';card.innerHTML='<b data-process-title>'+rt('model.processing')+'</b><span class="muted" data-process-time></span><div class="muted" data-process-text>'+rt('model.connecting')+'</div><div class="process-track"><div data-process-bar style="height:100%;width:4%;background:var(--c-2ea7a0);transition:width .25s ease"></div></div>';$('chat').append(card);$('chat').scrollTop=1e9;
+  let started=since||Date.now(),clock=setInterval(()=>{if(!card.isConnected||card.classList.contains('done')||card.classList.contains('ended'))return clearInterval(clock);card.dataset.seconds=Math.round((Date.now()-started)/1000);showProcessingTime(card)},500);
   return registerUI(card,'processing',null)}
 function showProcessingTime(card){let seconds=Number(card.dataset.seconds||0);card.querySelector('[data-process-time]').textContent=seconds>=2?'· '+t('progress.seconds',{seconds}):''}
 function updateProcessing(card,event){let text=card.querySelector('[data-process-text]'),bar=card.querySelector('[data-process-bar]');card.uiData=event;text.textContent=uiCopy(event)||rt('model.waiting');if(typeof event.percent==='number')bar.style.width=Math.max(4,Math.min(100,event.percent))+'%';card.classList.toggle('waiting',event.phase==='model');  // the model gives no progress: show that it runs, no made-up percentage
@@ -1133,7 +1209,8 @@ const TECHNICAL_NOTICES=new Set(['notice.auto_prepared','notice.dossier_created'
 function isTechnicalNotice(item){return TECHNICAL_NOTICES.has(item?.message_key)}
 function fillNoticeDetails(node,data){node.querySelector('summary').textContent=t('notice.technical',{count:data.length});node.querySelector('.notice-lines').textContent=data.map(uiCopy).join('\n')}
 function showChatResult(x,requestTag=null){showAnswer(x,requestTag);if(x.reasoning){let d=document.createElement('details');d.className='reason';d.innerHTML='<summary>'+t('model.reasoning')+'</summary><pre></pre>';d.querySelector('pre').textContent=x.reasoning;registerUI(d,'reasoning',x.reasoning);$('chat').append(d)}if(x.notices?.length){let data=x.notice_messages||x.notices,technical=data.filter(isTechnicalNotice),visible=data.filter(item=>!isTechnicalNotice(item));if(visible.length)registerUI(message(visible.map(uiCopy).join('\n'),'assistant'),'notices',visible);if(technical.length){let d=document.createElement('details');d.className='reason notice-details';d.innerHTML='<summary></summary><div class="notice-lines"></div>';fillNoticeDetails(d,technical);$('chat').append(registerUI(d,'notice_details',technical))}}renderEvidenceSources(x.sources,x.dfc_evidence);$('analysisexport').innerHTML=x.can_export_bg?'<button class="ghost" onclick="exportBgAnalysis()">'+t('export.assembly')+'</button><div class="muted" id="analysisexportmsg"></div>':t('export.assembly_unavailable');if(!x.can_export_bg)setUIMessage($('analysisexport'),{message_key:'export.assembly_unavailable'});renderUsageDetail(x.turn_usage,x.model_response);renderStatus(x.usage)}
-let activeChat=null;
+let activeChat=null,leavingPage=false;
+window.addEventListener('pagehide',()=>{leavingPage=true});window.addEventListener('pageshow',()=>{leavingPage=false});
 // ---- The program closes itself a little after its last page is closed (page_presence.py) ----
 const PAGE_ID=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9-]/g,'');
 function pageHello(){fetch('/api/page/hello',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:PAGE_ID}),keepalive:true}).catch(()=>{})}
@@ -1142,7 +1219,8 @@ pageHello();setInterval(pageHello,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pageHello()});
 window.addEventListener('pagehide',()=>{try{navigator.sendBeacon('/api/page/bye',PAGE_ID)}catch(e){}});
 // Closing the page while something runs: the browser asks first; if closed anyway, the work finishes before the program closes.
-window.addEventListener('beforeunload',e=>{if(busy||batchRunningInFrame()){e.preventDefault();e.returnValue=''}});
+// An answer needs no question: it goes on, and a reloaded page shows it again.
+window.addEventListener('beforeunload',e=>{if(busy&&!activeChat||batchRunningInFrame()){e.preventDefault();e.returnValue=''}});
 // ---- Several models: switch in the composer, chips, progress and the result block ----
 let multiMode=false,multiModels=[];
 try{localStorage.removeItem('workbench.multi')}catch(e){}  // not remembered: every start opens with one model
@@ -1198,7 +1276,7 @@ function multiBlock(payload){let box=document.createElement('section');box.class
 function showMultiResult(x,requestTag=null){let tag=scopeTag(x.scope,requestTag);if(tag)$('chat').append(tag);$('chat').append(multiBlock(x.multi));
   let visible=(x.notice_messages||x.notices||[]).filter(item=>!isTechnicalNotice(item));if(visible.length)registerUI(message(visible.map(uiCopy).join('\n'),'assistant'),'notices',visible);
   renderEvidenceSources(x.sources,x.dfc_evidence);renderUsageDetail(x.turn_usage,(x.multi.results||[]).map(r=>r.model).join(' · '));renderStatus(x.usage)}
-function retryMultiModel(payload,model){if(busy)return;chat({question:payload.question,models:[model],requireClassification:payload.kind==='classification'})}
+function retryMultiModel(payload,model){if(busy||followed)return;chat({question:payload.question,models:[model],requireClassification:payload.kind==='classification'})}
 async function continueWithModel(model){multiMode=false;saveMulti();renderMultiControls();setSelectedModel(model);await switchModel();message(t('multi.continued',{model}))}
 let activeOperation=null;
 function beginOperation(){let operation={id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeOperation=operation;$('cancelchat').disabled=false;syncComposer();return operation}
@@ -1207,6 +1285,11 @@ async function stopChat(){
   if(!activeChat&&activeOperation&&!activeOperation.stopping){
     activeOperation.stopping=true;$('cancelchat').disabled=true;
     try{await api('/api/operation/cancel',{method:'POST',body:JSON.stringify({request_id:activeOperation.id})})}catch{}
+    return;
+  }
+  if(!activeChat&&followed&&!followed.stopping){
+    followed.stopping=true;syncComposer();
+    try{await api('/api/chat/cancel',{method:'POST',body:JSON.stringify({request_id:followed.request_id})})}catch{}
     return;
   }
   if(!activeChat||activeChat.stopping)return;
@@ -1236,10 +1319,11 @@ async function chat(options={}){
   if(multiMode&&!options.models&&multiModels.length<2){message(t('multi.need_two'));return}
   if(lastStatusSnapshot?.context_issue){notify({message_key:contextGuard()[0]},'info');return}
   if(materialDraftDirty){message(t('materials.reconfirm'));return}
-  busy=true;chatGeneration++;let task={controller:new AbortController(),id:crypto.randomUUID().replaceAll('-',''),stopping:false};activeChat=task;$('cancelchat').disabled=false;syncComposer();
+  busy=true;chatGeneration++;let task={controller:new AbortController(),id:crypto.randomUUID().replaceAll('-',''),stopping:false,chat:shownChat(),classify,since:Date.now()};activeChat=task;$('cancelchat').disabled=false;syncComposer();markAnsweringChat();
+  if(lastStatusSnapshot?.rules_updated){dividerLine('divider.rules_updated');lastStatusSnapshot.rules_updated=false;renderContextGuard()}  // the server connects the new rules now
   // The classify button sends a fixed request and keeps any draft in the input.
   let q,requestTag=null;if(classify){q=t('classify.request');requestTag=classifyRequestTag()}else if(options.question){q=options.question;message(q,'user')}else{q=$('question').value;lastQuestion=q;setQuestion('');message(q,'user')}
-  rememberPending(classify?'':q);
+  task.question=q;rememberPending(classify?'':q);
   renderScopeBar();
   let wait=processingCard(),buffer='',result=null,error=null,preview=null,previewText=null,failureText='';
   function resetPreview(){preview?.remove();preview=null;previewText=null}
@@ -1261,7 +1345,7 @@ async function chat(options={}){
         let line=block.split('\n').find(item=>item.startsWith('data: '));if(!line)continue;
         let event=JSON.parse(line.slice(6));
         if(event.type==='start')task.id=event.request_id;
-        else if(event.type==='progress')followChat(()=>updateProcessing(wait,event));
+        else if(event.type==='progress'){task.progress=event;followChat(()=>updateProcessing(wait,event))}
         else if(event.type==='answer_reset')resetPreview();
         else if(event.type==='answer_delta')followChat(()=>appendPreview(event.text));
         else if(event.type==='model_status')followChat(()=>updateMultiProgress(wait,event));
@@ -1272,6 +1356,7 @@ async function chat(options={}){
     if(!result)throw Error(t('api.no_result'));
     followChat(()=>{resetPreview();updateProcessing(wait,{phase:'complete',message_key:'model.complete',percent:100});if(result.multi)showMultiResult(result,requestTag);else showChatResult(result,requestTag)});
   }catch(e){
+    if(task.handedOver||leavingPage)return;  // the answer goes on, see followAnswer()
     resetPreview();task.controller.abort();
     if(task.id)try{await api('/api/chat/cancel',{method:'POST',body:JSON.stringify({request_id:task.id})})}catch{}
     let code=task.stopping?'cancelled':error?.code;
@@ -1282,13 +1367,14 @@ async function chat(options={}){
     wait.querySelector('[data-process-text]').textContent=failureText;
     if(code!=='cancelled'){wait.classList.add('error');wait.querySelector('[data-process-title]').textContent=t('model.failed_title');wait.querySelector('.process-track')?.remove()}
   }finally{
+    if(task.handedOver||leavingPage)return;
     resetPreview();let status=await settleChat(task,wait);
     if(task.stopping)updateProcessing(wait,{message_key:status?.state==='completed'?'stream.completed':'stream.cancelled'});
     else if(failureText){wait.querySelector('[data-process-text]').textContent=failureText;
       if(!classify&&!options.question&&!$('question').value)setQuestion(q)}  // a failed question can be sent again
     forgetPending();if(!failureText)historyLength+=2;
     wait.classList.add('ended');wait.classList.remove('waiting');
-    activeChat=null;busy=false;$('cancelchat').disabled=true;syncComposer();refreshChatTitle();followChat(renderScopeBar);
+    activeChat=null;busy=false;$('cancelchat').disabled=true;syncComposer();markAnsweringChat();refreshChatTitle();followChat(renderScopeBar);
   }
 }
 // Exports are downloaded (a copy also stays in the workspace's exports folder); a short notice shows

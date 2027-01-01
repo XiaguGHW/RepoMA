@@ -110,13 +110,6 @@ class BrowserRelease(unittest.TestCase):
     def button(self, handler, root=""):
         return self.page.locator(f'{root} button[onclick="{handler}"]')
 
-    def accept_confirm_if_shown(self):
-        """Re-confirming materials with an existing conversation asks first."""
-        try:
-            self.page.locator("#appconfirmok").click(timeout=1500)
-        except Exception:
-            pass
-
     def close_drawer(self):
         self.button("dismissContextDrawer()", ".context-drawer-head").click()
 
@@ -189,7 +182,6 @@ class BrowserRelease(unittest.TestCase):
         )
         self.page.locator("input.tree-file").first.wait_for(state="attached")
         self.page.locator("#confirmmaterials").click()
-        self.accept_confirm_if_shown()
         self.page.wait_for_function(
             "(path)=>lastStatusSnapshot.bg_context?.folder===path", arg=str(folder)
         )
@@ -262,15 +254,23 @@ class BrowserRelease(unittest.TestCase):
         self.page.locator("input.tree-file").first.wait_for(state="attached")
         self.assertEqual(self.page.input_value("#retrievalmode"), "bm25")
         self.page.locator("#confirmmaterials").click()
-        self.accept_confirm_if_shown()
         self.materials_done()
         self.assertEqual(self.page.locator("#retrievalchip").count(), 0)
         self.open_drawer("materials")
         self.f.embedding_gate = threading.Event()
         self.addCleanup(self.f.embedding_gate.set)
+        # A reply from before the choice that arrives late must not undo it.
+        late = []
+        self.page.route("**/api/retrieval", lambda route: (late.append(route) if route.request.method == "GET" and not late
+                                                           else route.continue_()))
+        self.page.evaluate("void loadRetrieval()")
+        self.page.wait_for_timeout(200)
         self.page.select_option("#retrievalmode", "hybrid")
         self.page.wait_for_function("retrieval.state === 'preparing'")
-        self.assertIn("vorbereitet", self.page.locator("#retrievalstate").inner_text())
+        late[0].fulfill(json={"mode": "bm25", "state": "off"})
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.input_value("#retrievalmode"), "hybrid")
+        self.page.wait_for_function("$('retrievalstate').textContent.includes('vorbereitet')")
         self.f.embedding_gate.set()
         self.page.wait_for_function("retrieval.state === 'ready'")
         for language in ["zh", "en", "de"]:
@@ -416,9 +416,10 @@ class BrowserRelease(unittest.TestCase):
             )
         self.assertEqual(len(self.f.calls), count)
         self.lock_rules()
-        self.page.wait_for_function("$('contextguard').hidden && document.querySelector('.chat-divider')")
-        self.assertIn("Rules updated", self.page.locator(".chat-divider").inner_text())
+        self.page.wait_for_function("$('contextguard').textContent.includes('New answers use the new rules')")
+        self.assertEqual(self.page.locator(".chat-divider").count(), 0)  # only with the next question
         self.ask("Classify this Baugruppe")
+        self.assertIn("Rules updated", self.page.locator(".chat-divider").inner_text())
         card = self.page.locator(".classification-card:not(.earlier)").filter(
             has=self.page.get_by_role(
                 "heading",
@@ -530,9 +531,11 @@ class BrowserRelease(unittest.TestCase):
             self.page.locator('#question').fill('Navigation disconnect')
             self.button('chat()', '#composer').click()
             self.page.locator('.answer-preview').wait_for()
-            control = w.CHAT_TASK['control']
             self.page.reload()
-            self.assertTrue(control.cancel_event.wait(1))
+            self.page.wait_for_function("typeof followed!=='undefined' && followed")
+            self.page.locator('#cancelchat').click()
+            self.page.wait_for_function("followed.stopping")
+            self.assertTrue(w.CHAT_TASK['control'].cancel_event.wait(1))
             self.assertTrue(w.MODEL_WORK_IN_PROGRESS.is_set())
             release.set()
             self.page.wait_for_function("typeof busy!=='undefined'")
@@ -1101,9 +1104,11 @@ class BrowserRelease(unittest.TestCase):
             self.page = first_page
         self.assertIn("FIXTURE_BG_B", json.dumps(self.f.calls[-1]))
         self.assertNotIn("FIXTURE_BG_A", json.dumps(self.f.calls[-1]))
-        # Reloading re-binds the stale tab to the current session instead of the old view.
+        # Reloading opens the chat of this tab again, and it can be used.
         self.page.reload()
-        self.page.wait_for_function("(s)=>lastStatusSnapshot?.session_name===s", arg=session_b)
+        self.page.wait_for_function("(s)=>lastStatusSnapshot?.session_name===s && currentSessionName===s && !sessionLoading", arg=session_a)
+        self.ask("Classify this Baugruppe")
+        self.assertIn("FIXTURE_BG_A", json.dumps(self.f.calls[-1]))
 
 
     # ---- Classification-rule (Codebook) preparation ---------------------
@@ -1623,28 +1628,143 @@ class BrowserRelease(unittest.TestCase):
         page.screenshot(path=str(OUTPUT / "result-after-reload.png"))
         self.completed("materials before rules")
 
-    def test_reload_during_an_answer_restores_the_chat_and_the_question(self):
+    def two_chats(self):
+        """Chat A (default) is open, chat B was used last and is first in the list."""
         page = self.page
         self.language("en")
-        self.ask("First question")
-        self.slow_answers(2.5)
-        page.locator("#question").fill("Second question")
-        page.keyboard.press("Enter")
-        page.wait_for_function("busy")
-        page.wait_for_timeout(300)
-        page.reload()
-        page.wait_for_function("typeof restoringWork !== 'undefined' && restoringWork && $('chat').innerText.includes('First question')")
-        page.screenshot(path=str(OUTPUT / "reload-during-answer.png"))
-        self.answer_delay = 0
-        page.wait_for_function("!restoringWork && $('question').value === 'Second question'", timeout=15000)
-        self.assertGreater(page.locator(".session-row").count(), 0)
-        self.assertEqual(page.locator("#startupnotice").count(), 0)
-        page.wait_for_function("$('setupmsg').textContent === t('workspace.opened')")
-        page.keyboard.press("Tab")
-        page.locator("#question").press("Enter")
-        page.wait_for_function("!busy && $('question').value === '' && $('chat').innerText.includes('Second question')")
-        self.assertEqual(page.locator("#chat .message.error").count(), 0)
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.classify_and_wait()
+        self.select_bg(self.f.bg_b)
+        self.classify_and_wait()
+        other = page.evaluate("shownChat()")
+        self.open_chat("default")
+        page.wait_for_function("name => document.querySelector('.session-row')?.dataset.name === name", arg=other)
+        return other
+
+    def classify_and_wait(self):
+        self.page.locator("#classifybutton").click()
+        self.page.wait_for_function("!busy && document.querySelector('.result-card') && lastStatusSnapshot.last_classification?.current")
+
+    def open_chat(self, name):
+        self.page.evaluate("name => openSessionByName(name)", name)
+        self.page.wait_for_function("name => shownChat() === name && currentSessionName === name && !sessionLoading", arg=name)
+
+    def hold_answers(self):
+        gate = threading.Event()
+        self.addCleanup(gate.set)
+        def held(response, _prompt, system):
+            if "You are the Bosch Assembly Assistant" in system:
+                gate.wait(20)
+            return response
+        self.f.response_transform = held
+        return gate
+
+    def test_reload_during_an_answer_stays_in_the_chat_and_shows_the_answer(self):
+        """One model, several models and the classify button: same chat, and the answer appears by itself."""
+        page = self.page
+        other = self.two_chats()
+        asks = {"question": "chat({question: 'And why?'})", "button": "startClassification()",
+                "models": "chat({question: 'Compare', models: ['gemini-2.5-pro', 'claude-haiku-5-5'], requireClassification: true})"}
+        for kind, ask in asks.items():
+            with self.subTest(kind=kind):
+                self.open_chat(other)  # so that the chat of the question is not the first one
+                self.open_chat("default")
+                before = page.evaluate("historyLength")
+                gate = self.hold_answers()
+                page.evaluate(ask + ";0")
+                page.wait_for_function("busy")
+                page.locator("#chat .processing-card.waiting").last.wait_for()
+                page.reload()
+                page.wait_for_function("typeof followed !== 'undefined' && followed?.card?.isConnected")
+                self.assertEqual(page.evaluate("shownChat()"), "default")
+                self.assertEqual(page.locator(".session-row.active").get_attribute("data-name"), "default")
+                self.assertEqual(page.locator(".session-row .session-busy").count(), 1)
+                self.assertTrue(page.locator("#cancelchat").is_visible())
+                self.assertIn("BG_A", page.locator("#chatname").inner_text())
+                page.screenshot(path=str(OUTPUT / f"reload-{kind}-running.png"))
+                gate.set()
+                page.wait_for_function("before => !followed && historyLength === before + 2", arg=before, timeout=15000)
+                self.assertEqual(page.evaluate("shownChat()"), "default")
+                self.assertEqual(page.locator(".session-busy").count(), 0)
+                self.assertEqual(page.locator("#chat .processing-card, #chat .message.error, #chat .chat-divider").count(), 0)
+                self.assertEqual(page.input_value("#question"), "")
+        page.screenshot(path=str(OUTPUT / "reload-done.png"))
         self.completed("reload during an answer")
+
+    def test_other_chats_can_be_read_while_an_answer_is_written(self):
+        page = self.page
+        other = self.two_chats()
+        gate = self.hold_answers()
+        page.locator("#question").fill("Long question")
+        page.keyboard.press("Enter")
+        page.locator("#chat .processing-card.waiting").wait_for()
+        self.open_chat(other)
+        self.assertEqual(page.locator("#chat .processing-card").count(), 0)
+        self.assertEqual(page.locator("#chat .result-card").count(), 1)
+        self.assertEqual(page.locator(".session-row:has(.session-busy)").get_attribute("data-name"), "default")
+        page.locator("#question").fill("Not yet")
+        page.keyboard.press("Enter")
+        self.assertIn("Another chat is still being answered", page.locator("#notice-toast").inner_text())
+        self.assertEqual(page.input_value("#question"), "Not yet")
+        page.screenshot(path=str(OUTPUT / "other-chat-while-answering.png"))
+        self.open_chat("default")  # back: question and waiting card are there again
+        self.assertEqual(page.locator("#chat .message.user").inner_text(), "Long question")
+        self.assertEqual(page.locator("#chat .processing-card").count(), 1)
+        self.open_chat(other)
+        gate.set()
+        page.wait_for_function("!followed", timeout=15000)
+        self.assertEqual(page.evaluate("shownChat()"), other)  # the page does not jump
+        page.wait_for_function("$('notice-toast').textContent.includes('is ready')")
+        self.assertEqual(page.locator("#chat .message.user").count(), 0)
+        self.open_chat("default")
+        self.assertEqual(page.locator("#chat .message.user").inner_text(), "Long question")
+        self.ask("Now it works")
+        self.completed("other chats while answering")
+
+    def test_every_tab_keeps_its_own_chat_on_reload(self):
+        page = self.page
+        other = self.two_chats()
+        second = self.browser.new_page(viewport={"width": 1440, "height": 1000})
+        second.goto(page.url)
+        second.wait_for_function("typeof lastStatusSnapshot !== 'undefined' && lastStatusSnapshot && currentSessionName && !sessionLoading")
+        second.evaluate("name => openSessionByName(name)", other)
+        second.wait_for_function("name => shownChat() === name && currentSessionName === name", arg=other)
+        page.reload()
+        page.wait_for_function("typeof lastStatusSnapshot !== 'undefined' && lastStatusSnapshot && currentSessionName && !sessionLoading")
+        self.assertEqual(page.evaluate("shownChat()"), "default")
+        second.reload()
+        second.wait_for_function("typeof lastStatusSnapshot !== 'undefined' && lastStatusSnapshot && currentSessionName && !sessionLoading")
+        self.assertEqual(second.evaluate("shownChat()"), other)
+        # The chat of the first tab is deleted: it opens the last used one and says why.
+        second.evaluate("api('/api/session/delete', {method: 'POST', body: JSON.stringify({confirmed: true, name: 'default'})})")
+        page.reload()
+        page.wait_for_function("typeof shownChat !== 'undefined' && $('notice-toast')?.textContent.includes('was deleted')")
+        self.assertEqual(page.evaluate("shownChat()"), other)
+        second.close()
+        self.completed("one chat per tab")
+
+    def test_new_rules_change_an_old_chat_only_with_the_next_question(self):
+        page = self.page
+        self.two_chats()
+        profile = w.load_codebook_profile()
+        profile["draft"]["classes"][0]["name"] = "Neue Klasse"
+        w.save_codebook_profile(profile)
+        page.reload()
+        page.wait_for_function("typeof lastStatusSnapshot !== 'undefined' && lastStatusSnapshot?.rules_updated && document.querySelector('.result-card')")
+        self.assertEqual(page.locator("#chat .chat-divider, #chat .earlier").count(), 0)
+        self.assertIn("The rules were updated", page.locator("#contextguard").inner_text())
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(OUTPUT / "rules-updated-hint.png"))
+        self.classify_and_wait()
+        self.assertEqual(page.locator("#chat .chat-divider").count(), 1)
+        self.assertEqual(page.locator("#chat .result-card .old-rules").count(), 1)
+        self.assertTrue(page.locator("#contextguard").is_hidden())
+        self.assertIn("Neue Klasse", page.locator("#chat .result-card").last.inner_text())
+        page.evaluate("loadHistory()")
+        page.wait_for_function("document.querySelectorAll('#chat .chat-divider').length === 1")
+        self.completed("new rules in an old chat")
 
     def test_reload_while_the_program_reads_files_opens_the_chat_afterwards(self):
         page = self.page
@@ -1759,7 +1879,9 @@ class BrowserRelease(unittest.TestCase):
         page.locator("#confirmmaterials").click()
         page.wait_for_function("lastStatusSnapshot.materials?.name === 'BG_B'")
         page.wait_for_timeout(500)
-        self.assertEqual(page.evaluate(title), "Mein Name")
+        # Another folder is a new chat with its own title.
+        self.assertEqual(page.evaluate(title), "BG_B")
+        self.assertIn("Mein Name", page.locator("#sessionlist, .session-row").all_inner_texts())
         self.completed("titles, format, side cards")
 
     def test_progress_and_ready_rules_and_missing_folder_are_told(self):
@@ -2390,6 +2512,41 @@ class BrowserRelease(unittest.TestCase):
             self.language("en")
             self.assertIn("less time thinking", self.page.locator("#chat .fast-note").last.inner_text())
         self.completed("timeout repeated with less thinking")
+
+    def test_new_materials_never_remove_the_conversation(self):
+        (self.f.bg_a / "more.txt").write_text("FIXTURE more facts.", encoding="utf-8")
+        self.prepare_rules()
+        self.lock_rules()
+        self.select_bg(self.f.bg_a)
+        self.language("de")
+        # Classified with the button only: no typed question.
+        self.page.locator("#classifybutton").click()
+        self.page.locator("#chat .result-card").first.wait_for()
+        self.page.wait_for_function("!busy")
+        old = self.page.evaluate("lastStatusSnapshot.session_name")
+        self.select_bg(self.f.bg_b)
+        self.assertIn("Neuer Chat für BG_B", self.page.locator("#notice-toast").inner_text())
+        self.assertNotEqual(self.page.evaluate("lastStatusSnapshot.session_name"), old)
+        self.assertEqual(self.page.locator("#chat .result-card").count(), 0)
+        row = self.page.locator(f'.session-row[data-name="{old}"]')
+        self.assertIn("BG_A", row.inner_text())
+        self.page.screenshot(path=str(OUTPUT / "materials-new-chat.png"))
+        self.page.evaluate("(name)=>openSessionByName(name)", old)
+        self.page.locator("#chat .result-card").first.wait_for()
+        self.assertEqual(self.page.evaluate("lastStatusSnapshot.bg_context.folder"), str(self.f.bg_a))
+        # Other files of the same folder: the same chat goes on below a line.
+        self.open_drawer("materials")
+        box = self.page.locator('input.tree-file[data-path$="more.txt"]')
+        box.wait_for(state="attached")
+        box.evaluate("node=>node.click()")
+        self.page.locator("#confirmmaterials").click()
+        self.page.locator("#chat .chat-divider").wait_for()
+        self.assertIn("Unterlagen geändert", self.page.locator("#chat .chat-divider").inner_text())
+        self.assertEqual(self.page.locator("#chat .result-card .old-rules").inner_text(), "Nach alten Unterlagen")
+        self.assertEqual(self.page.evaluate("lastStatusSnapshot.session_name"), old)
+        self.materials_done()
+        self.page.screenshot(path=str(OUTPUT / "materials-same-chat.png"))
+        self.completed("new materials keep the conversation")
 
     def test_batch_page_escape_and_locked_file_note(self):
         self.page.goto(self.page.url.split("#")[0].rstrip("/") + "/evaluation")

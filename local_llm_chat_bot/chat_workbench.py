@@ -451,6 +451,14 @@ def reject_context_change_while_processing() -> None:
         raise HTTPException(409, ui_message(ACTIVE, 'error.busy'))
 
 
+def running_answer() -> dict[str, Any] | None:
+    """The chat answer that is being written now.  It belongs to the chat it was asked in (its own
+    captured session), so the page may be reloaded or show another chat meanwhile."""
+    with CHAT_TASK_GUARD:
+        task = CHAT_TASK if CHAT_TASK.get("data") and not CHAT_TASK["done"].is_set() else None
+        return dict(task) if task else None
+
+
 def begin_model_work(request_id: str = "") -> Session:
     """Reserve the single model slot and capture its complete request context.
 
@@ -473,6 +481,19 @@ def begin_model_work(request_id: str = "") -> Session:
         return data
     finally:
         LOCK.release()
+
+
+def begin_question(request_id: str = "") -> Session:
+    """begin_model_work() for a question about the materials: with the rules that are locked now."""
+    data = begin_model_work(request_id)
+    try:
+        with LOCK:
+            connect_rules(data)
+            update_vector_index(data)  # not done when the chat was opened during an answer; nothing to do otherwise
+    except Exception:
+        end_model_work(data)
+        raise
+    return data
 
 
 def end_model_work(data: Session) -> None:
@@ -502,7 +523,8 @@ def status_data(data: Session) -> dict[str, Any]:
         "models_source": farm_models.load_table().get("page_source", {"kind": "bundled"}),
         "data_folder": str(app_state_home()),
         "bg_context": state.data.get("bg_context"),
-        "context_issue": context_issue(data),
+        "context_issue": "" if (updated := rules_updated(data)) else context_issue(data),
+        "rules_updated": updated,  # new locked rules: the next question uses them (see connect_rules)
         "materials": material_summary(data),
         "model_busy": MODEL_WORK_IN_PROGRESS.is_set(),
         "context_revision": state.data.get("context_revision", ""),
@@ -2506,7 +2528,8 @@ def alongside_model_work(function):
 
 
 def reject_active_session_while_busy(folder: Path) -> None:
-    active = ACTIVE.get("state")
+    answer = running_answer()
+    active = answer["data"]["state"] if answer else ACTIVE.get("state")
     if MODEL_WORK_IN_PROGRESS.is_set() and active is not None and folder == active.root:
         raise HTTPException(409, ui_message(ACTIVE, 'error.busy'))
 
@@ -2540,10 +2563,14 @@ def reset_context(data: Session):
 
 
 def rules_changed(data: Session, issue="rules_changed"):
-    """The rules were edited, prepared again or removed.  A chat that did not use them just goes on;
-    one that did keeps its turns in view and waits for the new rules (removed rules: plain questions)."""
+    """The rules were edited, prepared again or removed.  A chat that did not use them just goes on.
+    One that did keeps its turns and results; context_issue() sees the difference and lets it wait
+    until rules are locked.  Removed rules: plain questions from here on."""
     state = data["state"]
     state.data["context_revision"] = uuid.uuid4().hex
+    if issue == "rules_changed" and state.data.get("bg_context"):
+        state.save()
+        return
     if state.data.get("bg_context") or state.data.get("context_issue"):
         state.start_new_part("divider." + issue)
         state.data.pop("last_bg_analysis", None)
@@ -2552,6 +2579,29 @@ def rules_changed(data: Session, issue="rules_changed"):
         materials = state.data.get("selected_target") or state.data.get("active_source_ids")
         state.data["context_issue"] = issue if materials and issue != "rules_removed" else ""
     state.save()
+
+
+def rules_updated(data: Session) -> bool:
+    """Other rules are locked now than this chat used last, and they fit its materials: nothing is
+    changed by only looking at the chat; the next question connects them (connect_rules)."""
+    state = data["state"]
+    context = state.data.get("bg_context")
+    if not context or context_issue(data) != "rules_changed":
+        return False
+    profile = load_codebook_profile()
+    path = Path(str(profile.get("source_path", "")))
+    try:
+        return bool(profile.get("status") == "locked" and valid_rule_profile(profile.get("draft"))
+                    and not rule_id_conflicts(profile["draft"]) and path.is_file()
+                    and state.data.get("source_binding") == source_binding(data["documents"], state.data.get("active_source_ids") or []))
+    except OSError:
+        return False
+
+
+def connect_rules(data: Session) -> None:
+    """Before a question: use the rules that are locked now.  Call with LOCK held."""
+    if rules_updated(data):
+        reconnect_rules(data)
 
 
 def reconnect_rules(data: Session) -> bool:
@@ -2600,9 +2650,9 @@ def context_issue(data: Session):
     if context:
         profile = load_codebook_profile()
         if (profile.get("status") != "locked"
-                or profile.get("version") != context.get("rule_profile_version")
+                or profile.get("sha256") != context.get("codebook_sha256")
                 or profile.get("draft") != context.get("locked_profile")):
-            return "rules_changed"
+            return "rules_changed"  # the same rules locked again are not a change
     ids = set(state.data.get("active_source_ids") or [])
     if state.data.get("bg_context"):
         ids.add(state.data["bg_context"]["codebook_id"])
@@ -2637,7 +2687,6 @@ def ensure_current_sources(data: Session):
         path = Path(context.get('codebook_path', ''))
         if (profile.get('status') != 'locked' or not valid_rule_profile(profile.get("draft"))
             or profile.get('draft') != context.get('locked_profile')
-            or profile.get("version") != context.get("rule_profile_version")
             or profile.get("sha256") != context.get("codebook_sha256")
             or not path.is_file() or file_digest(path) != profile.get('sha256')):
             raise HTTPException(409, ui_message(ACTIVE, 'error.rules_changed'))
@@ -2774,7 +2823,12 @@ def setup(request: Setup):
         with FARM_ENVIRONMENT.use(env_file, load_dotenv, explicit=explicit) as key:
             validate_farm_endpoint(env_file)
             check_state_directory(state_home)
-            state = protect_configuration(ProjectState(state_home, workspace, request.session), env_file)
+            chat = request.session
+            if request.remembered:
+                last = str(load_workbench_settings()["session"])
+                if not (ProjectState(state_home, workspace, last).root.parent / safe_name(chat)).is_dir():
+                    chat = last  # the chat of this tab was deleted meanwhile; the page says so
+            state = protect_configuration(ProjectState(state_home, workspace, chat), env_file)
             documents = LocalDocumentLibrary(state.root.parent / "documents.json")
             price_file = Path(__file__).resolve().parent / "model_pricing.json"
             language = normalize_language(request.language)
@@ -2785,7 +2839,8 @@ def setup(request: Setup):
                          "llm": connector, "env_file": str(env_file), "env_explicit": explicit,
                          "pricing": PricingCatalog(price_file)}
             restore_context_binding(candidate)
-            reconnect_rules(candidate)
+            if not state.data.get("bg_context"):
+                reconnect_rules(candidate)
             state.scan()
             state.data["selected_model"] = model
             state.save()
@@ -2901,18 +2956,28 @@ def switch_model(request: ModelSwitchRequest):
 
 
 def activate_local_session(data: Session, session_name: str) -> dict:
+    """Show a chat.  While an answer is being written, other chats can be looked at; the chat of the
+    answer keeps its own state object, so that there is never a second, older copy of it."""
     with LOCK:
-        reject_context_change_while_processing()
-        state = protect_configuration(ProjectState(app_state_home(), data["state"].workspace, session_name),
-                                      data.get("env_file"))
+        answer = running_answer()
+        if not answer:
+            reject_context_change_while_processing()
+        if answer and answer["data"]["state"].root.name == session_name:
+            state = answer["data"]["state"]
+        else:
+            state = protect_configuration(ProjectState(app_state_home(), data["state"].workspace, session_name),
+                                          data.get("env_file"))
         data["state"] = state
-        data["documents"] = LocalDocumentLibrary(state.root.parent / "documents.json")
-        restore_context_binding(data)
-        reconnect_rules(data)
+        data["documents"] = answer["data"]["documents"] if answer else LocalDocumentLibrary(state.root.parent / "documents.json")
+        if not answer:
+            restore_context_binding(data)
+            if not state.data.get("bg_context"):
+                reconnect_rules(data)
         data["model"] = canonical_model_id(state.data.get("selected_model") or data["model"])
         data["llm"] = chat_connector(data, data["model"])
         save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
-        update_vector_index(data)
+        if not answer:
+            update_vector_index(data)
         return status_data(data)
 
 
@@ -2963,7 +3028,7 @@ def delete_session(request: SessionDeleteRequest):
             shutil.rmtree(current)
         except OSError as exc:
             raise HTTPException(500, ui_message(ACTIVE, 'error.session_delete', detail=error_copy(exc, ACTIVE))) from exc
-        remaining = available_sessions(ProjectState(app_state_home(), data["state"].workspace, "default")) if parent.is_dir() else []
+        remaining = [item for item in available_sessions(state) if (parent / item["name"]).is_dir()]
         return activate_local_session(data, str(remaining[0]["name"]) if remaining else "default") if current == data["state"].root else status_data(data)
 
 
@@ -3002,14 +3067,15 @@ def sessions(offset: int = 0, limit: int = 10):
     state = session()["state"]
     records = available_sessions(state)
     start, amount = max(0, offset), max(1, min(20, limit))
-    return {"current": state.root.name, "sessions": records[start:start + amount], "has_more": start + amount < len(records)}
+    current = next((item for item in records if item["name"] == state.root.name), {})
+    return {"current": state.root.name, "current_title": current.get("title", ""), "current_title_key": current.get("title_key", ""),
+            "sessions": records[start:start + amount], "has_more": start + amount < len(records)}
 
 
 @app.post("/api/session/open")
-@context_mutation
+@alongside_model_work
 def open_saved_session(request: SessionOpenRequest):
     with LOCK:
-        reject_context_change_while_processing()
         data = session()
         name = safe_name(request.name.strip())
         target = data["state"].root.parent / name
@@ -3024,8 +3090,7 @@ def create_session():
     with LOCK:
         reject_context_change_while_processing()
         data = session()
-        stamp = datetime.now().astimezone().strftime("chat_%Y%m%d_%H%M%S")
-        return activate_local_session(data, stamp)
+        return activate_local_session(data, new_chat_name(data["state"]))
 
 
 @app.post("/api/session/pin")
@@ -3273,10 +3338,23 @@ def restore_state_file(path: Path, original: bytes | None):
             temporary.unlink(missing_ok=True)
 
 
+def new_chat_name(state: ProjectState) -> str:
+    """A free name for a new chat; two chats can start within one second."""
+    stamp = datetime.now().astimezone().strftime("chat_%Y%m%d_%H%M%S")
+    name, number = stamp, 2
+    while (state.root.parent / name).exists():
+        name, number = f"{stamp}_{number}", number + 1
+    return name
+
+
 @app.post("/api/target")
 @context_mutation
 def analyze_target(request: TargetRequest):
-    """Prepare against a private index copy, then commit or restore all bindings."""
+    """Prepare against a private index copy, then commit or restore all bindings.
+
+    A conversation never disappears: other materials than the ones this chat is about open a new
+    chat; another choice of files in the same folder continues below a line in this one.
+    """
     reject_context_change_while_processing()
     data = session()
     if not request.target.strip():
@@ -3290,7 +3368,7 @@ def analyze_target(request: TargetRequest):
                 or file_digest(codebook_path) != profile.get("sha256")):
             raise HTTPException(409, ui_message(ACTIVE, 'error.rules_changed'))
         require_unique_rule_ids(profile.get("draft"), 409)
-    elif data["state"].data.get("context_issue") == "rules_changed":
+    elif profile.get("status") == "draft" and context_issue(data) == "rules_changed":
         raise HTTPException(409, ui_message(ACTIVE, 'error.rules_lock'))
 
     # Defer index writes while preserving content-addressed parser/OCR caches.
@@ -3327,7 +3405,14 @@ def analyze_target(request: TargetRequest):
 
     state = data["state"]
     old_state, old_index = state.data, documents.data
-    candidate = copy.deepcopy(old_state)
+    previous = str((old_state.get("selected_target") or {}).get("path") or "")
+    talked = any(item.get("role") != "divider" for item in state.full_history())
+    new_chat = talked and bool(previous) and previous != str(target)
+    if new_chat:
+        state = protect_configuration(ProjectState(app_state_home(), state.workspace, new_chat_name(state)),
+                                      data.get("env_file"))
+        state.data["selected_model"] = data["model"]
+    candidate = copy.deepcopy(state.data)
     candidate.update({
         "history": [], "summary": "", "context_issue": "", "context_schema_version": 1,
         "context_revision": uuid.uuid4().hex,
@@ -3349,36 +3434,49 @@ def analyze_target(request: TargetRequest):
         }
         candidate["selected_codebook_path"] = str(codebook_path)
     candidate["source_binding"] = source_binding(staged, candidate["active_source_ids"])
+    unchanged = talked and not new_chat and not old_state.get("context_issue") and all(
+        candidate.get(key) == old_state.get(key) for key in ("source_binding", "selected_target", "bg_context"))
+    if unchanged:  # The same files and rules confirmed again: the conversation simply goes on.
+        candidate = copy.deepcopy(old_state)
     problem = context_state_error(candidate)
     if problem:
+        if new_chat:
+            shutil.rmtree(state.root, ignore_errors=True)
         raise HTTPException(409, ui_message(ACTIVE, "error.binding", detail=problem))
 
     paths = [state.path, documents.path, material_selections_path(), state.transcript_path, coverage_path(state)]
     originals = {path: path.read_bytes() if path.exists() else None for path in paths}
-    archive = state.root / "archives" / (uuid.uuid4().hex + ".jsonl")
     staged_state = copy.copy(state)
     staged_state.data = candidate
     try:
         staged._defer_save = False
         staged._save()
+        if talked and not new_chat and not unchanged:
+            candidate["history"] = old_state.get("history", [])  # a chat from before full records were kept
+            staged_state.start_new_part("divider.materials_changed")
         staged_state.save()
         if target.is_dir():
             save_material_selection(target, selected)
-        if state.transcript_path.exists():
-            archive.parent.mkdir(exist_ok=True)
-            state.transcript_path.replace(archive)
-        coverage_path(state).unlink(missing_ok=True)
+        if not unchanged:
+            coverage_path(state).unlink(missing_ok=True)
     except Exception:
-        state.data, documents.data = old_state, old_index
+        if not new_chat:
+            state.data = old_state
+        documents.data = old_index
         for path, original in originals.items():
             restore_state_file(path, original)
-        archive.unlink(missing_ok=True)
+        if new_chat:
+            shutil.rmtree(state.root, ignore_errors=True)
         raise
     state.data, documents.data = candidate, staged.data
+    if new_chat:
+        data["state"] = state
+        data["llm"] = chat_connector(data, data["model"])
+        save_workbench_settings(state.workspace, state.root.name, data["model"], data.get("language", "zh"))
     update_vector_index(data, retry=True)
     return {"sources": len(sources), "skipped": skipped[:10], "skipped_count": len(skipped), "target_kind": target_kind,
             "files": [scan_report_file(item, reading_hints(data, sources)) for item in sources],
-            "classification": bool(codebook_path), "status": status_data(data)}
+            "classification": bool(codebook_path), "new_chat": new_chat, "status": status_data(data)}
 
 
 def scan_report_file(item: dict, hints: dict | None = None) -> dict:
@@ -3538,7 +3636,7 @@ def codebook_lock():
     profile["locked_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
     save_codebook_profile(profile)
     if ACTIVE:
-        if not reconnect_rules(ACTIVE):
+        if ACTIVE["state"].data.get("bg_context") or not reconnect_rules(ACTIVE):
             rules_changed(ACTIVE)
         ACTIVE["state"].data["selected_codebook_path"] = str(path)
         ACTIVE["state"].save()
@@ -3576,7 +3674,7 @@ def coverage_status():
 
 @app.post("/api/coverage")
 def create_coverage(request: CoverageRequest = CoverageRequest()):
-    data = begin_model_work(request.request_id)
+    data = begin_question(request.request_id)
     try:
         return prepare_coverage(data, full=request.full)
     finally:
@@ -3699,7 +3797,7 @@ def export_bg_analysis(request: ExportRequest | None = None):
 def chat(request: ChatRequest):
     if not request.question.strip():
         raise HTTPException(400, ui_message(ACTIVE, 'error.question'))
-    data = begin_model_work()
+    data = begin_question()
     try:
         return call_model(data, request.question.strip(), require_classification=request.require_classification,
                           focus_source_id=request.focus_source_id)
@@ -3708,8 +3806,20 @@ def chat(request: ChatRequest):
 
 
 def chat_task_status(task):
-    return {"request_id": task["id"], "done": task["done"].is_set(),
+    return {"request_id": task["id"], "done": task["done"].is_set(), "error": task["error"] if task["done"].is_set() else None,
             "state": task["state"], "worker_alive": task["worker"].is_alive()}
+
+
+@app.get("/api/chat/running")
+def get_running_answer():
+    """The answer being written now, so that a reloaded page can show it and wait for it."""
+    task = running_answer()
+    if not task:
+        return {"running": False}
+    return {"running": True, "request_id": task["id"], "session": task["data"]["state"].root.name,
+            "question": task["question"], "classify": task["classify"], "state": task["state"],
+            "seconds": round(time.monotonic() - task["started"]), "progress": task["live"]["progress"],
+            "models": list(task["live"]["models"].values())}
 
 
 @app.get("/api/chat/task/{request_id}")
@@ -3748,7 +3858,7 @@ async def chat_stream(request: ChatRequest, http_request: Request):
     question = request.question.strip()
     if not question:
         raise HTTPException(400, ui_message(ACTIVE, 'error.question'))
-    data = begin_model_work()
+    data = begin_question()
     try:
         with LOCK:
             ensure_current_sources(data)
@@ -3757,12 +3867,21 @@ async def chat_stream(request: ChatRequest, http_request: Request):
         raise
     control = data["request_control"]
     events: Queue[dict[str, Any]] = Queue(maxsize=64)
+    live: dict[str, Any] = {"progress": None, "models": {}}  # the latest of each, for a page that comes back
+    unread = threading.Event()  # nobody reads the stream any more; the answer goes on
     task: dict[str, Any] = {"id": request.request_id or uuid.uuid4().hex, "control": control, "done": threading.Event(),
-            "state": "running", "result": None, "error": None}
+            "state": "running", "result": None, "error": None, "data": data, "live": live, "unread": unread,
+            "question": question, "classify": bool(request.require_classification), "started": time.monotonic()}
 
     def emit(event):
+        if event["type"] == "progress":
+            live["progress"] = event
+        elif event["type"] == "model_status":
+            live["models"][event["model"]] = event
         while True:
             control.check()
+            if unread.is_set():
+                return
             try:
                 events.put(event, timeout=.05)
                 return
@@ -3807,7 +3926,7 @@ async def chat_stream(request: ChatRequest, http_request: Request):
         raise
 
     threading.Thread(target=lambda: reap_chat_worker(task, thread, data), daemon=True).start()
-    asyncio.create_task(cancel_on_disconnect(task, control, http_request))
+    asyncio.create_task(watch_reader(task, http_request))
     return StreamingResponse(chat_event_stream(task, events, control, http_request), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -3848,11 +3967,12 @@ def reap_chat_worker(task: dict[str, Any], thread: threading.Thread, data: Sessi
         MODEL_WORK_IN_PROGRESS.clear()
 
 
-async def cancel_on_disconnect(task: dict[str, Any], control, http_request: Request) -> None:
-    # Also cover a connection lost before the body iterator starts.
+async def watch_reader(task: dict[str, Any], http_request: Request) -> None:
+    """A page that is reloaded, closed or shows another chat stops reading; the answer is finished and
+    saved in its chat anyway.  Only Stop ends it.  Also covers a connection lost before the stream starts."""
     while not task["done"].is_set():
         if await http_request.is_disconnected():
-            control.cancel("disconnected")
+            task["unread"].set()
             return
         await asyncio.sleep(.05)
 
@@ -3864,7 +3984,6 @@ async def chat_event_stream(task: dict[str, Any], events: "Queue[dict[str, Any]]
         yield "data: " + json.dumps({"type": "start", "request_id": task["id"]}) + "\n\n"
         while True:
             if await http_request.is_disconnected():
-                control.cancel("disconnected")
                 break
             try:
                 control.check()
@@ -3886,8 +4005,7 @@ async def chat_event_stream(task: dict[str, Any], events: "Queue[dict[str, Any]]
                 continue
             yield "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
     finally:
-        if not task["done"].is_set():
-            control.cancel("disconnected")
+        task["unread"].set()
 
 
 @app.post("/api/compare")
@@ -3898,7 +4016,7 @@ def compare(request: CompareRequest):
         raise HTTPException(400, ui_message(ACTIVE, 'error.question'))
     if not 2 <= len(models) <= 4:
         raise HTTPException(400, ui_message(ACTIVE, 'compare.models_required'))
-    data = begin_model_work(request.request_id)
+    data = begin_question(request.request_id)
     try:
         return call_comparison(data, question, models)
     finally:

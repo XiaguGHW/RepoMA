@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #119.
+State: 31 December 2026, `main` after PR #120.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#119)
+17. History (PRs #1–#120)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -297,7 +297,8 @@ watchdog thread.
    - `commit_answer`: add turns to the session, last BG analysis, usage.
 4. Page renders result (`showChatResult` or `showMultiResult`), sources, usage, status.
 
-The client can poll `/api/chat/task/{id}` and cancel with `/api/chat/cancel`.
+The client can poll `/api/chat/running` and `/api/chat/task/{id}` and cancel with `/api/chat/cancel`. The answer does not
+need a reader: a reload or another chat does not stop it (6.13).
 
 ### 5.3 Rule preparation (Codebook)
 
@@ -462,13 +463,28 @@ start when it listens.
 
 ### 6.13 Chat behaviour since #102
 
+- An answer no longer depends on the page (#120). A reload, a closed tab or another chat only ends the reading
+  (`watch_reader`, `unread`); the worker finishes and saves the answer in the chat it was asked in. Only Stop cancels.
+  `GET /api/chat/running` gives question, chat and progress; the page follows it (`followAnswer` in `workbench.js`).
+  While an answer is written, `/api/session/open` is allowed (not new, setup, materials, rules, model). The chat of the
+  answer then keeps its **one** `ProjectState` (`running_answer()["data"]["state"]`): never load it a second time.
+- Each browser tab remembers its chat (`sessionStorage`, `workbench.chat`) and opens it again after a reload, whatever
+  another tab or browser did. A deleted chat: the last used one, with a message (`Setup.remembered`).
+- New locked rules (#120): opening an old chat changes nothing in it. `rules_updated` in the status shows a hint above the
+  question field; the line "rules updated" and the connection come with the next question (`begin_question`). The same rules
+  locked again (same file and draft) are no change; the profile version alone does not count.
+- New materials never remove the conversation (#117, `analyze_target`). Another folder or file than the one the
+  chat is about: a new chat opens and the old one stays complete in the list. Other files of the same folder, or
+  the first materials after general questions: the chat goes on below a line (`divider.materials_changed`). The same
+  files confirmed again: nothing changes. No dialog, by the user's decision. Before, the turns were moved to
+  `archives/` of the chat folder, and the warning was missing when only the classify button had been used.
 - Only the conversation scrolls; top bar, chat header, side bars and question field stay in view (#102).
 - Any order works (#103): rules locked after the materials are connected to them (`rules_changed()`,
   `reconnect_rules()`); `start_new_part()` in `code_chat_agent.py` keeps earlier turns visible above a
   divider but no longer sends them. The question field is never locked; what is missing is said beside it,
   with a button (`blockedByWork`, `contextGuard`, `syncComposer` in `workbench.js`).
-- Reload during work: `attachToEndingWork`, `rememberPending` and `restorePending` bring back the running
-  request or the question. Every chat keeps its draft. Enter during IME input does not send;
+- Reload during other work (reading files): `attachToEndingWork`. `rememberPending` and `restorePending` bring back a
+  question that got no answer, for example because the program ended. Every chat keeps its draft. Enter during IME input does not send;
   Shift+Enter starts a new line.
 - Without locked rules, ordinary questions work and pictures reach the model (up to 10 files, #85).
 - Chat titles (#104): BG name, after a classification "BG · class"; twins get a time or number; a name typed
@@ -865,7 +881,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#119)
+## 17. History (PRs #1–#120)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -910,17 +926,20 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #115 after a timeout of the local proxy one more request with less thinking, with a note (7.5); no refused
   format requests for Claude Sonnet/Opus 5.5.
 - #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
+- #117 new materials never remove the conversation: another folder opens a new chat (6.13).
 - #118 chat export: everything the page shows, instead of one sentence per answer.
 - #119 rule model: Sonnet 5.5 is selected first instead of Haiku 5.5 (then Haiku, then the chat model, if the menu
   lacks it); Haiku is marked "cheap, fast" instead of "recommended". A judgement, not measured.
+- #120 a reload keeps the chat and the answer; other chats can be read meanwhile; new rules change an old chat only
+  with the next question (6.13).
 
 ---
 
 ## 18. Open work, unverified items, ideas
 
 ### Not yet verified on the company PC / real Farm (all tests use a mock Farm)
-- The repeated request of #115 with real materials; `between_tools` (Sonnet 5.5) and `effort: low` (Opus 5.5) were
-  only tested together with a refused format.
+- #115 in the single-model chat. Confirmed on 2027-01-01 with a BG of 17 files and two models: GPT-5.6 Sol was cut,
+  repeated and answered (56 s in total), Sonnet 5.5 answered in 17 s; the Farm accepts the settings of both Claude 5.5 models.
 - GPT models in batch after #101 (for example GPT 5.5), including class extraction.
 - Embedding models, and the effect of vectors on real questions and drawings; the new cutting (#108) on real
   parts lists.
