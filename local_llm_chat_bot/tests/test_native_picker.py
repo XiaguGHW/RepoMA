@@ -44,10 +44,14 @@ class NativePickerLanguage(unittest.TestCase):
             cancelled = dialogs.askopenfilename
             cancelled.return_value = ''
             self.assertEqual(client.get('/api/pick/file').json()['path'], '')
+            several = ('C:/Ergebnisse/run01.xlsx', 'C:/Ergebnisse/run 02 ü.xlsx')
+            for chosen, expected in ((several, list(several)), ('', []), ((), [])):  # '' or () when cancelled
+                dialogs.askopenfilenames = Mock(return_value=chosen)
+                self.assertEqual(client.get('/api/pick/files').json(), {'paths': expected})
             before = tk.Tk.call_count
             self.assertEqual(client.get('/api/pick/unsupported').status_code, 400)
             self.assertEqual(tk.Tk.call_count, before)
-        self.assertEqual(root.destroy.call_count, 7)
+        self.assertEqual(root.destroy.call_count, 10)
 
 
 if __name__ == "__main__":
