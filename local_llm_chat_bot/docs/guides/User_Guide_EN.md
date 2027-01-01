@@ -33,7 +33,7 @@ You need Windows, Python 3.10 or newer (Anaconda is fine), a Bosch Farm subscrip
 
 - For a desktop icon, right-click `Bosch_Assembly_Assistant.bat` → *Send to* → *Desktop (create shortcut)*.
 - **Where your data is kept:** settings, rules, chats and reference labels are stored in the folder `program\AI_Bot_State`. Before you pass the program on, delete this folder, `outputs` and the key in `.env`.
-- **Prices:** the costs under Tokens & cost use the prices as of \[day\] December 2026. To update them:
+- **Prices:** the costs under Tokens & cost use the prices as of 31 December 2026. To update them:
   1. Open the Docupedia page Pricing - Bosch Model Farm in the browser: \[URL\]
   2. Press Ctrl+S and choose the type “Webpage, HTML only”.
   3. Put the saved .html file into the folder `program` and replace the old Pricing .html. The program uses the new prices from its next start.
