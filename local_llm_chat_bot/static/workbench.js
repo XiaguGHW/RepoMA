@@ -391,7 +391,7 @@ function renderScopeBar(){
 const SCOPE_ICONS={all:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3l1.4 1.6H13c.6 0 1 .4 1 1v6c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>',file:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.5"/></svg>',one:'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.4 10.4 3.4 3.4" stroke-linecap="round"/></svg>',caret:'<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>'};
 const CLASSIFY_ICON='<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.2"/></svg>';
 // Search method: BM25 alone, or merged with vectors that are calculated in the background.
-let retrieval=null,retrievalTimer=null;
+let retrieval=null,retrievalTimer=null,retrievalAsked=0;  // a late reply must not undo a newer choice
 function retrievalChipHtml(){
   let key={preparing:'retrieval.chip_preparing',failed:'retrieval.chip_failed'}[retrieval.state]||'retrieval.chip';
   return '<button type="button" id="retrievalchip" class="scope-chip" title="'+escAttr(t('retrieval.label'))+'" onclick="openContextDrawer(\'materials\')"><span>'+esc(t(key,{...retrieval,total:retrieval.total||'…'}))+'</span></button>';
@@ -409,9 +409,10 @@ function showRetrieval(x){
   if(host)host.innerHTML='<span class="'+(x.state==='failed'?'error':x.state==='ready'?'ok':'')+'">'+esc(retrievalStateCopy(x))+'</span>';
   renderScopeBar();
 }
-async function loadRetrieval(){try{showRetrieval(await api('/api/retrieval'))}catch{}}
+async function loadRetrieval(){let asked=++retrievalAsked;try{let x=await api('/api/retrieval');if(asked===retrievalAsked)showRetrieval(x)}catch{}}
 async function changeRetrieval(mode){
-  try{showRetrieval(await api('/api/retrieval',{method:'POST',body:JSON.stringify({mode})}))}
+  let asked=++retrievalAsked;
+  try{let x=await api('/api/retrieval',{method:'POST',body:JSON.stringify({mode})});if(asked===retrievalAsked)showRetrieval(x);else loadRetrieval()}
   catch(e){if(retrieval)showRetrieval(retrieval);if($('retrievalstate'))setUIMessage($('retrievalstate'),e.uiMessage||{text:e.message},'error')}
 }
 function retrievalFieldHtml(){

@@ -471,3 +471,37 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 把 4 行输出拍下来。`fast` 那行是 `accepted`：可以用。`REFUSED 400`：不接受，超时后就只显示提示，不会有重试的回答。
 
 结果（2026-12-31）：两个模型都接受快速设置：Sonnet 5.5 标准 2.3 s、快速 2.1 s；Opus 5.5 标准 2.5 s、快速 6.2 s（各一次）。
+
+## 14. 刷新后是不是换了聊天，分隔线是什么时候加的
+
+只读，不发送任何东西。输出里有聊天的内部名字和时间，没有问题内容，没有密钥。
+在程序文件夹里打开 PowerShell，整段复制：
+
+```powershell
+@'
+import json, re
+from pathlib import Path
+home = Path("AI_Bot_State"); names = {}
+for p in home.glob("codebook*.json"):
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        found = re.findall(r'"locked_at": "([^"]+)"', json.dumps(d))
+        if found: print("rules locked at", found[0])
+    except ValueError: pass
+for p in sorted(home.glob("projects/*/*/state.json")):
+    d = json.loads(p.read_text(encoding="utf-8")); names[d.get("session_id", "")] = p.parent.name
+    t = p.with_name("transcript.jsonl")
+    for line in t.read_text(encoding="utf-8").splitlines() if t.exists() else []:
+        r = json.loads(line)
+        if r.get("role") in ("user", "divider"):
+            print(p.parent.name, "|", r.get("time"), "|", r["content"] if r["role"] == "divider" else "question")
+print("--- log")
+for line in (home / "logs" / "assistant.log").read_text(encoding="utf-8", errors="replace").splitlines()[-3000:]:
+    if "LLMConnector ready" in line or "Question stopped" in line or "assistant starting" in line.lower():
+        for key, name in names.items():
+            if key: line = line.replace(key, name)
+        print(line[:19], line.split("root: ")[-1][:150])
+'@ | & "$env:USERPROFILE\.conda\envs\thesis\python.exe" -
+```
+
+把输出拍下来（最后约 40 行，加上第一行 `rules locked at`）。

@@ -109,5 +109,44 @@ class MultiModel(unittest.TestCase):
                                       if e['type'] == 'result')['multi']['results'][0])
 
 
+    def test_export_holds_everything_the_page_shows(self):
+        self.post('/api/language', {'language': 'en'})
+        with patch.object(LLMConnector, '_call_claude', slow_unless_fast):
+            self.stream({'question': 'classify', 'require_classification': True, 'models': ['gemini-2.5-pro', 'claude-sonnet-5-5']})
+        self.post('/api/chat', {'question': 'classify again'})
+        shown = self.client.get('/api/history').json()['history']
+        self.assertNotIn('answered', shown[3])  # only for the export
+        text = self.post('/api/export/session', {})['content']
+        self.assertIn('BG_A', text)
+        self.assertIn('  - facts.txt', text)
+        self.assertIn('| gemini-2.5-pro | Rotationseinheit |', text)
+        self.assertIn('2 of 2 models: Rotationseinheit', text)
+        first, second = text.split('#### claude-sonnet-5-5')[0], text.split('#### claude-sonnet-5-5')[1]
+        results = [entry['classification'] for entry in shown[1]['multi']['results']] + [shown[3]['card']['classification']]
+        for part, result in zip((first, second, text.split('classify again')[1]), results):
+            self.assertRegex(part, r'\*.+ · [\d.]+ s · Token \d+ / \d+ · ')
+            for value in (*(item['text'] for item in result.get('reasons') or []), *result['evidence_labels'],
+                          *result['uncertainties'], *result['codebook_rule_ids']):
+                self.assertIn(value, part)
+        self.assertIn(w.ui_message({'language': 'en'}, 'answer.fast_note'), second)
+        rules = text.split('## Rules cited, original text')[1]
+        profile = self.client.get('/api/codebook').json()['draft']
+        wording = {rule['id']: rule['text'] for rule in profile['global_rules']}
+        for rule in {rule for result in results for rule in result['codebook_rule_ids']}:
+            self.assertEqual(rules.count(f'**{rule}**'), 1)
+            self.assertIn(wording[rule].splitlines()[0], rules)
+        self.assertNotRegex(text, r'T\d\d:\d\d:\d\d\+00:00')  # local time
+
+    def test_export_of_a_failed_model_and_of_a_chat_from_an_older_version(self):
+        state = w.session()['state']
+        failed = {'model': 'm-1', 'ok': False, 'error': 'no connection', 'seconds': 2.0, 'usage': {}}
+        state.add_turn('assistant', 'short', multi={'kind': 'classification', 'results': [failed]})
+        state.add_turn('user', 'old question')
+        state.add_turn('assistant', 'old answer')
+        text = self.post('/api/export/session', {})['content']
+        self.assertIn('no connection', text)
+        self.assertIn('old answer', text)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

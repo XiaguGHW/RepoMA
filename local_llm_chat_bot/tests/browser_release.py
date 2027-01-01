@@ -259,8 +259,17 @@ class BrowserRelease(unittest.TestCase):
         self.open_drawer("materials")
         self.f.embedding_gate = threading.Event()
         self.addCleanup(self.f.embedding_gate.set)
+        # A reply from before the choice that arrives late must not undo it.
+        late = []
+        self.page.route("**/api/retrieval", lambda route: (late.append(route) if route.request.method == "GET" and not late
+                                                           else route.continue_()))
+        self.page.evaluate("void loadRetrieval()")
+        self.page.wait_for_timeout(200)
         self.page.select_option("#retrievalmode", "hybrid")
         self.page.wait_for_function("retrieval.state === 'preparing'")
+        late[0].fulfill(json={"mode": "bm25", "state": "off"})
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.input_value("#retrievalmode"), "hybrid")
         self.page.wait_for_function("$('retrievalstate').textContent.includes('vorbereitet')")
         self.f.embedding_gate.set()
         self.page.wait_for_function("retrieval.state === 'ready'")

@@ -109,8 +109,7 @@ class PricePage(unittest.TestCase):
         catalog = PricingCatalog(self.folder / "model_pricing.json")
         self.assertEqual(catalog.source["kind"], "bundled")
         self.assertIn("1 rows", catalog.source["page_error"])
-        # A price without a promotion: this must not depend on today's date.
-        self.assertEqual(catalog.price_for("gemini-3.5-flash")["input_price"], 1.5)
+        self.assertEqual(catalog.price_for("gemini-3.5-flash")["input_price"], 1.5)  # no promotion: the same on every day
 
     def test_other_html_files_are_ignored(self):
         self.save_page("<html><body>Notes</body></html>", name="notes.html")

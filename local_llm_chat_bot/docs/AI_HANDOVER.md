@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #117.
+State: 31 December 2026, `main` after PR #118.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#117)
+17. History (PRs #1–#118)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -631,7 +631,7 @@ Main app (`chat_workbench.py`):
 | `GET /api/documents`, `POST /api/document`, `POST /api/bg`, `DELETE /api/bg`, `POST /api/target`, `GET /api/target-tree`, `GET /api/scan/report` | Materials / BG selection / scan report |
 | `GET/POST /api/codebook…`, `DELETE /api/codebook` | Rule preparation, edit, lock, job state |
 | `GET/POST /api/coverage`, `GET /api/cache/audit`, `POST /api/cache/{file/rebuild,dossier/rebuild,clear}` | Pre-read cache |
-| `POST /api/export/session`, `POST /api/export/bg-analysis` | Markdown exports |
+| `POST /api/export/session`, `POST /api/export/bg-analysis` | Markdown exports. Since #118 the chat export holds what the page shows: comparison table, model, time, tokens, cost, result card, files, and the wording of the cited rules (only for turns under the rules locked now) |
 | `POST /api/chat`, `POST /api/chat/stream`, `GET /api/chat/task/{id}`, `POST /api/chat/cancel`, `POST /api/operation/cancel` | Turns |
 | `GET/POST /api/retrieval` | Search method (BM25 / BM25 + vectors) and vector progress |
 | `POST /api/compare` | Old comparison (no UI anymore) |
@@ -870,7 +870,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#117)
+## 17. History (PRs #1–#118)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -916,6 +916,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   format requests for Claude Sonnet/Opus 5.5.
 - #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
 - #117 new materials never remove the conversation: another folder opens a new chat (6.13).
+- #118 chat export: everything the page shows, instead of one sentence per answer.
 
 ---
 
