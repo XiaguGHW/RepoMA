@@ -638,7 +638,7 @@ Main app (`chat_workbench.py`):
 | `GET /api/models` | Grouped model menu |
 | `POST /api/model-test`, `GET /api/model-tests` | Connection test, last results |
 | `GET /api/sessions`, `POST /api/session/{open,new,rename,delete,pin}`, `GET /api/history`, `GET /api/session/context` | Chats |
-| `GET /api/pick/{kind}` | Native file/folder picker (Windows dialog on the server side) |
+| `GET /api/pick/{kind}` | Native picker (Windows dialog on the server side): `file`, `folder`, `save`; `files` = several Excel files, answers `paths` |
 | `GET /api/documents`, `POST /api/document`, `POST /api/bg`, `DELETE /api/bg`, `POST /api/target`, `GET /api/target-tree`, `GET /api/scan/report` | Materials / BG selection / scan report |
 | `GET/POST /api/codebook…`, `DELETE /api/codebook` | Rule preparation, edit, lock, job state |
 | `GET/POST /api/coverage`, `GET /api/cache/audit`, `POST /api/cache/{file/rebuild,dossier/rebuild,clear}` | Pre-read cache |

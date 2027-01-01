@@ -3264,8 +3264,9 @@ def run_model_test(request: ModelTestRequest, key: str, base_url: str):
 def pick(kind: str, request: Request, name: str = ""):
     """Use the local Python GUI only as a native path chooser, never for files.
 
-    kind "save" asks where an export goes (a .md file; name is the suggested file name)."""
-    if kind not in {"file", "folder", "save"}:
+    kind "save" asks where an export goes (a .md file; name is the suggested file name); "files" lets the user
+    choose several Excel files."""
+    if kind not in {"file", "files", "folder", "save"}:
         raise HTTPException(400, ui_message(ACTIVE, 'error.picker_type'))
     try:
         import tkinter as tk
@@ -3278,6 +3279,11 @@ def pick(kind: str, request: Request, name: str = ""):
             value = filedialog.asksaveasfilename(title=ui_message(language, 'picker.save_title'),
                                                  initialfile=Path(name).name or "export.md", defaultextension=".md",
                                                  filetypes=[("Markdown", "*.md")])
+        elif kind == "files":
+            paths = list(filedialog.askopenfilenames(title=ui_message(language, 'picker.file_title'),
+                                                     filetypes=[("Excel", "*.xlsx")]) or [])
+            root.destroy()
+            return {"paths": paths}
         elif kind == "file":
             value = filedialog.askopenfilename(title=ui_message(language, 'picker.file_title'))
         else:

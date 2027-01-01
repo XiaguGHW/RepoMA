@@ -2144,8 +2144,19 @@ class BrowserRelease(unittest.TestCase):
         self.completed("ground truth edited and logged")
 
         self.page.click("#tab_eval")
-        self.page.fill("#pathinput", str(results))
-        self.page.click("#t_add")
+        self.assertEqual(self.page.locator("#t_add").count(), 0)  # two buttons; a typed path needs no button
+        self.page.route("**/api/pick/files", lambda route: route.fulfill(json={"paths": ["C:/a/1.xlsx", "C:/a/2.xlsx"]}))
+        self.page.click("#t_add_file")
+        self.page.wait_for_function("document.querySelectorAll('#paths li').length===2")
+        self.page.unroute("**/api/pick/files")
+        self.page.screenshot(path=str(OUTPUT / "evaluation-add-files.png"))
+        self.page.fill("#pathinput", '"C:/a/2.xlsx" "C:/a b/3.xlsx"')  # several files with "Copy as path"
+        self.page.press("#pathinput", "Enter")
+        self.assertEqual(self.page.locator("#paths li span").all_inner_texts(),
+                         ["C:/a/1.xlsx", "C:/a/2.xlsx", "C:/a b/3.xlsx"])
+        for _ in range(3):
+            self.page.click("#paths li button")
+        self.page.fill("#pathinput", str(results))  # without Enter: added by "Check files" below
         self.page.select_option("#labels", "de")
         self.page.click("#t_scan")
         self.page.wait_for_function("document.getElementById('scanresult').textContent.includes('0804AA0003')")
