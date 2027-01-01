@@ -612,3 +612,26 @@ exit /b %errorlevel%
 ```
 
 显示 `OK: start file created` 后，双击 `BAA_neu` 里的 `Bosch_Assembly_Assistant.bat`。
+
+## 17. 从保存的 Pricing 和 Model Endpoint Reference 网页里找网址
+
+在放着这两个 `.html` 的文件夹里打开 PowerShell（按住 Shift，在空白处点右键，选“在终端中打开”），整段粘贴。
+只读文件，不联网，不改任何东西。
+
+```powershell
+Get-ChildItem -Path . -Recurse -Depth 2 -Filter '*Bosch Model Farm*.html' | ForEach-Object {
+  "== " + $_.Name
+  $t = [IO.File]::ReadAllText($_.FullName)
+  $m = [regex]::Match($t, 'saved from url=\(\d+\)([^\s]+)')
+  if ($m.Success) { "saved from: " + $m.Groups[1].Value } else { "saved from: -" }
+  foreach ($n in 'ajs-base-url', 'ajs-page-id', 'ajs-latest-page-id') {
+    $m = [regex]::Match($t, 'name="' + $n + '"\s+content="([^"]*)"')
+    if ($m.Success) { $n + ": " + $m.Groups[1].Value }
+  }
+  $m = [regex]::Match($t, '<link[^>]*rel="(?:canonical|shortlink)"[^>]*>')
+  if ($m.Success) { $m.Value }
+}
+```
+
+`saved from:` 后面就是保存时的网址。那里是 `-` 时，用另外两行拼出来：
+`<ajs-base-url>/pages/viewpage.action?pageId=<ajs-page-id>`。拼好后先在浏览器里打开，看是不是对的页面。
