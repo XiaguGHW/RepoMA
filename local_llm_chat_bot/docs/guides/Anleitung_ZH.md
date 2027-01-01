@@ -35,7 +35,7 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 
 - 想要桌面图标：右键 `Bosch_Assembly_Assistant.bat` → *发送到* → *桌面快捷方式*。
 - **数据保存在哪里：** 设置、规则、聊天和基准标签都保存在 `program\AI_Bot_State`。把程序交给别人之前，先删掉这个文件夹、`outputs` 和 `.env` 里的密钥。
-- **价格：** “Token 与费用”里的费用按 2026 年 12 月【日】的价格（Stand）计算。要更新价格：
+- **价格：** “Token 与费用”里的费用按 2026 年 12 月 31 日的价格（Stand）计算。要更新价格：
   1. 在浏览器里打开 Docupedia 的 Pricing - Bosch Model Farm 页面：【网址】
   2. 按 Ctrl+S，保存类型选“网页，仅 HTML”。
   3. 把保存下来的 .html 文件放进 `program` 文件夹，替换旧的 Pricing .html。程序下次启动时就用新价格。

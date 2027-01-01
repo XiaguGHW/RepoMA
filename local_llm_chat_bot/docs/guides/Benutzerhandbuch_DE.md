@@ -33,7 +33,7 @@ Du brauchst Windows, Python 3.10 oder neuer (Anaconda geht auch), einen Bosch-Fa
 
 - Für ein Desktop-Symbol: Rechtsklick auf `Bosch_Assembly_Assistant.bat` → *Senden an* → *Desktop (Verknüpfung erstellen)*.
 - **Wo deine Daten liegen:** Einstellungen, Regeln, Chats und Referenzlabels liegen im Ordner `program\AI_Bot_State`. Wer das Programm weitergibt, löscht dort vorher diesen Ordner, `outputs` und den Key in `.env`.
-- **Preise:** Die Kosten unter Token & Kosten beruhen auf den Preisen mit Stand \[Tag\]. Dezember 2026. Zum Aktualisieren:
+- **Preise:** Die Kosten unter Token & Kosten beruhen auf den Preisen mit Stand 31. Dezember 2026. Zum Aktualisieren:
   1. Im Browser die Docupedia-Seite Pricing - Bosch Model Farm öffnen: \[URL\]
   2. Strg+S drücken und als Dateityp „Webseite, nur HTML“ wählen.
   3. Die gespeicherte .html-Datei in den Ordner `program` legen und die alte Pricing-.html ersetzen. Ab dem nächsten Start verwendet das Programm die neuen Preise.
