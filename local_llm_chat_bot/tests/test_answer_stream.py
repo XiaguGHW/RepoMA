@@ -263,18 +263,47 @@ class StreamLifecycle(unittest.TestCase):
         self.assert_uncommitted()
         self.post('/api/chat', {'question': 'Retry after stop'})
 
-    def test_real_tcp_disconnect_cancels_without_a_cancel_endpoint(self):
-        with patch.object(w.ACTIVE['llm'], 'ask_about_files', side_effect=self.blocked) as model:
+    def test_answer_goes_on_when_nobody_reads_it_and_other_chats_can_be_shown(self):
+        """A reload or another chat only ends the reading.  The answer is saved in the chat it was asked in."""
+        asked = w.ACTIVE['state']
+        with patch.object(w.ACTIVE['llm'], 'ask_about_files', side_effect=self.blocked):
             with self.client.stream('POST', '/api/chat/stream', json={'question': 'disconnect'}) as response:
                 events = self.events(response)
                 request_id = next(events)['request_id']
                 next(event for event in events if event['type'] == 'answer_delta')
                 control = w.CHAT_TASK['control']
-            self.assertTrue(control.cancel_event.wait(1), 'Disconnect did not reach the worker control')
-            self.assertTrue(w.MODEL_WORK_IN_PROGRESS.is_set())
+            self.assertTrue(w.CHAT_TASK['unread'].wait(1))
+            self.assertFalse(control.cancel_event.is_set())
+            running = self.client.get('/api/chat/running').json()
+            self.assertEqual((running['running'], running['request_id'], running['session'], running['question']),
+                             (True, request_id, asked.root.name, 'disconnect'))
+            (asked.root.parent / 'other').mkdir()
+            self.assertEqual(self.post('/api/session/open', {'name': 'other'})['session_name'], 'other')
+            self.assertEqual(self.client.post('/api/chat', json={'question': 'too early'}).status_code, 409)
+            self.assertEqual(self.client.post('/api/session/new', json={}).status_code, 409)
+            self.assertEqual(self.client.post('/api/session/delete', json={'confirmed': True, 'name': asked.root.name}).status_code, 409)
+            # Back in the chat of the answer: the same state object, never an older copy.
+            self.post('/api/session/open', {'name': asked.root.name})
+            self.assertIs(w.ACTIVE['state'], asked)
+            self.post('/api/session/open', {'name': 'other'})
             self.release.set()
-            self.assertEqual(self.wait_done(request_id)['state'], 'cancelled')
-            self.assertEqual(model.call_count, 1)
+            self.assertEqual(self.wait_done(request_id)['state'], 'completed')
+        self.assertEqual(w.ACTIVE['state'].root.name, 'other')
+        self.assertEqual(w.ACTIVE['state'].full_history(), [])
+        self.assertEqual([item['role'] for item in asked.full_history()][-2:], ['user', 'assistant'])
+        self.assertEqual(asked.full_history()[-2]['content'], 'disconnect')
+        self.assertEqual(self.client.get('/api/chat/running').json(), {'running': False})
+
+    def test_an_unread_answer_can_be_stopped(self):
+        with patch.object(w.ACTIVE['llm'], 'ask_about_files', side_effect=self.blocked):
+            with self.client.stream('POST', '/api/chat/stream', json={'question': 'stop me'}) as response:
+                events = self.events(response)
+                request_id = next(events)['request_id']
+                next(event for event in events if event['type'] == 'answer_delta')
+            self.post('/api/chat/cancel', {'request_id': request_id})
+            self.release.set()
+            status = self.wait_done(request_id)
+        self.assertEqual((status['state'], status['error']['code']), ('cancelled', 'cancelled'))
         self.assert_uncommitted()
 
     def test_timeout_cannot_release_a_still_blocked_worker(self):

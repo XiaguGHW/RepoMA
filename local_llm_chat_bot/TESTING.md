@@ -282,7 +282,8 @@ retry, navigation disconnect and truncated-response cleanup using real controls.
 Chat SSE now sends start (request_id), answer_reset, answer_delta, progress and
 exactly one final result or error, followed by end for a connected consumer.
 Only decoded root answer text is previewed. Repair/supplemental rounds reset it.
-Preview is text-only and is removed on success, stop, disconnect or failure;
+Preview is text-only and is removed on success, stop or failure; a disconnect (reload, other chat) only ends the
+reading, the answer is finished and saved in its chat;
 classification/change cards are created from the final validated result only.
 POST /api/chat/cancel accepts request_id; GET /api/chat/task/{request_id} reports
 state, done and worker_alive. A joining reaper releases the shared slot only

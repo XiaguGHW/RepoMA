@@ -146,17 +146,44 @@ class ContextIntegrity(unittest.TestCase):
         self.post("/api/chat", {"question": "classify"})
         old_coverage = copy.deepcopy(w.load_coverage(w.ACTIVE["state"]))
         self.post("/api/session/new", {})
-        self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
-        self.post("/api/codebook/lock", {})
+        self.change_rules("Another fixture class")
+        saved = (w.ACTIVE["state"].root.parent / "default" / "transcript.jsonl").read_bytes()
         self.post("/api/session/open", {"name": "default"})
         status = self.client.get("/api/status").json()
-        self.assertEqual(status["context_issue"], "")
+        # Looking at the chat changes nothing in it; the page only says that the next answer uses new rules.
+        self.assertEqual((status["context_issue"], status["rules_updated"]), ("", True))
+        self.assertEqual(w.ACTIVE["state"].transcript_path.read_bytes(), saved)
+        self.assertIsNotNone(status["last_classification"])
+        answer = self.post("/api/chat", {"question": "classify"})
+        self.assertEqual(answer["classification"]["label"], "Another fixture class")
+        status = self.client.get("/api/status").json()
+        self.assertFalse(status["rules_updated"])
         self.assertEqual(status["bg_context"]["rule_profile_version"], w.load_codebook_profile()["version"])
+        self.assertEqual([item["role"] for item in self.client.get("/api/history").json()["history"]],
+                         ["user", "assistant", "divider", "user", "assistant"])
         self.assertFalse(w.coverage_matches_current_selection(w.ACTIVE, old_coverage))
         with self.assertRaises(w.HTTPException):
             w.prepare_bg_dossier(w.ACTIVE, old_coverage)
-        self.post("/api/chat", {"question": "classify"})
         self.assertTrue(w.coverage_matches_current_selection(w.ACTIVE))
+
+    def change_rules(self, name):
+        self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
+        profile = w.load_codebook_profile()
+        profile["draft"]["classes"][0]["name"] = name
+        self.post("/api/codebook/edit", {"draft": profile["draft"], "confirmed": True, "profile_version": profile["version"]})
+        self.post("/api/codebook/lock", {})
+
+    def test_the_same_rules_locked_again_are_no_change(self):
+        self.bg()
+        self.post("/api/chat", {"question": "classify"})
+        self.post("/api/codebook/prepare", {"path": str(self.f.rules)})
+        self.assertEqual(self.client.get("/api/status").json()["context_issue"], "rules_changed")
+        self.post("/api/codebook/lock", {})
+        status = self.client.get("/api/status").json()
+        self.assertEqual((status["context_issue"], status["rules_updated"]), ("", False))
+        self.post("/api/chat", {"question": "classify"})
+        self.assertEqual([item["role"] for item in self.client.get("/api/history").json()["history"]],
+                         ["user", "assistant", "user", "assistant"])
 
     def test_corrupt_index_chunks_are_quarantined_and_never_sent(self):
         self.bg()
@@ -329,14 +356,15 @@ class ContextIntegrity(unittest.TestCase):
             self.blocked(endpoint, body)
         self.post("/api/codebook/lock", {})
         self.assertEqual(w.ACTIVE["state"].data["selected_target"], target)
-        self.assertEqual(self.client.get("/api/status").json()["context_issue"], "")
+        status = self.client.get("/api/status").json()
+        self.assertEqual((status["context_issue"], status["rules_updated"]), ("", True))
+        answer = self.post("/api/chat", {"question": "classify"})
         # The earlier turns stay in view above one line, but the model no longer gets them.
         history = self.client.get("/api/history").json()["history"]
-        self.assertEqual([item["role"] for item in history], ["user", "assistant", "divider"])
-        self.assertEqual(history[-1]["content"], "divider.rules_updated")
+        self.assertEqual([item["role"] for item in history], ["user", "assistant", "divider", "user", "assistant"])
+        self.assertEqual(history[2]["content"], "divider.rules_updated")
         self.assertEqual(history[1]["card"]["classification"]["label"], "Rotationseinheit")
-        self.assertEqual(w.ACTIVE["state"].data["history"], [])
-        answer = self.post("/api/chat", {"question": "classify"})
+        self.assertEqual(len(w.ACTIVE["state"].data["history"]), 2)
         self.assertEqual(answer["classification"]["label"], "Reconfirmed fixture class")
         self.post(
             "/api/compare",
