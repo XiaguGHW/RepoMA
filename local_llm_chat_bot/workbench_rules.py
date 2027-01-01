@@ -55,8 +55,9 @@ def rule_id_conflicts(draft: dict | None) -> list[str]:
 CODEBOOK_FILE_TYPES = {".pdf": "pdf", ".docx": "docx", ".txt": "txt"}
 
 
-# Offered first when no rule-parsing model was used before (UI default only).
-CODEBOOK_RECOMMENDED_MODEL = "claude-haiku-5-5"
+# Selected when no rule-parsing model was used before (UI default only): the first one in the model
+# menu.  Rules are prepared once and every classification depends on them, so quality before price.
+CODEBOOK_DEFAULT_MODELS = ("claude-sonnet-5-5", "claude-haiku-5-5")
 
 
 CODEBOOK_JOB_LOG_LIMIT = 200

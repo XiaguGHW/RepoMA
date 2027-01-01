@@ -1253,6 +1253,10 @@ class BrowserRelease(unittest.TestCase):
         self.assertFalse(self.page.locator("#scopebar").is_visible())
         calls = len(self.f.calls)
         self.open_drawer("rules")
+        self.assertEqual(self.page.input_value("#rulemodelselect"), "claude-sonnet-5-5")  # never chosen before
+        names = self.page.eval_on_selector_all("#rulemodelselect option", "els => els.map(e => e.textContent)")
+        self.assertIn("Claude Haiku 5.5 — low cost, fast", names)
+        self.assertIn("Claude Sonnet 5.5", names)
         self.page.locator("#contextcodebookpath").fill(str(self.f.rules))
         self.rule_model("not a model")
         self.assertIn("is invalid", self.page.locator("#rulemodelhint").inner_text())

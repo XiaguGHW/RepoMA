@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #118.
+State: 31 December 2026, `main` after PR #119.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#118)
+17. History (PRs #1–#119)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -865,7 +865,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#118)
+## 17. History (PRs #1–#119)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -911,6 +911,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   format requests for Claude Sonnet/Opus 5.5.
 - #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
 - #118 chat export: everything the page shows, instead of one sentence per answer.
+- #119 rule model: Sonnet 5.5 is selected first instead of Haiku 5.5 (then Haiku, then the chat model, if the menu
+  lacks it); Haiku is marked "cheap, fast" instead of "recommended". A judgement, not measured.
 
 ---
 
