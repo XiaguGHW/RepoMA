@@ -12,14 +12,17 @@ Du brauchst Windows, Python 3.10 oder neuer (Anaconda geht auch), einen Bosch-Fa
 
 **Einmalige Einrichtung**
 
-1. `Bosch_Assembly_Assistant.zip` in einen normalen Ordner entpacken, zum Beispiel `Dokumente\Bosch_Assembly_Assistant`. Nicht in Downloads und nicht in einen temporären oder mit OneDrive synchronisierten Ordner entpacken (dort startet das Programm eventuell nicht), und das Programm nicht direkt aus dem ZIP-Fenster starten.
-2. Die Datei `.env` im Programmordner mit VS Code (oder einem anderen Texteditor) öffnen, deinen Key hinter `BOSCH_FARM_SUBSCRIPTION_KEY=` eintragen und speichern:
+1. `Bosch_Assembly_Assistant.zip` in einen normalen Ordner entpacken, zum Beispiel `Dokumente\Bosch_Assembly_Assistant`. Nicht in Downloads und nicht in einen temporären oder mit OneDrive synchronisierten Ordner entpacken (dort startet das Programm eventuell nicht), und das Programm nicht direkt aus dem ZIP-Fenster starten. Danach sieht der Ordner so aus:
+
+   - `Bosch_Assembly_Assistant.bat`: startet das Programm. Nur diese Datei doppelklicken.
+   - Ordner `program`: alle Programmdateien. Nicht umbenennen und neben der .bat-Datei lassen.
+2. Die Datei `.env` im Ordner `program` mit VS Code (oder einem anderen Texteditor) öffnen, deinen Key hinter `BOSCH_FARM_SUBSCRIPTION_KEY=` eintragen und speichern. Fehlt die Datei, dort eine neue Textdatei mit genau dem Namen `.env` anlegen:
 
    ```
    BOSCH_FARM_SUBSCRIPTION_KEY=dein-key
    ```
 3. **RB Local Proxy Manager öffnen (Bosch-Rechner), auf Execute klicken und laufen lassen.** Ohne ihn lehnt der Bosch-Proxy das Programm ab (Fehler 407).
-4. `Bosch_Assembly_Assistant.bat` doppelklicken. Findet sich kein passendes Python, mit **Y** antworten: das Fenster legt im Ordner eine eigene Python-Umgebung an und installiert die Pakete einmalig.
+4. `Bosch_Assembly_Assistant.bat` doppelklicken. Findet sich kein passendes Python, mit **Y** antworten: das Fenster legt im Ordner `program` eine eigene Python-Umgebung an und installiert die Pakete einmalig.
 
 **Tägliche Nutzung**
 
@@ -29,15 +32,15 @@ Du brauchst Windows, Python 3.10 oder neuer (Anaconda geht auch), einen Bosch-Fa
 **Tipps**
 
 - Für ein Desktop-Symbol: Rechtsklick auf `Bosch_Assembly_Assistant.bat` → *Senden an* → *Desktop (Verknüpfung erstellen)*.
-- **Wo deine Daten liegen:** Einstellungen, Regeln, Chats und Referenzlabels liegen im Ordner `AI_Bot_State` im Programmordner.
+- **Wo deine Daten liegen:** Einstellungen, Regeln, Chats und Referenzlabels liegen im Ordner `program\AI_Bot_State`. Wer das Programm weitergibt, löscht dort vorher diesen Ordner, `outputs` und den Key in `.env`.
 - **Preise:** Die Kosten unter Token & Kosten beruhen auf den Preisen mit Stand \[Tag\]. Dezember 2026. Zum Aktualisieren:
   1. Im Browser die Docupedia-Seite Pricing - Bosch Model Farm öffnen: \[URL\]
   2. Strg+S drücken und als Dateityp „Webseite, nur HTML“ wählen.
-  3. Die gespeicherte .html-Datei in den Programmordner legen und die alte Pricing-.html ersetzen. Ab dem nächsten Start verwendet das Programm die neuen Preise.
-- **Modellmenü:** Das Menü bringt eine eingebaute Modellliste mit. Liegt eine gespeicherte Model-Endpoint-Reference-Seite im Programmordner, werden Modelle, die auf der Seite neu sind, automatisch ins Menü aufgenommen. Die Zeile *Modellliste* unter Token & Kosten zeigt, welche Seite verwendet wird, ihr Datum und wie viele Modelle ergänzt wurden. Zum Aktualisieren:
+  3. Die gespeicherte .html-Datei in den Ordner `program` legen und die alte Pricing-.html ersetzen. Ab dem nächsten Start verwendet das Programm die neuen Preise.
+- **Modellmenü:** Das Menü bringt eine eingebaute Modellliste mit. Liegt eine gespeicherte Model-Endpoint-Reference-Seite im Ordner `program`, werden Modelle, die auf der Seite neu sind, automatisch ins Menü aufgenommen. Die Zeile *Modellliste* unter Token & Kosten zeigt, welche Seite verwendet wird, ihr Datum und wie viele Modelle ergänzt wurden. Zum Aktualisieren:
   1. Im Browser die Docupedia-Seite Model Endpoint Reference öffnen: \[URL\]
   2. Strg+S drücken und als Dateityp „Webseite, nur HTML“ wählen.
-  3. Die gespeicherte .html-Datei in den Programmordner legen, die alte Model-Endpoint-Reference-.html ersetzen und das Programm neu starten.
+  3. Die gespeicherte .html-Datei in den Ordner `program` legen, die alte Model-Endpoint-Reference-.html ersetzen und das Programm neu starten.
 
 ## Chat: eine BG klassifizieren
 
@@ -106,7 +109,7 @@ Nach der Wahl der Regeldatei öffnet sich das Fenster *Regelvorschau und Sperren
 
 - **Regeltext**: genau der Text, den das Modell erhält; er lässt sich bearbeiten. Die automatische Nummerierung von Word wird ausgeschrieben; PDF-Seiten beginnen mit `--- Seite N ---`.
 - **Bilder**: Text in Bildern liest die mitgelieferte OCR und fügt ihn markiert an der Stelle des Bildes ein. Für ein Bild ohne Text, etwa ein Ablaufdiagramm, **Bild vom Modell beschreiben lassen** klicken: das oben gewählte Modell schreibt es als Textregeln; bitte prüfen.
-- **Als neue Version speichern**: Änderungen, OCR-Text und Bildbeschreibungen werden erst gesendet, wenn der Text als Version gespeichert ist. Versionen liegen in `AI_Bot_State\rule_versions`; die Originaldatei wird nie geändert.
+- **Als neue Version speichern**: Änderungen, OCR-Text und Bildbeschreibungen werden erst gesendet, wenn der Text als Version gespeichert ist. Versionen liegen in `program\AI_Bot_State\rule_versions`; die Originaldatei wird nie geändert.
 - **Sperren und verwenden**: sperrt die Klassen und schließt das Fenster. Um gesperrte Klassen zu ändern, das Fenster erneut öffnen und in das graue Klassenfeld klicken. Mit ungespeicherten Änderungen geht das nicht.
 - Wird die Originaldatei nach dem Sperren geändert, hält **Starten** an und liest die Datei neu: erneut prüfen und sperren.
 - Neben jeder Ergebnisdatei liegt eine `.rules.json`, die den verwendeten Regeltext nennt.
@@ -138,7 +141,7 @@ Jedes Speichern ergibt eine neue Version; eine gespeicherte Version ändert sich
 **1. Importieren**
 
 - **Aus der Klassifikationsliste:** Enthält die in *Batch-Klassifikation* gewählte Excel ausgefüllte Ground-Truth-Zellen, zeigt der Tab *Referenzlabels* direkt unter der Überschrift *Die Liste … enthält Referenzlabels*. **Als Referenzlabels importieren** klicken.
-- **Aus einer anderen Datei:** *Referenzlabels importieren (Ground Truth)* → **Datei wählen** (Excel oder .md) → optional einen Versionsnamen (leer = aus dem Dateinamen) → **Importieren**.
+- **Aus einer anderen Datei:** *Referenzlabels importieren (Ground Truth)* → **Datei wählen** (Excel oder .md) → optional einen Versionsnamen (leer = aus dem Dateinamen, lange Namen werden gekürzt) → **Importieren**.
 
 Die Excel braucht die Spalten SAP-Nummer (oder Teamcenter) und Ground Truth; *Weitere zulässige Ground Truth* ist optional. Die Spaltennamen müssen genau so lauten, weil das Programm die Spalten über ihre Namen findet.
 
@@ -174,7 +177,7 @@ Sie rechnet genau wie die Thesis-Auswertung.
 **1. Auswählen, was ausgewertet wird**
 
 1. **Referenzlabels** — die Version, mit der verglichen wird. Daneben stehen die Datei, aus der sie stammt, und die Zahl ihrer Änderungen. Gibt es noch keine, führt eine Schaltfläche zum Import.
-2. **Ergebnisdateien oder Ordner** — **Ordner hinzufügen…** (alle .xlsx darin werden gelesen) oder **Datei hinzufügen…**; × entfernt einen Eintrag. In *Batch-Klassifikation* füllt **Diese Dateien auswerten** die Liste mit genau den Ergebnisdateien dieses Laufs. Direkt über den Reiter Auswertung oder nach einem Neustart ist die Liste leer: die Dateien selbst hinzufügen. Achtung: Ordner hinzufügen… liest alle .xlsx im Ordner, auch ältere Ergebnisse; um nur diesen Lauf auszuwerten, Diese Dateien auswerten verwenden oder die Dateien einzeln hinzufügen.
+2. **Ergebnisdateien oder Ordner** — **Ordner hinzufügen…** (alle .xlsx darin werden gelesen) oder **Dateien hinzufügen…** (mit Strg oder Umschalt mehrere auf einmal wählen); ein Pfad lässt sich auch in das Feld einfügen und mit Enter hinzufügen. × entfernt einen Eintrag. In *Batch-Klassifikation* füllt **Diese Dateien auswerten** die Liste mit genau den Ergebnisdateien dieses Laufs. Direkt über den Reiter Auswertung oder nach einem Neustart ist die Liste leer: die Dateien selbst hinzufügen. Achtung: Ordner hinzufügen… liest alle .xlsx im Ordner, auch ältere Ergebnisse; um nur diesen Lauf auszuwerten, Diese Dateien auswerten verwenden oder nur die Dateien dieses Laufs hinzufügen.
 3. **Dateien prüfen** (optional) zeigt, welche Gruppen und Datensätze das Programm gefunden hat.
 
 **2. Optionen** (die Standardwerte passen meistens)
@@ -191,7 +194,7 @@ Ein **Datensatz** ist eine Menge von Ergebnisdateien mit denselben BG. Ergebniss
 
 <img src="images/de-10-evaluation-form.png" alt="Formular der Auswertung" width="600">
 
-*① Referenzlabels und ihre Quelldatei · ② Ergebnisdateien oder Ordner: Hinzufügen, Ordner hinzufügen, Datei hinzufügen · ③ Abkürzungen, Matrix, Statistik, Ziehen je Datensatz · ④ Auswerten*
+*① Referenzlabels und ihre Quelldatei · ② Ergebnisdateien oder Ordner: Pfad einfügen, Ordner hinzufügen, Dateien hinzufügen · ③ Abkürzungen, Matrix, Statistik, Ziehen je Datensatz · ④ Auswerten*
 
 **3. Ergebnisse lesen**
 
@@ -216,7 +219,7 @@ Eine leere Vorhersage fehlt in ihrem Lauf; sie zuerst nachholen (*Fehlende Zeile
 | --- | --- |
 | *Verbindung testen* scheitert mit 407 (Proxy-Authentifizierung erforderlich) | RB Local Proxy Manager öffnen, Execute klicken und das Programm neu starten. In einem Netz ohne Proxy `WORKBENCH_PROXY=direct` in `.env` eintragen |
 | *Verbindung testen* scheitert mit 502, 504 oder Zeitüberschreitung | VPN bzw. Firmennetz prüfen; später erneut versuchen |
-| Fehlermeldung zum fehlenden Farm-Key | Prüfen, ob `.env` im Programmordner liegt und `BOSCH_FARM_SUBSCRIPTION_KEY=…` enthält |
+| Fehlermeldung zum fehlenden Farm-Key | Prüfen, ob `.env` im Ordner `program` liegt und `BOSCH_FARM_SUBSCRIPTION_KEY=…` enthält |
 | Die Browserseite zeigt nichts oder verbindet nicht | Das schwarze Befehlsfenster wurde geschlossen: `Bosch_Assembly_Assistant.bat` erneut doppelklicken |
 | Eine Ergebnisdatei lässt sich nicht nachholen oder lesen | Sie zuerst in Excel schließen; Excel sperrt geöffnete Dateien |
 | *n Zeilen ohne Antwort* nach einem Lauf | **Fehlende Zeilen nachholen** klicken. Bei Zeilen *ohne Eingabedateien* den BG-Ordner ansehen |
@@ -226,4 +229,4 @@ Eine leere Vorhersage fehlt in ihrem Lauf; sie zuerst nachholen (*Fehlende Zeile
 | Text in der falschen Sprache | Sprache oben rechts wählen (GUI); bleibt der Text falsch, die Stelle melden |
 | Das gewünschte Modell fehlt im Menü | Zuerst das Modellmenü aktualisieren (siehe Tipps). Fehlt es dann noch, unten im Modellmenü „Andere: Modell-ID eingeben…“ wählen und die ID von der Model-Endpoint-Reference-Seite eingeben: Endpoint #2 → Model ID; #1 → Deployment Name; #6 → Model ID, und wenn die Spalte „model“ abweicht, `vllm:ID=model`; #3 → `vertex-openai:google/…` (selten nötig). Die Endpoints #4 und #5 werden nicht verwendet. |
 
-Das Protokoll des Programms liegt in `AI_Bot_State\logs`, das Batch-Protokoll in `outputs\logs`. Bei einem Problem bitte einen Screenshot und den roten Meldungstext mitschicken.
+Das Protokoll des Programms liegt in `program\AI_Bot_State\logs`, das Batch-Protokoll im Ausgabeordner unter `logs` (Standard: `program\outputs\logs`). Bei einem Problem bitte einen Screenshot und den roten Meldungstext mitschicken.

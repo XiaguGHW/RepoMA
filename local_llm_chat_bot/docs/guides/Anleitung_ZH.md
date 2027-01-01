@@ -14,14 +14,17 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 
 **第一次设置**
 
-1. 把 `Bosch_Assembly_Assistant.zip` 解压到一个普通文件夹，例如 `Documents\Bosch_Assembly_Assistant`。不要解压到“下载”文件夹，也不要放在临时文件夹或 OneDrive 同步的文件夹里（在那里程序可能无法启动），也不要直接在压缩包窗口里启动。
-2. 用 VS Code（或其他文本编辑器）打开程序文件夹里的 `.env`，在 `BOSCH_FARM_SUBSCRIPTION_KEY=` 后面填入你的密钥并保存：
+1. 把 `Bosch_Assembly_Assistant.zip` 解压到一个普通文件夹，例如 `Documents\Bosch_Assembly_Assistant`。不要解压到“下载”文件夹，也不要放在临时文件夹或 OneDrive 同步的文件夹里（在那里程序可能无法启动），也不要直接在压缩包窗口里启动。解压后文件夹里是：
+
+   - `Bosch_Assembly_Assistant.bat`：启动程序，平时只需要双击它。
+   - `program` 文件夹：全部程序文件。不要改名，要一直和 .bat 放在一起。
+2. 用 VS Code（或其他文本编辑器）打开 `program` 文件夹里的 `.env`，在 `BOSCH_FARM_SUBSCRIPTION_KEY=` 后面填入你的密钥并保存。没有这个文件时，在那里新建一个文本文件，名字就叫 `.env`：
 
    ```
    BOSCH_FARM_SUBSCRIPTION_KEY=你的密钥
    ```
 3. **打开 RB Local Proxy Manager（Bosch 电脑），点 Execute，并保持它在运行。** 没有它，Bosch 代理会拒绝程序的请求（错误 407）。
-4. 双击 `Bosch_Assembly_Assistant.bat`。如果找不到合适的 Python，输入 **Y**：窗口会在文件夹里建一个私有的 Python 环境，并一次性安装所需的包。
+4. 双击 `Bosch_Assembly_Assistant.bat`。如果找不到合适的 Python，输入 **Y**：窗口会在 `program` 文件夹里建一个私有的 Python 环境，并一次性安装所需的包。
 
 **日常使用**
 
@@ -31,15 +34,15 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 **小提示**
 
 - 想要桌面图标：右键 `Bosch_Assembly_Assistant.bat` → *发送到* → *桌面快捷方式*。
-- **数据保存在哪里：** 设置、规则、聊天和基准标签都保存在程序文件夹里的 `AI_Bot_State`。
+- **数据保存在哪里：** 设置、规则、聊天和基准标签都保存在 `program\AI_Bot_State`。把程序交给别人之前，先删掉这个文件夹、`outputs` 和 `.env` 里的密钥。
 - **价格：** “Token 与费用”里的费用按 2026 年 12 月【日】的价格（Stand）计算。要更新价格：
   1. 在浏览器里打开 Docupedia 的 Pricing - Bosch Model Farm 页面：【网址】
   2. 按 Ctrl+S，保存类型选“网页，仅 HTML”。
-  3. 把保存下来的 .html 文件放进程序文件夹，替换旧的 Pricing .html。程序下次启动时就用新价格。
-- **模型菜单：** 菜单里的模型来自程序自带的列表。程序文件夹里有保存的 Model Endpoint Reference 网页时，网页上新增的模型会自动加进菜单；“Token 与费用”里的“模型列表”一行显示用的是哪份网页、日期和新增了几个模型。要更新：
+  3. 把保存下来的 .html 文件放进 `program` 文件夹，替换旧的 Pricing .html。程序下次启动时就用新价格。
+- **模型菜单：** 菜单里的模型来自程序自带的列表。`program` 文件夹里有保存的 Model Endpoint Reference 网页时，网页上新增的模型会自动加进菜单；“Token 与费用”里的“模型列表”一行显示用的是哪份网页、日期和新增了几个模型。要更新：
   1. 在浏览器里打开 Docupedia 的 Model Endpoint Reference 页面：【网址】
   2. 按 Ctrl+S，保存类型选“网页，仅 HTML”。
-  3. 把保存下来的 .html 文件放进程序文件夹，替换旧的 Model Endpoint Reference .html，然后重启程序。
+  3. 把保存下来的 .html 文件放进 `program` 文件夹，替换旧的 Model Endpoint Reference .html，然后重启程序。
 
 ## 对话：分类一个 BG
 
@@ -51,7 +54,7 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 
 **1. 分类规则（只需一次）**
 
-1. 卡片 *分类规则* → **管理**，保留推荐的 *规则解析模型*（①）。
+1. 卡片 *分类规则* → **管理**，保留默认的 *规则解析模型*（①）。
 2. 点 **选择**，选规则文件（PDF、DOCX 或 TXT）（②），再点 **准备分类规则**（③）。
 3. 检查准备好的规则，然后点 **确认并锁定此分类规则**。之后的聊天会一直用它，直到你换一个文件。
 
@@ -108,7 +111,7 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 
 - **规则正文**：模型实际收到的文字，可以直接修改。Word 的自动编号会写出来；PDF 每页前标 `--- Seite N ---`。
 - **图片**：图片里的文字由程序自带的 OCR 识别，插在图片原来的位置并标明来源。流程图这类没有文字的图，点 **让模型描述这张图**，由上面选的模型写成文字规则，请检查。
-- **另存为新版本**：修改、OCR 文字和图片描述只有另存为版本后才会发送。版本保存在 `AI_Bot_State\rule_versions`，原文件不会被修改。
+- **另存为新版本**：修改、OCR 文字和图片描述只有另存为版本后才会发送。版本保存在 `program\AI_Bot_State\rule_versions`，原文件不会被修改。
 - **锁定并使用**：锁定类别并关闭窗口。要修改已锁定的类别，重新打开窗口，点灰色的类别框。有未保存的修改时不能锁定。
 - 锁定后如果原文件被修改，点 **开始** 时程序会停下并重新读取文件，请重新检查并锁定。
 - 每个结果文件旁会多一个 `.rules.json`，记下用的是哪份规则。
@@ -140,7 +143,7 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 **1. 导入**
 
 - **从待分类清单导入：** 如果在 *批量分类* 里选的 Excel 有填好的 Ground Truth 单元格，*基准标签* 页标题下方会显示 *待分类清单 … 里有基准标签*。点 **导入为基准标签**。
-- **从其他文件导入：** *导入基准标签（Ground Truth）* → **选择文件**（Excel 或 .md）→ 可选填版本名称（留空 = 从文件名取）→ **导入**。
+- **从其他文件导入：** *导入基准标签（Ground Truth）* → **选择文件**（Excel 或 .md）→ 可选填版本名称（留空 = 从文件名取，太长会自动缩短）→ **导入**。
 
 Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zulässige Ground Truth* 可选。列名必须完全一样，因为程序是按列名找列的。
 
@@ -176,7 +179,7 @@ Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zu
 **1. 选择要评估的内容**
 
 1. **基准标签** —— 用来对比的版本。旁边显示它来自哪个文件、改过几处。还没有标签时，会有一个按钮带你去导入。
-2. **结果文件或文件夹** —— **添加文件夹…**（读取其中所有 .xlsx）或 **添加文件…**；× 移除一项。在 *批量分类* 页点 **评估这些文件** 时，列表里正好是这次运行的结果文件。直接点“评估”标签或重启程序后，列表是空的，需要自己添加。注意：“添加文件夹…”会读取文件夹里所有 .xlsx，包括以前的结果；只想评估这次的结果时，请用“评估这些文件”或逐个添加。
+2. **结果文件或文件夹** —— **添加文件夹…**（读取其中所有 .xlsx）或 **添加文件…**（按住 Ctrl 或 Shift 可以一次选多个）；也可以把路径粘贴到输入框里，按 Enter 添加。× 移除一项。在 *批量分类* 页点 **评估这些文件** 时，列表里正好是这次运行的结果文件。直接点“评估”标签或重启程序后，列表是空的，需要自己添加。注意：“添加文件夹…”会读取文件夹里所有 .xlsx，包括以前的结果；只想评估这次的结果时，请用“评估这些文件”或只添加这次运行的文件。
 3. **检查文件**（可选）显示程序找到了哪些组和数据集。
 
 **2. 选项**（默认值大多数情况都合适）
@@ -193,7 +196,7 @@ Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zu
 
 <img src="images/zh-10-evaluation-form.png" alt="评估表单" width="600">
 
-*① 基准标签及其来源文件 · ② 结果文件或文件夹：添加、添加文件夹、添加文件 · ③ 缩写、矩阵、统计方式、按数据集抽样 · ④ 开始评估*
+*① 基准标签及其来源文件 · ② 结果文件或文件夹：粘贴路径、添加文件夹、添加文件 · ③ 缩写、矩阵、统计方式、按数据集抽样 · ④ 开始评估*
 
 **3. 读结果**
 
@@ -218,7 +221,7 @@ Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zu
 | --- | --- |
 | *测试连接* 报 407（需要代理认证） | 打开 RB Local Proxy Manager，点 Execute，然后重启程序。在没有代理的网络里，在 `.env` 里加一行 `WORKBENCH_PROXY=direct` |
 | *测试连接* 报 502、504 或超时 | 检查 VPN 或公司网络；稍后再试 |
-| 提示缺少 Farm 密钥 | 检查 `.env` 是否在程序文件夹里，并且包含 `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
+| 提示缺少 Farm 密钥 | 检查 `.env` 是否在 `program` 文件夹里，并且包含 `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
 | 浏览器页面空白或连不上 | 黑色命令行窗口被关掉了：重新双击 `Bosch_Assembly_Assistant.bat` |
 | 结果文件无法补跑或读取 | 先在 Excel 里关掉它；Excel 会锁住打开的文件 |
 | 运行后显示 *缺 n 行答案* | 点 **补跑缺失的行**。*没有资料* 的行要去看对应的 BG 文件夹 |
@@ -228,4 +231,4 @@ Excel 需要 SAP-Nummer（或 Teamcenter）和 Ground Truth 两列；*Weitere zu
 | 界面文字语言不对 | 在右上角（GUI）选语言；如果还是不对，把位置报告给我 |
 | 菜单里没有想用的模型 | 先按“小提示”更新模型菜单。还是没有时，在模型菜单最下面选“其他：手动输入 Model ID…”，输入 Model Endpoint Reference 上的 ID：Endpoint #2 用 Model ID；#1 用 Deployment Name；#6 用 Model ID，如果 “model” 列写得不一样，写成 `vllm:ID=model`；#3 写成 `vertex-openai:google/…`（一般用不到）。#4、#5 不用填。 |
 
-程序日志在 `AI_Bot_State\logs`，批量分类日志在 `outputs\logs`。报告问题时，请附上截图和红色的报错文字。
+程序日志在 `program\AI_Bot_State\logs`，批量分类日志在输出文件夹的 `logs` 里（默认 `program\outputs\logs`）。报告问题时，请附上截图和红色的报错文字。

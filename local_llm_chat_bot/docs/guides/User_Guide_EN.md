@@ -12,14 +12,17 @@ You need Windows, Python 3.10 or newer (Anaconda is fine), a Bosch Farm subscrip
 
 **One-time setup**
 
-1. Unpack `Bosch_Assembly_Assistant.zip` into a normal folder, not into Downloads and not a temporary or OneDrive-synced folder (the program may not start there), and do not start it from inside the zip window. For example `Documents\Bosch_Assembly_Assistant`.
-2. Open the file `.env` in the program folder with VS Code (or another text editor) and enter your key after `BOSCH_FARM_SUBSCRIPTION_KEY=`, then save:
+1. Unpack `Bosch_Assembly_Assistant.zip` into a normal folder, not into Downloads and not a temporary or OneDrive-synced folder (the program may not start there), and do not start it from inside the zip window. For example `Documents\Bosch_Assembly_Assistant`. The folder then looks like this:
+
+   - `Bosch_Assembly_Assistant.bat`: starts the program. This is the only file you double-click.
+   - Folder `program`: all program files. Do not rename it, and keep it next to the .bat file.
+2. Open the file `.env` in the folder `program` with VS Code (or another text editor) and enter your key after `BOSCH_FARM_SUBSCRIPTION_KEY=`, then save. If the file is missing, create a new text file there named exactly `.env`:
 
    ```
    BOSCH_FARM_SUBSCRIPTION_KEY=your-key
    ```
 3. **Open the RB Local Proxy Manager (Bosch PC), click Execute and leave it running**. Without it, the Bosch proxy refuses the program (error 407).
-4. Double-click `Bosch_Assembly_Assistant.bat`. If no suitable Python is found, answer **Y**: the window creates a private Python environment in the folder and installs the packages once.
+4. Double-click `Bosch_Assembly_Assistant.bat`. If no suitable Python is found, answer **Y**: the window creates a private Python environment in the folder `program` and installs the packages once.
 
 **Daily use**
 
@@ -29,15 +32,15 @@ You need Windows, Python 3.10 or newer (Anaconda is fine), a Bosch Farm subscrip
 **Tips**
 
 - For a desktop icon, right-click `Bosch_Assembly_Assistant.bat` → *Send to* → *Desktop (create shortcut)*.
-- **Where your data is kept:** settings, rules, chats and reference labels are stored in the folder `AI_Bot_State` inside the program folder.
+- **Where your data is kept:** settings, rules, chats and reference labels are stored in the folder `program\AI_Bot_State`. Before you pass the program on, delete this folder, `outputs` and the key in `.env`.
 - **Prices:** the costs under Tokens & cost use the prices as of \[day\] December 2026. To update them:
   1. Open the Docupedia page Pricing - Bosch Model Farm in the browser: \[URL\]
   2. Press Ctrl+S and choose the type “Webpage, HTML only”.
-  3. Put the saved .html file into the program folder and replace the old Pricing .html. The program uses the new prices from its next start.
-- **Model menu:** the menu comes with a built-in model list. If a saved Model Endpoint Reference page is in the program folder, models that are new on the page are added to the menu automatically. The line *Model list* under Tokens & cost shows which page is used, its date and how many models it added. To update it:
+  3. Put the saved .html file into the folder `program` and replace the old Pricing .html. The program uses the new prices from its next start.
+- **Model menu:** the menu comes with a built-in model list. If a saved Model Endpoint Reference page is in the folder `program`, models that are new on the page are added to the menu automatically. The line *Model list* under Tokens & cost shows which page is used, its date and how many models it added. To update it:
   1. Open the Docupedia page Model Endpoint Reference in the browser: \[URL\]
   2. Press Ctrl+S and choose the type “Webpage, HTML only”.
-  3. Put the saved .html file into the program folder, replace the old Model Endpoint Reference .html and restart the program.
+  3. Put the saved .html file into the folder `program`, replace the old Model Endpoint Reference .html and restart the program.
 
 ## Chat: classify one BG
 
@@ -106,7 +109,7 @@ After you choose the rule file, the window *Rule preview and lock* opens (**View
 
 - **Rule text**: exactly the text the model receives; you can edit it. Word’s automatic numbering is written out; PDF pages are headed `--- Seite N ---`.
 - **Pictures**: text in pictures is read by the OCR that comes with the program and inserted, marked, where the picture is. For a picture without text, such as a flow chart, click **Let the model describe this picture**: the model chosen above writes it as text rules; please check them.
-- **Save as new version**: edits, OCR text and picture descriptions are sent only after you save the text as a version. Versions are kept in `AI_Bot_State\rule_versions`; the original file is never changed.
+- **Save as new version**: edits, OCR text and picture descriptions are sent only after you save the text as a version. Versions are kept in `program\AI_Bot_State\rule_versions`; the original file is never changed.
 - **Lock and use**: locks the classes and closes the window. To change locked classes, open the window again and click the grey class box. It is not possible while changes are unsaved.
 - If the original file is changed after locking, **Start** stops and reads the file again: check and lock again.
 - Each result file gets a `.rules.json` next to it that names the rule text used.
@@ -138,7 +141,7 @@ Every save is a new version; a saved version never changes, so each evaluation n
 **1. Import**
 
 - **From the list to classify:** if the Excel chosen on *Batch classification* contains filled Ground Truth cells, the tab *Reference labels* shows *The list to classify … contains reference labels* right under the heading. Click **Import as reference labels**.
-- **From another file:** *Import reference labels (ground truth)* → **Choose file** (Excel or .md) → optionally a version name (empty = taken from the file name) → **Import**.
+- **From another file:** *Import reference labels (ground truth)* → **Choose file** (Excel or .md) → optionally a version name (empty = taken from the file name, long names are shortened) → **Import**.
 
 The Excel needs the columns SAP-Nummer (or Teamcenter) and Ground Truth; *Weitere zulässige Ground Truth* is optional. The column names must be exactly these, because the program finds the columns by their names.
 
@@ -174,7 +177,7 @@ It calculates exactly like the thesis evaluation.
 **1. Choose what to evaluate**
 
 1. **Reference labels** — the version to compare with. Next to it: the file it comes from and how many changes it has. If there are none yet, a button leads to the import.
-2. **Result files or folders** — **Add folder…** (all .xlsx inside are read) or **Add file…**; × removes one. From *Batch classification*, **Evaluate these files** puts exactly this run’s result files in the list. Opened directly from the Evaluation tab, or after a restart, the list is empty: add the files yourself. Note: Add folder… reads every .xlsx in the folder, older results included; to evaluate only this run, use Evaluate these files or add the files one by one.
+2. **Result files or folders** — **Add folder…** (all .xlsx inside are read) or **Add files…** (hold Ctrl or Shift to choose several at once); you can also paste a path into the field and press Enter. × removes one. From *Batch classification*, **Evaluate these files** puts exactly this run’s result files in the list. Opened directly from the Evaluation tab, or after a restart, the list is empty: add the files yourself. Note: Add folder… reads every .xlsx in the folder, older results included; to evaluate only this run, use Evaluate these files or add only the files of this run.
 3. **Check files** (optional) shows which groups and datasets the program found.
 
 **2. Options** (the defaults suit most cases)
@@ -191,7 +194,7 @@ A **dataset** is a set of result files with the same BG. Results of several data
 
 <img src="images/en-10-evaluation-form.png" alt="Evaluation form" width="600">
 
-*① Reference labels and their source file · ② Result files or folders: Add, Add folder, Add file · ③ Abbreviations, matrix, statistic, resampling per dataset · ④ Evaluate*
+*① Reference labels and their source file · ② Result files or folders: paste a path, Add folder, Add files · ③ Abbreviations, matrix, statistic, resampling per dataset · ④ Evaluate*
 
 **3. Read the results**
 
@@ -216,7 +219,7 @@ An empty prediction is left out of its run; re-run it first (*Re-run missing row
 | --- | --- |
 | *Test connection* fails with 407 (proxy authentication required) | Start the RB Local Proxy Manager and restart the program. On a network without proxy, add `WORKBENCH_PROXY=direct` to `.env` |
 | *Test connection* fails with 502, 504 or a timeout | Check VPN or company network; try again later |
-| Error about a missing Farm key | Check that `.env` is in the program folder and contains `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
+| Error about a missing Farm key | Check that `.env` is in the folder `program` and contains `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
 | The browser page shows nothing or cannot connect | The black window was closed: double-click `Bosch_Assembly_Assistant.bat` again |
 | A result file cannot be re-run or read | Close it in Excel first; Excel locks open files |
 | *n rows without an answer* after a run | Click **Re-run missing rows**. Rows *without input files* need a look into their BG folder |
@@ -226,4 +229,4 @@ An empty prediction is left out of its run; re-run it first (*Re-run missing row
 | Text in the wrong language | Choose the language top right (GUI); report the place if it stays wrong |
 | The model you want is not in the menu | First update the model menu (see Tips). If it is still missing, choose “Other: enter a model ID…” at the bottom of the model menu and enter the ID from the Model Endpoint Reference page: endpoint #2 → Model ID; #1 → Deployment Name; #6 → Model ID, and if the “model” column differs, write `vllm:ID=model`; #3 → `vertex-openai:google/…` (rarely needed). Endpoints #4 and #5 are not used. |
 
-The log of the program is in `AI_Bot_State\logs`; the batch log is in `outputs\logs`. When you report a problem, add a screenshot and the red message text.
+The log of the program is in `program\AI_Bot_State\logs`; the batch log is in the output folder under `logs` (default: `program\outputs\logs`). When you report a problem, add a screenshot and the red message text.
