@@ -1,10 +1,10 @@
-"""Ersetzt in Ergebnisdateien den alten Namen P5 durch P3 (nur Spalte Prompt_Config, nur exakt "P5").
+"""Ersetzt in Ergebnisdateien den alten Namen P5 durch P3 (Spalte Prompt_Config und Dateiname).
 
 Die 10 Läufe von Gemini 2.5 Pro auf 115 BG nutzen den P3-Prompt, tragen aber noch die alte Nummer P5
 (thesis/Ergebnisse_Kosten_R3.md). Aufruf ohne Argumente; Dateien oder Ordner einfügen, leere Zeile beendet.
 Sicherung vorher: Downloads/Backup_Prompt_Config_<Zeit>. Vorhersagen bleiben unverändert (wird geprüft).
 """
-import os, shutil, sys
+import os, re, shutil, sys
 from datetime import datetime
 from pathlib import Path
 from openpyxl import load_workbook
@@ -49,38 +49,49 @@ if not paths:
     sys.exit("没有文件。")
 
 backup = long_path(Path.home()) / "Downloads" / f"Backup_Prompt_Config_{datetime.now():%Y-%m-%d_%H-%M-%S}"
-changed = failed = 0
+changed = renamed = failed = 0
 for number, path in enumerate(paths, 1):
     temp = path.with_name(path.stem + ".tmp_p3.xlsx")
     print(f"[{number}/{len(paths)}] {path.name} …", flush=True)
     try:
         book = load_workbook(path)
         before = cells(book)
-        hits = set()
+        hits, values = set(), set()
         for ws in book.worksheets:
             columns = {c.column for c in ws._cells.values() if c.row == 1 and str(c.value or "").strip() == COLUMN}
             for cell in list(ws._cells.values()):
-                if cell.row > 1 and cell.column in columns and str(cell.value or "").strip() == OLD:
-                    cell.value = NEW
-                    hits.add((ws.title, cell.coordinate))
-        if not hits:
-            book.close()
-            print("   - 不用改")
-            continue
-        book.save(temp)
+                if cell.row > 1 and cell.column in columns and cell.value is not None:
+                    if str(cell.value).strip() == OLD:
+                        cell.value = NEW
+                        hits.add((ws.title, cell.coordinate))
+                    values.add(str(cell.value).strip())
+        if hits:
+            book.save(temp)
+            check = load_workbook(temp)
+            after = cells(check)
+            check.close()
+            expected = {key: NEW if key in hits else value for key, value in before.items()}
+            if after != expected:
+                raise ValueError("检查没通过，原文件没有改")
+            backup.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, backup / f"{number:02d}_{path.name}")
+            os.replace(temp, path)
+            changed += 1
+            print(f"   ✓ 改了 {len(hits)} 行")
         book.close()
-        check = load_workbook(temp)
-        after = cells(check)
-        check.close()
-        expected = {key: NEW if key in hits else value for key, value in before.items()}
-        if after != expected:
-            raise ValueError("检查没通过，原文件没有改")
-        target = backup / f"{number:02d}_{path.name}"
-        backup.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, target)
-        os.replace(temp, path)
-        changed += 1
-        print(f"   ✓ 改了 {len(hits)} 行")
+        # Dateiname: nur bei Ergebnisdateien, die in der Spalte ausschließlich P3 haben; nichts überschreiben
+        new_name = re.sub(rf"(?<![A-Za-z0-9]){OLD}(?![A-Za-z0-9])", NEW, path.stem) + path.suffix
+        if new_name != path.name and values == {NEW}:
+            target = path.with_name(new_name)
+            if target.exists():
+                failed += 1
+                print(f"   ! 名字没有改，已经有同名文件：{new_name}")
+            else:
+                path.rename(target)
+                renamed += 1
+                print(f"   ✓ 新名字：{new_name}")
+        elif not hits:
+            print("   - 不用改")
     except PermissionError:
         failed += 1
         print("   ! 文件正在 Excel 里打开，先关掉")
@@ -90,6 +101,6 @@ for number, path in enumerate(paths, 1):
     finally:
         if temp.exists():
             temp.unlink()
-print(f"\n改了 {changed} 个，失败 {failed} 个，共 {len(paths)} 个。")
+print(f"\n改了内容 {changed} 个，改了名字 {renamed} 个，失败 {failed} 个，共 {len(paths)} 个。")
 if changed:
     print("原文件的备份：", str(backup).replace("\\\\?\\", ""))

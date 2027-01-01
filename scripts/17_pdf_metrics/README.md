@@ -92,7 +92,7 @@ python evaluate_r1_ergebnisse.py --gt R1.md --prompt <P1–P4> --input <pdf/Bild
 
 ## Alter Prompt-Name P5 → P3 (`p5_zu_p3.py`)
 
-Neun der zehn Läufe von Gemini 2.5 Pro auf 115 BG tragen in `Prompt_Config` noch die alte Nummer P5, es ist der P3-Prompt. Das Skript ersetzt nur exakt „P5“ in dieser Spalte, sichert die Dateien vorher nach `Downloads\Backup_Prompt_Config_<Zeit>` und prüft, dass alle anderen Zellen gleich bleiben. Dateien oder Ordner (ohne Unterordner) einfügen, leere Zeile beendet. Nötig nur für den Bosch Assembly Assistant (gruppiert nach `Prompt_Config`); die Skripte hier lesen die Spalte nicht.
+Neun der zehn Läufe von Gemini 2.5 Pro auf 115 BG tragen in `Prompt_Config` noch die alte Nummer P5, es ist der P3-Prompt. Das Skript ersetzt nur exakt „P5“ in dieser Spalte, sichert die Dateien vorher nach `Downloads\Backup_Prompt_Config_<Zeit>` und prüft, dass alle anderen Zellen gleich bleiben. Auch im Dateinamen wird P5 zu P3 (bestehende Dateien werden nie überschrieben). Dateien oder Ordner (ohne Unterordner) einfügen, leere Zeile beendet. Nötig nur für den Bosch Assembly Assistant (gruppiert nach `Prompt_Config`); die Skripte hier lesen die Spalte nicht.
 
 ```
 python p5_zu_p3.py
