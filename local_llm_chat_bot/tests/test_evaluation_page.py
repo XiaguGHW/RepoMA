@@ -69,6 +69,20 @@ class EvaluationPage(unittest.TestCase):
         self.assertIn("/api/eval/run", page.text)
         self.assertIn('href="/evaluation"', self.client.get("/").text)
 
+    def test_import_works_with_any_file_name(self):
+        for stem, expected in (
+                ("BG_Klassifikation_P3_original_gemini-3.5-flash_pdf_only_run01_2027-01-01_14-10-00",
+                 "BG_Klassifikation_P3_original__2027-01-01_14-10-00"),
+                ("prompt_development_P3_gemini-2.5-pro_caching_2026-09-11_01-12-45",
+                 "prompt_development_P3_gemini-2_2026-09-11_01-12-45"),
+                ("Prüfliste Süd (2)", "Pruefliste Sued _2"), ("参考标签", "Labels")):
+            source = self.root / f"{stem}{self.gt_file.suffix}"
+            source.write_bytes(self.gt_file.read_bytes())
+            info = self.post("/api/eval/gt/import", {"path": str(source), "name": ""})
+            self.assertEqual((info["name"], info["rows"]), (expected, 6))
+            copy = self.post("/api/eval/gt/save", {"base": expected, "name": expected + "_v2", "changes": []})
+            self.assertEqual(copy["name"], expected + "_v2")
+
     def test_import_edit_log_and_export(self):
         info = self.import_gt()
         self.assertEqual((info["name"], info["rows"], info["active"], info["ambiguous"], info["excluded"]),
