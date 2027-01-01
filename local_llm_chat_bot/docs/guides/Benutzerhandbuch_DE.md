@@ -219,6 +219,7 @@ Eine leere Vorhersage fehlt in ihrem Lauf; sie zuerst nachholen (*Fehlende Zeile
 | --- | --- |
 | *Verbindung testen* scheitert mit 407 (Proxy-Authentifizierung erforderlich) | RB Local Proxy Manager öffnen, Execute klicken und das Programm neu starten. In einem Netz ohne Proxy `WORKBENCH_PROXY=direct` in `.env` eintragen |
 | *Verbindung testen* scheitert mit 502, 504 oder Zeitüberschreitung | VPN bzw. Firmennetz prüfen; später erneut versuchen |
+| *Verbindung testen* scheitert weiterhin, obwohl der RB Local Proxy Manager läuft | In `.env` das `#` und das Leerzeichen vor `WORKBENCH_PROXY=http://127.0.0.1:3128` löschen (fehlt die Zeile, sie ohne `#` ergänzen), speichern und das Programm neu starten |
 | Fehlermeldung zum fehlenden Farm-Key | Prüfen, ob `.env` im Ordner `program` liegt und `BOSCH_FARM_SUBSCRIPTION_KEY=…` enthält |
 | Die Browserseite zeigt nichts oder verbindet nicht | Das schwarze Befehlsfenster wurde geschlossen: `Bosch_Assembly_Assistant.bat` erneut doppelklicken |
 | Eine Ergebnisdatei lässt sich nicht nachholen oder lesen | Sie zuerst in Excel schließen; Excel sperrt geöffnete Dateien |

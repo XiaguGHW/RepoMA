@@ -219,6 +219,7 @@ An empty prediction is left out of its run; re-run it first (*Re-run missing row
 | --- | --- |
 | *Test connection* fails with 407 (proxy authentication required) | Start the RB Local Proxy Manager and restart the program. On a network without proxy, add `WORKBENCH_PROXY=direct` to `.env` |
 | *Test connection* fails with 502, 504 or a timeout | Check VPN or company network; try again later |
+| *Test connection* still fails although the RB Local Proxy Manager is running | In `.env`, delete the `#` and the space before `WORKBENCH_PROXY=http://127.0.0.1:3128` (if the line is missing, add it without `#`), save and restart the program |
 | Error about a missing Farm key | Check that `.env` is in the folder `program` and contains `BOSCH_FARM_SUBSCRIPTION_KEY=…` |
 | The browser page shows nothing or cannot connect | The black window was closed: double-click `Bosch_Assembly_Assistant.bat` again |
 | A result file cannot be re-run or read | Close it in Excel first; Excel locks open files |
