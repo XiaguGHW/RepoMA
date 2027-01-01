@@ -587,6 +587,7 @@ print("ALL FILES OK" if not bad else "%d files to replace" % bad)
 在 `BAA_neu` 里打开 PowerShell（不是在 `program` 里），整段粘贴。它只新建一个 `.bat`，不改其他文件。
 
 ```powershell
+& {
 if (-not (Test-Path .\program\Bosch_Assembly_Assistant.bat)) { "STOP: folder 'program' not found here" }
 elseif (Test-Path .\Bosch_Assembly_Assistant.bat) { "STOP: start file already exists" }
 else {
@@ -606,6 +607,7 @@ call "%~dp0program\Bosch_Assembly_Assistant.bat" %*
 exit /b %errorlevel%
 '@ -split "`r?`n" | Set-Content -Encoding ascii .\Bosch_Assembly_Assistant.bat
 "OK: start file created"
+}
 }
 ```
 
