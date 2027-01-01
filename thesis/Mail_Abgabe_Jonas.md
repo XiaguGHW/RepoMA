@@ -17,9 +17,9 @@ ein frohes neues Jahr! Anbei sende ich dir fristgerecht zum 01.01.2027 meine Mas
 
 Könntest du mir bitte kurz bestätigen, dass die Arbeit angekommen ist und damit als fristgerecht abgegeben gilt?
 
-Außerdem habe ich noch zwei Fragen:
-1. Schaust du dir die Arbeit noch einmal an, sodass ich danach noch kleine Korrekturen vornehmen kann?
-2. Benötigt ihr zusätzlich ein gedrucktes Exemplar, und leitest du die Arbeit an Prof. Kreimeyer weiter oder soll ich sie ihm selbst schicken?
+Außerdem hätte ich noch zwei kurze Fragen:
+1. Hättest du vor, dir die Arbeit noch einmal anzuschauen? Falls dir dabei etwas auffällt, würde ich kleine Korrekturen gerne noch einarbeiten.
+2. Würdet ihr zusätzlich ein gedrucktes Exemplar benötigen? Und könntest du die Arbeit an Prof. Kreimeyer weiterleiten, oder wäre es besser, wenn ich sie ihm selbst schicke?
 
 Vielen Dank für deine Unterstützung!
 
