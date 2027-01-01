@@ -12,6 +12,14 @@ from openpyxl import load_workbook
 COLUMN, OLD, NEW = "Prompt_Config", "P5", "P3"
 
 
+def long_path(path):
+    """Windows: Pfade über 260 Zeichen (OneDrive) brauchen den Vorsatz \\\\?\\."""
+    full = os.path.abspath(path)
+    if os.name != "nt" or full.startswith("\\\\?\\"):
+        return Path(full)
+    return Path("\\\\?\\UNC\\" + full[2:] if full.startswith("\\\\") else "\\\\?\\" + full)
+
+
 def cells(book):
     # _cells: nur vorhandene Zellen; iter_rows wäre bei Blättern mit formatierten Leerzeilen extrem langsam
     return {(ws.title, c.coordinate): c.value for ws in book.worksheets for c in ws._cells.values()
@@ -27,7 +35,7 @@ while True:
         break
     if not line:
         break
-    item = Path(line)
+    item = long_path(line)
     if item.is_dir():
         found = sorted(p for p in item.glob("*.xlsx") if not p.name.startswith("~$"))
         print(f"  找到 {len(found)} 个 Excel")
@@ -36,11 +44,11 @@ while True:
         paths.append(item)
     else:
         print("  ! 找不到，或不是 .xlsx：", line)
-paths = list(dict.fromkeys(p.resolve() for p in paths))
+paths = list(dict.fromkeys(paths))
 if not paths:
     sys.exit("没有文件。")
 
-backup = Path.home() / "Downloads" / f"Backup_Prompt_Config_{datetime.now():%Y-%m-%d_%H-%M-%S}"
+backup = long_path(Path.home()) / "Downloads" / f"Backup_Prompt_Config_{datetime.now():%Y-%m-%d_%H-%M-%S}"
 changed = failed = 0
 for number, path in enumerate(paths, 1):
     temp = path.with_name(path.stem + ".tmp_p3.xlsx")
@@ -84,4 +92,4 @@ for number, path in enumerate(paths, 1):
             temp.unlink()
 print(f"\n改了 {changed} 个，失败 {failed} 个，共 {len(paths)} 个。")
 if changed:
-    print("原文件的备份：", backup)
+    print("原文件的备份：", str(backup).replace("\\\\?\\", ""))
