@@ -954,8 +954,9 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - Evaluation numbers vs. the thesis on the company PC (`docs/temp_checks.md`, section 0).
 
 The full list with what is already tested is `docs/test_checklist.md` (Chinese). Tick an item with the date
-when the user reports it, and add items for new changes in the same PR. The user may have ticked more in
-their own copy (a Claude document): ask.
+when the user reports it, and add items for new changes in the same PR. The user ticks items in the Claude
+document "BAA 测试清单" (https://claude.ai/artifact/C47agRXHJituj8K43jMteG); the repository file follows it, so
+compare both before working with the list. New items always go into both (user decision, 1 January 2027).
 
 Three user guides (EN, DE, ZH) are Claude documents outside the repository. Remind the user of them when
 the UI changes: steps and screenshots are in there.
