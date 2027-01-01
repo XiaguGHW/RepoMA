@@ -68,7 +68,7 @@ try:
     from workbench_schemas import answer_schema, structured_output_enabled
     from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_RECOMMENDED_MODEL,
                                  CodebookPrepareError, classify_model_failure, local_timestamp,
-                                 original_rules_draft, rule_id_conflicts, rule_passages, with_blocks)
+                                 original_rules_draft, profile_rules_in_order, rule_id_conflicts, rule_passages, with_blocks)
     import rule_documents
     import rule_files
     from workbench_materials import (BG_DOSSIER_CACHE_VERSION, BG_DOSSIER_FORMAT, BG_DOSSIER_RETRY_TOKENS,
@@ -997,34 +997,142 @@ def write_session_export(data: Session) -> Path:
     exports.mkdir(parents=True, exist_ok=True)
     target = exports / f"session_transcript_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
     usage = state.data.get("usage", {})
-    transcript = state.full_history()
+    transcript = state.full_history(limit=10 ** 6)
     def copy(key, **params):
         return str(ui_message(data, key, **params))
 
     def number(value):
         return 0 if value is None else value
+
+    def shown(value):
+        return copy('state.unknown') if value is None else value
     cost = f"${float(number(usage.get('estimated_cost_usd', 0))):.6f}"
-    cost_text = f"{copy('state.unknown')}; {copy('export.known_tokens')}: {cost}" if usage.get("unpriced_requests") else cost
+    cost_text = f"{copy('state.unknown')}; {copy('usage.known_subtotal')}: {cost}" if usage.get("unpriced_requests") else cost
     lines = [
         f"# {copy('export.session_heading')}", "",
-        f"- {copy('export.generated_at')}: {datetime.now().astimezone().isoformat(timespec='seconds')}",
+        f"- {copy('export.generated_at')}: {export_time(datetime.now().astimezone().isoformat())}",
         f"- {copy('export.session_name')}: {state.root.name}",
         f"- {copy('export.model')}: {data['model']}",
+        *export_context_lines(data, copy),
         f"- {copy('export.total_requests')}: {number(usage.get('requests', 0))}",
-        f"- {copy('export.total_tokens')}: {number(usage.get('input', 0))} / {number(usage.get('output', 0))}",
+        f"- {copy('export.total_tokens')}: {shown(usage.get('input', 0))} / {shown(usage.get('output', 0))}",
         f"- {copy('export.estimated_cost')}: {cost_text}",
         f"- {copy('export.known_tokens')}: {number(usage.get('known_input', usage.get('input', 0)))} / {number(usage.get('known_output', usage.get('output', 0)))}",
         "", f"## {copy('export.transcript')}", "",
     ]
+    cited: list[str] = []  # rule IDs of the turns that used the rules locked now
     for item in transcript:
         if item.get("role") == "divider":
             lines.extend(["---", "", f"*{copy(str(item.get('content')))}*", ""])
+            cited = []  # the turns above used other rules or none
             continue
         role = copy('export.user') if item.get("role") == "user" else copy('export.assistant')
-        timestamp = item.get("time", "")
-        lines.extend([f"### {role} {timestamp}", "", str(item.get("content", "")), ""])
+        lines.extend([f"### {role} · {export_time(item.get('time', ''))}", ""])
+        multi, card = item.get("multi"), item.get("card")
+        if isinstance(multi, dict) and isinstance(multi.get("results"), list):
+            lines += multi_export_lines(multi, copy)
+            answers = [entry.get("classification") for entry in multi["results"] if isinstance(entry, dict)]
+        else:
+            card = card if isinstance(card, dict) else {}
+            if isinstance(item.get("answered"), dict):
+                lines += [answer_export_line(item["answered"], copy), ""]
+            lines += [str(item.get("content", "")), ""]
+            lines += answer_details(card, copy)
+            answers = [card.get("classification")]
+        cited += [rule for answer in answers if isinstance(answer, dict) for rule in answer.get("codebook_rule_ids") or []]
+    lines += cited_rule_lines(state, cited, copy)
     target.write_text("\n".join(lines), encoding="utf-8")
     return target
+
+
+def export_time(value: object) -> str:
+    """Saved times are UTC; the export shows the time on this computer."""
+    try:
+        return datetime.fromisoformat(str(value)).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return str(value)
+
+
+def export_context_lines(data: Session, copy) -> list[str]:
+    """The rules, the folder and the files this chat uses now."""
+    state = data["state"].data
+    bg, target = state.get("bg_context") or {}, state.get("selected_target") or {}
+    names = {item.get("id"): item.get("name") for item in data["documents"].list()}
+    files = [str(names[source]) for source in state.get("active_source_ids") or [] if names.get(source)]
+    lines = [f"- {copy('export.codebook')}: {bg['codebook_name']}"] if bg.get("codebook_name") else []
+    if bg.get("folder") or target.get("path"):
+        lines.append(f"- {copy('export.folder')}: {bg.get('folder') or target.get('path')}")
+    if files:
+        lines += [f"- {copy('export.materials')} ({len(files)}):", *(f"  - {name}" for name in files)]
+    return lines
+
+
+def answer_export_line(result: dict[str, Any], copy) -> str:
+    """Model, duration, tokens and cost of one answer, as in the line above it on the page."""
+    usage = result.get("usage") or {}
+    unknown = copy("usage.unknown")
+
+    def shown(value):
+        return unknown if value is None else str(value)
+    if usage.get("cost_usd") is not None:
+        cost = f"${float(usage['cost_usd']):.6f}"
+    else:
+        cost = unknown + (f" ({copy('usage.known_subtotal')}: ${float(usage['known_cost_usd']):.6f})" if usage.get("known_cost_usd") else "")
+    parts = [str(result.get("model", ""))]
+    if result.get("seconds") is not None:
+        parts.append(copy("multi.seconds", s=result["seconds"]))
+    if usage:
+        parts += [f"Token {shown(usage.get('input'))} / {shown(usage.get('output'))}", cost]
+    return "*" + " · ".join(parts) + "*"
+
+
+def answer_details(result: dict[str, Any], copy, level: int = 4) -> list[str]:
+    """What the page shows below an answer: the note about shorter thinking and the result card."""
+    note = [f"> {copy('answer.fast_note')}", ""] if result.get("fast") else []
+    return note + classification_export_lines(result.get("classification"), copy, level)
+
+
+def multi_export_lines(multi: dict[str, Any], copy) -> list[str]:
+    """A turn with several models: the comparison table, then every answer in full."""
+    results = [item for item in multi["results"] if isinstance(item, dict)]
+    lines: list[str] = []
+    if multi.get("kind") == "classification":
+        def cell(value):
+            return str(value).replace("|", "\\|").replace("\n", " ")
+        lines += ["| " + " | ".join(copy("multi.col_" + name) for name in ("model", "class", "conf", "time")) + " |", "|---|---|---|---|"]
+        for item in results:
+            found = item.get("classification") or {}
+            label = (found.get("label") or copy("multi.no_class")) if item.get("ok") else copy("multi.failed")
+            lines.append("| " + " | ".join(cell(value) for value in (
+                item.get("model", ""), label, confidence_copy(found.get("confidence"), copy) or "–",
+                copy("multi.seconds", s=item.get("seconds", "–")))) + " |")
+        labels = [(item.get("classification") or {}).get("label") for item in results if item.get("ok")]
+        labels = [label for label in labels if label]
+        if labels:
+            top = max(dict.fromkeys(labels), key=labels.count)
+            lines += ["", copy("multi.agree", n=labels.count(top), total=len(results), label=top)
+                      + (" · " + copy("multi.disagree") if len(set(labels)) > 1 else "")]
+        lines.append("")
+    for item in results:
+        lines += [f"#### {item.get('model', '')}", "", answer_export_line(item, copy), ""]
+        if item.get("ok"):
+            lines += [str(item.get("answer", "")), "", *answer_details(item, copy, 5)]
+        else:
+            lines += [f"{copy('multi.failed')}: {item.get('error') or '—'}", ""]
+    return lines
+
+
+def cited_rule_lines(state: ProjectState, cited: list[str], copy) -> list[str]:
+    """The wording behind the cited rule IDs, once at the end, in the order of the rules."""
+    profile = (state.data.get("bg_context") or {}).get("locked_profile") or {}
+    rules = [rule for _owner, rule in profile_rules_in_order(profile) if rule.get("id") in set(cited)]
+    if not rules:
+        return []
+    lines = [f"## {copy('export.cited_rules')}", ""]
+    for rule in rules:
+        lines += [f"**{rule['id']}**" + (f" · {rule['class']}" if rule.get("class") else ""), "",
+                  *("> " + line for line in str(rule.get("text", "")).splitlines()), ""]
+    return lines
 
 
 def confidence_copy(value, copy) -> str:
@@ -1033,37 +1141,38 @@ def confidence_copy(value, copy) -> str:
     return copy("classification.confidence_" + word.lower()) if word.lower() in ("high", "medium", "low") else word
 
 
-def classification_export_lines(classification, copy) -> list[str]:
+def classification_export_lines(classification, copy, level: int = 2) -> list[str]:
     """The concise result first, then the details; older results without
     reasons list their evidence instead."""
     if not isinstance(classification, dict):
         return []
     def bullets(items):
         return [f"- {item}" for item in items if str(item).strip()]
-    lines = ["## " + copy("classification.title"), "",
+    title, part = "#" * level + " ", "#" * min(level + 1, 6) + " "
+    lines = [title + copy("classification.title"), "",
              f"- {copy('classification.label')}: {classification.get('label', '')}"
              f" ({copy('classification.confidence')} {confidence_copy(classification.get('confidence'), copy)})"]
     if classification.get("alternative_label"):
         lines.append(f"- {copy('classification.alternative')}: {classification['alternative_label']}")
     reasons = [item for item in classification.get("reasons") or [] if isinstance(item, dict)]
-    lines += ["", "### " + copy("classification.reasons"), ""]
+    lines += ["", part + copy("classification.reasons"), ""]
     lines += [f"{number}. {item.get('text', '')} [{'; '.join(item.get('evidence_labels') or [])}]"
               for number, item in enumerate(reasons, 1)] or bullets(classification.get("evidence_labels") or [])
     if str(classification.get("decisive_uncertainty") or "").strip():
-        lines += ["", "### " + copy("classification.decisive_uncertainty"), "", str(classification["decisive_uncertainty"])]
+        lines += ["", part + copy("classification.decisive_uncertainty"), "", str(classification["decisive_uncertainty"])]
     if classification.get("check_next"):
-        lines += ["", "### " + copy("classification.check_next"), ""] + bullets(classification["check_next"])
+        lines += ["", part + copy("classification.check_next"), ""] + bullets(classification["check_next"])
     if str(classification.get("decision_path") or "").strip():
-        lines += ["", "### " + copy("classification.decision_path"), "", str(classification["decision_path"])]
+        lines += ["", part + copy("classification.decision_path"), "", str(classification["decision_path"])]
     rules = ", ".join(classification.get("codebook_rule_ids") or [])
     pages = ", ".join(str(page) for page in classification.get("codebook_rule_pages") or []) or \
         ", ".join(classification.get("codebook_rule_refs") or [])
-    lines += ["", "### " + copy("classification.rules"), "", f"- {rules}" + (f" ({pages})" if pages else "")]
+    lines += ["", part + copy("classification.rules"), "", f"- {rules}" + (f" ({pages})" if pages else "")]
     evidence = list(dict.fromkeys([*(classification.get("evidence_labels") or []),
                                    *(classification.get("bg_evidence_pages") or [])]))
-    lines += ["", "### " + copy("classification.evidence"), ""] + bullets(evidence)
+    lines += ["", part + copy("classification.evidence"), ""] + bullets(evidence)
     if classification.get("uncertainties"):
-        lines += ["", "### " + copy("classification.all_uncertainties"), ""] + bullets(classification["uncertainties"])
+        lines += ["", part + copy("classification.all_uncertainties"), ""] + bullets(classification["uncertainties"])
     return lines + [""]
 
 
@@ -2053,6 +2162,7 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
                focus_source_id: str = "") -> dict[str, Any]:
     """Answer one question: scope, evidence, pre-read and dossier, answer
     request, local validation (one repair at most), then commit the turn."""
+    started = time.monotonic()
     state, documents, llm = data["state"], data["documents"], data["llm"]
     ensure_current_sources(data)
     def report(phase: str, text: str, percent: int | None = None) -> None:
@@ -2121,6 +2231,10 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
                 "scope": scope.payload, **fast,
                 "usage": status_data(data)}
 
+    def answered(usage: dict) -> dict[str, Any]:
+        """Kept with the turn for the export; the page does not use it."""
+        return {"model": llm.last_response_model or data["model"], "seconds": round(time.monotonic() - started, 1), "usage": usage}
+
     try:
         report("validation", ui_message(data, 'progress.validation'), 96)
         action = validated_action(raw, model_prompt)
@@ -2142,7 +2256,8 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
             ensure_current_sources(data)
             title_session_from_question(state, question)
             state.add_turn("user", question)
-            state.add_turn("assistant", answer, **({"card": {**fast}} if fast else {}))
+            state.add_turn("assistant", answer, answered=answered(summarize_usage(usage_records)),
+                           **({"card": {**fast}} if fast else {}))
         return result(answer, None, False, summarize_usage(usage_records),
                       coverage_summary_for_answer(coverage) if classification_required and not focus else None)
     # The answer schema is {answer, classification}; any other field a model
@@ -2151,10 +2266,11 @@ def call_model(data: Session, question: str, progress=None, *, require_classific
         ensure_current_sources(data)
         title_session_from_question(state, question)
         state.add_turn("user", question)
+        turn_token_usage = summarize_usage(usage_records)
         shown = {"classification": action.get("classification"), "scope": scope.payload, **fast,
                  "coverage_summary": coverage_summary_for_answer(coverage) if action.get("classification") is not None and not focus else None}
-        state.add_turn("assistant", action.get("answer", ""), card=shown)  # the page shows the same result after a reload
-        turn_token_usage = summarize_usage(usage_records)
+        state.add_turn("assistant", action.get("answer", ""), card=shown,  # the page shows the same result after a reload
+                       answered=answered(turn_token_usage))
         # An explanation turn must not overwrite the exportable classification.
         if bg_context and (action.get("classification") is not None or not state.data.get("last_bg_analysis")):
             state.data["last_bg_analysis"] = bg_analysis_record(data, question, action, evidence, visual_report,
