@@ -16,7 +16,7 @@ Du brauchst Windows, Python 3.10 oder neuer (Anaconda geht auch), einen Bosch-Fa
 
    - `Bosch_Assembly_Assistant.bat`: startet das Programm. Nur diese Datei doppelklicken.
    - Ordner `program`: alle Programmdateien. Nicht umbenennen und neben der .bat-Datei lassen.
-2. Die Datei `.env` im Ordner `program` mit VS Code (oder einem anderen Texteditor) öffnen, deinen Key hinter `BOSCH_FARM_SUBSCRIPTION_KEY=` eintragen und speichern. Fehlt die Datei, dort eine neue Textdatei mit genau dem Namen `.env` anlegen:
+2. Die Datei `.env` im Ordner `program` mit VS Code (oder einem anderen Texteditor) öffnen, deinen Key hinter `BOSCH_FARM_SUBSCRIPTION_KEY=` eintragen und speichern. Die Zeile sieht dann so aus:
 
    ```
    BOSCH_FARM_SUBSCRIPTION_KEY=dein-key

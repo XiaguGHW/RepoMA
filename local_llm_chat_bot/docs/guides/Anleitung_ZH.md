@@ -18,7 +18,7 @@ Bosch Assembly Assistant 用 Bosch Farm 的语言模型，按固定的分类规�
 
    - `Bosch_Assembly_Assistant.bat`：启动程序，平时只需要双击它。
    - `program` 文件夹：全部程序文件。不要改名，要一直和 .bat 放在一起。
-2. 用 VS Code（或其他文本编辑器）打开 `program` 文件夹里的 `.env`，在 `BOSCH_FARM_SUBSCRIPTION_KEY=` 后面填入你的密钥并保存。没有这个文件时，在那里新建一个文本文件，名字就叫 `.env`：
+2. 用 VS Code（或其他文本编辑器）打开 `program` 文件夹里的 `.env`，在 `BOSCH_FARM_SUBSCRIPTION_KEY=` 后面填入你的密钥并保存。填好后这一行是这样：
 
    ```
    BOSCH_FARM_SUBSCRIPTION_KEY=你的密钥
