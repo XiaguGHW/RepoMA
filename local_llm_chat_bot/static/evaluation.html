@@ -363,7 +363,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#helppop'))closeFiel
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFieldHelp()});
 addEventListener('scroll',closeFieldHelp,true);addEventListener('resize',closeFieldHelp);
 function fitClasses(){let a=$('b_classes');if(!a||!a.offsetParent)return;a.style.height='auto';if(a.scrollHeight>a.clientHeight)a.style.height=(a.scrollHeight+4)+'px'}
-function suggestName(){if(!current)return '';let base=current.info.name.replace(/_v\d+$/,''),names=new Set(versions.map(v=>v.name)),n=2;while(names.has(base+'_v'+n))n++;return base+'_v'+n}
+function suggestName(){if(!current)return '';let base=current.info.name.replace(/_v\d+$/,'').slice(0,55),names=new Set(versions.map(v=>v.name)),n=2;while(names.has(base+'_v'+n))n++;return base+'_v'+n}
 async function saveVersion(){
   if(!current)return;let changes=current.rows.filter(isChanged).map(row=>({key:row.key,...edits[row.key]}));
   let name=$('newname').value.trim()||suggestName();
