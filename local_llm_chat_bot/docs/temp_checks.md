@@ -469,3 +469,5 @@ with FarmEnvironment().use(Path(".env").resolve(), load_dotenv) as key:
 ```
 
 把 4 行输出拍下来。`fast` 那行是 `accepted`：可以用。`REFUSED 400`：不接受，超时后就只显示提示，不会有重试的回答。
+
+结果（2026-12-31）：两个模型都接受快速设置：Sonnet 5.5 标准 2.3 s、快速 2.1 s；Opus 5.5 标准 2.5 s、快速 6.2 s（各一次）。
