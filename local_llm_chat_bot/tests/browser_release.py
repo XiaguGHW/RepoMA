@@ -261,7 +261,7 @@ class BrowserRelease(unittest.TestCase):
         self.addCleanup(self.f.embedding_gate.set)
         self.page.select_option("#retrievalmode", "hybrid")
         self.page.wait_for_function("retrieval.state === 'preparing'")
-        self.assertIn("vorbereitet", self.page.locator("#retrievalstate").inner_text())
+        self.page.wait_for_function("$('retrievalstate').textContent.includes('vorbereitet')")
         self.f.embedding_gate.set()
         self.page.wait_for_function("retrieval.state === 'ready'")
         for language in ["zh", "en", "de"]:
