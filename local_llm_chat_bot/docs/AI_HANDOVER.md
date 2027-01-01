@@ -928,6 +928,8 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
 - #116 chat rules: the definition of a class is one passage and carries the class name (5.3).
 - #117 new materials never remove the conversation: another folder opens a new chat (6.13).
 - #118 chat export: everything the page shows, instead of one sentence per answer.
+- #119 rule model: Sonnet 5.5 is selected first instead of Haiku 5.5 (then Haiku, then the chat model, if the menu
+  lacks it); Haiku is marked "cheap, fast" instead of "recommended". A judgement, not measured.
 - #120 a reload keeps the chat and the answer; other chats can be read meanwhile; new rules change an old chat only
   with the next question (6.13).
 

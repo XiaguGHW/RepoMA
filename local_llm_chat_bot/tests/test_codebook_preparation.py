@@ -292,6 +292,16 @@ class CodebookPreparation(unittest.TestCase):
         prompt = json.dumps([call["body"] for call in self.f.calls[before:]], ensure_ascii=False).replace("\\", "")
         self.assertIn('"class": "Gantry"', prompt)
 
+    def test_first_rule_model_is_one_the_menu_offers(self):
+        def first(*gone):
+            menu = [{"group": "g", "label": "G", "models": [model for model in group["models"] if model["id"] not in gone]}
+                    for group in w.farm_models.menu()]
+            with patch.object(w.farm_models, "menu", return_value=menu):
+                return self.client.get("/api/codebook/task").json()["first_model"]
+        self.assertEqual(first(), "claude-sonnet-5-5")
+        self.assertEqual(first("claude-sonnet-5-5"), "claude-haiku-5-5")
+        self.assertEqual(first("claude-sonnet-5-5", "claude-haiku-5-5"), "")  # the page takes the chat model
+
     # 3. TXT: common encodings, upper-case suffix, local reading only
     def test_txt_rule_files_decode_common_encodings_locally(self):
         cases = [("utf-8", "utf-8", ".txt"), ("utf-8-sig", "utf-8-sig", ".TXT"),

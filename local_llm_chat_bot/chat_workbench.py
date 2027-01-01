@@ -66,7 +66,7 @@ try:
     from workbench_model_calls import accounted_model_call, connector_failure  # noqa: F401
     from workbench_structured import Attempt, CallTask, StructuredCallError, call_model_text
     from workbench_schemas import answer_schema, structured_output_enabled
-    from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_RECOMMENDED_MODEL,
+    from workbench_rules import (CODEBOOK_FILE_TYPES, CODEBOOK_JOB_LOG_LIMIT, CODEBOOK_DEFAULT_MODELS,
                                  CodebookPrepareError, classify_model_failure, local_timestamp,
                                  original_rules_draft, profile_rules_in_order, rule_id_conflicts, rule_passages, with_blocks)
     import rule_documents
@@ -3550,8 +3550,9 @@ def codebook_task_status():
     task = load_codebook_job()
     profile = load_codebook_profile()
     default = (task or {}).get("model") or profile.get("requested_model") or ""
+    offered = {model["id"] for group in farm_models.menu() for model in group["models"]}
     return {"task": task, "running": bool(task and task.get("state") == "running"),
-            "default_model": default, "recommended_model": CODEBOOK_RECOMMENDED_MODEL}
+            "default_model": default, "first_model": next((model for model in CODEBOOK_DEFAULT_MODELS if model in offered), "")}
 
 
 @app.post("/api/codebook/prepare")
