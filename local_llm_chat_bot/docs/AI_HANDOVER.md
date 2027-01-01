@@ -1,6 +1,6 @@
 # Bosch Assembly Assistant — complete handover for an AI assistant
 
-State: 31 December 2026, `main` after PR #120.
+State: 31 December 2026, `main` after PR #122.
 Audience: an AI coding assistant with access to the repository `XiaguGHW/RepoMA` that continues this
 work for the owner of the repository (in this document: **the user**). Read it completely before the
 first change. It complements, and partly repeats, `HANDOVER.md` (short developer overview),
@@ -27,7 +27,7 @@ Contents
 14. Tests and CI
 15. Release: package and verify
 16. Environment switches
-17. History (PRs #1–#120)
+17. History (PRs #1–#122)
 18. Open work, unverified items, ideas
 19. How to work with this user
 20. Glossary
@@ -145,7 +145,7 @@ RepoMA/
   scripts/                     the user's research scripts (thesis numbers) — do not change
   thesis/, presentation(s)/, workshop/, planning/, messages/, docs/, tools/   thesis material
   .github/workflows/
-    tests_bosch_assembly_assistant.yml   CI on every push/PR
+    tests_bosch_assembly_assistant.yml   CI on every PR (not for docs/ alone)
     package_local_llm_chat_bot.yml       manual dispatch: tests, build zip, commit to main
 ```
 
@@ -768,8 +768,11 @@ python -m ruff check .
 python -m mypy                                         # must report no issues
 ```
 
-CI (`tests_bosch_assembly_assistant.yml`, ubuntu-24.04, Python 3.12, two jobs) runs all of them. A
-normal run takes ~6–8 minutes; **more than ~15 minutes means something hangs** — cancel the run
+CI (`tests_bosch_assembly_assistant.yml`, ubuntu-24.04, Python 3.12) runs all of them in two parallel jobs,
+`program` and `browser`. Since #122 it runs only for pull requests, once per pushed state, and not when only
+`docs/` changed (such a PR has no checks). Before pushing, run ruff, mypy and the tests that concern the change,
+not the whole suite: CI does that. The merge does not start it again, so bring `main` into the branch first
+when `main` has newer program changes. A normal run takes ~6 minutes; **more than ~15 minutes means something hangs** — cancel the run
 (`gh api -X POST repos/XiaguGHW/RepoMA/actions/runs/<id>/cancel`), then read the job log
 (`gh api repos/XiaguGHW/RepoMA/actions/jobs/<job>/logs`) for the last test output.
 
@@ -881,7 +884,7 @@ evaluation CLI `python evaluation.py --gt R1.md --results DIR… [--labels de|en
 
 ---
 
-## 17. History (PRs #1–#120)
+## 17. History (PRs #1–#122)
 
 - #1–#6 initial workbench, packaging. #7–#12 Codebook robustness, pre-read caching, answer limits.
 - #13–#33 refactoring plan (step 0 CI/tests, step 3 files split, step 4 state/session/model slot,
@@ -932,6 +935,7 @@ classification-relevant changes: branch `archive/pre-refactor-classification`.
   lacks it); Haiku is marked "cheap, fast" instead of "recommended". A judgement, not measured.
 - #120 a reload keeps the chat and the answer; other chats can be read meanwhile; new rules change an old chat only
   with the next question (6.13).
+- #122 CI: one run per pull request in two parallel jobs instead of two full runs; none for docs/ alone (14.1).
 
 ---
 
