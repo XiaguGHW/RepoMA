@@ -580,3 +580,33 @@ print("ALL FILES OK" if not bad else "%d files to replace" % bad)
 
 先跑一次：`REPLACE` 是内容不同、要换的文件，`MISSING` 是缺少的文件。
 全部换完再跑一次：应只显示 `ALL FILES OK`，然后才启动程序。
+
+## 16. 新的文件夹结构：在最外层生成启动文件
+
+先准备好：新文件夹（例如 `BAA_neu`）里有 `program`，它是原来程序文件夹的完整副本。
+在 `BAA_neu` 里打开 PowerShell（不是在 `program` 里），整段粘贴。它只新建一个 `.bat`，不改其他文件。
+
+```powershell
+if (-not (Test-Path .\program\Bosch_Assembly_Assistant.bat)) { "STOP: folder 'program' not found here" }
+elseif (Test-Path .\Bosch_Assembly_Assistant.bat) { "STOP: start file already exists" }
+else {
+@'
+@echo off
+rem Starts the Bosch Assembly Assistant.
+rem All program files are in the folder "program" next to this file.
+if exist "%~dp0program\Bosch_Assembly_Assistant.bat" goto start
+echo.
+echo   Der Ordner "program" fehlt. Bitte die ZIP-Datei zuerst vollstaendig entpacken.
+echo   The folder "program" is missing. Please extract the ZIP file completely first.
+echo.
+pause
+exit /b 1
+:start
+call "%~dp0program\Bosch_Assembly_Assistant.bat" %*
+exit /b %errorlevel%
+'@ -split "`r?`n" | Set-Content -Encoding ascii .\Bosch_Assembly_Assistant.bat
+"OK: start file created"
+}
+```
+
+显示 `OK: start file created` 后，双击 `BAA_neu` 里的 `Bosch_Assembly_Assistant.bat`。
