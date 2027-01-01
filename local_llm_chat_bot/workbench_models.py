@@ -14,6 +14,7 @@ class Setup(BaseModel):
     state_dir: str = ""
     model: str = "gpt-5.5"
     session: str = "default"
+    remembered: bool = False  # the chat this browser tab showed before its reload
     env_file: str = ""
     language: str = "de"
 

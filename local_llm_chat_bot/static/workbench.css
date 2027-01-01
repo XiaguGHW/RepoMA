@@ -165,3 +165,10 @@ body{height:100vh;overflow:hidden}
 .processing-card.done [data-process-time]{display:none}
 /* Note under an answer given with less thinking after a timeout. */
 .fast-note{font-size:12.5px;margin:-4px 0 8px}
+/* Which chat is shown, and which one is being answered. */
+.chat-titles{display:flex;align-items:baseline;gap:10px;min-width:0}.chat-name{font-size:13px;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-name:not(:empty)::before{content:"·";margin-right:10px}
+.session-busy{flex:none;width:11px;height:11px;margin-right:3px;border:2px solid var(--ui-line);border-top-color:var(--ui-cyan);border-radius:50%;animation:session-busy 1s linear infinite}
+@keyframes session-busy{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.session-busy{animation-duration:4s}}
+#contextguard.info{border-color:var(--ui-line)}
