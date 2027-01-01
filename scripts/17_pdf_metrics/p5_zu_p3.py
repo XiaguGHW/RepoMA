@@ -12,20 +12,17 @@ from openpyxl import load_workbook
 COLUMN, OLD, NEW = "Prompt_Config", "P5", "P3"
 
 
-def cells(path):
-    book = load_workbook(path)
-    try:
-        return {(ws.title, c.coordinate): c.value for ws in book for row in ws.iter_rows() for c in row
-                if c.value is not None}
-    finally:
-        book.close()
+def cells(book):
+    # _cells: nur vorhandene Zellen; iter_rows wäre bei Blättern mit formatierten Leerzeilen extrem langsam
+    return {(ws.title, c.coordinate): c.value for ws in book.worksheets for c in ws._cells.values()
+            if c.value is not None}
 
 
-print("把 Excel 文件或文件夹的路径粘贴进来，每行一个，最后按一次空的 Enter：")
+print("把 Excel 文件或文件夹的路径粘贴进来，每行一个。", flush=True)
 paths = []
 while True:
     try:
-        line = input().strip().strip('"').strip()
+        line = input("路径（粘贴完了就直接按 Enter 开始）> " if paths else "路径 > ").strip().strip('"').strip()
     except EOFError:
         break
     if not line:
@@ -33,7 +30,7 @@ while True:
     item = Path(line)
     if item.is_dir():
         found = sorted(p for p in item.glob("*.xlsx") if not p.name.startswith("~$"))
-        print(f"  文件夹，{len(found)} 个 Excel")
+        print(f"  找到 {len(found)} 个 Excel")
         paths += found
     elif item.is_file() and item.suffix.lower() == ".xlsx":
         paths.append(item)
@@ -47,25 +44,26 @@ backup = Path.home() / "Downloads" / f"Backup_Prompt_Config_{datetime.now():%Y-%
 changed = failed = 0
 for number, path in enumerate(paths, 1):
     temp = path.with_name(path.stem + ".tmp_p3.xlsx")
+    print(f"[{number}/{len(paths)}] {path.name} …", flush=True)
     try:
-        before = cells(path)
         book = load_workbook(path)
+        before = cells(book)
         hits = set()
-        for ws in book:
-            for head in ws[1]:
-                if str(head.value or "").strip() == COLUMN:
-                    for row in range(2, ws.max_row + 1):
-                        cell = ws.cell(row, head.column)
-                        if str(cell.value or "").strip() == OLD:
-                            cell.value = NEW
-                            hits.add((ws.title, cell.coordinate))
+        for ws in book.worksheets:
+            columns = {c.column for c in ws._cells.values() if c.row == 1 and str(c.value or "").strip() == COLUMN}
+            for cell in list(ws._cells.values()):
+                if cell.row > 1 and cell.column in columns and str(cell.value or "").strip() == OLD:
+                    cell.value = NEW
+                    hits.add((ws.title, cell.coordinate))
         if not hits:
             book.close()
-            print(f"- 不用改：{path.name}")
+            print("   - 不用改")
             continue
         book.save(temp)
         book.close()
-        after = cells(temp)
+        check = load_workbook(temp)
+        after = cells(check)
+        check.close()
         expected = {key: NEW if key in hits else value for key, value in before.items()}
         if after != expected:
             raise ValueError("检查没通过，原文件没有改")
@@ -74,13 +72,13 @@ for number, path in enumerate(paths, 1):
         shutil.copy2(path, target)
         os.replace(temp, path)
         changed += 1
-        print(f"✓ 改了 {len(hits)} 行：{path.name}")
+        print(f"   ✓ 改了 {len(hits)} 行")
     except PermissionError:
         failed += 1
-        print(f"! 文件正在 Excel 里打开，先关掉：{path.name}")
+        print("   ! 文件正在 Excel 里打开，先关掉")
     except Exception as exc:
         failed += 1
-        print(f"! 没有改：{path.name}：{type(exc).__name__}: {exc}")
+        print(f"   ! 没有改：{type(exc).__name__}: {exc}")
     finally:
         if temp.exists():
             temp.unlink()
